@@ -3,7 +3,6 @@
  */
 
 import { SdkHttpError } from '../http.ts';
-import { bindIdempotencyKey } from '../idempotency.ts';
 import type {
   AtlasBalanceResponse,
   AtlasInstitutionCapabilitiesResponse,
@@ -36,7 +35,7 @@ export class AtlasInstitutionalClient {
       accept: 'application/json',
       authorization: `Bearer ${this.#accessToken}`,
       'x-atlas-institution-id': this.#institutionId,
-      ...(idempotencyKey ? bindIdempotencyKey(idempotencyKey) : {}),
+      ...(idempotencyKey ? { 'idempotency-key': idempotencyKey } : {}),
     };
   }
 

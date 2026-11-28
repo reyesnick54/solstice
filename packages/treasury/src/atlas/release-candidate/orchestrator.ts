@@ -2,6 +2,7 @@
  * SFF3-018 — Multi-institution ATLAS release-candidate orchestrator.
  */
 
+import { asJurisdiction } from '../../../../domain/src/jurisdiction.ts';
 import { asUtcInstant } from '../../../../domain/src/time.ts';
 import { systemClock } from '../../../../config/src/clock.ts';
 import { compileInstitutionalPolicy, evaluateInstitutionalPolicy } from '../../../../kernel/src/policy/institutional-impc/index.ts';
@@ -109,7 +110,7 @@ function accountViewFromBalance(
     accountStatus: 'ACTIVE',
     ownershipPrincipalId: 'principal:institutional_treasury',
     reconciliationStatus: 'MATCHED',
-    evidenceObservedAt: asOfUtc,
+    evidenceObservedAt: asUtcInstant(asOfUtc),
     evidenceRef: `ev:${institutionId}:${accountId}`,
     sourceSequenceHash: sha256Hex(`${institutionId}:${asOfUtc}`).slice(0, 16),
     institutionAvailable: true,
@@ -209,7 +210,7 @@ export async function runCrossCurrencyTreasurySettlement(
       agentId: input.agentInstruction.agentId,
       mandateRef: input.agentInstruction.mandateRef,
       counterpartyRef: input.counterpartyRef,
-      jurisdiction: 'DE',
+      jurisdiction: asJurisdiction('DE'),
       policyRef: input.agentInstruction.mandateRef,
       requestExpiresAt: asUtcInstant(new Date(Date.now() + 3_600_000).toISOString()),
     }),

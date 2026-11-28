@@ -55,8 +55,20 @@ export function compareSettlementOptions(options: readonly SettlementOption[]): 
 export function buildSettlementOptions(input: ConditionalSettlementRequest): readonly SettlementOption[] {
   const crossCurrency = input.sourceCurrency !== input.targetCurrency;
   const options: SettlementOption[] = [];
-  const add = (partial: Omit<SettlementOption, 'eligible'> & { eligible: boolean }): void => {
-    options.push(Object.freeze(partial));
+  const add = (
+    partial: Omit<SettlementOption, 'eligible' | 'ineligibilityReason'> & {
+      readonly eligible: boolean;
+      readonly ineligibilityReason?: string;
+    },
+  ): void => {
+    const { ineligibilityReason, ...rest } = partial;
+    options.push(
+      Object.freeze(
+        ineligibilityReason === undefined
+          ? { ...rest, eligible: partial.eligible }
+          : { ...rest, eligible: partial.eligible, ineligibilityReason },
+      ),
+    );
   };
 
   const delayForModel = (model: SettlementFinalityModel): number => {
@@ -82,7 +94,7 @@ export function buildSettlementOptions(input: ConditionalSettlementRequest): rea
     expectedDelayMs: 0,
     feeMinorUnits: 0n,
     eligible: !crossCurrency && input.spendabilityApproved,
-    ineligibilityReason: crossCurrency ? 'CROSS_CURRENCY_REQUIRES_FX_RAIL' : undefined,
+    ...(crossCurrency ? { ineligibilityReason: 'CROSS_CURRENCY_REQUIRES_FX_RAIL' } : {}),
   });
 
   add({
@@ -95,7 +107,7 @@ export function buildSettlementOptions(input: ConditionalSettlementRequest): rea
     expectedDelayMs: delayForModel(input.finalityModel),
     feeMinorUnits: crossCurrency ? 1500n : 0n,
     eligible: crossCurrency && input.policyAllowsFx && input.spendabilityApproved,
-    ineligibilityReason: !input.policyAllowsFx ? 'POLICY_BLOCKS_FX' : undefined,
+    ...(!input.policyAllowsFx ? { ineligibilityReason: 'POLICY_BLOCKS_FX' } : {}),
   });
 
   add({

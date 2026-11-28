@@ -83,7 +83,13 @@ export function createAtlasInstitutionalRoutes(options: AtlasInstitutionalRoutes
             institutionId,
             productionActive: ATLAS_PRODUCTION_ACTIVE,
             liveConnectivityEnabled: ATLAS_LIVE_CONNECTIVITY_ENABLED,
-            capabilities: health.value.manifest.permittedCapabilities,
+            capabilities: Object.freeze(
+              (Object.entries(health.value.manifest.capabilities) as ReadonlyArray<
+                [string, { readonly enabled: boolean }]
+              >)
+                .filter(([, entry]) => entry.enabled)
+                .map(([capability]) => capability),
+            ),
             adapterHealth: health.value.adapterHealth,
           },
         };
