@@ -367,7 +367,6 @@ export * from './outcome-attribution/index.ts';
 export * from './counterfactual-learning-cf10/index.ts';
 export * from './counterfactual-learning/index.ts';
 export * from './economic-evaluation/index.ts';
-export * as heliosInstitutionalTreasury from './institutional-treasury/index.ts';
 export * from './jurisdiction-capability/index.ts';
 export * from './capacity/index.ts';
 export * from './regulatory-evidence/index.ts';
@@ -420,3 +419,4 @@ export {
 
 export * from './strategy-evolution/evol08/index.ts';
 export * from './autonomous-shadow-lab/index.ts';
+export * as heliosInstitutionalTreasury from './institutional-treasury/index.ts';

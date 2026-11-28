@@ -5,6 +5,7 @@ import { FrozenClock } from '../packages/config/src/clock.ts';
 import { ENVIRONMENT } from '../packages/config/src/flags.ts';
 import { asAccountId, type Account } from '../packages/domain/src/account.ts';
 import { asJurisdiction } from '../packages/domain/src/jurisdiction.ts';
+import { asCurrencyCode } from '../packages/domain/src/currency.ts';
 import { createProductCatalog } from '../packages/domain/src/product.ts';
 import { isOk } from '../packages/domain/src/result.ts';
 import { EvidenceVault } from '../packages/evidence/src/vault.ts';
@@ -19,7 +20,6 @@ import {
   ROUTE_PRICE_CLASSIFICATIONS,
   SIM_BANK_ACCOUNT_ID,
   SIM_BANK_AS_OF,
-  SIM_BANK_INSTITUTION_ID,
   assessInstitutionalTreasuryQualification,
   buildSimulatedInstitutionState,
   simulatedHardConstraints,
@@ -31,11 +31,11 @@ function structuralCatalog(accountId = SIM_BANK_ACCOUNT_ID): StructuralCatalog {
   const account: Account = Object.freeze({
     id: asAccountId(accountId),
     ownerId: 'cust:sim_bank' as Account['ownerId'],
-    accountClass: 'INSTITUTIONAL_OPERATING',
+    accountClass: 'CORPORATE_OPERATING',
     productId: 'prod:institutional_treasury' as Account['productId'],
     legalEntityId: 'le:sim_bank' as Account['legalEntityId'],
     jurisdiction: asJurisdiction('US'),
-    currency: 'USD',
+    currency: asCurrencyCode('USD'),
     status: 'OPEN',
     openedAt: SIM_BANK_AS_OF,
     version: 1,
@@ -53,11 +53,6 @@ function kernelFacts(accountId = SIM_BANK_ACCOUNT_ID): KernelFacts {
   return Object.freeze({
     actor: Object.freeze({ id: 'agent:helios_treasury', capabilities: Object.freeze([]) }),
     jurisdiction: asJurisdiction('US'),
-    policyIdentity: Object.freeze({
-      institutionId: SIM_BANK_INSTITUTION_ID,
-      policyPackId: 'pack:institutional-treasury-v1',
-    }),
-    compliance: Object.freeze({ sanctionsClear: true, pepClear: true }),
   });
 }
 
