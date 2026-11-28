@@ -2,6 +2,8 @@
  * Internal operations HTTP contract. Served only from services/api
  * `/internal/v1`. Not a Lovable / consumer BFF surface.
  */
+import { INSTITUTIONAL_POLICY_ADMIN_ROUTES } from '../policy/institutional-impc/routes.ts';
+
 export const INTERNAL_API_BASE = '/internal/v1' as const;
 
 export const INTERNAL_API_ROUTES = [
@@ -29,6 +31,7 @@ export const INTERNAL_API_ROUTES = [
   'POST /internal/v1/staff/ledger-write-attempt',
   'POST /internal/v1/staff/authority-issue-attempt',
   'POST /internal/v1/staff/custody-key-attempt',
+  ...INSTITUTIONAL_POLICY_ADMIN_ROUTES,
 ] as const;
 
 export const INTERNAL_API_POSTURE = Object.freeze({
