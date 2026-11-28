@@ -25,6 +25,7 @@ permissionless bridges, and ticker-only identification of settlement instruments
 | Constitution, allowlist, admission, deposit mint guards | `packages/sunrey-chain/src/closed-native-economy` |
 | Listing governance integration | `packages/sunrey-exchange/src/closed-native-economy` |
 | PRISM external settlement boundary | `packages/payments/src/prism` |
+| SFF3-019 sovereign asset firewall | `packages/payments/src/prism/firewall.ts` |
 | Native wallet credit guards | `packages/custody/src/closed-native-economy.ts` |
 | Non-monetary rights classification overlay | `packages/economic-asset-registry/src/closed-native-economy-classification.ts` |
 
