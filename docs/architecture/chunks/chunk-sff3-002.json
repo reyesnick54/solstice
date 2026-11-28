@@ -1,0 +1,22 @@
+{
+  "chunk": "SFF3-002",
+  "title": "Sovereign Financial Fabric 3.0 master architecture — ATLAS, PRISM, NEXUS families, correlation model, and simulation integration foundations",
+  "requires": [
+    "architecture-linting",
+    "config",
+    "kernel",
+    "ledger",
+    "permissions",
+    "payments",
+    "evidence",
+    "events",
+    "identity",
+    "custody",
+    "sunrey-exchange",
+    "sunrey-sovereign-financial-fabric",
+    "sunrey-sff3-atlas",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-nexus"
+  ],
+  "notes": "IMPLEMENTED at packages/sovereign-financial-fabric. Formal SFF3 technology families with typed ports only. ATLAS extends institutional coordination over payments, treasury, persistence, and services/accounts at wiring time — not a second ledger. PRISM extends settlement orchestration over packages/payments, packages/custody, and packages/sunrey-exchange. NEXUS extends encrypted economic intent over packages/identity, packages/permissions, packages/information-market, and packages/sunrey-agent. Helios remains intelligence-only at packages/platform/src/helios. Production and mainnet remain disabled."
+}

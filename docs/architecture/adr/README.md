@@ -76,6 +76,17 @@ not reused or silently changed.
 | 0033 | Chain identity / network ID / genesis | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory | no | [ADR-0033](./ADR-0033-sunrey-blockchain-identity-genesis.md) |
 | 0034 | SunRey Access Fabric / Human Access Economy | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + provider + regulatory | no | [ADR-0034](./ADR-0034-sunrey-access-fabric.md) |
 | 0035 | Economic Awareness Fabric canonicalization | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0035](./ADR-0035-economic-awareness-fabric-canonicalization.md) |
+| 0036 | Sovereign Financial Fabric 3.0 foundation | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0036](./ADR-0036-sff3-foundation.md) |
+| 0037 | SFF3 canonical authority ownership | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0037](./ADR-0037-sff3-canonical-authority-ownership.md) |
+| 0038 | SFF3 external provider trust boundaries | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + provider + regulatory | no | [ADR-0038](./ADR-0038-sff3-external-provider-trust-boundaries.md) |
+| 0039 | SFF3 financial state synchronization | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0039](./ADR-0039-sff3-financial-state-synchronization.md) |
+| 0040 | SFF3 cross-rail settlement | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + provider + regulatory | no | [ADR-0040](./ADR-0040-sff3-cross-rail-settlement.md) |
+| 0041 | SFF3 native asset restrictions | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0041](./ADR-0041-sff3-native-asset-restrictions.md) |
+| 0042 | SFF3 decentralized messaging | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0042](./ADR-0042-sff3-decentralized-messaging.md) |
+| 0043 | SFF3 cryptographic identity | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + provider + regulatory | no | [ADR-0043](./ADR-0043-sff3-cryptographic-identity.md) |
+| 0044 | SFF3 post-quantum migration | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0044](./ADR-0044-sff3-post-quantum-migration.md) |
+| 0045 | SFF3 failure isolation | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0045](./ADR-0045-sff3-failure-isolation.md) |
+| 0046 | SFF3 jurisdictional activation | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0046](./ADR-0046-sff3-jurisdictional-activation.md) |
 
 ## Notes on ADR-0007
 

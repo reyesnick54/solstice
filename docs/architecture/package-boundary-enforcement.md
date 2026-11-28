@@ -66,6 +66,11 @@ must not import:
 
 These violations are **never grandfathered**.
 
+`packages/sovereign-financial-fabric/` may import `packages/permissions` for
+`ActionIntent` types only. It must not import ledger, kernel, custody journal,
+or payments journal implementation paths. Manifest `allowedDependencies` and
+`sff3-guards` enforce this.
+
 ## Temporary legacy exemptions
 
 The repository still contains thousands of historical deep imports (mostly
