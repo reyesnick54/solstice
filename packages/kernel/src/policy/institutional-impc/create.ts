@@ -1,4 +1,5 @@
 import type { UtcInstant } from '../../../../domain/src/time.ts';
+import type { PolicyFactInput } from '../facts.ts';
 import type { PolicyEngine } from '../engine.ts';
 import { institutionalAdminApi } from './admin.ts';
 import { composeMandatoryLayers, mapKernelPolicyToLayer } from './compose.ts';
@@ -53,8 +54,8 @@ export function createInstitutionalPolicyFramework(
         compiled: active.compiled,
         facts: input.facts,
         at: input.at,
-        rates: input.rates,
         simulation: false,
+        ...(input.rates !== undefined ? { rates: input.rates } : {}),
       });
       const kernelDecision = input.kernelPolicyEngine
         ? mapKernelPolicyToLayer(
@@ -62,8 +63,9 @@ export function createInstitutionalPolicyFramework(
               {
                 actor: { id: input.facts.agentActorId ?? 'institutional-operator', capabilities: [] },
                 actionType: input.facts.actionType,
-                jurisdiction: input.facts.jurisdiction as never,
-                amount: undefined,
+                ...(input.facts.jurisdiction !== undefined
+                  ? { jurisdiction: input.facts.jurisdiction as PolicyFactInput['jurisdiction'] }
+                  : {}),
               },
               input.at,
             ),
@@ -86,8 +88,8 @@ export function createInstitutionalPolicyFramework(
         compiled: input.compiled,
         facts: input.facts,
         at: input.at,
-        rates: input.rates,
+        ...(input.rates !== undefined ? { rates: input.rates } : {}),
       });
     },
-  });
+  }) as InstitutionalPolicyFramework;
 }

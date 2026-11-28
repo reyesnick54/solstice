@@ -26,8 +26,8 @@ export function simulateInstitutionalPolicy(input: {
     compiled: input.compiled,
     facts: enriched,
     at: input.at,
-    rates: input.rates,
     simulation: true,
+    ...(input.rates !== undefined ? { rates: input.rates } : {}),
   });
 }
 

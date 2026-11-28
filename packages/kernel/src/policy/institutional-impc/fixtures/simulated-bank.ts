@@ -90,5 +90,5 @@ export function simulatedBankPolicyManifest(
     ],
     rejectStaleInstitutionalState: true,
     institutionalStateMaxAgeMs: 300_000,
-  });
+  }) as InstitutionalPolicyManifest;
 }
