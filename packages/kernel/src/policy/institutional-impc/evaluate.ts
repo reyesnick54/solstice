@@ -124,23 +124,26 @@ export function evaluateInstitutionalPolicy(input: {
     decision = escalate(decision, 'BLOCK');
   }
 
-  if (input.rates) {
-    for (const agg of manifest.aggregateTransactionLimits) {
-      const result = exceedsAggregateLimit({
-        spentMinorUnits: input.facts.dailySpentMinorUnits ?? 0n,
-        transactionMinorUnits: input.facts.minorUnits,
-        limit: agg,
-        sourceCurrency: input.facts.currency,
-        at: input.at,
-        rates: input.rates,
-        ...(input.facts.fxValuationStale !== undefined
-          ? { stale: input.facts.fxValuationStale }
-          : {}),
-      });
-      if (result.exceeded) {
-        reasonCodes.push((result.reason ?? 'IMPC_AGGREGATE_LIMIT') as ImpcReasonCode);
-        decision = escalate(decision, 'BLOCK');
-      }
+  for (const agg of manifest.aggregateTransactionLimits) {
+    if (!input.rates) {
+      reasonCodes.push('IMPC_FX_VALUATION_MISSING');
+      decision = escalate(decision, 'BLOCK');
+      continue;
+    }
+    const result = exceedsAggregateLimit({
+      spentMinorUnits: input.facts.dailySpentMinorUnits ?? 0n,
+      transactionMinorUnits: input.facts.minorUnits,
+      limit: agg,
+      sourceCurrency: input.facts.currency,
+      at: input.at,
+      rates: input.rates,
+      ...(input.facts.fxValuationStale !== undefined
+        ? { stale: input.facts.fxValuationStale }
+        : {}),
+    });
+    if (result.exceeded) {
+      reasonCodes.push((result.reason ?? 'IMPC_AGGREGATE_LIMIT') as ImpcReasonCode);
+      decision = escalate(decision, 'BLOCK');
     }
   }
 
