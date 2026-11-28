@@ -1,0 +1,96 @@
+/**
+ * ATLAS Institutional Monetary Policy Compiler (SFF3-010).
+ * Institution-specific operating policy — not SunRey/MoonRey monetary supply.
+ */
+
+export const IMPC_SCHEMA_VERSION = 'institutional-policy.v1' as const;
+
+export const INSTITUTIONAL_POLICY_LIFECYCLES = [
+  'DRAFT',
+  'VALIDATED',
+  'PENDING_APPROVAL',
+  'APPROVED',
+  'SCHEDULED',
+  'ACTIVE',
+  'SUSPENDED',
+  'SUPERSEDED',
+  'REVOKED',
+  'EXPIRED',
+] as const;
+
+export type InstitutionalPolicyLifecycle = (typeof INSTITUTIONAL_POLICY_LIFECYCLES)[number];
+
+export const MANDATORY_POLICY_LAYERS = [
+  'SUNREY_PROTOCOL',
+  'JURISDICTIONAL',
+  'PLATFORM_COMPLIANCE',
+  'INSTITUTIONAL_OPERATING',
+  'CUSTOMER_MANDATE',
+  'TRANSACTION_RISK',
+  'EXECUTION_AUTHORITY_CONDITIONS',
+] as const;
+
+export type MandatoryPolicyLayer = (typeof MANDATORY_POLICY_LAYERS)[number];
+
+export const AGENT_QUALIFICATIONS = ['UNQUALIFIED', 'QUALIFIED', 'PROHIBITED'] as const;
+export type AgentQualification = (typeof AGENT_QUALIFICATIONS)[number];
+
+export const AGENT_CAPABILITIES = ['READ_ONLY', 'PAYMENT_PROPOSAL', 'NONE'] as const;
+export type AgentCapability = (typeof AGENT_CAPABILITIES)[number];
+
+export const IMPC_REASON_CODES = [
+  'IMPC_SCHEMA_INVALID',
+  'IMPC_UNSUPPORTED_ACTION',
+  'IMPC_CONFLICTING_RULE',
+  'IMPC_INVALID_THRESHOLD',
+  'IMPC_CURRENCY_MISMATCH',
+  'IMPC_MISSING_APPROVAL_REF',
+  'IMPC_JURISDICTION_INCOMPATIBLE',
+  'IMPC_UNAUTHORIZED_CAPABILITY',
+  'IMPC_WEAKENS_MANDATORY_CONTROL',
+  'IMPC_LIFECYCLE_INVALID',
+  'IMPC_NOT_ACTIVE',
+  'IMPC_EXPIRED',
+  'IMPC_REVOKED',
+  'IMPC_UNAUTHORIZED_ACTIVATION',
+  'IMPC_AGENT_SELF_AUTHORIZATION',
+  'IMPC_STALE_INSTITUTIONAL_STATE',
+  'IMPC_UNSUPPORTED_SETTLEMENT_RAIL',
+  'IMPC_COUNTERPARTY_RESTRICTED',
+  'IMPC_PER_TX_LIMIT',
+  'IMPC_AGGREGATE_LIMIT',
+  'IMPC_CURRENCY_NOT_PERMITTED',
+  'IMPC_FX_VALUATION_STALE',
+  'IMPC_FX_VALUATION_MISSING',
+  'IMPC_INDEPENDENT_APPROVAL_REQUIRED',
+  'IMPC_AGENT_CAPABILITY_DENIED',
+  'IMPC_MANDATORY_LAYER_BLOCK',
+  'IMPC_SIMULATION_ONLY',
+] as const;
+
+export type ImpcReasonCode = (typeof IMPC_REASON_CODES)[number];
+
+export const GOVERNANCE_ACTOR_KINDS = [
+  'HUMAN_OPERATOR',
+  'INSTITUTIONAL_SIGNER',
+  'SUNREY_GOVERNANCE',
+] as const;
+
+export type GovernanceActorKind = (typeof GOVERNANCE_ACTOR_KINDS)[number];
+
+export const FORBIDDEN_IMPC_MUTATIONS = [
+  'MINT_SUNREY_COIN',
+  'MINT_MOONREY_COIN',
+  'ALTER_PROTOCOL_ISSUANCE',
+  'ALTER_CENTRAL_BANK_POLICY',
+  'ALTER_DEPOSIT_LIABILITY',
+  'EXECUTE_ARBITRARY_CODE',
+  'NETWORK_CALL',
+  'WEAKEN_KERNEL_MANDATORY',
+] as const;
+
+export type ForbiddenImpcMutation = (typeof FORBIDDEN_IMPC_MUTATIONS)[number];
+
+export function isInstitutionalPolicyLifecycle(value: unknown): value is InstitutionalPolicyLifecycle {
+  return typeof value === 'string' && (INSTITUTIONAL_POLICY_LIFECYCLES as readonly string[]).includes(value);
+}
