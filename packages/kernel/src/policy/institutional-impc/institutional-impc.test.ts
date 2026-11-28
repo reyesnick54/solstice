@@ -138,6 +138,14 @@ describe('ATLAS IMPC (SFF3-010)', () => {
     });
     assert.equal(qualifiedProposal.decision, 'ALLOW');
 
+    const missingRates = evaluateInstitutionalPolicy({
+      compiled,
+      facts: baseFacts({ currency: 'EUR', minorUnits: 500_000n }),
+      at: NOW,
+    });
+    assert.equal(missingRates.decision, 'BLOCK');
+    assert.ok(missingRates.reasonCodes.includes('IMPC_FX_VALUATION_MISSING'));
+
     const sim = simulateInstitutionalPolicy({ compiled, facts: baseFacts(), at: NOW, rates });
     assert.equal(simulateVersusExecutionSeparation(sim).safe, true);
   });
