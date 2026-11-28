@@ -1,7 +1,7 @@
-import { asUtcInstant } from '../../../../domain/src/time.ts';
-import type { UtcInstant } from '../../../../domain/src/time.ts';
-import { snapshotFinancialReconciliation } from '../../production-adapters/reconciliation/bridge.ts';
-import type { FinancialProviderReconciliationPort } from '../../production-adapters/reconciliation/contract.ts';
+import { asUtcInstant } from '../../../domain/src/time.ts';
+import type { UtcInstant } from '../../../domain/src/time.ts';
+import { snapshotFinancialReconciliation } from '../production-adapters/reconciliation/bridge.ts';
+import type { FinancialProviderReconciliationPort } from '../production-adapters/reconciliation/contract.ts';
 import type { FinancialRailAdapter } from './adapter-port.ts';
 import { FinancialRailEventStore } from './events.ts';
 import { createSimulationFinancialRailRegistry, findRail, type FinancialRailRegistry } from './registry.ts';
@@ -13,8 +13,8 @@ import {
   simulationAuthConfig,
   type ProviderAuthConfig,
   type ProviderAuthenticator,
-} from '../../rail-auth.ts';
-import { assertNoPlaintextCredential } from '../../rail-auth.ts';
+} from '../rail-auth.ts';
+import { assertNoPlaintextCredential } from '../rail-auth.ts';
 import type { FinancialRailInstruction } from './types.ts';
 
 export type PrismUniversalRailRuntime = {

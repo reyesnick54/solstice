@@ -3,10 +3,10 @@
  * Simulation only. Provider confirmation is never ledger authority.
  */
 
-import type { CurrencyCode } from '../../../../domain/src/currency.ts';
-import type { LegalEntityId } from '../../../../domain/src/legal-entity.ts';
-import type { UtcInstant } from '../../../../domain/src/time.ts';
-import type { Money } from '../../../../money/src/money.ts';
+import type { CurrencyCode } from '../../../domain/src/currency.ts';
+import type { LegalEntityId } from '../../../domain/src/legal-entity.ts';
+import type { UtcInstant } from '../../../domain/src/time.ts';
+import type { Money } from '../../../money/src/money.ts';
 
 export const PRISM_UNIVERSAL_RAIL_SCHEMA = 'sunrey.sff3.prism.universal-rail.v1' as const;
 export const FINANCIAL_RAIL_REGISTRY_VERSION = 'prism.financial-rail-registry.v1' as const;

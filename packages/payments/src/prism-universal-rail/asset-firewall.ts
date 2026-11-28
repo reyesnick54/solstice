@@ -1,4 +1,4 @@
-import { evaluatePrismProviderSettlement } from '../boundary.ts';
+import { evaluatePrismProviderSettlement } from '../prism/boundary.ts';
 
 /**
  * Sovereign Asset Firewall gate for PRISM funding methods.

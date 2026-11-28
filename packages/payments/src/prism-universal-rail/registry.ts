@@ -1,5 +1,5 @@
-import { asLegalEntityId } from '../../../../domain/src/legal-entity.ts';
-import type { CurrencyCode } from '../../../../domain/src/currency.ts';
+import { asLegalEntityId } from '../../../domain/src/legal-entity.ts';
+import type { CurrencyCode } from '../../../domain/src/currency.ts';
 import { finalityProfileForClassification } from './finality-profiles.ts';
 import {
   FINANCIAL_RAIL_REGISTRY_VERSION,

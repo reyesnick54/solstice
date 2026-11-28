@@ -7,7 +7,7 @@ import {
   PRISM_UNIVERSAL_FINANCIAL_RAIL_CAPABILITY,
   FINANCIAL_RAIL_REGISTRY_VERSION,
   createSimulationFinancialRailRegistry,
-} from '../packages/payments/src/prism/universal-rail/index.ts';
+} from '../packages/payments/src/prism-universal-rail/index.ts';
 import { evaluateClosedNativeAdmission } from '../packages/sunrey-chain/src/closed-native-economy/admission.ts';
 
 const ROOT = join(import.meta.dirname, '..');

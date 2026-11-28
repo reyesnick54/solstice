@@ -8079,7 +8079,7 @@
     {
       "id": "sunrey-prism-universal-financial-rail",
       "status": "IMPLEMENTED",
-      "owner": "packages/payments/src/prism/universal-rail",
+      "owner": "packages/payments/src/prism-universal-rail",
       "protected": false,
       "notes": "SFF3-020 PRISM Universal Financial Rail Adapter. Versioned registry, canonical adapter port, simulation providers, finality profiles, event ingestion, and metrics. Extends provider runtime and ATLAS reconciliation bridges. Simulation only; no live regulated connectivity."
     },

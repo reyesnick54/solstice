@@ -21,10 +21,10 @@ describe('SFF3-020 PRISM universal financial rail constitution', () => {
     const manifest = loadManifest(REPO_ROOT);
     const capability = evaluateCapability(manifest, 'sunrey-prism-universal-financial-rail');
     assert.equal(capability.status, 'IMPLEMENTED');
-    assert.equal(capability.owner, 'packages/payments/src/prism/universal-rail');
+    assert.equal(capability.owner, 'packages/payments/src/prism-universal-rail');
 
     assert.equal(existsSync(join(REPO_ROOT, 'packages/prism')), false);
-    assert.equal(existsSync(join(REPO_ROOT, 'packages/payments/src/prism/universal-rail/index.ts')), true);
+    assert.equal(existsSync(join(REPO_ROOT, 'packages/payments/src/prism-universal-rail/index.ts')), true);
     assert.equal(existsSync(join(REPO_ROOT, 'docs/payments/sff3-020-prism-universal-financial-rail.md')), true);
   });
 });

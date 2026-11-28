@@ -1,4 +1,4 @@
-import type { Money } from '../../../../money/src/money.ts';
+import type { Money } from '../../../money/src/money.ts';
 import { evaluateFundingAssetFirewall, type AssetFirewallDecision } from './asset-firewall.ts';
 import type { FinancialRailRecord } from './types.ts';
 

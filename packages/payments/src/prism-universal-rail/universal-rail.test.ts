@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { asUtcInstant } from '../../../../domain/src/time.ts';
-import { Money } from '../../../../money/src/money.ts';
-import { SimulationProviderAuthenticator } from '../../rail-auth.ts';
-import { InMemorySecretProvider } from '../../../../security/src/secrets.ts';
+import { asUtcInstant } from '../../../domain/src/time.ts';
+import { Money } from '../../../money/src/money.ts';
+import { SimulationProviderAuthenticator } from '../rail-auth.ts';
+import { InMemorySecretProvider } from '../../../security/src/secrets.ts';
 import {
   adapterFor,
   createPrismUniversalRailRuntime,

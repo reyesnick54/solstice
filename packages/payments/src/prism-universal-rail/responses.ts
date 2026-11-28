@@ -1,4 +1,4 @@
-import { normalizeProviderOrIsoStatus } from '../../atlas/status-engine.ts';
+import { normalizeProviderOrIsoStatus } from '../atlas/status-engine.ts';
 import type { FinancialRailResponseClassification } from './types.ts';
 
 /**

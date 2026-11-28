@@ -12,5 +12,5 @@
     "sunrey-prism-universal-financial-rail",
     "sunrey-closed-native-economy"
   ],
-  "notes": "Canonical integration framework at packages/payments/src/prism/universal-rail. FinancialRailRegistry, FinancialRailAdapter port, simulation adapters, finality profiles, provider event ingestion, reliability guards, and reconciliation bridge to ATLAS. Provider confirmation is not ledger authority. External stablecoin settlement reports fiat finality only. No live providers. Do not create packages/prism or parallel rail registries."
+  "notes": "Canonical integration framework at packages/payments/src/prism-universal-rail. FinancialRailRegistry, FinancialRailAdapter port, simulation adapters, finality profiles, provider event ingestion, reliability guards, and reconciliation bridge to ATLAS. Provider confirmation is not ledger authority. External stablecoin settlement reports fiat finality only. No live providers. Do not create packages/prism or parallel rail registries."
 }

@@ -10,7 +10,7 @@ listing external assets on SunRey Exchange.
 
 | Component | Path |
 |-----------|------|
-| Registry and adapter port | `packages/payments/src/prism/universal-rail` |
+| Registry and adapter port | `packages/payments/src/prism-universal-rail` |
 | PRISM provider boundary (stablecoin) | `packages/payments/src/prism/boundary.ts` |
 | ATLAS status / reconciliation | `packages/payments/src/atlas` |
 | Provider runtime extension | `packages/sunrey-chain/src/provider-runtime` |
@@ -51,7 +51,7 @@ Mapped to ATLAS ISO normalization via `responses.ts` (acceptance ≠ finality).
 
 Scenarios A–I are exercised in:
 
-- `packages/payments/src/prism/universal-rail/universal-rail.test.ts`
+- `packages/payments/src/prism-universal-rail/universal-rail.test.ts`
 - `tests/sff3-020-prism-universal-financial-rail.test.ts`
 
 ## Constraints

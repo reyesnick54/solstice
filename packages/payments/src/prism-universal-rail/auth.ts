@@ -11,11 +11,11 @@ export {
   type ProviderAuthConfig,
   type ProviderAuthMechanism,
   type ProviderAuthenticator,
-} from '../../rail-auth.ts';
+} from '../rail-auth.ts';
 
 export {
   candidateAuthConfig,
   rotateCandidateCredential,
   CandidateProviderAuthenticator,
   type CandidateProviderAuthConfig,
-} from '../../production-candidate/auth.ts';
+} from '../production-candidate/auth.ts';

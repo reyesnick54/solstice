@@ -1,5 +1,5 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
-import { RailCircuitBreaker, type CircuitFailureKind } from '../../rail-health.ts';
+import type { UtcInstant } from '../../../domain/src/time.ts';
+import { RailCircuitBreaker, type CircuitFailureKind } from '../rail-health.ts';
 
 export type RateLimitState = {
   readonly tokens: number;

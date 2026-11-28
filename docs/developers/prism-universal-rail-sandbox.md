@@ -6,7 +6,7 @@ use fixture authority ids.
 ## Registry
 
 ```ts
-import { createPrismUniversalRailRuntime } from '../packages/payments/src/prism/universal-rail/orchestrator.ts';
+import { createPrismUniversalRailRuntime } from '../packages/payments/src/prism-universal-rail/orchestrator.ts';
 
 const runtime = createPrismUniversalRailRuntime();
 console.log(runtime.registry.version, runtime.registry.rails.length);
@@ -16,7 +16,7 @@ console.log(runtime.registry.version, runtime.registry.rails.length);
 
 ```ts
 import { Money } from '../packages/money/src/money.ts';
-import { adapterFor } from '../packages/payments/src/prism/universal-rail/orchestrator.ts';
+import { adapterFor } from '../packages/payments/src/prism-universal-rail/orchestrator.ts';
 
 const adapter = adapterFor(runtime, 'prism-sim-us-domestic-ach');
 const result = await adapter!.initiateAuthorizedFunding({

@@ -1,6 +1,6 @@
-import { asUtcInstant } from '../../../../domain/src/time.ts';
-import type { UtcInstant } from '../../../../domain/src/time.ts';
-import { Money } from '../../../../money/src/money.ts';
+import { asUtcInstant } from '../../../domain/src/time.ts';
+import type { UtcInstant } from '../../../domain/src/time.ts';
+import { Money } from '../../../money/src/money.ts';
 import type {
   FinancialRailAdapter,
   FinancialRailCapabilities,
