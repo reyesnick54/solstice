@@ -74,7 +74,7 @@ export function prismSimulationSettlementRegistry(): readonly PrismExternalSettl
     activationStatus: 'REVOKED' as const,
     riskClassification: 'PROHIBITED' as const,
   });
-  return Object.freeze([active, revoked]);
+  return Object.freeze([active, revoked]) as readonly PrismExternalSettlementRecord[];
 }
 
 export function findPrismSettlementInstrument(

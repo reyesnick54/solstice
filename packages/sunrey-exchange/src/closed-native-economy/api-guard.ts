@@ -28,8 +28,8 @@ export function guardExchangeApiBypass(attempt: ExchangeApiBypassAttempt): Excha
       : undefined;
   const decision = evaluateClosedNativeAdmission({
     action: 'LIST_EXTERNAL_CRYPTO',
-    identity,
-    nativeAssetId: attempt.nativeAssetId,
+    ...(identity != null ? { identity } : {}),
+    ...(attempt.nativeAssetId != null ? { nativeAssetId: attempt.nativeAssetId } : {}),
     marketFamily: 'DIGITAL_ASSET',
   });
   return Object.freeze({

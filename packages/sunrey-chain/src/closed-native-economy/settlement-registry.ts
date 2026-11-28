@@ -85,7 +85,7 @@ export function simulationExternalSettlementRegistry(): readonly ExternalSettlem
     activationStatus: 'REVOKED' as const,
     riskClassification: 'PROHIBITED' as const,
   });
-  return Object.freeze([usdc, disabled]);
+  return Object.freeze([usdc, disabled]) as readonly ExternalSettlementInstrumentRecord[];
 }
 
 export function findSettlementInstrument(

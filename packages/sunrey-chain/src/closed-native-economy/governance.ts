@@ -39,7 +39,7 @@ export function evaluateClosedNativeGovernanceChange(input: {
   if (!required?.decisionId || !required.effectiveAtUtc) {
     return { ok: false, code: 'GOVERNANCE_APPROVAL_MISSING' };
   }
-  if (required.aiApproved === true) {
+  if ((required as { readonly aiApproved?: boolean }).aiApproved === true) {
     return { ok: false, code: 'GOVERNANCE_APPROVAL_MISSING' };
   }
   if (required.authorizedBy !== 'HUMAN_GOVERNANCE' || required.multiParty !== true) {

@@ -40,7 +40,7 @@ export function evaluateClosedNativeListing(instrument: ExchangeInstrument): Clo
   const bridge = instrument.instrumentId.toLowerCase().includes('bridge');
   return evaluateClosedNativeAdmission({
     action: 'NATIVE_LIST',
-    identity: identity ?? undefined,
+    ...(identity != null ? { identity } : {}),
     nativeAssetId: nativeId,
     marketFamily: instrument.marketFamily,
     wrapped,
