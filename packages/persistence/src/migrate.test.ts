@@ -739,4 +739,16 @@ describe('versioned SQL migrations', () => {
     assert.match(v072.sql, /REVOKE UPDATE, DELETE, TRUNCATE ON TABLE growth\.helios_shadow_lab_sealed_decision/);
     assert.equal(/CREATE TABLE growth\.helios_shadow_lab_journal/i.test(v072.sql), false);
   });
+
+  it('customer V073 persists ATLAS cryptographic ledger twin without ledger authority', () => {
+    const files = listMigrationFiles(migrationsRoot(REPO_ROOT, 'customer'));
+    const v073 = files.find((file) => file.version === 73);
+    assert.ok(v073);
+    assert.equal(v073.filename, 'V073__atlas_cryptographic_ledger_twin.sql');
+    assert.match(v073.sql, /CREATE SCHEMA IF NOT EXISTS atlas/);
+    assert.match(v073.sql, /CREATE TABLE atlas\.institutional_observation/);
+    assert.match(v073.sql, /CREATE TABLE atlas\.account_state_projection/);
+    assert.match(v073.sql, /atlas_observation_not_financial_mutation/);
+    assert.equal(/CREATE TABLE atlas\.journal/i.test(v073.sql), false);
+  });
 });
