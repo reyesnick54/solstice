@@ -258,7 +258,7 @@ export class AgentActionVerificationGateway {
       reservationId ?? '',
     ]);
 
-    const evidenceRecordId = this.evidence.seal('ATLAS_AGENT_FIREWALL_DECISION', {
+    const evidenceRecord = this.evidence.seal('ATLAS_AGENT_FIREWALL_DECISION', {
       requestId: request.requestId,
       agentId: request.identity.agentId,
       institutionId: request.identity.institutionId,
@@ -270,15 +270,16 @@ export class AgentActionVerificationGateway {
       heliosGrantsExecutionAuthority: false,
     });
 
-    return Object.freeze({
+    const evaluation: AgentFirewallEvaluation = Object.freeze({
       decision,
       refusalCodes: Object.freeze(uniqueRefusals),
       transactionBound,
       reservationId,
-      evidenceRecordId,
+      evidenceRecordId: evidenceRecord.evidenceId,
       evaluatedAt: now,
       contentHash,
     });
+    return evaluation;
   }
 
   /** Re-check revocation immediately before irreversible execution handoff. */

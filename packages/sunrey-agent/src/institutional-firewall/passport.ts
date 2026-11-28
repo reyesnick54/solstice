@@ -25,7 +25,7 @@ export function buildAgentPassportDisclosure(input: {
   });
 }
 
-export function passportNeverExposesSecrets(disclosure: AgentPassportDisclosure): true {
+export function passportNeverExposesSecrets(disclosure: AgentPassportDisclosure): boolean {
   const forbidden = disclosure as unknown as Record<string, unknown>;
   return (
     !('communicationKeyIds' in forbidden) &&
