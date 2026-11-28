@@ -4515,7 +4515,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "SFF3-005 ATLAS at packages/sunrey-chain/src/atlas. Extends Chunk 91 provider runtime. Tenant-isolated institution connectivity in simulation only. Institutions remain authoritative. Does not create balances, flip LIVE_* flags, or enable live bank connectivity."
+      "notes": "SFF3-005 ATLAS at packages/sunrey-chain/src/atlas. SFF3-013 continuous institutional reconciliation mesh at src/atlas/reconciliation-mesh. Extends Chunk 91 provider runtime. Tenant-isolated institution connectivity in simulation only. Institutions remain authoritative. Does not create balances, flip LIVE_* flags, or enable live bank connectivity."
     },
     {
       "id": "sunrey-mainnet-rc",
@@ -7577,7 +7577,7 @@
       "status": "IMPLEMENTED",
       "owner": "packages/sunrey-chain",
       "protected": true,
-      "notes": "SFF3-005 ATLAS institutional integration gateway at packages/sunrey-chain/src/atlas. Extends sunrey-provider-runtime. Simulation-only institution registry, adapter port, bank simulator, and internal onboarding APIs. Does not mutate canonical ledger or enable live connectivity."
+      "notes": "SFF3-005 ATLAS institutional integration gateway at packages/sunrey-chain/src/atlas. SFF3-013 continuous institutional reconciliation mesh at src/atlas/reconciliation-mesh. Extends sunrey-provider-runtime. Simulation-only institution registry, adapter port, bank simulator, discrepancy registry, and internal onboarding APIs. Does not mutate canonical ledger or enable live connectivity."
     },
     {
       "id": "sunrey-audit-remediation",
