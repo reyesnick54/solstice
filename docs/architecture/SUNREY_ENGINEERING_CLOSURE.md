@@ -160,7 +160,7 @@ It is SUPERSEDED by `sunrey-native-assets` (protocol-native `MOONREY_COIN`) and
 
 ## Closure hashes
 
-- sourceCommit: `62cd2f08a5438c360e892365c99b8fa609e0af2e`
-- architectureManifestHash: `5b759fa4d44c2303b9054ccee4abe89a535a2c7d09e6f1a24527f2d79c2542ac`
-- launchCandidateFreezeHash: `a747fc79123ac5bfa7ce7e232d57d47dfa78487def33c2f2eb7edccf4da9314a`
-- closureHash: `080fbe58892ec7ee122aa03a4b36b29ee6b2fa46b5a1eafd5e3c53e4ca81f937`
+- sourceCommit: `576dccd88b0a50dba39a226237e5262527b9f5f8`
+- architectureManifestHash: `067eb3bcf765c1fd00c17464eb14969bc16ce6f890b8a28c9df742d1385f7371`
+- launchCandidateFreezeHash: `43a97d27dd158fc51faf2a4ca767df74b604b98ad4484e04cf62047e70111f6a`
+- closureHash: `96cc24c8f693c0fe5732d0817aa32651276bdc73b63bec24649134baa3f50ce3`

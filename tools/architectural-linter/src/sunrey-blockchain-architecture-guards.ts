@@ -100,6 +100,10 @@ const COMPETING_PATHS = [
   'packages/executable-providers',
   'packages/provider-adapters',
   'packages/integration-providers',
+  'packages/atlas',
+  'packages/institutional-gateway',
+  'packages/integration-gateway',
+  'packages/bank-adapter',
 ] as const;
 
 const FORBIDDEN_FLAG_ASSIGNMENTS = [

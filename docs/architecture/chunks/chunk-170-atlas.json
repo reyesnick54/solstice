@@ -1,0 +1,15 @@
+{
+  "chunk": "CHUNK-170",
+  "title": "SFF3-005 ATLAS Institutional Integration Gateway",
+  "requires": [
+    "architecture-linting",
+    "config",
+    "domain",
+    "evidence",
+    "security",
+    "sunrey-chain",
+    "sunrey-provider-runtime",
+    "sunrey-atlas-institutional-gateway"
+  ],
+  "notes": "IMPLEMENTED at packages/sunrey-chain/src/atlas. Extends Chunk 91 provider runtime. Simulation-only institution registry, capability manifests, InstitutionalBankingAdapter port, reliability controls, bank simulator, Evidence Vault sealing, and internal onboarding APIs. Institutions remain authoritative for balances and payment authority. ATLAS does not post journals or issue Execution Authority. LIVE_* and live connectivity remain false. evaluateChunkRequirements returns mustStop: false. Do not create packages/atlas, packages/institutional-gateway, packages/integration-gateway, or packages/bank-adapter."
+}
