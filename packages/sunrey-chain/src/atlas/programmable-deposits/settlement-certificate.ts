@@ -1,3 +1,4 @@
+import type { UtcInstant } from '../../../../domain/src/time.ts';
 import { commitCanonical } from '../../hash.ts';
 import type { SettlementCertificateRecord } from './types.ts';
 
@@ -6,7 +7,7 @@ export function issueSettlementCertificate(input: {
   readonly institutionId: string;
   readonly operation: SettlementCertificateRecord['operation'];
   readonly evidenceVaultRef: string;
-  readonly issuedAtUtc: string;
+  readonly issuedAtUtc: UtcInstant;
   readonly detail: Record<string, unknown>;
 }): SettlementCertificateRecord {
   const capsuleCommitmentId = commitCanonical({

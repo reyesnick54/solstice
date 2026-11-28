@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { addMs } from '../../../../config/src/clock.ts';
+import { asUtcInstant } from '../../../../domain/src/time.ts';
 import type { InstitutionalAuthorizationCredential } from './authorization.ts';
 import { createProgrammableDepositHarness } from './harness.ts';
 import {
@@ -180,7 +181,7 @@ describe('SFF3-017 programmable deposit simulation', () => {
     const scheduled = gateway.scheduleConditionalPaymentForClaim({
       claim: gateway.store().get(issued.value.claimId)!,
       scheduleId: 'sched-001',
-      executeAtUtc: '2026-11-29T15:00:00.000Z',
+      executeAtUtc: asUtcInstant('2026-11-29T15:00:00.000Z'),
       beneficiaryRef: SIM_APPROVED_BENEFICIARY,
       amountMinorUnits: 50_000n,
       allowedBeneficiaries: Object.freeze([SIM_APPROVED_BENEFICIARY]),
