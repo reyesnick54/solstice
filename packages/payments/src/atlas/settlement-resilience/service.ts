@@ -226,7 +226,7 @@ export function createAtlasSettlementResilienceService(input: {
         uncertainExternal: uncertain,
         externalResultConfirmed: row.recoveryState === 'EXTERNAL_RESULT_CONFIRMED' || row.recoveryState === 'RESOLVED',
       });
-      return decision;
+      return Object.freeze({ released: decision.allowed, reason: decision.reason });
     },
 
     async opsConsole() {
