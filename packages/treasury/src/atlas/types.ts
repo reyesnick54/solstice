@@ -1,5 +1,7 @@
 import type { Jurisdiction } from '../../../domain/src/jurisdiction.ts';
 import type { UtcInstant } from '../../../domain/src/time.ts';
+
+export type { Jurisdiction, UtcInstant };
 import type { SpendabilityDecisionId, SpendabilityRequestId, SpendabilityReservationId } from './ids.ts';
 import type { SpendabilityReason, SpendabilityReasonCode } from './reason-codes.ts';
 

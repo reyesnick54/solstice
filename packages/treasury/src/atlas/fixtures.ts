@@ -1,4 +1,3 @@
-import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import { hashLedgerSnapshot, hashProviderBalance, sealLedgerTwinRecord } from './ledger-twin.ts';
 import { asSpendabilityRequestId } from './ids.ts';
@@ -57,7 +56,7 @@ export function atlasSimulationRequest(requestedMinor: bigint): SpendabilityRequ
     agentId: 'agent:treasury_assistant',
     mandateRef: 'mandate:agent-treasury-v1',
     counterpartyRef: 'cp:vendor_acme',
-    jurisdiction: asJurisdiction('US'),
+    jurisdiction: 'US' as SpendabilityRequest['jurisdiction'],
     policyRef: 'policy:institutional-spend-v1',
     requestExpiresAt: asUtcInstant('2026-11-28T13:00:00.000Z'),
   });

@@ -16,6 +16,7 @@ import type {
   InstitutionalAccountFinancialView,
   SpendabilityDecision,
   SpendabilityRequest,
+  UtcInstant,
 } from './types.ts';
 import { verifyInstitutionalFinancialState } from './verification.ts';
 
@@ -201,7 +202,7 @@ export class EvidenceGatedSpendabilityEngine {
     readonly riskDecisionRef: string | null;
     readonly reservationRequired: boolean;
     readonly reasons: readonly SpendabilityReason[];
-    readonly now: import('../../../domain/src/time.ts').UtcInstant;
+    readonly now: UtcInstant;
     readonly twin: CryptographicLedgerTwinRecord;
   }): SpendabilityDecision {
     const decisionId = asSpendabilityDecisionId(`spd_${randomUUID()}`);
