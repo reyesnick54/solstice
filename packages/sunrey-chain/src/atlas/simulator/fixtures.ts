@@ -59,6 +59,7 @@ export function simBankSouthRegistration(nowUtc: string): RegisterInstitutionInp
       ...READ_CAPS,
       'PAYMENT_INITIATION',
       'FUNDS_RESERVATION',
+      'PROGRAMMABLE_DEPOSIT',
     ]),
     approvedEndpoints: Object.freeze([
       {

@@ -4518,6 +4518,38 @@
       "notes": "SFF3-005 ATLAS at packages/sunrey-chain/src/atlas. Extends Chunk 91 provider runtime. Tenant-isolated institution connectivity in simulation only. Institutions remain authoritative. Does not create balances, flip LIVE_* flags, or enable live bank connectivity."
     },
     {
+      "id": "sunrey-atlas-programmable-deposit-gateway",
+      "name": "ATLAS bank-issued programmable deposit gateway",
+      "canonicalOwner": "packages/sunrey-chain",
+      "canonicalPath": "packages/sunrey-chain/src/atlas/programmable-deposits/types.ts",
+      "publicInterface": "packages/sunrey-chain/src/atlas/programmable-deposits/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": true,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "InstitutionalDepositClaim",
+          "kind": "type"
+        },
+        {
+          "name": "ProgrammableDepositGateway",
+          "kind": "class"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/atlas",
+        "packages/programmable-deposit",
+        "packages/deposit-token",
+        "packages/bank-deposit-gateway"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "SFF3-017 ATLAS programmable deposit claims at packages/sunrey-chain/src/atlas/programmable-deposits. Extends sunrey-atlas-institutional-gateway. Institutional deposit claims are not SunRey Coin, MoonRey Coin, stablecoins, or exchange listings. Simulation only. Does not mint native assets, manufacture bank deposits, or activate production banking."
+    },
+    {
       "id": "sunrey-mainnet-rc",
       "name": "SunRey Mainnet release-candidate freeze and qualification",
       "canonicalOwner": "packages/sunrey-chain",
@@ -7578,6 +7610,13 @@
       "owner": "packages/sunrey-chain",
       "protected": true,
       "notes": "SFF3-005 ATLAS institutional integration gateway at packages/sunrey-chain/src/atlas. Extends sunrey-provider-runtime. Simulation-only institution registry, adapter port, bank simulator, and internal onboarding APIs. Does not mutate canonical ledger or enable live connectivity."
+    },
+    {
+      "id": "sunrey-atlas-programmable-deposit-gateway",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sunrey-chain",
+      "protected": true,
+      "notes": "SFF3-017 ATLAS bank-issued programmable deposit gateway at packages/sunrey-chain/src/atlas/programmable-deposits. Liability conservation, issuer qualification, sandbox claim commitments, and institutional reconciliation. Not a third native cryptocurrency or deposit token listing."
     },
     {
       "id": "sunrey-audit-remediation",
