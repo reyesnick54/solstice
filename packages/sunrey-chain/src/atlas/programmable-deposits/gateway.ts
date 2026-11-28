@@ -240,7 +240,7 @@ export class ProgrammableDepositGateway {
     });
     this.#conservation.bindClaimToLiability(issued);
     this.#store.put(issued);
-  const listing = refuseProgrammableDepositExchangeListing(issued);
+    const listing = refuseProgrammableDepositExchangeListing(issued);
     if (listing.listable) {
       return pdcErr('PDC_EXCHANGE_LISTING_FORBIDDEN', 'institutional claims cannot be exchange listed', correlationId);
     }
