@@ -235,6 +235,7 @@ Historical discussion remains below the table.
 | sunrey-regulated-provider-candidates | IMPLEMENTED | packages/kernel |
 | sunrey-dual-asset-custody-provider-candidate | IMPLEMENTED | packages/custody |
 | sunrey-unified-control-room | IMPLEMENTED | packages/sunrey-chain |
+| sunrey-sff-shared-protocol | IMPLEMENTED | packages/sff-shared-foundations |
 | sunrey-distributed-idempotency-recovery | IMPLEMENTED | packages/events |
 | sunrey-operational-persistence-recovery | IMPLEMENTED | packages/persistence |
 | sunrey-production-operating-scope | IMPLEMENTED | packages/sunrey-chain |
@@ -281,6 +282,15 @@ Capability `treasury` is `IMPLEMENTED`. Bounded context TREASURY is
 Chunk 14 implements the Personal Economic Graph as the first SFF 2.0
 intelligence layer. It does not start the Personal Economy Agent.
 The evaluator returns `mustStop: false`.
+
+SFF3-004 adds SFF 3.0 shared protocol and security foundations at
+`packages/sff-shared-foundations` for ATLAS, PRISM, and NEXUS.
+Capability `sunrey-sff-shared-protocol` is `IMPLEMENTED`. Schemas,
+serialization, lifecycle, idempotency, privacy, key separation, threat
+model, golden vectors, and a simulation-only harness. It does not post
+journals, issue Execution Authority, mint, or enable `LIVE_*`
+connectivity. Do not create `packages/sunrey-protocol`,
+`packages/sff-protocol`, or `packages/sff-ledger`.
 
 Chunk 15 (Personal Economy Agent) originally stopped while `treasury`
 was `PLANNED` and `main` CI was red. That stop is historical:
