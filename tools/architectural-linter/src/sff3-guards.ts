@@ -7,6 +7,9 @@ const SKIP_DIR = new Set(['node_modules', '.git', 'dist', 'coverage']);
 
 const COMPETING_SFF3_PACKAGES = [
   'packages/atlas',
+  'packages/agent-firewall',
+  'packages/atlas-agent',
+  'packages/institutional-agent-authority',
   'packages/prism',
   'packages/nexus',
   'packages/sff3-ledger',
