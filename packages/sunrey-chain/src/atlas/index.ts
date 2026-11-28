@@ -7,3 +7,4 @@ export * from './evidence.ts';
 export * from './gateway.ts';
 export * from './harness.ts';
 export * from './simulator/index.ts';
+export * as institutionalState from './institutional-state/index.ts';
