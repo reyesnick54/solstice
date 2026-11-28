@@ -66,7 +66,7 @@ export function createInstitutionalPolicyFramework(
                 ...(input.facts.jurisdiction !== undefined
                   ? { jurisdiction: input.facts.jurisdiction as PolicyFactInput['jurisdiction'] }
                   : {}),
-              },
+              } as PolicyFactInput,
               input.at,
             ),
           )
