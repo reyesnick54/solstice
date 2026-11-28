@@ -48487,6 +48487,168 @@
       "sourcePackage": "treasury",
       "targetPackage": "treasury",
       "spec": "../../../packages/treasury/src/index.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/admin.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/admin.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/commitment.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/commitment.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/compile.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/compile.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/compose.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/compose.ts' deep-imports 'permissions' internals via '../../../../permissions/src/decision.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "permissions",
+      "spec": "../../../../permissions/src/decision.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/create.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/create.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/evaluate.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/evaluate.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/evaluate.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/evaluate.ts' deep-imports 'permissions' internals via '../../../../permissions/src/decision.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "permissions",
+      "spec": "../../../../permissions/src/decision.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/fixtures/simulated-bank.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/fixtures/simulated-bank.ts' deep-imports 'domain' internals via '../../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/fx-limits.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/fx-limits.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/fx-limits.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/fx-limits.ts' deep-imports 'money' internals via '../../../../money/src/money.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "money",
+      "spec": "../../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/institutional-impc.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/institutional-impc.test.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/integration.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/integration.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/simulate.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/simulate.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/store.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/store.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/types.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/types.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/types.ts' deep-imports 'permissions' internals via '../../../../permissions/src/decision.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "permissions",
+      "spec": "../../../../permissions/src/decision.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/validate.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/validate.ts' deep-imports 'domain' internals via '../../../../domain/src/currency.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/kernel/src/policy/institutional-impc/validate.ts",
+      "line": 136,
+      "rule": "package-deep-import",
+      "message": "'packages/kernel/src/policy/institutional-impc/validate.ts' deep-imports 'permissions' internals via '../../../../permissions/src/decision.ts'",
+      "sourcePackage": "kernel",
+      "targetPackage": "permissions",
+      "spec": "../../../../permissions/src/decision.ts"
     }
   ]
 }
