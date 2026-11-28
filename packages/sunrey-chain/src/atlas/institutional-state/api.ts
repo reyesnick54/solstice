@@ -9,9 +9,9 @@ import { buildInstitutionalMembershipProof, verifyInstitutionalMembershipProof }
 import { buildPrivacyAwareProofBundle } from './privacy.ts';
 import { evaluateInstitutionalEvidence, type EvidenceVerificationSecrets } from './verification-engine.ts';
 import { verifyEpochConsistency, verifyHistoricalStateCommitment } from './epoch.ts';
+import type { InstitutionalMerkleLeaf } from './merkle.ts';
 import type {
   EvidenceVerificationContext,
-  InstitutionalMerkleLeaf,
   InstitutionalStateCommitment,
   PrivacyAwareProofBundle,
 } from './types.ts';
@@ -88,7 +88,8 @@ export function verifyInstitutionalSnapshotChain(
       reasons.push(...historical.reasons.map((code) => `epoch-${index}:${code}`));
     }
     if (index > 0) {
-      const consistency = verifyEpochConsistency(previous, current);
+      const prior = commitments[index - 1]!;
+      const consistency = verifyEpochConsistency(prior, current);
       if (!consistency.consistent) {
         reasons.push(...consistency.reasons.map((code) => `consistency-${index}:${code}`));
       }

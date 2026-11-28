@@ -6,6 +6,8 @@ import type {
   INSTITUTIONAL_STATE_COMMITMENT_SCHEMA_VERSION,
 } from './constants.ts';
 
+export type { AtlasEvidenceAssuranceClassification } from './constants.ts';
+
 export type InstitutionalVerificationStatus =
   | 'PENDING'
   | 'COMMITMENT_VALID'
