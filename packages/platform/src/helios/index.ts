@@ -419,3 +419,4 @@ export {
 
 export * from './strategy-evolution/evol08/index.ts';
 export * from './autonomous-shadow-lab/index.ts';
+export * as heliosInstitutionalTreasury from './institutional-treasury/index.ts';
