@@ -365,12 +365,13 @@
         "packages/evidence",
         "packages/events",
         "packages/identity",
-        "packages/security"
+        "packages/security",
+        "packages/sunrey-chain"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Simulation FX quotes, beneficiaries, corridors, routing, settlement, reconciliation, and simulated rail adapters. No live rails."
+      "notes": "Simulation FX quotes, beneficiaries, corridors, routing, settlement, reconciliation, simulated rail adapters, and SFF3-019 PRISM sovereign asset firewall admission orchestration. No live rails."
     },
     {
       "id": "packages/cards",
@@ -1100,7 +1101,8 @@
         "packages/custody",
         "packages/market-surveillance",
         "packages/provider-sdk",
-        "packages/sunrey-chain"
+        "packages/sunrey-chain",
+        "packages/payments"
       ],
       "codeowners": [
         "@reyesnick54"
@@ -4517,7 +4519,35 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "SFF3-005 ATLAS at packages/sunrey-chain/src/atlas. Extends Chunk 91 provider runtime. Tenant-isolated institution connectivity in simulation only. Institutions remain authoritative. Does not create balances, flip LIVE_* flags, or enable live bank connectivity."
+      "notes": "SFF3-005 ATLAS at packages/sunrey-chain/src/atlas. SFF3-013 continuous institutional reconciliation mesh at src/atlas/reconciliation-mesh. Extends Chunk 91 provider runtime. Tenant-isolated institution connectivity in simulation only. Institutions remain authoritative. Does not create balances, flip LIVE_* flags, or enable live bank connectivity."
+    },
+    {
+      "id": "sunrey-atlas-programmable-deposit-gateway",
+      "name": "ATLAS bank-issued programmable deposit gateway",
+      "canonicalOwner": "packages/sunrey-chain",
+      "canonicalPath": "packages/sunrey-chain/src/atlas/programmable-deposits/types.ts",
+      "publicInterface": "packages/sunrey-chain/src/atlas/programmable-deposits/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "InstitutionalDepositClaim",
+          "kind": "type"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/atlas",
+        "packages/programmable-deposit",
+        "packages/deposit-token",
+        "packages/bank-deposit-gateway"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "SFF3-017 ATLAS programmable deposit claims at packages/sunrey-chain/src/atlas/programmable-deposits. Extends sunrey-atlas-institutional-gateway. Institutional deposit claims are not SunRey Coin, MoonRey Coin, stablecoins, or exchange listings. Simulation only. Does not mint native assets, manufacture bank deposits, or activate production banking."
     },
     {
       "id": "sunrey-atlas-institutional-release-candidate",
@@ -7606,7 +7636,14 @@
       "status": "IMPLEMENTED",
       "owner": "packages/sunrey-chain",
       "protected": true,
-      "notes": "SFF3-005 ATLAS institutional integration gateway at packages/sunrey-chain/src/atlas. Extends sunrey-provider-runtime. Simulation-only institution registry, adapter port, bank simulator, and internal onboarding APIs. Does not mutate canonical ledger or enable live connectivity."
+      "notes": "SFF3-005 ATLAS institutional integration gateway at packages/sunrey-chain/src/atlas. SFF3-013 continuous institutional reconciliation mesh at src/atlas/reconciliation-mesh. Extends sunrey-provider-runtime. Simulation-only institution registry, adapter port, bank simulator, discrepancy registry, and internal onboarding APIs. Does not mutate canonical ledger or enable live connectivity."
+    },
+    {
+      "id": "sunrey-atlas-programmable-deposit-gateway",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sunrey-chain",
+      "protected": true,
+      "notes": "SFF3-017 ATLAS bank-issued programmable deposit gateway at packages/sunrey-chain/src/atlas/programmable-deposits. Liability conservation, issuer qualification, sandbox claim commitments, and institutional reconciliation. Not a third native cryptocurrency or deposit token listing."
     },
     {
       "id": "sunrey-atlas-institutional-release-candidate",
@@ -8110,7 +8147,21 @@
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",
       "protected": false,
-      "notes": "SFF3 PRISM — cross-rail settlement orchestration. Extends packages/payments, packages/custody, packages/sunrey-exchange. Not a second settlement ledger."
+      "notes": "SFF3 PRISM — cross-rail settlement orchestration. Extends packages/payments, packages/custody, packages/sunrey-exchange. Sovereign Asset Firewall (SFF3-019) lives at packages/payments/src/prism/firewall.ts. Not a second settlement ledger."
+    },
+    {
+      "id": "sunrey-sff3-prism-sovereign-asset-firewall",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism",
+      "protected": true,
+      "notes": "SFF3-019 PRISM Sovereign Asset Firewall and native-only exchange enforcement. Cross-domain AssetAdmissionDecision, external funding admission, incident isolation, and bypass monitoring. Extends sunrey-closed-native-economy. Does not mint, post journals, or flip LIVE_* flags. Do not create packages/prism, packages/asset-firewall, or packages/sovereign-asset-registry."
+    },
+    {
+      "id": "sunrey-prism-universal-financial-rail",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-universal-rail",
+      "protected": false,
+      "notes": "SFF3-020 PRISM Universal Financial Rail Adapter. Versioned registry, canonical adapter port, simulation providers, finality profiles, event ingestion, and metrics. Extends provider runtime and ATLAS reconciliation bridges. Simulation only; no live regulated connectivity."
     },
     {
       "id": "sunrey-sff3-nexus",

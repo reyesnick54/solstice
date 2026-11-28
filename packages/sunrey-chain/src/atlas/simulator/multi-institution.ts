@@ -4,6 +4,10 @@
 
 import type { InstitutionCapabilityManifest } from '../types.ts';
 import {
+  SIM_INSTITUTIONAL_LIABILITY_ACCOUNT_ID,
+  SIM_USD_LIABILITY_MINOR_UNITS,
+} from '../programmable-deposits/fixtures.ts';
+import {
   SIM_BANK_NORTH_ID,
   SIM_BANK_SOUTH_ID,
   SIM_BANK_WEST_ID,
@@ -91,6 +95,18 @@ export function seedMultiInstitutionSimulator(manifests: {
     status: 'RESTRICTED',
     restrictions: Object.freeze(['FX_ONLY']),
     ledgerBalanceMinorUnits: 900_000n,
+    holdsMinorUnits: 0n,
+  });
+  southState.addAccount({
+    ref: {
+      institutionId: SIM_BANK_SOUTH_ID,
+      accountId: SIM_INSTITUTIONAL_LIABILITY_ACCOUNT_ID,
+      currency: 'USD',
+    },
+    accountName: 'South Institutional USD Liability (SFF3-017)',
+    status: 'OPEN',
+    restrictions: Object.freeze(['PROGRAMMABLE_DEPOSIT_ONLY']),
+    ledgerBalanceMinorUnits: SIM_USD_LIABILITY_MINOR_UNITS,
     holdsMinorUnits: 0n,
   });
   southState.appendEvent({
