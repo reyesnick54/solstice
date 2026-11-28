@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T15:15:58.607422+00:00",
+  "generatedAt": "2026-11-28T15:54:52.560969+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -498,14 +498,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4724,
+      "packageDeepImport": 4754,
       "serviceDeepImport": 658,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4724,
+      "relativeCrossPackage": 4754,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5382
+      "total": 5412
     }
   },
   "violations": [
@@ -19266,6 +19266,195 @@
       "spec": "../../../events/src/workflow.ts"
     },
     {
+      "file": "packages/payments/src/prism-universal-rail/adapter-port.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/adapter-port.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/adapter-port.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/adapter-port.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/eligibility.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/eligibility.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/events.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/events.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/orchestrator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/orchestrator.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/orchestrator.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/orchestrator.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/registry.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/registry.ts' deep-imports 'domain' internals via '../../../domain/src/legal-entity.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/legal-entity.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/registry.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/registry.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/reliability.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/reliability.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/simulated-adapter.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/simulated-adapter.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/simulated-adapter.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/simulated-adapter.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/simulated-adapter.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/simulated-adapter.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/simulated-adapter.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/simulated-adapter.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/types.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/types.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/types.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/types.ts' deep-imports 'domain' internals via '../../../domain/src/legal-entity.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/legal-entity.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/types.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/types.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/types.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/universal-rail.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/universal-rail.test.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/universal-rail.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/universal-rail.test.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/universal-rail.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/universal-rail.test.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-universal-rail/universal-rail.test.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-universal-rail/universal-rail.test.ts' deep-imports 'security' internals via '../../../security/src/secrets.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "security",
+      "spec": "../../../security/src/secrets.ts"
+    },
+    {
       "file": "packages/payments/src/production-adapters/bank/funding.ts",
       "line": 7,
       "rule": "package-deep-import",
@@ -29818,6 +30007,87 @@
       "line": 8,
       "rule": "package-deep-import",
       "message": "'packages/sunrey-chain/src/atlas/programmable-deposits/types.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/reconciliation-mesh/certificate.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/reconciliation-mesh/certificate.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/reconciliation-mesh/checkpoint.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/reconciliation-mesh/checkpoint.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/reconciliation-mesh/correction.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/reconciliation-mesh/correction.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/reconciliation-mesh/discrepancy-registry.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/reconciliation-mesh/discrepancy-registry.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/reconciliation-mesh/mesh-service.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/reconciliation-mesh/mesh-service.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/reconciliation-mesh/reconciliation-mesh.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/reconciliation-mesh/reconciliation-mesh.test.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/reconciliation-mesh/risk-controls.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/reconciliation-mesh/risk-controls.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/reconciliation-mesh/simulate.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/reconciliation-mesh/simulate.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/reconciliation-mesh/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/reconciliation-mesh/types.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
       "sourcePackage": "sunrey-chain",
       "targetPackage": "domain",
       "spec": "../../../../domain/src/time.ts"

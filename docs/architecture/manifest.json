@@ -4515,7 +4515,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "SFF3-005 ATLAS at packages/sunrey-chain/src/atlas. Extends Chunk 91 provider runtime. Tenant-isolated institution connectivity in simulation only. Institutions remain authoritative. Does not create balances, flip LIVE_* flags, or enable live bank connectivity."
+      "notes": "SFF3-005 ATLAS at packages/sunrey-chain/src/atlas. SFF3-013 continuous institutional reconciliation mesh at src/atlas/reconciliation-mesh. Extends Chunk 91 provider runtime. Tenant-isolated institution connectivity in simulation only. Institutions remain authoritative. Does not create balances, flip LIVE_* flags, or enable live bank connectivity."
     },
     {
       "id": "sunrey-atlas-programmable-deposit-gateway",
@@ -7605,7 +7605,7 @@
       "status": "IMPLEMENTED",
       "owner": "packages/sunrey-chain",
       "protected": true,
-      "notes": "SFF3-005 ATLAS institutional integration gateway at packages/sunrey-chain/src/atlas. Extends sunrey-provider-runtime. Simulation-only institution registry, adapter port, bank simulator, and internal onboarding APIs. Does not mutate canonical ledger or enable live connectivity."
+      "notes": "SFF3-005 ATLAS institutional integration gateway at packages/sunrey-chain/src/atlas. SFF3-013 continuous institutional reconciliation mesh at src/atlas/reconciliation-mesh. Extends sunrey-provider-runtime. Simulation-only institution registry, adapter port, bank simulator, discrepancy registry, and internal onboarding APIs. Does not mutate canonical ledger or enable live connectivity."
     },
     {
       "id": "sunrey-atlas-programmable-deposit-gateway",
@@ -8110,6 +8110,13 @@
       "owner": "packages/sovereign-financial-fabric",
       "protected": false,
       "notes": "SFF3 PRISM — cross-rail settlement orchestration. Extends packages/payments, packages/custody, packages/sunrey-exchange. Not a second settlement ledger."
+    },
+    {
+      "id": "sunrey-prism-universal-financial-rail",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-universal-rail",
+      "protected": false,
+      "notes": "SFF3-020 PRISM Universal Financial Rail Adapter. Versioned registry, canonical adapter port, simulation providers, finality profiles, event ingestion, and metrics. Extends provider runtime and ATLAS reconciliation bridges. Simulation only; no live regulated connectivity."
     },
     {
       "id": "sunrey-sff3-nexus",
