@@ -1,0 +1,17 @@
+{
+  "chunk": "SFF3-018",
+  "title": "ATLAS Multi-Institution Settlement Simulator, SDK and Product Qualification",
+  "requires": [
+    "architecture-linting",
+    "config",
+    "domain",
+    "evidence",
+    "security",
+    "sunrey-chain",
+    "sunrey-atlas-institutional-gateway",
+    "sunrey-sff3-atlas",
+    "sunrey-sff-shared-foundations",
+    "sunrey-atlas-institutional-release-candidate"
+  ],
+  "notes": "IMPLEMENTED at packages/sunrey-chain/src/atlas/release-candidate. Extends SFF3-005 through SFF3-010 owners. Three-institution simulator, institution-facing /api/v1/atlas routes, SDK, webhooks, metrics, E2E treasury demonstration, and truthful RC readiness reporting. Simulation only. Does not post journals, issue Execution Authority, flip LIVE_* flags, or enable live bank connectivity. Do not create packages/atlas or a competing institutional backend."
+}

@@ -81,4 +81,5 @@ export {
   type TenantAccessContext,
 } from './api.ts';
 export { runAtlasCltSimulator, type AtlasCltSimulationReport } from './simulator.ts';
+export * as releaseCandidate from './release-candidate/index.ts';
 export * from './mdcs/index.ts';

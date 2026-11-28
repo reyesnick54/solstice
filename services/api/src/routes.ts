@@ -12,6 +12,7 @@ import { createInternalProviderOpsRoutes } from './internal-provider-ops.ts';
 import { createInternalOperationsRoutes } from './operations/routes.ts';
 import { createInternalAtlasLedgerTwinRoutes } from './internal-atlas-ledger-twin.ts';
 import { createInternalAtlasSettlementResilienceRoutes } from './internal-atlas-settlement-resilience.ts';
+import { createAtlasInstitutionalRoutes } from './atlas-institutional-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -29,6 +30,7 @@ export const FUTURE_NAMESPACES = [
   '/api/v1/hin',
   '/api/v1/data',
   '/api/v1/hin',
+  '/api/v1/atlas',
 ] as const;
 
 export type RouteDependencies = {
@@ -108,6 +110,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createInternalAtlasOpsRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalAtlasSettlementResilienceRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalAtlasLedgerTwinRoutes({ operatorToken: deps.internalOperatorToken }));
+  routes.push(...createAtlasInstitutionalRoutes());
   routes.push(
     ...createInternalOperationsRoutes({
       config: deps.config,
