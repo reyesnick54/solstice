@@ -3,6 +3,7 @@
  */
 
 import { FrozenClock } from '../../../packages/config/src/clock.ts';
+import { asUtcInstant } from '../../../packages/domain/src/time.ts';
 import { EvidenceVault } from '../../../packages/evidence/src/vault.ts';
 import {
   ATLAS_SETTLEMENT_RESILIENCE_POSTURE,
@@ -23,7 +24,7 @@ export type InternalAtlasSettlementResilienceOptions = {
 };
 
 function defaultService(): AtlasSettlementResilienceService {
-  const clock = new FrozenClock(new Date().toISOString());
+  const clock = new FrozenClock(asUtcInstant(new Date().toISOString()));
   const vault = new EvidenceVault(clock);
   return createAtlasSettlementResilienceService({
     clock,

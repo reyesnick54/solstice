@@ -3,6 +3,7 @@
  */
 
 import { FrozenClock } from '../../../../config/src/clock.ts';
+import { asUtcInstant } from '../../../../domain/src/time.ts';
 import { EvidenceVault } from '../../../../evidence/src/vault.ts';
 import { QUERY_REQUIRED_BEFORE_RETRY, type CrashPoint } from '../../../../events/src/operation/index.ts';
 import { paymentCallbackDigest } from '../../operation-recovery.ts';
@@ -10,6 +11,7 @@ import { paymentCallbackDigest } from '../../operation-recovery.ts';
 import { createAtlasSettlementResilienceService, settlementDraftFromPayment } from './service.ts';
 
 const NOW = '2026-11-28T15:00:00.000Z';
+const NOW_UTC = asUtcInstant(NOW);
 
 export type ChaosScenarioResult = {
   readonly name: string;
@@ -59,7 +61,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('reservation_protected_while_exception_open', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const draft = {
@@ -91,7 +93,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('service_crash_after_reservation', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const draft = {
@@ -115,7 +117,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('service_crash_after_external_submission', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const draft = {
@@ -136,7 +138,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('lost_provider_acknowledgement', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const draft = {
@@ -166,7 +168,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('duplicate_callback', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const draft = {
@@ -199,7 +201,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('out_of_order_callback', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const draft = {
@@ -218,7 +220,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
           providerEventId: 'evt_p',
           payloadDigest: paymentCallbackDigest('pay_oob', 'evt_p', 'PENDING'),
           businessReference: 'pay_oob',
-          observedState: 'PENDING',
+          observedState: 'DISPATCHING',
           authoritative: false,
         },
         NOW,
@@ -235,7 +237,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
         },
         NOW,
       );
-      if (settled.record.state !== 'CONFIRMED' && settled.record.state !== 'SETTLED') {
+      if (settled.record.state !== 'CONFIRMED') {
         throw new Error('out-of-order callback failed to converge');
       }
     }),
@@ -243,7 +245,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('postgresql_restart_surrogate', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc1 = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const draft = {
@@ -280,7 +282,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('temporary_external_network_outage', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({
         clock,
@@ -322,7 +324,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('stale_financial_evidence', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const draft = {
@@ -351,7 +353,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('revoked_agent_mandate_blocks_recovery', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       await assert.rejects(
@@ -363,7 +365,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('partial_multi_leg_settlement', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const ex = await svc.detectException({
@@ -414,7 +416,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('external_chain_finality_change', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const ex = await svc.detectException({
@@ -446,7 +448,7 @@ export async function runAtlasSettlementChaosSuite(): Promise<ChaosSuiteReport> 
 
   scenarios.push(
     await runScenario('reconciliation_worker_failure', async () => {
-      const clock = new FrozenClock(NOW);
+      const clock = new FrozenClock(NOW_UTC);
       const vault = new EvidenceVault(clock);
       const svc = createAtlasSettlementResilienceService({ clock, vault, paymentPorts: basePorts() });
       const draft = {

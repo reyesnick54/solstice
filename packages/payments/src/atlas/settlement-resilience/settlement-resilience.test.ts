@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FrozenClock } from '../../../../config/src/clock.ts';
+import { asUtcInstant } from '../../../../domain/src/time.ts';
 import { ATLAS_LIVE_CONNECTIVITY_ENABLED, ATLAS_PRODUCTION_ACTIVE } from '../../../../sunrey-chain/src/atlas/types.ts';
 import { ENVIRONMENT } from '../../../../config/src/flags.ts';
 import { EvidenceVault } from '../../../../evidence/src/vault.ts';
@@ -15,6 +16,7 @@ import { createAtlasSettlementResilienceService, settlementDraftFromPayment } fr
 import { openSettlementException } from './workflow.ts';
 
 const NOW = '2026-11-28T16:00:00.000Z';
+const NOW_UTC = asUtcInstant(NOW);
 
 describe('SFF3-014 ATLAS settlement resilience', () => {
   it('keeps simulation posture', () => {
@@ -75,7 +77,7 @@ describe('SFF3-014 ATLAS settlement resilience', () => {
   });
 
   it('requires provider query before blind retry', async () => {
-    const clock = new FrozenClock(NOW);
+    const clock = new FrozenClock(NOW_UTC);
     const vault = new EvidenceVault(clock);
     const svc = createAtlasSettlementResilienceService({
       clock,

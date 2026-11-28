@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FrozenClock } from '../packages/config/src/clock.ts';
+import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { ENVIRONMENT, LIVE_PAYMENTS_ENABLED } from '../packages/config/src/flags.ts';
 import { EvidenceVault } from '../packages/evidence/src/vault.ts';
 import {
@@ -16,6 +17,7 @@ import {
 } from '../packages/payments/src/atlas/settlement-resilience/index.ts';
 
 const NOW = '2026-11-28T17:00:00.000Z';
+const NOW_UTC = asUtcInstant(NOW);
 
 describe('SFF3-014 acceptance — ATLAS settlement exception recovery', () => {
   it('1. production and live regulated connectivity remain disabled', () => {
@@ -28,7 +30,7 @@ describe('SFF3-014 acceptance — ATLAS settlement exception recovery', () => {
   });
 
   it('2. uncertain external payments remain in explicit exception states with audit path', async () => {
-    const clock = new FrozenClock(NOW);
+    const clock = new FrozenClock(NOW_UTC);
     const vault = new EvidenceVault(clock);
     const svc = createAtlasSettlementResilienceService({
       clock,
@@ -70,7 +72,7 @@ describe('SFF3-014 acceptance — ATLAS settlement exception recovery', () => {
   });
 
   it('3. recovery actions require authority for compensation posting', () => {
-    const clock = new FrozenClock(NOW);
+    const clock = new FrozenClock(NOW_UTC);
     const vault = new EvidenceVault(clock);
     const svc = createAtlasSettlementResilienceService({
       clock,
@@ -103,7 +105,7 @@ describe('SFF3-014 acceptance — ATLAS settlement exception recovery', () => {
   });
 
   it('5. ops console exposes unresolved exposure and recommendations', async () => {
-    const clock = new FrozenClock(NOW);
+    const clock = new FrozenClock(NOW_UTC);
     const vault = new EvidenceVault(clock);
     const svc = createAtlasSettlementResilienceService({
       clock,
