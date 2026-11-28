@@ -1,0 +1,14 @@
+{
+  "chunk": "SFF3-015",
+  "title": "ATLAS Institutional AI Agent Financial Firewall",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "evidence",
+    "permissions",
+    "kernel",
+    "sunrey-user-agent-mandates",
+    "sunrey-atlas-agent-financial-firewall"
+  ],
+  "notes": "IMPLEMENTED at packages/sunrey-agent/src/institutional-firewall. Extends Chunk 98 ProposalGate isolation and ATLAS EGSE spendability. Agent Action Verification Gateway, audience-bound capability credentials, transaction-bound authorization, principal aggregate reservations, revocation, emergency isolation, Agent Passport, and adversarial tests. Does not issue Execution Authority, post journals, or create a competing agent authority. Simulation only. Do not create packages/agent-firewall, packages/atlas-agent, or packages/institutional-agent-authority."
+}

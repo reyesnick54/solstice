@@ -4974,6 +4974,34 @@
       "notes": "Chunk 98. Human-created mandates authorize bounded AI proposals. Final transaction authority remains wallet delegated key, custody approval, or Execution Authority. AI identity alone cannot sign."
     },
     {
+      "id": "sunrey-atlas-agent-financial-firewall",
+      "name": "ATLAS institutional AI agent financial firewall",
+      "canonicalOwner": "packages/sunrey-agent",
+      "canonicalPath": "packages/sunrey-agent/src/institutional-firewall/gateway.ts",
+      "publicInterface": "packages/sunrey-agent/src/institutional-firewall/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "AgentActionVerificationGateway",
+          "kind": "class"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/agent-firewall",
+        "packages/atlas-agent",
+        "packages/institutional-agent-authority",
+        "packages/agent-financial-firewall"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "SFF3-015 ATLAS institutional AI agent financial firewall. Extends Chunk 98 and ATLAS EGSE. Audience-bound capability credentials and transaction-bound authorization only. Does not issue Execution Authority or post journals. Simulation only."
+    },
+    {
       "id": "sunrey-access-fabric",
       "name": "SunRey Access Fabric — AccessRights, CapacityReservations, and Experience Composer",
       "canonicalOwner": "packages/sunrey-access-fabric",
@@ -7690,6 +7718,13 @@
       "owner": "packages/sunrey-agent",
       "protected": true,
       "notes": "Chunk 98 user-controlled AI agent mandates. Owner: packages/sunrey-agent. AI proposes."
+    },
+    {
+      "id": "sunrey-atlas-agent-financial-firewall",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sunrey-agent",
+      "protected": true,
+      "notes": "SFF3-015 ATLAS institutional AI agent financial firewall at packages/sunrey-agent/src/institutional-firewall. Does not issue Execution Authority."
     },
     {
       "id": "sunrey-access-fabric",
