@@ -245,6 +245,40 @@ describe('ATLAS IMPC (SFF3-010)', () => {
     assert.equal(blocked.decision, 'BLOCK');
   });
 
+  it('evaluateActive fails closed when platform policy engine is not provided', () => {
+    const framework = createInstitutionalPolicyFramework();
+    const manifest = simulatedBankPolicyManifest();
+    const draft = framework.admin.execute({ kind: 'CREATE_DRAFT', manifest, at: NOW });
+    assert.equal(draft.ok, true);
+    if (!draft.ok) return;
+    framework.admin.execute({ kind: 'VALIDATE', recordId: draft.recordId, at: NOW });
+    framework.admin.execute({ kind: 'SUBMIT_FOR_APPROVAL', recordId: draft.recordId, at: NOW });
+    framework.admin.execute({
+      kind: 'APPROVE',
+      input: {
+        recordId: draft.recordId,
+        actorId: 'human_treasurer_1',
+        actorKind: 'HUMAN_OPERATOR',
+        approvalReference: 'gov.signoff.engine',
+        approvedAt: NOW,
+      },
+    });
+    framework.admin.execute({
+      kind: 'ACTIVATE',
+      recordId: draft.recordId,
+      actorId: 'human_treasurer_1',
+      actorKind: 'HUMAN_OPERATOR',
+      at: NOW,
+    });
+    const result = framework.evaluateActive({
+      institutionId: SIMULATED_BANK_INSTITUTION_ID,
+      facts: baseFacts(),
+      at: NOW,
+      rates,
+    });
+    assert.equal(result.decision, 'BLOCK');
+  });
+
   it('cannot activate policy permitting kernel-blocked corridor', () => {
     const engine = createSimulationPolicyEngine();
     const framework = createInstitutionalPolicyFramework();
