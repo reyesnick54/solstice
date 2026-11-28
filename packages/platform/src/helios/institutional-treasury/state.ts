@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
+import type { UtcInstant } from '@solstice/domain';
 import type { InstitutionalTreasuryState, SettlementDeadline } from './types.ts';
 
 function maxInstant(a: UtcInstant, b: UtcInstant): UtcInstant {

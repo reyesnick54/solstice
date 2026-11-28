@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
+import type { UtcInstant } from '@solstice/domain';
 import { ROUTE_PRICE_CLASSIFICATIONS } from './taxonomy.ts';
 import type { SettlementRouteQuote } from './types.ts';
 

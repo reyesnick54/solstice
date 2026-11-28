@@ -1,4 +1,4 @@
-import { asUtcInstant, type UtcInstant } from '../../../../domain/src/time.ts';
+import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 import { cashFlowForecastIdFor } from './ids.ts';
 import { FORECAST_METHODS, HORIZON_MS, type ForecastHorizon, type ForecastMethod } from './taxonomy.ts';
 import type { CashFlowForecast, CashFlowForecastPoint, InstitutionalTreasuryState } from './types.ts';

@@ -1,5 +1,5 @@
 import type { CashFlowForecast, InstitutionalTreasuryRun, ModelPerformanceSnapshot, TreasuryRecommendation } from './types.ts';
-import type { UtcInstant } from '../../../../domain/src/time.ts';
+import type { UtcInstant } from '@solstice/domain';
 import type { RecommendationAuditEvent } from './audit.ts';
 
 export function buildModelPerformanceSnapshot(input: {

@@ -1,6 +1,6 @@
 import { asShadowTreasuryRunId } from './ids.ts';
 import type { ShadowTreasuryOutcome, TreasuryRecommendation } from './types.ts';
-import type { UtcInstant } from '../../../../domain/src/time.ts';
+import type { UtcInstant } from '@solstice/domain';
 
 export function runShadowTreasuryEvaluation(input: {
   readonly recommendation: TreasuryRecommendation;

@@ -1,5 +1,5 @@
-import type { Clock } from '../../../../config/src/clock.ts';
-import { asUtcInstant } from '../../../../domain/src/time.ts';
+import type { Clock } from '@solstice/config';
+import { asUtcInstant } from '@solstice/domain';
 import { HORIZON_MS } from './taxonomy.ts';
 import { buildHorizonForecastSuite } from './forecast.ts';
 import { estimateLiquidityDemand } from './liquidity-demand.ts';

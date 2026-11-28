@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
+import type { UtcInstant } from '@solstice/domain';
 import type { RecommendationDisposition, RecommendationKind } from './taxonomy.ts';
 import type { TreasuryRecommendationId } from './ids.ts';
 

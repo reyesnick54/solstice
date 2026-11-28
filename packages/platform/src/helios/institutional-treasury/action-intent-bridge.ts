@@ -1,8 +1,8 @@
-import type { Clock } from '../../../../config/src/clock.ts';
-import { asAccountId } from '../../../../domain/src/account.ts';
-import { Money } from '../../../../money/src/money.ts';
-import { asIntentId, type ActionIntent } from '../../../../permissions/src/action-intent.ts';
-import { ACTION_TYPES } from '../../../../permissions/src/action-types.ts';
+import type { Clock } from '@solstice/config';
+import { asAccountId } from '@solstice/domain';
+import { Money } from '@solstice/money';
+import { asIntentId, type ActionIntent } from '@solstice/permissions';
+import { ACTION_TYPES } from '@solstice/permissions';
 import type { TreasuryRecommendationId } from './ids.ts';
 
 /**

@@ -1,4 +1,4 @@
-import { asUtcInstant } from '../../../../domain/src/time.ts';
+import { asUtcInstant } from '@solstice/domain';
 import { classifyProviderRoute } from './routes.ts';
 import { buildInstitutionalTreasuryState } from './state.ts';
 import type { HardTreasuryConstraints, InstitutionalTreasuryState, SettlementRouteQuote } from './types.ts';

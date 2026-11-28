@@ -1,5 +1,5 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
-import type { ActionIntent } from '../../../../permissions/src/action-intent.ts';
+import type { UtcInstant } from '@solstice/domain';
+import type { ActionIntent } from '@solstice/permissions';
 import type {
   CashFlowForecastId,
   InstitutionalTreasuryRunId,
