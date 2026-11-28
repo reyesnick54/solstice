@@ -70,7 +70,7 @@ export function createInstitutionalPolicyFramework(
               input.at,
             ),
           )
-        : 'ALLOW';
+        : 'BLOCK';
       return composeMandatoryLayers({
         protocolDecision: 'ALLOW',
         jurisdictionalDecision: kernelDecision,
