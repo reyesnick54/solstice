@@ -229,3 +229,4 @@ export type {
   AgentToolDomainPorts,
 } from './tools/index.ts';
 export * from './native-agent-runtime/index.ts';
+export * from './institutional-firewall/index.ts';
