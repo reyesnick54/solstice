@@ -1,0 +1,186 @@
+{
+  "family": "PRISM",
+  "schemaVersion": 1,
+  "workPackages": [
+    {
+      "workPackageId": "SFF3-WP-021",
+      "title": "RailAdapter conformance expansion (sandbox fixtures)",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-022",
+      "title": "FX quote rationality and stale-quote guards",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-023",
+      "title": "Cross-border corridor Kernel policy matrix",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-024",
+      "title": "Payment orchestration outbox to PostgreSQL",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-025",
+      "title": "Beneficiary change prohibition (agent and API)",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-026",
+      "title": "Card network simulation to certification harness",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-027",
+      "title": "Chunk 151 provider candidate onboarding packets",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-028",
+      "title": "Provider runtime credential envelope (Chunk 149)",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-029",
+      "title": "Travel Rule simulation to custody handoff",
+      "classification": "integration",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "wiring",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-030",
+      "title": "AML/KYC fixture to Kernel screening pipeline",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-031",
+      "title": "Payment reconciliation batch jobs",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-032",
+      "title": "Rail selection regulatory filter (not score)",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-033",
+      "title": "Sandbox HTTP transport fail-closed verification",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-034",
+      "title": "Banking accounts HTTP surface behind Kernel",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-035",
+      "title": "Fee assessment and reversal journal patterns",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-036",
+      "title": "Multi-currency position reporting",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-037",
+      "title": "Production provider binding rehearsal (Chunk 162)",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-038",
+      "title": "Operating scope matrix consumption (Chunk 161)",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-039",
+      "title": "External evidence registry binding (Chunk 160)",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-040",
+      "title": "PRISM end-to-end sandbox payment qualification",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "environment": "simulation",
+  "liveFlagsEnabled": false,
+  "dependencies": [
+    {
+      "id": "kernel-six-proofs",
+      "owner": "packages/kernel",
+      "regulatoryRole": "Policy and compliance gate before Execution Authority",
+      "evidence": [
+        "packages/kernel/src/kernel.ts",
+        "tests/phase-1-exit-criterion.test.ts"
+      ],
+      "productionReady": false,
+      "sff3Relevance": {
+        "ATLAS": true,
+        "PRISM": true,
+        "NEXUS": true
+      }
+    },
+    {
+      "id": "execution-authority-hmac",
+      "owner": "packages/permissions",
+      "regulatoryRole": "Scoped signed permission for consequential mutations",
+      "evidence": [
+        "packages/permissions/src/execution-authority.ts",
+        "scripts/check-kernel-gating.mjs"
+      ],
+      "productionReady": false,
+      "sff3Relevance": {
+        "ATLAS": true,
+        "PRISM": true,
+        "NEXUS": false
+      }
+    },
+    {
+      "id": "chunk-161-operating-scope",
+      "owner": "packages/sunrey-chain/src/mainnet/operating-scope",
+      "regulatoryRole": "Jurisdiction and corridor eligibility matrix; unknown disabled",
+      "evidence": [
+        "docs/compliance/chunk-161-operating-scope-matrix.md"
+      ],
+      "productionReady": false,
+      "sff3Relevance": {
+        "ATLAS": false,
+        "PRISM": true,
+        "NEXUS": true
+      }
+    },
+    {
+      "id": "travel-rule-simulation",
+      "owner": "packages/custody",
+      "regulatoryRole": "Travel Rule simulation only",
+      "evidence": [
+        "packages/custody/package.json",
+        "tests/phase-d-custody.test.ts"
+      ],
+      "productionReady": false,
+      "sff3Relevance": {
+        "ATLAS": false,
+        "PRISM": true,
+        "NEXUS": false
+      }
+    },
+    {
+      "id": "market-surveillance",
+      "owner": "packages/market-surveillance",
+      "regulatoryRole": "Deterministic alerts and case proposals; no auto-trade",
+      "evidence": [
+        "packages/market-surveillance/src"
+      ],
+      "productionReady": false,
+      "sff3Relevance": {
+        "ATLAS": false,
+        "PRISM": false,
+        "NEXUS": true
+      }
+    },
+    {
+      "id": "pqc-chunk-60-testnet",
+      "owner": "packages/security",
+      "regulatoryRole": "Post-quantum testnet CryptoSuite; not mainnet approval",
+      "evidence": [
+        "docs/security/chunk-60-post-quantum-integration.md"
+      ],
+      "productionReady": false,
+      "sff3Relevance": {
+        "ATLAS": true,
+        "PRISM": true,
+        "NEXUS": true
+      }
+    }
+  ],
+  "nonNegotiables": [
+    "No second ledger",
+    "No second blockchain",
+    "No Kernel replacement",
+    "No Execution Authority replacement",
+    "No LIVE_* enablement in SFF 3.0 baseline audit"
+  ]
+}

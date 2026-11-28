@@ -1,0 +1,2565 @@
+{
+  "schemaVersion": 1,
+  "nodeCount": 59,
+  "edgeCount": 452,
+  "nodes": [
+    {
+      "id": "packages/money",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/config",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/domain",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/permissions",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/security",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/identity",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/identity",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/consumer-platform",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/kernel",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/ledger",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/evidence",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/events",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/accounts",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/persistence",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/compliance",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/payments",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/cards",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/cards",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/personal-economic-graph",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/economic-graph",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/agent",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/platform",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/provider-sdk",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/external-data",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/economic-awareness-fabric",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/risk-evidence",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/treasury",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/treasury",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/investments",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/regulatory-twin",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/investments",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/risk",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/model-registry",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/strategy-lab",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/strategy-lab",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/agentic-capital-mesh",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/personal-data-vault",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/consent",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/clean-room",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-coin",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/information-market",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-chain",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-explorer",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-exchange",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/custody",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/market-surveillance",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-sdk",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-range",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/access-fabric",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-economics",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-agent",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-access-fabric",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/ai-runtime",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/human-economic-contribution",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/economic-asset-registry",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/access-economy",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/sunrey-access",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "packages/human-access-economy",
+      "kind": "package",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "services/api",
+      "kind": "service",
+      "status": "IMPLEMENTED"
+    }
+  ],
+  "edges": [
+    {
+      "from": "packages/config",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/domain",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/permissions",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/permissions",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/permissions",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/permissions",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/identity",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/identity",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/identity",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/identity",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/identity",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/identity",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/identity",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/sunrey-sdk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/cards",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/payments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/treasury",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "services/accounts",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/consumer-platform",
+      "to": "services/cards",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/kernel",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/kernel",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/kernel",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/kernel",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/kernel",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/kernel",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/kernel",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ledger",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ledger",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ledger",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ledger",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/evidence",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/evidence",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/events",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/events",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/persistence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/accounts",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/personal-economic-graph",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/treasury",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/platform",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/investments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/regulatory-twin",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/risk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/model-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/agentic-capital-mesh",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/strategy-lab",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/personal-data-vault",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/consent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/clean-room",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/information-market",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/sunrey-agent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/persistence",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/compliance",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/payments",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/cards",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/cards",
+      "to": "packages/cards",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/cards",
+      "to": "services/accounts",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/cards",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/cards",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/cards",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/cards",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/cards",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/cards",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-economic-graph",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-economic-graph",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-economic-graph",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-economic-graph",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-economic-graph",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/economic-graph",
+      "to": "packages/personal-economic-graph",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agent",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agent",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agent",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agent",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/personal-economic-graph",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/agent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/provider-sdk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/external-data",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/strategy-lab",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/risk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/model-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/platform",
+      "to": "packages/economic-asset-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/provider-sdk",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/provider-sdk",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/provider-sdk",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/provider-sdk",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/external-data",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/external-data",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/external-data",
+      "to": "packages/provider-sdk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/external-data",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/external-data",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/external-data",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/external-data",
+      "to": "packages/payments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/external-data",
+      "to": "packages/platform",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/economic-awareness-fabric",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/economic-awareness-fabric",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/economic-awareness-fabric",
+      "to": "packages/provider-sdk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/economic-awareness-fabric",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/economic-awareness-fabric",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk-evidence",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk-evidence",
+      "to": "packages/external-data",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/treasury",
+      "to": "packages/payments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/treasury",
+      "to": "packages/treasury",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/risk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/model-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/investments",
+      "to": "packages/custody",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/regulatory-twin",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/regulatory-twin",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/regulatory-twin",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/regulatory-twin",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/regulatory-twin",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/regulatory-twin",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/regulatory-twin",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/regulatory-twin",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/regulatory-twin",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/investments",
+      "to": "packages/investments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/risk",
+      "to": "packages/model-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/model-registry",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/model-registry",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/risk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/model-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/regulatory-twin",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/strategy-lab",
+      "to": "packages/platform",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/strategy-lab",
+      "to": "packages/strategy-lab",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/agent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/risk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/model-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/agentic-capital-mesh",
+      "to": "packages/investments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-data-vault",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-data-vault",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-data-vault",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-data-vault",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-data-vault",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/personal-data-vault",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/consent",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/consent",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/consent",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/consent",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/consent",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/consent",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/consent",
+      "to": "packages/personal-data-vault",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/clean-room",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/clean-room",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/clean-room",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/clean-room",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/clean-room",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/clean-room",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/clean-room",
+      "to": "packages/personal-data-vault",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/clean-room",
+      "to": "packages/consent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/clean-room",
+      "to": "packages/personal-economic-graph",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/consent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-coin",
+      "to": "packages/clean-room",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/consent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/clean-room",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/personal-data-vault",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/sunrey-coin",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/platform",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/human-economic-contribution",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/economic-asset-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/information-market",
+      "to": "packages/access-economy",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/economic-asset-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/human-economic-contribution",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-chain",
+      "to": "packages/provider-sdk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-explorer",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/sunrey-coin",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/custody",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/market-surveillance",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/provider-sdk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-exchange",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/sunrey-coin",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/custody",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/market-surveillance",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/market-surveillance",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/market-surveillance",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/market-surveillance",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/market-surveillance",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/market-surveillance",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-sdk",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-sdk",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-sdk",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-sdk",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-sdk",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-sdk",
+      "to": "packages/sunrey-agent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/sunrey-explorer",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/sunrey-sdk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/custody",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/market-surveillance",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/consent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/clean-room",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/payments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/ai-runtime",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-range",
+      "to": "packages/human-economic-contribution",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-fabric",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-fabric",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-fabric",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-fabric",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-fabric",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-fabric",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-fabric",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-fabric",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-fabric",
+      "to": "packages/sunrey-coin",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-economics",
+      "to": "packages/access-economy",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-economics",
+      "to": "packages/access-fabric",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-economics",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-economics",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-economics",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-economics",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-economics",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-economics",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-economics",
+      "to": "packages/sunrey-range",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/agent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/risk",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/model-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/custody",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-agent",
+      "to": "packages/ai-runtime",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-access-fabric",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-access-fabric",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-access-fabric",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-access-fabric",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-access-fabric",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-access-fabric",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ai-runtime",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ai-runtime",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ai-runtime",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ai-runtime",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ai-runtime",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/ai-runtime",
+      "to": "packages/model-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-economic-contribution",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-economic-contribution",
+      "to": "packages/economic-asset-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/economic-asset-registry",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-economy",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/access-economy",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-access",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/sunrey-access",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/access-economy",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/sunrey-access",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/access-fabric",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "packages/human-access-economy",
+      "to": "packages/sunrey-coin",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "services/accounts",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "services/cards",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/cards",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/domain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/money",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/config",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/identity",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/permissions",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/security",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/ai-runtime",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/model-registry",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/payments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/persistence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/sunrey-chain",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/sunrey-agent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/personal-economic-graph",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/platform",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/investments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/ledger",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/custody",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/events",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/kernel",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/personal-data-vault",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/consent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/information-market",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/clean-room",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/sunrey-coin",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/human-economic-contribution",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/human-access-economy",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/information-market",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/human-economic-contribution",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/consent",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/personal-data-vault",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/sunrey-exchange",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/external-data",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/risk-evidence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "packages/persistence",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "services/investments",
+      "type": "allowedDependency"
+    },
+    {
+      "from": "services/api",
+      "to": "services/economic-graph",
+      "type": "allowedDependency"
+    }
+  ],
+  "notes": "Edges are manifest-declared allowedDependencies only, not runtime import graph."
+}

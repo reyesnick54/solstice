@@ -1,0 +1,805 @@
+{
+  "schemaVersion": 1,
+  "auditedCommit": "576dccd88b0a50dba39a226237e5262527b9f5f8",
+  "workPackageCount": 60,
+  "families": {
+    "ATLAS": 20,
+    "PRISM": 20,
+    "NEXUS": 20
+  },
+  "workPackages": [
+    {
+      "id": "SFF3-WP-001",
+      "family": "ATLAS",
+      "title": "Ledger journal invariant hardening and compensating-entry patterns",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/ledger",
+        "services/accounts"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-002",
+      "family": "ATLAS",
+      "title": "Execution Authority verification audit across all mutators",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-003",
+      "family": "ATLAS",
+      "title": "Evidence Vault persistence and cross-service sealing",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/information-market",
+        "packages/personal-data-vault"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-004",
+      "family": "ATLAS",
+      "title": "Atomic exchange–ledger DVP integration (replace in-memory settlement ports)",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/ledger",
+        "services/accounts",
+        "packages/sunrey-exchange",
+        "packages/custody"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-005",
+      "family": "ATLAS",
+      "title": "Custody journal alignment with canonical Ledger.postJournal",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/ledger",
+        "services/accounts",
+        "packages/sunrey-exchange",
+        "packages/custody"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-006",
+      "family": "ATLAS",
+      "title": "Holds and available-funds PostgreSQL durability",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "integration",
+      "recommendedAction": "integration",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-007",
+      "family": "ATLAS",
+      "title": "SunRey Chain Rust consensus ↔ application evidence binding",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "integration",
+      "recommendedAction": "integration",
+      "canonicalOwnerHints": [
+        "packages/sunrey-chain"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-008",
+      "family": "ATLAS",
+      "title": "Block finality receipts for settlement reconciliation",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/sunrey-chain"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-009",
+      "family": "ATLAS",
+      "title": "Native asset supply book integrity monitors",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-010",
+      "family": "ATLAS",
+      "title": "Chunk 71 monetary constitution regression suite extension",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-011",
+      "family": "ATLAS",
+      "title": "Formal assurance hooks for ledger posting (TLA+ continuity)",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/ledger",
+        "services/accounts"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-012",
+      "family": "ATLAS",
+      "title": "Crash recovery and ledger rehydration qualification",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/ledger",
+        "services/accounts"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-013",
+      "family": "ATLAS",
+      "title": "Double-entry balance read model certification",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [
+        "packages/ledger",
+        "services/accounts"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-014",
+      "family": "ATLAS",
+      "title": "Settlement idempotency keys across accounts and exchange",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/sunrey-exchange",
+        "packages/custody"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-015",
+      "family": "ATLAS",
+      "title": "Treasury vs customer ledger boundary enforcement",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/ledger",
+        "services/accounts"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-016",
+      "family": "ATLAS",
+      "title": "Access Fabric commitments without title conveyance",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-017",
+      "family": "ATLAS",
+      "title": "Production economic parameter registry (read-only governance)",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-018",
+      "family": "ATLAS",
+      "title": "Launch-freeze hash binding for economics (no activation)",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "integration",
+      "recommendedAction": "integration",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-019",
+      "family": "ATLAS",
+      "title": "Post-genesis staged activation gates (rehearsal only)",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-020",
+      "family": "ATLAS",
+      "title": "ATLAS integration test harness (wallet–ledger–exchange)",
+      "program": "Adaptive Trusted Ledger & Atomic Settlement",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/ledger",
+        "services/accounts",
+        "packages/sunrey-exchange",
+        "packages/custody"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-021",
+      "family": "PRISM",
+      "title": "RailAdapter conformance expansion (sandbox fixtures)",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/payments"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-022",
+      "family": "PRISM",
+      "title": "FX quote rationality and stale-quote guards",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/payments"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-023",
+      "family": "PRISM",
+      "title": "Cross-border corridor Kernel policy matrix",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/payments",
+        "packages/kernel"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-024",
+      "family": "PRISM",
+      "title": "Payment orchestration outbox to PostgreSQL",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/payments",
+        "packages/events"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-025",
+      "family": "PRISM",
+      "title": "Beneficiary change prohibition (agent and API)",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [
+        "services/api",
+        "packages/sunrey-sdk",
+        "packages/sunrey-agent",
+        "packages/platform"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-026",
+      "family": "PRISM",
+      "title": "Card network simulation to certification harness",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-027",
+      "family": "PRISM",
+      "title": "Chunk 151 provider candidate onboarding packets",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-028",
+      "family": "PRISM",
+      "title": "Provider runtime credential envelope (Chunk 149)",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-029",
+      "family": "PRISM",
+      "title": "Travel Rule simulation to custody handoff",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "integration",
+      "recommendedAction": "integration",
+      "canonicalOwnerHints": [
+        "packages/sunrey-exchange",
+        "packages/custody"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-030",
+      "family": "PRISM",
+      "title": "AML/KYC fixture to Kernel screening pipeline",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/kernel"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-031",
+      "family": "PRISM",
+      "title": "Payment reconciliation batch jobs",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/payments"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-032",
+      "family": "PRISM",
+      "title": "Rail selection regulatory filter (not score)",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/payments"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-033",
+      "family": "PRISM",
+      "title": "Sandbox HTTP transport fail-closed verification",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-034",
+      "family": "PRISM",
+      "title": "Banking accounts HTTP surface behind Kernel",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/kernel",
+        "packages/information-market",
+        "packages/personal-data-vault"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-035",
+      "family": "PRISM",
+      "title": "Fee assessment and reversal journal patterns",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/ledger",
+        "services/accounts"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-036",
+      "family": "PRISM",
+      "title": "Multi-currency position reporting",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-037",
+      "family": "PRISM",
+      "title": "Production provider binding rehearsal (Chunk 162)",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-038",
+      "family": "PRISM",
+      "title": "Operating scope matrix consumption (Chunk 161)",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-039",
+      "family": "PRISM",
+      "title": "External evidence registry binding (Chunk 160)",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-040",
+      "family": "PRISM",
+      "title": "PRISM end-to-end sandbox payment qualification",
+      "program": "Programmable Rail Integration & Settlement Mechanism",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [
+        "packages/payments"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-041",
+      "family": "NEXUS",
+      "title": "Domain event schema versioning and compatibility gates",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [
+        "packages/events"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-042",
+      "family": "NEXUS",
+      "title": "Transactional outbox/inbox replay qualification",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/events"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-043",
+      "family": "NEXUS",
+      "title": "Consumer BFF Kernel-gated mutation paths",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "services/api",
+        "packages/sunrey-sdk",
+        "packages/kernel"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-044",
+      "family": "NEXUS",
+      "title": "Enterprise /api/v1 contract vs accounts runtime gap closure",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "integration",
+      "recommendedAction": "integration",
+      "canonicalOwnerHints": [
+        "services/api",
+        "packages/sunrey-sdk"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-045",
+      "family": "NEXUS",
+      "title": "Webhook delivery and dead-letter operations",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/events"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-046",
+      "family": "NEXUS",
+      "title": "Exchange consumer quote and trade APIs hardening",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [
+        "packages/sunrey-exchange",
+        "packages/custody",
+        "services/api",
+        "packages/sunrey-sdk"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-047",
+      "family": "NEXUS",
+      "title": "Market surveillance case proposal pipeline",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "integration",
+      "recommendedAction": "integration",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-048",
+      "family": "NEXUS",
+      "title": "Economic Awareness Fabric observation envelopes",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/economic-awareness-fabric",
+        "packages/sunrey-chain"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-049",
+      "family": "NEXUS",
+      "title": "Oracle mesh read models (non-minting)",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/economic-awareness-fabric",
+        "packages/sunrey-chain"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-050",
+      "family": "NEXUS",
+      "title": "HIN rights engine and contribution adapter",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/information-market",
+        "packages/personal-data-vault"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-051",
+      "family": "NEXUS",
+      "title": "Personal Data Vault encryption boundaries",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/information-market",
+        "packages/personal-data-vault"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-052",
+      "family": "NEXUS",
+      "title": "AI runtime inference-only enforcement",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "hardening",
+      "recommendedAction": "hardening",
+      "canonicalOwnerHints": [
+        "packages/sunrey-agent",
+        "packages/platform"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-053",
+      "family": "NEXUS",
+      "title": "SunRey Agent ProposalGate qualification",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "reuse",
+      "recommendedAction": "Extend canonical owner; do not replace",
+      "canonicalOwnerHints": [
+        "packages/sunrey-agent",
+        "packages/platform"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-054",
+      "family": "NEXUS",
+      "title": "Helios execution-connectivity simulation boundaries",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/sunrey-agent",
+        "packages/platform"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-055",
+      "family": "NEXUS",
+      "title": "SDK developer platform sandbox credentials",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "services/api",
+        "packages/sunrey-sdk"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-056",
+      "family": "NEXUS",
+      "title": "Public data plane and explorer non-authoritative UI",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-057",
+      "family": "NEXUS",
+      "title": "P2P signaling for testnet (not production)",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "packages/events"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-058",
+      "family": "NEXUS",
+      "title": "CI seven-stage gate maintenance for NEXUS APIs",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        "services/api",
+        "packages/sunrey-sdk",
+        ".github/workflows",
+        "docs/deployment"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-059",
+      "family": "NEXUS",
+      "title": "Hetzner sandbox deploy acceptance automation",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "extension",
+      "recommendedAction": "extension",
+      "canonicalOwnerHints": [
+        ".github/workflows",
+        "docs/deployment"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    },
+    {
+      "id": "SFF3-WP-060",
+      "family": "NEXUS",
+      "title": "NEXUS cross-service signaling integration tests",
+      "program": "Network for Economic Exchange & Unified Signaling",
+      "classification": "integration",
+      "recommendedAction": "integration",
+      "canonicalOwnerHints": [
+        "packages/events"
+      ],
+      "environmentConstraint": "simulation",
+      "productionActivation": false
+    }
+  ],
+  "summary": {
+    "reuse": 23,
+    "integration": 7,
+    "hardening": 10,
+    "extension": 20
+  }
+}
