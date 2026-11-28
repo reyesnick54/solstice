@@ -20,6 +20,8 @@ export function spendabilityPreExecutionIntent(input: {
     actionType: SPENDABILITY_PRE_EXECUTION_ACTION,
     payload: Object.freeze({
       decisionId: input.decisionId,
+      /** Scoped account for Execution Authority (ComplianceKernel `scopedAccountId`). */
+      accountId: input.accountRef,
       accountRef: input.accountRef,
       amountMinor: input.amountMinor.toString(),
       currency: input.currency,
