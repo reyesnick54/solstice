@@ -1,4 +1,5 @@
 import { FrozenClock } from '../../../config/src/clock.ts';
+import { CLT_TEST_TS } from './clt-test-helpers.ts';
 import { EvidenceVault } from '../../../evidence/src/vault.ts';
 import { asInstitutionId, asPseudonymousAccountRef, asTenantId } from './ids.ts';
 import { SimulationInstitutionalGateway } from './gateway.ts';
@@ -15,7 +16,7 @@ export type AtlasCltSimulationReport = {
  * Demonstrates synchronization under normal operations and provider failures.
  */
 export async function runAtlasCltSimulator(): Promise<AtlasCltSimulationReport> {
-  const clock = new FrozenClock('2026-11-28T12:00:00.000Z');
+  const clock = new FrozenClock(CLT_TEST_TS.t12);
   const vault = new EvidenceVault(clock);
   const service = createCryptographicLedgerTwinService({ clock, evidence: vault });
   const institutionId = asInstitutionId('inst_sim_demo_bank');
@@ -45,7 +46,7 @@ export async function runAtlasCltSimulator(): Promise<AtlasCltSimulationReport> 
     reportedAvailableBalanceMinor: 950_000n,
     reservedBalanceMinor: 50_000n,
     sourceEventSequence: 1n,
-    sourceTimestamp: '2026-11-28T11:55:00.000Z',
+    sourceTimestamp: CLT_TEST_TS.t11_55,
     attestationStatus: 'AUTHENTICATED',
     sequenceAssurance: 'RELIABLE_SEQUENCE',
     idempotencyKey: 'idem_seq_1',
@@ -61,7 +62,7 @@ export async function runAtlasCltSimulator(): Promise<AtlasCltSimulationReport> 
     reportedAvailableBalanceMinor: 955_000n,
     reservedBalanceMinor: 50_000n,
     sourceEventSequence: 2n,
-    sourceTimestamp: '2026-11-28T11:58:00.000Z',
+    sourceTimestamp: CLT_TEST_TS.t11_58,
     attestationStatus: 'AUTHENTICATED',
     sequenceAssurance: 'RELIABLE_SEQUENCE',
     idempotencyKey: 'idem_seq_2',

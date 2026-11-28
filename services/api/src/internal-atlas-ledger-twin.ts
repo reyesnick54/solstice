@@ -4,6 +4,7 @@
  */
 
 import { FrozenClock } from '../../../packages/config/src/clock.ts';
+import { asUtcInstant } from '../../../packages/domain/src/time.ts';
 import {
   asPseudonymousAccountRef,
   asTenantId,
@@ -22,7 +23,7 @@ export type InternalAtlasLedgerTwinOptions = {
   readonly operatorToken?: string | undefined;
 };
 
-const demoClock = new FrozenClock('2026-11-28T12:00:00.000Z');
+const demoClock = new FrozenClock(asUtcInstant('2026-11-28T12:00:00.000Z'));
 const demoService = createCryptographicLedgerTwinService({ clock: demoClock });
 
 export function createInternalAtlasLedgerTwinRoutes(

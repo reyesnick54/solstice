@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FrozenClock } from '../../../config/src/clock.ts';
+import { CLT_TEST_TS } from './clt-test-helpers.ts';
 import { EvidenceVault } from '../../../evidence/src/vault.ts';
 import {
   asInstitutionId,
@@ -19,23 +20,26 @@ import { CryptographicLedgerTwinStore } from './clt-store.ts';
 
 describe('ATLAS Cryptographic Ledger Twin', () => {
   const institutionId = asInstitutionId('inst_test');
+  const institutionIdStr = 'inst_test';
   const tenantA = asTenantId('tenant_a');
+  const tenantAStr = 'tenant_a';
   const tenantB = asTenantId('tenant_b');
   const accountRef = asPseudonymousAccountRef('pseu_acct_001');
+  const accountRefStr = 'pseu_acct_001';
 
   it('produces deterministic commitments for identical inputs', () => {
-    const clock = new FrozenClock('2026-11-28T10:00:00.000Z');
+    const clock = new FrozenClock(CLT_TEST_TS.t10);
     const service = createCryptographicLedgerTwinService({ clock });
     const observation = observationFromGatewayReport(
       {
-        institutionId,
-        tenantId: tenantA,
-        pseudonymousAccountRef: accountRef,
+        institutionId: institutionIdStr,
+        tenantId: tenantAStr,
+        pseudonymousAccountRef: accountRefStr,
         currency: 'USD',
         reportedLedgerBalanceMinor: 100n,
         reportedAvailableBalanceMinor: 90n,
         sourceEventSequence: 1n,
-        sourceTimestamp: '2026-11-28T09:00:00.000Z',
+        sourceTimestamp: CLT_TEST_TS.t09,
         attestationStatus: 'AUTHENTICATED',
         sequenceAssurance: 'RELIABLE_SEQUENCE',
         idempotencyKey: 'k1',
@@ -55,16 +59,16 @@ describe('ATLAS Cryptographic Ledger Twin', () => {
   });
 
   it('rejects duplicate and out-of-order events without overwriting history', () => {
-    const clock = new FrozenClock('2026-11-28T10:00:00.000Z');
+    const clock = new FrozenClock(CLT_TEST_TS.t10);
     const service = createCryptographicLedgerTwinService({ clock });
     const base = {
-      institutionId,
-      tenantId: tenantA,
-      pseudonymousAccountRef: accountRef,
+      institutionId: institutionIdStr,
+      tenantId: tenantAStr,
+      pseudonymousAccountRef: accountRefStr,
       currency: 'USD',
       reportedLedgerBalanceMinor: 100n,
       reportedAvailableBalanceMinor: 100n,
-      sourceTimestamp: '2026-11-28T09:00:00.000Z',
+      sourceTimestamp: CLT_TEST_TS.t09,
       attestationStatus: 'AUTHENTICATED' as const,
       sequenceAssurance: 'RELIABLE_SEQUENCE' as const,
     };
@@ -85,15 +89,15 @@ describe('ATLAS Cryptographic Ledger Twin', () => {
   });
 
   it('does not silently replace verified state with conflicted observations', () => {
-    const clock = new FrozenClock('2026-11-28T10:00:00.000Z');
+    const clock = new FrozenClock(CLT_TEST_TS.t10);
     const service = createCryptographicLedgerTwinService({ clock });
     const base = {
-      institutionId,
-      tenantId: tenantA,
-      pseudonymousAccountRef: accountRef,
+      institutionId: institutionIdStr,
+      tenantId: tenantAStr,
+      pseudonymousAccountRef: accountRefStr,
       currency: 'USD',
       reportedAvailableBalanceMinor: 100n,
-      sourceTimestamp: '2026-11-28T09:00:00.000Z',
+      sourceTimestamp: CLT_TEST_TS.t09,
       attestationStatus: 'AUTHENTICATED' as const,
       sequenceAssurance: 'RELIABLE_SEQUENCE' as const,
     };
@@ -123,19 +127,19 @@ describe('ATLAS Cryptographic Ledger Twin', () => {
   });
 
   it('classifies stale observations', () => {
-    const clock = new FrozenClock('2026-11-30T10:00:00.000Z');
+    const clock = new FrozenClock(CLT_TEST_TS.t30);
     const service = createCryptographicLedgerTwinService({ clock });
     service.ingestObservation(
       observationFromGatewayReport(
         {
-          institutionId,
-          tenantId: tenantA,
-          pseudonymousAccountRef: accountRef,
+          institutionId: institutionIdStr,
+          tenantId: tenantAStr,
+          pseudonymousAccountRef: accountRefStr,
           currency: 'USD',
           reportedLedgerBalanceMinor: 1n,
           reportedAvailableBalanceMinor: 1n,
           sourceEventSequence: 1n,
-          sourceTimestamp: '2026-11-27T09:00:00.000Z',
+          sourceTimestamp: CLT_TEST_TS.t27,
           attestationStatus: 'AUTHENTICATED',
           sequenceAssurance: 'RELIABLE_SEQUENCE',
           idempotencyKey: 'stale',
@@ -149,19 +153,19 @@ describe('ATLAS Cryptographic Ledger Twin', () => {
 
   it('enforces tenant isolation on read APIs', () => {
     const store = new CryptographicLedgerTwinStore();
-    const clock = new FrozenClock('2026-11-28T10:00:00.000Z');
+    const clock = new FrozenClock(CLT_TEST_TS.t10);
     const service = createCryptographicLedgerTwinService({ clock, store });
     service.ingestObservation(
       observationFromGatewayReport(
         {
-          institutionId,
-          tenantId: tenantA,
-          pseudonymousAccountRef: accountRef,
+          institutionId: institutionIdStr,
+          tenantId: tenantAStr,
+          pseudonymousAccountRef: accountRefStr,
           currency: 'USD',
           reportedLedgerBalanceMinor: 1n,
           reportedAvailableBalanceMinor: 1n,
           sourceEventSequence: 1n,
-          sourceTimestamp: '2026-11-28T09:00:00.000Z',
+          sourceTimestamp: CLT_TEST_TS.t09,
           attestationStatus: 'AUTHENTICATED',
           sequenceAssurance: 'RELIABLE_SEQUENCE',
           idempotencyKey: 't',
@@ -176,19 +180,19 @@ describe('ATLAS Cryptographic Ledger Twin', () => {
   });
 
   it('hydrates store snapshot for restart survivability', () => {
-    const clock = new FrozenClock('2026-11-28T10:00:00.000Z');
+    const clock = new FrozenClock(CLT_TEST_TS.t10);
     const service = createCryptographicLedgerTwinService({ clock });
     service.ingestObservation(
       observationFromGatewayReport(
         {
-          institutionId,
-          tenantId: tenantA,
-          pseudonymousAccountRef: accountRef,
+          institutionId: institutionIdStr,
+          tenantId: tenantAStr,
+          pseudonymousAccountRef: accountRefStr,
           currency: 'USD',
           reportedLedgerBalanceMinor: 5n,
           reportedAvailableBalanceMinor: 5n,
           sourceEventSequence: 1n,
-          sourceTimestamp: '2026-11-28T09:00:00.000Z',
+          sourceTimestamp: CLT_TEST_TS.t09,
           attestationStatus: 'AUTHENTICATED',
           sequenceAssurance: 'RELIABLE_SEQUENCE',
           idempotencyKey: 'h',
@@ -204,20 +208,20 @@ describe('ATLAS Cryptographic Ledger Twin', () => {
   });
 
   it('seals evidence without granting execution authority', () => {
-    const clock = new FrozenClock('2026-11-28T10:00:00.000Z');
+    const clock = new FrozenClock(CLT_TEST_TS.t10);
     const vault = new EvidenceVault(clock);
     const service = createCryptographicLedgerTwinService({ clock, evidence: vault });
     service.ingestObservation(
       observationFromGatewayReport(
         {
-          institutionId,
-          tenantId: tenantA,
-          pseudonymousAccountRef: accountRef,
+          institutionId: institutionIdStr,
+          tenantId: tenantAStr,
+          pseudonymousAccountRef: accountRefStr,
           currency: 'USD',
           reportedLedgerBalanceMinor: 1n,
           reportedAvailableBalanceMinor: 1n,
           sourceEventSequence: 1n,
-          sourceTimestamp: '2026-11-28T09:00:00.000Z',
+          sourceTimestamp: CLT_TEST_TS.t09,
           attestationStatus: 'AUTHENTICATED',
           sequenceAssurance: 'RELIABLE_SEQUENCE',
           idempotencyKey: 'ev',
@@ -239,18 +243,18 @@ describe('ATLAS Cryptographic Ledger Twin', () => {
   });
 
   it('rejects unsupported currency', () => {
-    const clock = new FrozenClock('2026-11-28T10:00:00.000Z');
+    const clock = new FrozenClock(CLT_TEST_TS.t10);
     const service = createCryptographicLedgerTwinService({ clock });
     const bad = observationFromGatewayReport(
       {
-        institutionId,
-        tenantId: tenantA,
-        pseudonymousAccountRef: accountRef,
+        institutionId: institutionIdStr,
+        tenantId: tenantAStr,
+        pseudonymousAccountRef: accountRefStr,
         currency: 'XXX',
         reportedLedgerBalanceMinor: 1n,
         reportedAvailableBalanceMinor: 1n,
         sourceEventSequence: 1n,
-        sourceTimestamp: '2026-11-28T09:00:00.000Z',
+        sourceTimestamp: CLT_TEST_TS.t09,
         attestationStatus: 'AUTHENTICATED',
         sequenceAssurance: 'RELIABLE_SEQUENCE',
         idempotencyKey: 'cur',
@@ -267,7 +271,7 @@ describe('ATLAS Cryptographic Ledger Twin', () => {
   });
 
   it('gateway sync ingests batch observations', async () => {
-    const clock = new FrozenClock('2026-11-28T10:00:00.000Z');
+    const clock = new FrozenClock(CLT_TEST_TS.t10);
     const service = createCryptographicLedgerTwinService({ clock });
     const gateway = new SimulationInstitutionalGateway({ institutionId, tenantId: tenantA });
     gateway.enqueue({
@@ -276,7 +280,7 @@ describe('ATLAS Cryptographic Ledger Twin', () => {
       reportedLedgerBalanceMinor: 9n,
       reportedAvailableBalanceMinor: 9n,
       sourceEventSequence: 1n,
-      sourceTimestamp: '2026-11-28T09:00:00.000Z',
+      sourceTimestamp: CLT_TEST_TS.t09,
       attestationStatus: 'AUTHENTICATED',
       sequenceAssurance: 'RELIABLE_SEQUENCE',
       idempotencyKey: 'gw',
