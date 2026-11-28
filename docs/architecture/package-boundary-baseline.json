@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T17:19:31.245578+00:00",
+  "generatedAt": "2026-11-28T17:35:12.802828+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -274,7 +274,8 @@
         "ledger",
         "money",
         "permissions",
-        "security"
+        "security",
+        "sunrey-chain"
       ],
       "permissions": [
         "config",
@@ -502,14 +503,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4830,
-      "serviceDeepImport": 663,
+      "packageDeepImport": 4848,
+      "serviceDeepImport": 668,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4830,
+      "relativeCrossPackage": 4848,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5493
+      "total": 5516
     }
   },
   "violations": [
@@ -18008,6 +18009,168 @@
       "sourcePackage": "payments",
       "targetPackage": "domain",
       "spec": "../../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/chaos.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/chaos.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/chaos.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/chaos.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/chaos.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/chaos.ts' deep-imports 'evidence' internals via '../../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/chaos.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/chaos.ts' deep-imports 'events' internals via '../../../../events/src/operation/index.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../../events/src/operation/index.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/compensation-bridge.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/compensation-bridge.ts' deep-imports 'events' internals via '../../../../events/src/operation/compensation.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../../events/src/operation/compensation.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/compensation-bridge.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/compensation-bridge.ts' deep-imports 'permissions' internals via '../../../../permissions/src/execution-authority.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "permissions",
+      "spec": "../../../../permissions/src/execution-authority.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/evidence.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/evidence.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/evidence.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/evidence.ts' deep-imports 'evidence' internals via '../../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/service.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/service.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/service.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/service.ts' deep-imports 'evidence' internals via '../../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/service.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/service.ts' deep-imports 'events' internals via '../../../../events/src/operation/index.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../../events/src/operation/index.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/types.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/types.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'config' internals via '../../../../config/src/flags.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/flags.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'evidence' internals via '../../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'events' internals via '../../../../events/src/operation/index.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../../events/src/operation/index.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/types.ts' deep-imports 'permissions' internals via '../../../../permissions/src/execution-authority.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "permissions",
+      "spec": "../../../../permissions/src/execution-authority.ts"
     },
     {
       "file": "packages/payments/src/atlas/simulation/exchange.ts",
@@ -48983,6 +49146,51 @@
       "line": 10,
       "rule": "service-deep-import",
       "message": "'services/api/src/internal-atlas-ops.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/types.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/types.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-settlement-resilience.ts",
+      "line": 5,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-settlement-resilience.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "config",
+      "spec": "../../../packages/config/src/clock.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-settlement-resilience.ts",
+      "line": 6,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-settlement-resilience.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/time.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-settlement-resilience.ts",
+      "line": 7,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-settlement-resilience.ts' deep-imports 'evidence' internals via '../../../packages/evidence/src/vault.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "evidence",
+      "spec": "../../../packages/evidence/src/vault.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-settlement-resilience.ts",
+      "line": 12,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-settlement-resilience.ts' deep-imports 'payments' internals via '../../../packages/payments/src/atlas/settlement-resilience/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "payments",
+      "spec": "../../../packages/payments/src/atlas/settlement-resilience/index.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-settlement-resilience.ts",
+      "line": 16,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-settlement-resilience.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/types.ts'",
       "sourcePackage": "api",
       "targetPackage": "sunrey-chain",
       "spec": "../../../packages/sunrey-chain/src/atlas/types.ts"
