@@ -51,3 +51,4 @@ export { TreasuryService } from './service.ts';
 export type { TreasuryServiceOutcome, TreasuryCatalogPorts } from './service.ts';
 export * from './product/index.ts';
 export { treasuryAdapterFromFinancialSnapshot } from './product/financial-provider-bridge.ts';
+export * from './atlas/index.ts';
