@@ -10,6 +10,7 @@ import { createInternalProductionGateRoutes } from './internal-production-gates.
 import { createInternalAtlasOpsRoutes } from './internal-atlas-ops.ts';
 import { createInternalProviderOpsRoutes } from './internal-provider-ops.ts';
 import { createInternalOperationsRoutes } from './operations/routes.ts';
+import { createInternalAtlasLedgerTwinRoutes } from './internal-atlas-ledger-twin.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -104,6 +105,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createInternalProductionGateRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalProviderOpsRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalAtlasOpsRoutes({ operatorToken: deps.internalOperatorToken }));
+  routes.push(...createInternalAtlasLedgerTwinRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(
     ...createInternalOperationsRoutes({
       config: deps.config,
