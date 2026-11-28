@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { systemClock } from '../../../../config/src/clock.ts';
+import { addMs, systemClock } from '../../../../config/src/clock.ts';
 import type { FinancialDiscrepancy } from './types.ts';
 import {
   AtlasReconciliationMeshService,
@@ -119,20 +119,22 @@ describe('SFF3-013 ATLAS Continuous Institutional Reconciliation Mesh', () => {
   it('restarts safely using checkpoints and watermarks', () => {
     const checkpoints = new InMemoryCheckpointStore();
     const profile = simulationInstitutionReconciliationProfile(INSTITUTION);
+    const older = addMs(now, -86_400_000);
+    const newer = now;
     const rows = [
       rec({
         recordId: 'w1',
         sourceSystem: 'UNIVERSAL_LEDGER',
         amountMinor: 1n,
         currency: 'USD',
-        observedAt: '2026-01-01T00:00:00.000Z',
+        observedAt: older,
       }),
       rec({
         recordId: 'w2',
         sourceSystem: 'UNIVERSAL_LEDGER',
         amountMinor: 2n,
         currency: 'USD',
-        observedAt: '2026-01-02T00:00:00.000Z',
+        observedAt: newer,
       }),
     ];
     const cp = checkpointFromRecords(INSTITUTION, 'UNIVERSAL_LEDGER', 'run-1', rows, now);
