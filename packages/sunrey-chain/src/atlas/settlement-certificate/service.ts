@@ -3,7 +3,7 @@
  */
 
 import { commitCanonical } from '../../hash.ts';
-import type { EvidenceVault } from '../../../../evidence/src/vault.ts';
+import type { EvidenceVault } from '@solstice/evidence';
 
 import { ASC_PROTOCOL_VERSION, type AscCertificateStatus, type AscDisclosureProfile } from './constants.ts';
 import { buildAscAnchorRecord } from './anchoring.ts';

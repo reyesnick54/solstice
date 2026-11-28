@@ -94,7 +94,8 @@
     "demo:sunrey-production-provider-binding": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/providers/production-binding/demo.ts"
   },
   "dependencies": {
-    "@solstice/domain": "0.1.0"
+    "@solstice/domain": "0.1.0",
+    "@solstice/evidence": "0.1.0"
   },
   "engines": {
     "node": ">=22"
