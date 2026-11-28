@@ -52,10 +52,20 @@ export function relayerCannotGovern(_relayer: IsolatedRelayer): never {
   throw new InteropFailure('RELAYER_FORBIDDEN');
 }
 
+const PROHIBITED_INTEROP_CRYPTO = new Set(['BTC', 'ETH', 'SOL', 'BITCOIN', 'ETHEREUM', 'SOLANA', 'WBTC', 'WETH', 'WSOL']);
+
+export function refuseWrappedExternalCrypto(asset: string): void {
+  const normalized = asset.trim().toUpperCase();
+  if (PROHIBITED_INTEROP_CRYPTO.has(normalized) || normalized.includes('WRAPPED')) {
+    throw new InteropFailure('PROHIBITED_EXTERNAL_CRYPTO_FORBIDDEN');
+  }
+}
+
 export function refuseWrappedFiat(asset: string): void {
   if (asset.startsWith(DEV_INTEROP_TEST_ASSET)) {
     return;
   }
+  refuseWrappedExternalCrypto(asset);
   if (asset === 'USD' || asset === 'EUR' || asset === 'WRAPPED_USD' || asset === 'WUSD') {
     throw new InteropFailure('WRAPPED_FIAT_FORBIDDEN');
   }

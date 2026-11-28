@@ -1,3 +1,4 @@
+import { closedNativeListingReasonCodes } from './closed-native-economy/listing.ts';
 import { sha256Hex } from '../../security/src/hash.ts';
 import { asInstrumentId, asRightId, type InstrumentId, type ListingVersion } from './ids.ts';
 import type {
@@ -81,8 +82,10 @@ export function evaluateListingGovernance(instrument: ExchangeInstrument): Listi
     instrument.legalReviewState === 'COUNSEL_REVIEW_REQUIRED'
       ? 'COUNSEL_REVIEW_REQUIRED'
       : 'RESEARCH_REQUIRED';
+  const closedNativeReasons = closedNativeListingReasonCodes(instrument);
   const reasonCodes = [
     ...schemaReasons,
+    ...closedNativeReasons,
     ...(familyPolicyOk ? [] : ['FAMILY_POLICY_DENIED']),
     ...(rightsOk ? [] : ['RIGHTS_REQUIREMENTS_UNMET']),
     ...(oracleOk ? [] : ['ORACLE_REQUIREMENTS_UNMET']),
@@ -91,8 +94,10 @@ export function evaluateListingGovernance(instrument: ExchangeInstrument): Listi
       ? []
       : ['STATUS_NOT_LISTABLE']),
   ];
+  const closedNativeOk = closedNativeReasons.length === 0;
   const accepted =
     schemaReasons.length === 0 &&
+    closedNativeOk &&
     familyPolicyOk &&
     rightsOk &&
     oracleOk &&

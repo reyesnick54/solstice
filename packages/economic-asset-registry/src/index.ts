@@ -1,3 +1,9 @@
+export {
+  classificationOverlay,
+  closedNativeClassificationCatalog,
+  CLOSED_NATIVE_CLASSIFICATION_SCHEMA,
+} from './closed-native-economy-classification.ts';
+export type { ClosedNativeClassificationOverlay } from './closed-native-economy-classification.ts';
 export { createEconomicAssetDescriptor, replaceDescriptor } from './descriptor.ts';
 export { fixtureAnchor, fixtureAsset, FIXTURE_NOW, FIXTURE_UNTIL } from './fixtures.ts';
 export {

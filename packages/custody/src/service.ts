@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 
+import { guardNativeWalletCredit } from './closed-native-economy.ts';
 import { type Clock } from '../../config/src/clock.ts';
 import { LIVE_CRYPTO_ENABLED, LIVE_EXCHANGE_ENABLED } from '../../config/src/flags.ts';
 import type { Customer, CustomerId } from '../../domain/src/customer.ts';
@@ -217,6 +218,19 @@ export class CustodyService {
       return { outcome: 'REJECTED', code: 'AWAITING_FINALITY', message: 'deposit is not final' };
     }
     const finalized: ExternalDeposit = { ...screened, state: 'FINAL' };
+    const walletGuard = guardNativeWalletCredit({
+      ownerId: current.customerId,
+      assetId: current.notice.quantity.assetId,
+      source: 'EXTERNAL_DEPOSIT',
+      scaledAmount: current.notice.quantity.scaledUnits,
+    });
+    if (!walletGuard.credited) {
+      return {
+        outcome: 'REJECTED',
+        code: 'CLOSED_NATIVE_ECONOMY_DENIED',
+        message: walletGuard.reasonCodes.join(','),
+      };
+    }
     const policyChecked: ExternalDeposit = { ...finalized, state: 'POLICY_CHECKED' };
     const intent = this.intent(input.actorId, ACTION_TYPES.CREDIT_EXTERNAL_DEPOSIT, {
       accountId: current.custodyAccountId,

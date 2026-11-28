@@ -17,7 +17,8 @@
     "./provider-runtime/universal/governance": "./src/provider-runtime/universal/governance.ts",
     "./provider-runtime/universal/store": "./src/provider-runtime/universal/store.ts",
     "./chain-intelligence/catalog-entries": "./src/chain-intelligence/catalog-entries.ts",
-    "./environmental/catalog-entries": "./src/environmental/catalog-entries.ts"
+    "./environmental/catalog-entries": "./src/environmental/catalog-entries.ts",
+    "./closed-native-economy": "./src/closed-native-economy/index.ts"
   },
   "files": [
     "src"
@@ -91,6 +92,9 @@
     "demo:infra": "SUNREY_FIXTURE_ENV=test node --experimental-strip-types --disable-warning=ExperimentalWarning src/infra/demo.ts",
     "demo:preproduction": "SUNREY_FIXTURE_ENV=test node --experimental-strip-types --disable-warning=ExperimentalWarning src/infra/preproduction/demo.ts",
     "demo:sunrey-production-provider-binding": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/providers/production-binding/demo.ts"
+  },
+  "dependencies": {
+    "@solstice/domain": "0.1.0"
   },
   "engines": {
     "node": ">=22"

@@ -288,3 +288,4 @@ export {
 } from "./operation-recovery.ts";
 export * from "./platform/index.ts";
 export * from "./fx-reference/index.ts";
+export * from "./prism/index.ts";
