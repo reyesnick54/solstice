@@ -43,12 +43,15 @@ export class HeliosInstitutionalTreasuryEngine {
 
   run(input: InstitutionalTreasuryRunInput): InstitutionalTreasuryRun {
     const horizonMs = input.configuredHorizonMs ?? HORIZON_MS.HOURS_24;
-    const forecasts = buildHorizonForecastSuite({
+    const forecastInput = {
       state: input.state,
       currency: input.focusCurrency,
-      configuredHorizonMs: input.configuredHorizonMs,
       seed: input.seed,
-    });
+      ...(input.configuredHorizonMs !== undefined
+        ? { configuredHorizonMs: input.configuredHorizonMs }
+        : {}),
+    };
+    const forecasts = buildHorizonForecastSuite(forecastInput);
 
     const demand = estimateLiquidityDemand({
       state: input.state,
