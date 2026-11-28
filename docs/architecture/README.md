@@ -1,5 +1,6 @@
 # Architecture
 
+- [SFF 3.0 baseline audit (SFF3-001)](./sff-3.0/README.md) — ATLAS / PRISM / NEXUS capability inventory and gap analysis (documentation only)
 - [HELIOS Phase 1 audit (H01)](../helios/README.md) — repository and runtime truth baseline for integrated intelligence/orchestration
 - [Constitution](./constitution.md) — canonical owners, boundaries, and dependency direction
 - [Manifest](./manifest.json) — machine-readable enforcement input
