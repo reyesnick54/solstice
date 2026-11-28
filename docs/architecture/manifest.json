@@ -7282,6 +7282,13 @@
       "notes": "Chunk 41 dual native asset protocol for SUNREY_COIN and MOONREY_COIN at packages/sunrey-chain/rust/crates/native-assets. Development/simulation only. Tickers remain NOT_ASSIGNED. Application SunRey Coin supply is not imported. Do not create packages/moonrey-coin or a competing chain."
     },
     {
+      "id": "sunrey-closed-native-economy",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sunrey-chain/src/closed-native-economy",
+      "protected": true,
+      "notes": "SFF3-003 closed native-asset economic constitution and admission policy. Only SUNREY_COIN and MOONREY_COIN may enter native cryptocurrency trading state. External stablecoins settle through packages/payments PRISM boundaries without native issuance. Exchange listing integration at packages/sunrey-exchange/src/closed-native-economy. Do not create packages/economic-constitution or parallel stablecoin mints."
+    },
+    {
       "id": "sunrey-native-fees",
       "status": "IMPLEMENTED",
       "owner": "packages/sunrey-chain",

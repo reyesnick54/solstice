@@ -130,6 +130,7 @@ Historical discussion remains below the table.
 | moonrey-issuance-engine | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-oracle-network | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-native-assets | IMPLEMENTED | packages/sunrey-chain |
+| sunrey-closed-native-economy | IMPLEMENTED | packages/sunrey-chain/src/closed-native-economy |
 | sunrey-native-fees | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-adaptive-fee-market | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-interop | IMPLEMENTED | packages/sunrey-chain |

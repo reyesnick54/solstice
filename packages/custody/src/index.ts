@@ -6,6 +6,8 @@ export {
   ownerAssetPositionKey,
   type NativeCustodyAssetId,
 } from './native-assets.ts';
+export { guardNativeWalletCredit } from './closed-native-economy.ts';
+export type { NativeWalletCreditAttempt } from './closed-native-economy.ts';
 export * as providerCandidate from './provider-candidate/index.ts';
 export {
   asCustodyAccountId,

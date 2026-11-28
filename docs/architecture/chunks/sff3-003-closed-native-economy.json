@@ -1,0 +1,18 @@
+{
+  "chunk": "SFF3-003",
+  "title": "Closed native-asset economic constitution and asset-admission policy",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "sunrey-monetary-constitution",
+    "sunrey-native-assets",
+    "sunrey-exchange",
+    "sunrey-exchange-native-settlement",
+    "sunrey-institutional-custody",
+    "sunrey-economic-asset-registry",
+    "payments",
+    "sunrey-closed-native-economy"
+  ],
+  "notes": "IMPLEMENTED at packages/sunrey-chain/src/closed-native-economy, packages/sunrey-exchange/src/closed-native-economy, packages/payments/src/prism, and custody admission guards. Only SUNREY_COIN and MOONREY_COIN are native crypto listings. External stablecoins settle through PRISM provider boundaries without native issuance. Production remains disabled. evaluateChunkRequirements returns mustStop: false. Do not create packages/economic-constitution, packages/access-ledger, packages/bridge-exchange, or packages/stablecoin-mint."
+}
