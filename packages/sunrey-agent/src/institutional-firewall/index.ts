@@ -21,10 +21,8 @@ export {
   simulationAgentIdentity,
   simulationInstitutionalMandate,
   SIM_AGENT_ID,
-  SIM_COMM_SECRET,
   SIM_COUNTERPARTY,
   SIM_INSTITUTION_ID,
-  SIM_INST_SIGNING_SECRET,
   SIM_PRINCIPAL_ID,
 } from './fixtures/simulation.ts';
 export type {

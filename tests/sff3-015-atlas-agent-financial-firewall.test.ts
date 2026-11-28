@@ -16,13 +16,15 @@ import {
   simulationAgentIdentity,
   simulationInstitutionalMandate,
   SIM_AGENT_ID,
-  SIM_COMM_SECRET,
   SIM_COUNTERPARTY,
   SIM_INSTITUTION_ID,
-  SIM_INST_SIGNING_SECRET,
   verifyAgentCapabilityCredential,
   verifyTransactionBoundAuthorization,
 } from '../packages/sunrey-agent/src/institutional-firewall/index.ts';
+import {
+  SIM_COMM_SECRET,
+  SIM_INST_SIGNING_SECRET,
+} from '../packages/sunrey-agent/src/institutional-firewall/fixtures/simulation.ts';
 
 const NOW = asUtcInstant('2026-11-28T12:00:00.000Z');
 
