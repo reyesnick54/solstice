@@ -1,0 +1,14 @@
+{
+  "chunk": "SFF3-012",
+  "title": "ATLAS Multi-Domain Settlement Certificate Protocol",
+  "status": "IMPLEMENTED",
+  "owner": "packages/sunrey-chain",
+  "capabilityId": "sunrey-atlas-settlement-certificate",
+  "requires": [
+    "sunrey-atlas-institutional-gateway",
+    "sunrey-evidence-vault"
+  ],
+  "environment": "simulation",
+  "productionActivation": false,
+  "notes": "Evidence-only ASC issuance under packages/sunrey-chain/src/atlas/settlement-certificate. Composes with SFF3-011 settlement lifecycle and SFF3-008 institutional state. Does not post journals or issue Execution Authority."
+}
