@@ -1,7 +1,10 @@
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import type { UtcInstant } from '../../../domain/src/time.ts';
 import { snapshotFinancialReconciliation } from '../production-adapters/reconciliation/bridge.ts';
-import type { FinancialProviderReconciliationPort } from '../production-adapters/reconciliation/contract.ts';
+import type {
+  FinancialProviderReconciliationPort,
+  FinancialReconciliationWindow,
+} from '../production-adapters/reconciliation/contract.ts';
 import type { FinancialRailAdapter } from './adapter-port.ts';
 import { FinancialRailEventStore } from './events.ts';
 import { createSimulationFinancialRailRegistry, findRail, type FinancialRailRegistry } from './registry.ts';
@@ -113,7 +116,7 @@ export async function executeAuthorizedPayout(
 
 export function atlasReconciliationSnapshot(
   port: FinancialProviderReconciliationPort,
-  window: { readonly from: UtcInstant; readonly to: UtcInstant },
+  window: FinancialReconciliationWindow,
 ) {
   return snapshotFinancialReconciliation(port, window);
 }

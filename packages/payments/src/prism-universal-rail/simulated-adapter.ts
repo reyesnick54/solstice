@@ -1,3 +1,4 @@
+import type { CurrencyCode } from '../../../domain/src/currency.ts';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import type { UtcInstant } from '../../../domain/src/time.ts';
 import { Money } from '../../../money/src/money.ts';
@@ -10,8 +11,17 @@ import type {
   TransactionStatus,
 } from './adapter-port.ts';
 import { unsupported } from './adapter-port.ts';
-import type { FinancialRailRecord } from './types.ts';
-import type { FinancialRailInstruction, FinancialRailQuote } from './types.ts';
+import type {
+  FinancialRailInstruction,
+  FinancialRailQuote,
+  FinancialRailRecord,
+  OperationResult,
+} from './types.ts';
+import type {
+  FinalityEvidence,
+  LiquidityReservation,
+  ReconciliationRecord,
+} from './adapter-port.ts';
 
 export type SimulatedRailBehavior =
   | 'SUCCESS'
@@ -88,12 +98,12 @@ export class SimulatedFinancialRailAdapter implements FinancialRailAdapter {
     return { valid: true, reasons: [] };
   }
 
-  async requestQuotation(request: QuotationRequest) {
+  async requestQuotation(request: QuotationRequest): Promise<OperationResult<FinancialRailQuote>> {
     if (this.behavior === 'PROVIDER_OUTAGE') {
       return { ok: false as const, code: 'UNSUPPORTED_OPERATION' as const, operation: 'requestQuotation' };
     }
     const isFx = this.rail.classification === 'FX_SETTLEMENT_PROVIDER';
-    const destCurrency = request.destinationCurrency;
+    const destCurrency = request.destinationCurrency as CurrencyCode;
     const source = request.sourceAmount;
     let destMinor = source.minorUnits;
     let guaranteed: Money | null = null;
@@ -104,15 +114,15 @@ export class SimulatedFinancialRailAdapter implements FinancialRailAdapter {
       fxDen = 100n;
       destMinor = (source.minorUnits * fxNum) / fxDen;
       if (this.behavior === 'FX_EXECUTABLE') {
-        guaranteed = Money.fromMinorUnits(destMinor, destCurrency as never);
+        guaranteed = Money.fromMinorUnits(destMinor, destCurrency);
       }
     }
     const quote: FinancialRailQuote = Object.freeze({
-      quoteId: `q_${request.railId}_${source.minorUnits}`,
-      sourceCurrency: source.currency,
-      destinationCurrency: destCurrency as never,
+      quoteId: `q_${request.railId}_${String(source.minorUnits)}`,
+      sourceCurrency: source.currency as CurrencyCode,
+      destinationCurrency: destCurrency,
       sourceAmount: source,
-      expectedDestinationAmount: Money.fromMinorUnits(destMinor, destCurrency as never),
+      expectedDestinationAmount: Money.fromMinorUnits(destMinor, destCurrency),
       guaranteedDestinationAmount: guaranteed,
       fxRateNumerator: fxNum,
       fxRateDenominator: fxDen,
@@ -128,7 +138,10 @@ export class SimulatedFinancialRailAdapter implements FinancialRailAdapter {
     return { ok: true as const, value: quote };
   }
 
-  async requestLiquidityReservation(quoteId: string, amount: Money) {
+  async requestLiquidityReservation(
+    quoteId: string,
+    amount: Money,
+  ): Promise<OperationResult<LiquidityReservation>> {
     if (!this.getCapabilities().liquidityReservationSupported) {
       return unsupported('requestLiquidityReservation');
     }
@@ -142,18 +155,22 @@ export class SimulatedFinancialRailAdapter implements FinancialRailAdapter {
     };
   }
 
-  async initiateAuthorizedFunding(instruction: FinancialRailInstruction) {
+  async initiateAuthorizedFunding(
+    instruction: FinancialRailInstruction,
+  ): Promise<OperationResult<TransactionStatus>> {
     return this.initiateInternal(instruction, 'FUNDING');
   }
 
-  async initiateAuthorizedPayout(instruction: FinancialRailInstruction) {
+  async initiateAuthorizedPayout(
+    instruction: FinancialRailInstruction,
+  ): Promise<OperationResult<TransactionStatus>> {
     return this.initiateInternal(instruction, 'PAYOUT');
   }
 
   private async initiateInternal(
     instruction: FinancialRailInstruction,
     leg: 'FUNDING' | 'PAYOUT',
-  ): Promise<{ ok: true; value: TransactionStatus } | ReturnType<typeof unsupported>> {
+  ): Promise<OperationResult<TransactionStatus>> {
     if (this.behavior === 'PROVIDER_OUTAGE') {
       return unsupported('initiate');
     }
@@ -199,7 +216,7 @@ export class SimulatedFinancialRailAdapter implements FinancialRailAdapter {
     return { ok: true, value: status };
   }
 
-  async retrieveTransactionStatus(transactionId: string) {
+  async retrieveTransactionStatus(transactionId: string): Promise<OperationResult<TransactionStatus>> {
     const row = this.transactions.get(transactionId);
     if (!row) {
       return {
@@ -235,7 +252,7 @@ export class SimulatedFinancialRailAdapter implements FinancialRailAdapter {
     return { ok: true as const, value: row.status };
   }
 
-  async retrieveFinalityEvidence(transactionId: string) {
+  async retrieveFinalityEvidence(transactionId: string): Promise<OperationResult<FinalityEvidence>> {
     const row = this.transactions.get(transactionId);
     if (!row) {
       return unsupported('retrieveFinalityEvidence');
@@ -254,7 +271,7 @@ export class SimulatedFinancialRailAdapter implements FinancialRailAdapter {
     };
   }
 
-  async requestCancellation(transactionId: string) {
+  async requestCancellation(transactionId: string): Promise<OperationResult<TransactionStatus>> {
     if (!this.rail.cancellationSupported) {
       return unsupported('requestCancellation');
     }
@@ -272,7 +289,7 @@ export class SimulatedFinancialRailAdapter implements FinancialRailAdapter {
     };
   }
 
-  async requestRefundOrReturn(transactionId: string) {
+  async requestRefundOrReturn(transactionId: string): Promise<OperationResult<TransactionStatus>> {
     if (!this.rail.refundSupported) {
       return unsupported('requestRefundOrReturn');
     }
@@ -290,7 +307,9 @@ export class SimulatedFinancialRailAdapter implements FinancialRailAdapter {
     };
   }
 
-  async retrieveReconciliationRecords(transactionId: string) {
+  async retrieveReconciliationRecords(
+    transactionId: string,
+  ): Promise<OperationResult<readonly ReconciliationRecord[]>> {
     const row = this.transactions.get(transactionId);
     if (!row?.instruction) {
       return { ok: true as const, value: Object.freeze([]) };

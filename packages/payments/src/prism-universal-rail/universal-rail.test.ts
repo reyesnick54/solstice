@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { CurrencyCode } from '../../../domain/src/currency.ts';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import { Money } from '../../../money/src/money.ts';
 import { SimulationProviderAuthenticator } from '../rail-auth.ts';
@@ -22,13 +23,13 @@ import { evaluateFundingAssetFirewall } from './asset-firewall.ts';
 const NOW = asUtcInstant('2026-11-28T15:00:00.000Z');
 
 function instruction(overrides: Partial<FinancialRailInstruction> = {}): FinancialRailInstruction {
+  const currency = (overrides.currency ?? 'USD') as CurrencyCode;
+  const amount = overrides.amount ?? Money.fromMinorUnits(10_000n, currency);
   return Object.freeze({
     transactionId: overrides.transactionId ?? 'tx_sim_1',
     authorizedPrincipal: 'principal_sim',
     sourceFinancialAccount: 'acct_src',
     destinationReference: 'acct_dst',
-    amount: overrides.amount ?? Money.fromMinorUnits(10_000n, 'USD'),
-    currency: 'USD',
     quoteReference: null,
     reservationReference: null,
     complianceEvidenceRefs: ['KYC_TIER_1'],
@@ -37,6 +38,8 @@ function instruction(overrides: Partial<FinancialRailInstruction> = {}): Financi
     idempotencyKey: overrides.idempotencyKey ?? 'idem_1',
     correlationId: 'corr_1',
     ...overrides,
+    currency: (overrides.currency ?? currency) as CurrencyCode,
+    amount: overrides.amount ?? amount,
   });
 }
 
@@ -67,7 +70,8 @@ describe('PRISM universal financial rail (SFF3-020)', () => {
   it('scenario A: USD domestic bank funding', async () => {
     const adapter = adapterFor(runtime, 'prism-sim-us-domestic-ach') as SimulatedFinancialRailAdapter;
     const funded = await adapter.initiateAuthorizedFunding(instruction({ transactionId: 'tx_a' }));
-    assert.equal(funded.ok && funded.value.classification, 'ACCEPTED');
+    assert.ok(funded.ok);
+    assert.equal(funded.value.classification, 'ACCEPTED');
   });
 
   it('scenario B: EUR international bank transfer', async () => {
@@ -78,7 +82,7 @@ describe('PRISM universal financial rail (SFF3-020)', () => {
       instruction({
         transactionId: 'tx_b',
         amount: Money.fromMinorUnits(50_000n, 'EUR'),
-        currency: 'EUR',
+        currency: 'EUR' as CurrencyCode,
       }),
     );
     assert.equal(payout.ok, true);
@@ -93,9 +97,11 @@ describe('PRISM universal financial rail (SFF3-020)', () => {
     const fund = await adapter.initiateAuthorizedFunding(
       instruction({ transactionId: 'tx_c', idempotencyKey: 'idem_c' }),
     );
-    assert.equal(fund.ok && fund.value.classification, 'FUNDING_PENDING');
+    assert.ok(fund.ok);
+    assert.equal(fund.value.classification, 'FUNDING_PENDING');
     const status = await adapter.retrieveTransactionStatus('tx_c');
-    assert.equal(status.ok && status.value.classification, 'PROVISIONALLY_SETTLED');
+    assert.ok(status.ok);
+    assert.equal(status.value.classification, 'PROVISIONALLY_SETTLED');
     assert.equal(adapter.getCapabilities().rail.finality.fundingReversible, true);
   });
 
@@ -108,8 +114,9 @@ describe('PRISM universal financial rail (SFF3-020)', () => {
       destinationCurrency: 'EUR',
       indicativeOnly: false,
     });
-    assert.equal(quote.ok && quote.value.classification, 'EXECUTABLE');
-    assert.ok(quote.ok && quote.value.guaranteedDestinationAmount);
+    assert.ok(quote.ok);
+    assert.equal(quote.value.classification, 'EXECUTABLE');
+    assert.ok(quote.value.guaranteedDestinationAmount);
   });
 
   it('scenario E: external stablecoin provider reports fiat FINALIZED without native mint', async () => {
@@ -121,16 +128,22 @@ describe('PRISM universal financial rail (SFF3-020)', () => {
     });
     assert.equal(firewall.allowed, true);
     const fund = await adapter.initiateAuthorizedFunding(instruction({ transactionId: 'tx_e' }));
-    assert.equal(fund.ok && fund.value.classification, 'FINALIZED');
+    assert.ok(fund.ok);
+    assert.equal(fund.value.classification, 'FINALIZED');
     const evidence = await adapter.retrieveFinalityEvidence('tx_e');
-    assert.equal(evidence.ok && evidence.value.ledgerAuthority, false);
+    assert.ok(evidence.ok);
+    assert.equal(evidence.value.ledgerAuthority, false);
   });
 
   it('scenario F: merchant payout', async () => {
     const result = await executeAuthorizedPayout(
       runtime,
       'prism-sim-merchant-payout',
-      instruction({ transactionId: 'tx_f', currency: 'AED', amount: Money.fromMinorUnits(1000n, 'AED') }),
+      instruction({
+        transactionId: 'tx_f',
+        currency: 'AED' as CurrencyCode,
+        amount: Money.fromMinorUnits(1000n, 'AED'),
+      }),
     );
     assert.equal(result.ok, true);
   });
@@ -141,13 +154,16 @@ describe('PRISM universal financial rail (SFF3-020)', () => {
     const first = await adapter.initiateAuthorizedFunding(
       instruction({ transactionId: 'tx_g', idempotencyKey: 'idem_g' }),
     );
-    assert.equal(first.ok && first.value.classification, 'UNKNOWN');
+    assert.ok(first.ok);
+    assert.equal(first.value.classification, 'UNKNOWN');
     const second = await adapter.initiateAuthorizedFunding(
       instruction({ transactionId: 'tx_g', idempotencyKey: 'idem_g' }),
     );
-    assert.equal(second.ok && second.value.classification, 'UNKNOWN');
+    assert.ok(second.ok);
+    assert.equal(second.value.classification, 'UNKNOWN');
     const resolved = await adapter.retrieveTransactionStatus('tx_g');
-    assert.equal(resolved.ok && resolved.value.classification, 'FINALIZED');
+    assert.ok(resolved.ok);
+    assert.equal(resolved.value.classification, 'FINALIZED');
   });
 
   it('scenario H: outage yields failover recommendation', () => {
@@ -175,7 +191,7 @@ describe('PRISM universal financial rail (SFF3-020)', () => {
   it('verifies webhook signatures without plaintext credentials', () => {
     const config = providerAuthForRail('PRISM_SIM_US_DOMESTIC');
     assert.equal(config.credentialRef, null);
-    const auth = new SimulationProviderAuthenticator(new InMemorySecretProvider());
+    const auth = new SimulationProviderAuthenticator(new InMemorySecretProvider('simulation'));
     const payload = '{"event":"settled"}';
     const sig = auth.signWebhook(config, payload);
     assert.equal(verifyProviderWebhook(auth, config, payload, sig), true);

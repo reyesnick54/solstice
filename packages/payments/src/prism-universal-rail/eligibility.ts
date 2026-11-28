@@ -64,8 +64,10 @@ export function evaluateRouteEligibility(
 
   const firewall = evaluateFundingAssetFirewall({
     fundingMethod: input.fundingMethod,
-    declaredAssetSymbol: input.declaredAssetSymbol,
     providerIdentity: rail.providerId,
+    ...(input.declaredAssetSymbol !== undefined
+      ? { declaredAssetSymbol: input.declaredAssetSymbol }
+      : {}),
   });
   if (!firewall.allowed) {
     reasons.push(firewall.code);

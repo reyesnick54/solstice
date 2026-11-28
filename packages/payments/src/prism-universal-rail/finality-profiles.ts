@@ -5,7 +5,7 @@ export type FinancialRailFinalityProfile = FinalityCharacteristics & {
   readonly description: string;
 };
 
-export const FINALITY_PROFILES: Readonly<Record<string, FinancialRailFinalityProfile>> = Object.freeze({
+export const FINALITY_PROFILES = Object.freeze({
   DOMESTIC_BATCH: Object.freeze({
     profileId: 'DOMESTIC_BATCH',
     description: 'Domestic ACH-like batch; reversible until submission cutoff.',
