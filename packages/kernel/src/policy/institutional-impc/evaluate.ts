@@ -133,7 +133,9 @@ export function evaluateInstitutionalPolicy(input: {
         sourceCurrency: input.facts.currency,
         at: input.at,
         rates: input.rates,
-        stale: input.facts.fxValuationStale,
+        ...(input.facts.fxValuationStale !== undefined
+          ? { stale: input.facts.fxValuationStale }
+          : {}),
       });
       if (result.exceeded) {
         reasonCodes.push((result.reason ?? 'IMPC_AGGREGATE_LIMIT') as ImpcReasonCode);

@@ -14,7 +14,7 @@ import { analyzePolicyImpact } from './impact.ts';
 import { simulateInstitutionalPolicy, simulateVersusExecutionSeparation } from './simulate.ts';
 import { validateInstitutionalPolicyManifest } from './validate.ts';
 import { IMPC_SCHEMA_VERSION } from './taxonomy.ts';
-import type { InstitutionalPolicyManifest } from './types.ts';
+import type { AgentAuthorizationRule, InstitutionalPolicyManifest } from './types.ts';
 
 const NOW = asUtcInstant('2026-11-28T12:00:00.000Z');
 
@@ -287,7 +287,9 @@ describe('ATLAS IMPC (SFF3-010)', () => {
         l.limitId === 'per-tx-usd-ceiling' ? { ...l, maxMinorUnits: '4000000' } : l,
       ),
       agentAuthorizationRules: before.agentAuthorizationRules.map((r) =>
-        r.qualification === 'QUALIFIED' ? { ...r, capability: 'READ_ONLY' } : r,
+        r.qualification === 'QUALIFIED'
+          ? ({ ...r, capability: 'READ_ONLY' as const } satisfies AgentAuthorizationRule)
+          : r,
       ),
     };
     const report = analyzePolicyImpact(before, after);

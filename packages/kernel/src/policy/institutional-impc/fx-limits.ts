@@ -74,7 +74,7 @@ export function exceedsAggregateLimit(input: {
     limit: input.limit,
     at: input.at,
     rates: input.rates,
-    stale: input.stale,
+    ...(input.stale !== undefined ? { stale: input.stale } : {}),
   });
   if (!txEq.ok) {
     return Object.freeze({ exceeded: true, reason: txEq.reason });
