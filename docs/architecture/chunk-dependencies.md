@@ -136,6 +136,10 @@ Historical discussion remains below the table.
 | sunrey-exchange-native-settlement | IMPLEMENTED | packages/sunrey-exchange |
 | sunrey-institutional-custody | IMPLEMENTED | packages/custody |
 | sunrey-sovereign-wallets | IMPLEMENTED | packages/sunrey-chain |
+| sunrey-sovereign-financial-fabric | IMPLEMENTED | packages/sovereign-financial-fabric |
+| sunrey-sff3-atlas | IMPLEMENTED | packages/sovereign-financial-fabric |
+| sunrey-sff3-nexus | IMPLEMENTED | packages/sovereign-financial-fabric |
+| sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-pqc-testnet | IMPLEMENTED | packages/security |
 | sunrey-ops-resilience | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-validator-operations | IMPLEMENTED | packages/sunrey-chain |

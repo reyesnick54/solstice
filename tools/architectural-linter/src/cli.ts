@@ -25,6 +25,7 @@ import { lintEngineeringClosure } from './engineering-closure-guards.ts';
 import { lintProductizationFreeze } from './productization-guards.ts';
 import { lintArchitectureFreeze } from './architecture-freeze-guards.ts';
 import { lintPackageBoundary } from './package-boundary-guards.ts';
+import { lintSff3Boundary } from './sff3-guards.ts';
 import { lintTree, formatFindings } from './linter.ts';
 
 const root = process.cwd();
@@ -57,6 +58,7 @@ const findings = [
   ...lintProductizationFreeze(root),
   ...lintArchitectureFreeze(root),
   ...lintPackageBoundary(root),
+  ...lintSff3Boundary(root),
 ];
 if (findings.length > 0) {
   console.error(formatFindings(findings));

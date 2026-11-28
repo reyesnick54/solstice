@@ -1,0 +1,33 @@
+{
+  "name": "@solstice/sovereign-financial-fabric",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sovereign Financial Fabric 3.0 — ATLAS, PRISM, and NEXUS technology families (simulation foundations only)",
+  "dependencies": {
+    "@solstice/config": "0.1.0",
+    "@solstice/domain": "0.1.0",
+    "@solstice/events": "0.1.0",
+    "@solstice/money": "0.1.0",
+    "@solstice/permissions": "0.1.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./atlas": "./src/atlas/index.ts",
+    "./prism": "./src/prism/index.ts",
+    "./nexus": "./src/nexus/index.ts",
+    "./correlation": "./src/correlation/index.ts",
+    "./lifecycle": "./src/lifecycle/index.ts",
+    "./gates": "./src/gates/index.ts",
+    "./doctrine": "./src/doctrine/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec src/**/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

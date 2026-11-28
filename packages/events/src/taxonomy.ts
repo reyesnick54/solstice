@@ -58,6 +58,7 @@ export const RESERVED_EVENT_NAMESPACES = [
   'pyr',
   'notification',
   'analytics',
+  'sff3',
 ] as const;
 
 export type ImplementedEventNamespace = (typeof IMPLEMENTED_EVENT_NAMESPACES)[number];

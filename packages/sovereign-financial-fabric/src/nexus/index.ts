@@ -1,0 +1,23 @@
+export const SFF3_NEXUS_CAPABILITY = Object.freeze({
+  capabilityId: 'sunrey-sff3-nexus',
+  family: 'NEXUS' as const,
+  schemaVersion: 'sunrey.sff3.nexus.v1',
+  environment: 'simulation' as const,
+  mayCommunicateEconomicIntent: true,
+  mayNegotiateCommercialTerms: true,
+  mayEncryptPayloads: true,
+  mayIssueExecutionAuthority: false,
+  mayPostJournal: false,
+  mayBypassKernel: false,
+});
+
+export type {
+  NexusActorAttestation,
+  NexusEncryptedChannelPort,
+  NexusEncryptedPayload,
+  NexusDeliveryReceipt,
+  NexusEconomicIntentEnvelope,
+  NexusFinancialAuthorizationPort,
+  NexusIdentityPort,
+  NexusIntentWorkflowPort,
+} from './ports.ts';
