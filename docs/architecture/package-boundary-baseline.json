@@ -7684,7 +7684,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 3,
+      "line": 4,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'config' internals via '../../config/src/clock.ts'",
       "sourcePackage": "custody",
@@ -7693,7 +7693,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 4,
+      "line": 5,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'config' internals via '../../config/src/flags.ts'",
       "sourcePackage": "custody",
@@ -7702,7 +7702,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 5,
+      "line": 6,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'domain' internals via '../../domain/src/customer.ts'",
       "sourcePackage": "custody",
@@ -7711,7 +7711,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 6,
+      "line": 7,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'domain' internals via '../../domain/src/jurisdiction.ts'",
       "sourcePackage": "custody",
@@ -7720,7 +7720,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 7,
+      "line": 8,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'domain' internals via '../../domain/src/legal-entity.ts'",
       "sourcePackage": "custody",
@@ -7729,7 +7729,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 8,
+      "line": 9,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'domain' internals via '../../domain/src/product.ts'",
       "sourcePackage": "custody",
@@ -7738,7 +7738,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 9,
+      "line": 10,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'domain' internals via '../../domain/src/result.ts'",
       "sourcePackage": "custody",
@@ -7747,7 +7747,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 10,
+      "line": 11,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'evidence' internals via '../../evidence/src/vault.ts'",
       "sourcePackage": "custody",
@@ -7756,7 +7756,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 11,
+      "line": 12,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'events' internals via '../../events/src/events.ts'",
       "sourcePackage": "custody",
@@ -7765,7 +7765,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 17,
+      "line": 18,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'identity' internals via '../../identity/src/index.ts'",
       "sourcePackage": "custody",
@@ -7774,7 +7774,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 18,
+      "line": 19,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'kernel' internals via '../../kernel/src/compliance/cases.ts'",
       "sourcePackage": "custody",
@@ -7783,7 +7783,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 19,
+      "line": 20,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'kernel' internals via '../../kernel/src/kernel.ts'",
       "sourcePackage": "custody",
@@ -7792,7 +7792,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 20,
+      "line": 21,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'kernel' internals via '../../kernel/src/proofs.ts'",
       "sourcePackage": "custody",
@@ -7801,7 +7801,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 21,
+      "line": 22,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'money' internals via '../../money/src/asset-quantity.ts'",
       "sourcePackage": "custody",
@@ -7810,7 +7810,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 22,
+      "line": 23,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'permissions' internals via '../../permissions/src/action-intent.ts'",
       "sourcePackage": "custody",
@@ -7819,7 +7819,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 23,
+      "line": 24,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'permissions' internals via '../../permissions/src/action-types.ts'",
       "sourcePackage": "custody",
@@ -7828,7 +7828,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 24,
+      "line": 25,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'permissions' internals via '../../permissions/src/decision.ts'",
       "sourcePackage": "custody",
@@ -7837,7 +7837,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 25,
+      "line": 26,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'permissions' internals via '../../permissions/src/execution-authority.ts'",
       "sourcePackage": "custody",
@@ -7846,7 +7846,7 @@
     },
     {
       "file": "packages/custody/src/service.ts",
-      "line": 26,
+      "line": 27,
       "rule": "package-deep-import",
       "message": "'packages/custody/src/service.ts' deep-imports 'permissions' internals via '../../permissions/src/structural.ts'",
       "sourcePackage": "custody",
