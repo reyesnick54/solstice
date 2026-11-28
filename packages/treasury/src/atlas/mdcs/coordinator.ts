@@ -15,6 +15,7 @@ import type { SettlementLegExecutionPort } from './leg-ports.ts';
 import { allPredicatesSatisfied, evaluateSettlementPredicates, type PredicateEvaluationContext } from './predicates.ts';
 import { recoveryGuidanceForInstruction, type RecoveryGuidance } from './recovery.ts';
 import { InMemorySettlementCoordinationStore } from './store.ts';
+import type { UtcInstant } from '../../../../domain/src/time.ts';
 import type { SettlementInstruction, SettlementCoordinationSnapshot, SettlementLeg, AuthenticatedEvidenceRef } from './types.ts';
 import type { AtlasSettlementId, AtlasSettlementLegId } from './ids.ts';
 import type { SettlementInstructionLifecycle, SettlementFinalityStage } from './taxonomy.ts';
@@ -43,7 +44,7 @@ function mapLegs(
 function transition(
   instruction: SettlementInstruction,
   lifecycleState: SettlementInstructionLifecycle,
-  at: string,
+  at: UtcInstant,
 ): SettlementInstruction {
   return Object.freeze({ ...instruction, lifecycleState, updatedAt: at });
 }
@@ -156,7 +157,7 @@ export class AtlasMultiDomainConditionalSettlementEngine {
       readonly amountMinor: bigint;
       readonly verifiedAvailableMinor: bigint;
       readonly authority: ExecutionAuthority;
-      readonly expiresAt: string;
+      readonly expiresAt: UtcInstant;
     },
   ): Promise<SettlementCoordinationSnapshot | { readonly error: string }> {
     const snap = this.store.get(settlementId);
@@ -221,7 +222,7 @@ export class AtlasMultiDomainConditionalSettlementEngine {
       readonly agentLimits: import('../types.ts').AgentSpendLimits | null;
       readonly accountType: string;
       readonly counterpartyRef: string;
-      readonly quoteExpiresAt: string | null;
+      readonly quoteExpiresAt: UtcInstant | null;
       readonly policyVersion: string;
       readonly reservationStillValid: boolean;
       readonly kernelFacts?: KernelFacts;

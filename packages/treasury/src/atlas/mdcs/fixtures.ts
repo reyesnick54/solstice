@@ -3,6 +3,9 @@ import { asSpendabilityReservationId } from '../ids.ts';
 import type { SettlementAmount, SettlementAssetRef, AuthenticatedEvidenceRef } from './types.ts';
 import type { PredicateEvaluationContext } from './predicates.ts';
 import type { BuildSettlementInstructionInput } from './builder.ts';
+import type { SettlementPredicateKind } from './taxonomy.ts';
+
+const preds = (...kinds: SettlementPredicateKind[]): readonly SettlementPredicateKind[] => Object.freeze(kinds);
 
 export const ATLAS_MDCS_SIM_NOW = asUtcInstant('2026-11-28T14:00:00.000Z');
 
@@ -80,7 +83,7 @@ export function institutionalSameCurrencyPayment(seed: string): BuildSettlementI
         accountRef: 'pacct:north-operating',
         counterpartyRef: 'cp:vendor-a',
         prerequisiteOrdinals: [],
-        requiredPredicates: Object.freeze(['VALID_COUNTERPARTY_CREDENTIALS', 'REQUIRED_INSTITUTIONAL_APPROVAL']),
+        requiredPredicates: preds('VALID_COUNTERPARTY_CREDENTIALS', 'REQUIRED_INSTITUTIONAL_APPROVAL'),
         authorityRequired: true,
         atomicExecutionSupported: false,
       },
@@ -104,7 +107,7 @@ export function crossCurrencyFxPayment(seed: string): BuildSettlementInstruction
         accountRef: 'pacct:north-fx',
         counterpartyRef: 'cp:fx-desk',
         prerequisiteOrdinals: [],
-        requiredPredicates: Object.freeze(['POLICY_ELIGIBILITY']),
+        requiredPredicates: preds('POLICY_ELIGIBILITY'),
         authorityRequired: true,
         atomicExecutionSupported: false,
       },
@@ -117,7 +120,7 @@ export function crossCurrencyFxPayment(seed: string): BuildSettlementInstruction
         accountRef: 'pacct:north-fx',
         counterpartyRef: 'cp:beneficiary-eu',
         prerequisiteOrdinals: [1],
-        requiredPredicates: Object.freeze(['REQUIRED_INSTITUTIONAL_APPROVAL']),
+        requiredPredicates: preds('REQUIRED_INSTITUTIONAL_APPROVAL'),
         authorityRequired: true,
         atomicExecutionSupported: false,
       },
@@ -140,7 +143,7 @@ export function conditionalDeliveryPayment(seed: string): BuildSettlementInstruc
         accountRef: base.legs[0]!.accountRef,
         counterpartyRef: base.legs[0]!.counterpartyRef,
         prerequisiteOrdinals: [],
-        requiredPredicates: Object.freeze(['CONFIRMED_DELIVERY_EVIDENCE']),
+        requiredPredicates: preds('CONFIRMED_DELIVERY_EVIDENCE'),
         authorityRequired: true,
         atomicExecutionSupported: false,
       },
@@ -167,7 +170,7 @@ export function nativePurchaseWithFiat(seed: string): BuildSettlementInstruction
         accountRef: 'ledger:customer-cash',
         counterpartyRef: 'exchange:consumer',
         prerequisiteOrdinals: [],
-        requiredPredicates: Object.freeze(['POLICY_ELIGIBILITY']),
+        requiredPredicates: preds('POLICY_ELIGIBILITY'),
         authorityRequired: true,
         atomicExecutionSupported: true,
       },
@@ -180,7 +183,7 @@ export function nativePurchaseWithFiat(seed: string): BuildSettlementInstruction
         accountRef: 'custody:hot-wallet',
         counterpartyRef: 'customer:wallet',
         prerequisiteOrdinals: [1],
-        requiredPredicates: Object.freeze(['REQUIRED_BLOCKCHAIN_FINALITY']),
+        requiredPredicates: preds('REQUIRED_BLOCKCHAIN_FINALITY'),
         authorityRequired: true,
         atomicExecutionSupported: true,
       },
@@ -201,7 +204,7 @@ export function dualLegPartialFailure(seed: string): BuildSettlementInstructionI
         accountRef: 'pacct:north-fx',
         counterpartyRef: 'cp:fx-desk',
         prerequisiteOrdinals: [],
-        requiredPredicates: Object.freeze(['POLICY_ELIGIBILITY']),
+        requiredPredicates: preds('POLICY_ELIGIBILITY'),
         authorityRequired: true,
         atomicExecutionSupported: false,
       },
@@ -214,7 +217,7 @@ export function dualLegPartialFailure(seed: string): BuildSettlementInstructionI
         accountRef: 'pacct:south-paused',
         counterpartyRef: 'cp:beneficiary-eu',
         prerequisiteOrdinals: [1],
-        requiredPredicates: Object.freeze(['REQUIRED_INSTITUTIONAL_APPROVAL']),
+        requiredPredicates: preds('REQUIRED_INSTITUTIONAL_APPROVAL'),
         authorityRequired: true,
         atomicExecutionSupported: false,
       },

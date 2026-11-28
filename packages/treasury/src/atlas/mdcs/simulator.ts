@@ -1,6 +1,7 @@
 import type { Clock } from '../../../../config/src/clock.ts';
 import type { EvidenceVault } from '../../../../evidence/src/vault.ts';
 import { addMs } from '../../../../config/src/clock.ts';
+import { asJurisdiction } from '../../../../domain/src/jurisdiction.ts';
 import { AuthorityIssuer } from '../../../../permissions/src/execution-authority.ts';
 import { Money } from '../../../../money/src/money.ts';
 import { asSpendabilityReservationId } from '../ids.ts';
@@ -158,7 +159,7 @@ export async function runMdcsScenario(
         agentId: null,
         mandateRef: null,
         counterpartyRef: built.counterpartyRefs[0] ?? 'cp:vendor-a',
-        jurisdiction: 'US',
+        jurisdiction: asJurisdiction('US'),
         policyRef: 'policy:sim',
         requestExpiresAt: built.executionDeadline,
       },

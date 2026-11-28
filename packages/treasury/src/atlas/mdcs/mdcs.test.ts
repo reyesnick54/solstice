@@ -79,7 +79,7 @@ describe('ATLAS MDCS (SFF3-011)', () => {
       idempotencyKey: 'idem_leg_1',
     };
     const leg2 = Object.freeze({ ...leg1, legId: 'asleg_cycle_2' as const, prerequisiteLegIds: Object.freeze(['asleg_cycle_1' as const]), idempotencyKey: 'idem_leg_2' });
-    const result = validateSettlementDependencyGraph(Object.freeze([leg1, leg2]), Object.freeze([]));
+    const result = validateSettlementDependencyGraph([leg1, leg2] as unknown as readonly import('./types.ts').SettlementLeg[], Object.freeze([]));
     assert.equal(result.valid, false);
   });
 
