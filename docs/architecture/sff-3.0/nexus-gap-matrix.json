@@ -1,0 +1,186 @@
+{
+  "family": "NEXUS",
+  "schemaVersion": 1,
+  "workPackages": [
+    {
+      "workPackageId": "SFF3-WP-041",
+      "title": "Domain event schema versioning and compatibility gates",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-042",
+      "title": "Transactional outbox/inbox replay qualification",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-043",
+      "title": "Consumer BFF Kernel-gated mutation paths",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-044",
+      "title": "Enterprise /api/v1 contract vs accounts runtime gap closure",
+      "classification": "integration",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "wiring",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-045",
+      "title": "Webhook delivery and dead-letter operations",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-046",
+      "title": "Exchange consumer quote and trade APIs hardening",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-047",
+      "title": "Market surveillance case proposal pipeline",
+      "classification": "integration",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "wiring",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-048",
+      "title": "Economic Awareness Fabric observation envelopes",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-049",
+      "title": "Oracle mesh read models (non-minting)",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-050",
+      "title": "HIN rights engine and contribution adapter",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-051",
+      "title": "Personal Data Vault encryption boundaries",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-052",
+      "title": "AI runtime inference-only enforcement",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-053",
+      "title": "SunRey Agent ProposalGate qualification",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-054",
+      "title": "Helios execution-connectivity simulation boundaries",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-055",
+      "title": "SDK developer platform sandbox credentials",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-056",
+      "title": "Public data plane and explorer non-authoritative UI",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-057",
+      "title": "P2P signaling for testnet (not production)",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-058",
+      "title": "CI seven-stage gate maintenance for NEXUS APIs",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-059",
+      "title": "Hetzner sandbox deploy acceptance automation",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-060",
+      "title": "NEXUS cross-service signaling integration tests",
+      "classification": "integration",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "wiring",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    }
+  ]
+}

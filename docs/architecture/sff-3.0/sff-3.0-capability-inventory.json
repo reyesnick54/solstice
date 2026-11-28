@@ -1,0 +1,2097 @@
+{
+  "schemaVersion": 1,
+  "name": "sff-3.0-repository-capability-inventory",
+  "purpose": "SFF 3.0 engineering baseline audit. Machine-readable evidence map for ATLAS, PRISM, and NEXUS modernization.",
+  "auditedCommit": "576dccd88b0a50dba39a226237e5262527b9f5f8",
+  "auditedBranch": "main",
+  "auditTask": "SFF3-001",
+  "generatedAt": "2026-11-28T11:14:47.823Z",
+  "environment": "simulation",
+  "liveFlagsEnabled": false,
+  "manifestCapabilityCount": 171,
+  "packageCount": 49,
+  "serviceCount": 10,
+  "testFileCount": 909,
+  "constitution": "docs/architecture/constitution.md",
+  "manifest": "docs/architecture/manifest.json",
+  "priorInventory": "docs/productization/sunrey-canonical-implementation-inventory.json",
+  "systems": [
+    {
+      "systemId": "sunrey-blockchain-consensus",
+      "capabilities": [
+        {
+          "capabilityId": "sunrey-chain",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-chain",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-blockchain-architecture",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-blockchain-architecture",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "blockchain-consensus",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.blockchain-consensus",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "blockchain-protocol",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.blockchain-protocol",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-local-node",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-local-node",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-p2p",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-p2p",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-validators",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-validators",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "blockchain-runtime",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "PARTIAL",
+          "implementationClass": "partial",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.blockchain-runtime",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "partial",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Primary — trusted ledger anchoring and finality",
+        "PRISM": "Settlement finality binding for rail reconciliation",
+        "NEXUS": "Cross-network signaling and attestation transport"
+      }
+    },
+    {
+      "systemId": "native-sunrey-moonrey-coins",
+      "capabilities": [
+        {
+          "capabilityId": "sunrey-coin",
+          "owner": "packages/sunrey-coin",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-coin",
+            "ownerPackageJson": "packages/sunrey-coin/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 2,
+            "samples": [
+              "packages/sunrey-coin/src/architecture-guards.test.ts",
+              "packages/sunrey-coin/src/sunrey-coin.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "sunrey-native-assets",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-native-assets",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "moonrey-issuance-engine",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.moonrey-issuance-engine",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-monetary-constitution",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-monetary-constitution",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Supply book and issuance parameter integrity",
+        "PRISM": "Native-asset settlement legs",
+        "NEXUS": "Exchange and capacity-market asset signaling"
+      }
+    },
+    {
+      "systemId": "monetary-policy-economic-constitution",
+      "capabilities": [
+        {
+          "capabilityId": "sunrey-monetary-constitution",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-monetary-constitution",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-dual-economy-simulator",
+          "owner": "packages/sunrey-economics",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-dual-economy-simulator",
+            "ownerPackageJson": "packages/sunrey-economics/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 6,
+            "samples": [
+              "packages/sunrey-economics/src/access-economy/access-economy.test.ts",
+              "packages/sunrey-economics/src/access-economy/architecture-guards.test.ts",
+              "packages/sunrey-economics/src/dual-economy-access-stress/dual-economy-access-stress.test.ts",
+              "packages/sunrey-economics/src/dual-economy.test.ts",
+              "packages/sunrey-economics/src/productive-access-bridge/productive-access-bridge.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-economic-stress-lab",
+          "owner": "packages/sunrey-economics",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-economic-stress-lab",
+            "ownerPackageJson": "packages/sunrey-economics/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 6,
+            "samples": [
+              "packages/sunrey-economics/src/access-economy/access-economy.test.ts",
+              "packages/sunrey-economics/src/access-economy/architecture-guards.test.ts",
+              "packages/sunrey-economics/src/dual-economy-access-stress/dual-economy-access-stress.test.ts",
+              "packages/sunrey-economics/src/dual-economy.test.ts",
+              "packages/sunrey-economics/src/productive-access-bridge/productive-access-bridge.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-production-economic-parameters",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-production-economic-parameters",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Constitutional invariants for ledger posting",
+        "PRISM": "Corridor and issuance policy filters",
+        "NEXUS": "Market and oracle policy signaling"
+      }
+    },
+    {
+      "systemId": "universal-ledger-accounting",
+      "capabilities": [
+        {
+          "capabilityId": "ledger",
+          "owner": "packages/ledger",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.ledger",
+            "ownerPackageJson": "packages/ledger/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 7,
+            "samples": [
+              "tests/helios-aaf06-coverage-bias-revision-ledger.test.ts",
+              "tests/persistence/phase-c-01-ledger.test.ts",
+              "tests/phase-c-01-ledger-perf.test.ts",
+              "tests/phase-c-01-ledger.test.ts",
+              "tests/wave-8-wallet-ledger-exchange-integration.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "money",
+          "owner": "packages/money",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.money",
+            "ownerPackageJson": "packages/money/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 3,
+            "samples": [
+              "tests/phase-c-money-e2e.test.ts",
+              "tests/wave-8-money-integration-exit-gate.test.ts",
+              "packages/money/src/money.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "domain",
+          "owner": "packages/domain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.domain",
+            "ownerPackageJson": "packages/domain/package.json",
+            "canonicalPaths": [
+              "packages/permissions."
+            ]
+          },
+          "tests": {
+            "count": 9,
+            "samples": [
+              "tests/access-18-domain.test.ts",
+              "tests/helios-earn01-earnings-intelligence-domain.test.ts",
+              "tests/helios-exec01-connectivity-domain.test.ts",
+              "tests/helios-val01-valuation-intelligence-domain.test.ts",
+              "packages/access-economy/src/domain/access-domain.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "banking-core",
+          "owner": "services/accounts",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.banking-core",
+            "ownerPackageJson": "services/accounts/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 0,
+            "samples": []
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "accounts-service",
+          "owner": "services/accounts",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.accounts-service",
+            "ownerPackageJson": "services/accounts/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 0,
+            "samples": []
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        }
+      ],
+      "aggregateImplementationClass": "implemented",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Core authoritative journal",
+        "PRISM": "Fiat leg posting for payments",
+        "NEXUS": "Read models must not supersede ledger"
+      }
+    },
+    {
+      "systemId": "banking-money-fabric",
+      "capabilities": [
+        {
+          "capabilityId": "banking-core",
+          "owner": "services/accounts",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.banking-core",
+            "ownerPackageJson": "services/accounts/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 0,
+            "samples": []
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "accounts-service",
+          "owner": "services/accounts",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.accounts-service",
+            "ownerPackageJson": "services/accounts/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 0,
+            "samples": []
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "treasury",
+          "owner": "packages/treasury",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.treasury",
+            "ownerPackageJson": "packages/treasury/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 6,
+            "samples": [
+              "tests/chunk-77-protocol-treasury.test.ts",
+              "tests/persistence/treasury.test.ts",
+              "packages/sunrey-chain/src/protocol-treasury.test.ts",
+              "packages/treasury/src/financial-provider-bridge.test.ts",
+              "packages/treasury/src/product.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "cards",
+          "owner": "packages/cards",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.cards",
+            "ownerPackageJson": "packages/cards/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 6,
+            "samples": [
+              "packages/cards/src/acceptance.test.ts",
+              "packages/cards/src/access-settlement/access-settlement.test.ts",
+              "packages/cards/src/cards.test.ts",
+              "packages/cards/src/production-adapters.test.ts",
+              "packages/cards/src/productization.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Double-entry customer positions",
+        "PRISM": "Account orchestration for rails",
+        "NEXUS": "BFF account projections"
+      }
+    },
+    {
+      "systemId": "payment-orchestration-fx",
+      "capabilities": [
+        {
+          "capabilityId": "payments",
+          "owner": "packages/payments",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.payments",
+            "ownerPackageJson": "packages/payments/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 15,
+            "samples": [
+              "tests/persistence/durable-internal-payments.test.ts",
+              "packages/payments/src/accounting.test.ts",
+              "packages/payments/src/beneficiary.test.ts",
+              "packages/payments/src/corridor-scope.test.ts",
+              "packages/payments/src/fx-engine.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "fx",
+          "owner": "packages/payments",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.fx",
+            "ownerPackageJson": "packages/payments/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 15,
+            "samples": [
+              "tests/persistence/durable-internal-payments.test.ts",
+              "packages/payments/src/accounting.test.ts",
+              "packages/payments/src/beneficiary.test.ts",
+              "packages/payments/src/corridor-scope.test.ts",
+              "packages/payments/src/fx-engine.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "rail-adapters",
+          "owner": "packages/payments",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.rail-adapters",
+            "ownerPackageJson": "packages/payments/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 15,
+            "samples": [
+              "tests/persistence/durable-internal-payments.test.ts",
+              "packages/payments/src/accounting.test.ts",
+              "packages/payments/src/beneficiary.test.ts",
+              "packages/payments/src/corridor-scope.test.ts",
+              "packages/payments/src/fx-engine.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "sunrey-banking-payment-provider-candidates",
+          "owner": "packages/payments",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-banking-payment-provider-candidates",
+            "ownerPackageJson": "packages/payments/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 15,
+            "samples": [
+              "tests/persistence/durable-internal-payments.test.ts",
+              "packages/payments/src/accounting.test.ts",
+              "packages/payments/src/beneficiary.test.ts",
+              "packages/payments/src/corridor-scope.test.ts",
+              "packages/payments/src/fx-engine.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Kernel-gated settlement posting",
+        "PRISM": "Primary owner family",
+        "NEXUS": "Payment status events"
+      }
+    },
+    {
+      "systemId": "provider-runtime-adapters",
+      "capabilities": [
+        {
+          "capabilityId": "sunrey-provider-runtime",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-provider-runtime",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-production-provider-binding",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-production-provider-binding",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-provider-certification",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-provider-certification",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-production-provider-credential-plane",
+          "owner": "packages/security",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-production-provider-credential-plane",
+            "ownerPackageJson": "packages/security/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 23,
+            "samples": [
+              "tests/chunk-96-wallet-security.test.ts",
+              "tests/persistence/security-metadata.test.ts",
+              "tests/phase-b-security.test.ts",
+              "tests/phase-c-security.test.ts",
+              "tests/wave-2-transaction-security.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Credential envelope without raw secrets",
+        "PRISM": "Rail and FX adapter hosting",
+        "NEXUS": "Provider health signaling"
+      }
+    },
+    {
+      "systemId": "exchange-custody-wallet",
+      "capabilities": [
+        {
+          "capabilityId": "sunrey-exchange",
+          "owner": "packages/sunrey-exchange",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-exchange",
+            "ownerPackageJson": "packages/sunrey-exchange/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 19,
+            "samples": [
+              "packages/sunrey-exchange/src/access-fabric/access-fabric.test.ts",
+              "packages/sunrey-exchange/src/alpha/alpha.test.ts",
+              "packages/sunrey-exchange/src/architecture-guards.test.ts",
+              "packages/sunrey-exchange/src/capital-market/capital-market.test.ts",
+              "packages/sunrey-exchange/src/capital-market/multi-asset/multi-asset.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "custody",
+          "owner": "packages/custody",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.custody",
+            "ownerPackageJson": "packages/custody/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 14,
+            "samples": [
+              "tests/helios-exec11-custody-isolation.test.ts",
+              "tests/phase-d-custody.test.ts",
+              "packages/custody/src/architecture-guards.test.ts",
+              "packages/custody/src/custody.test.ts",
+              "packages/custody/src/dual-asset.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "sunrey-sovereign-wallets",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-sovereign-wallets",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-wallet-security",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-wallet-security",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-mobile-wallet-sync",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-mobile-wallet-sync",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-exchange-native-settlement",
+          "owner": "packages/sunrey-exchange",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-exchange-native-settlement",
+            "ownerPackageJson": "packages/sunrey-exchange/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 19,
+            "samples": [
+              "packages/sunrey-exchange/src/access-fabric/access-fabric.test.ts",
+              "packages/sunrey-exchange/src/alpha/alpha.test.ts",
+              "packages/sunrey-exchange/src/architecture-guards.test.ts",
+              "packages/sunrey-exchange/src/capital-market/capital-market.test.ts",
+              "packages/sunrey-exchange/src/capital-market/multi-asset/multi-asset.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "sunrey-institutional-custody",
+          "owner": "packages/custody",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-institutional-custody",
+            "ownerPackageJson": "packages/custody/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 14,
+            "samples": [
+              "tests/helios-exec11-custody-isolation.test.ts",
+              "tests/phase-d-custody.test.ts",
+              "packages/custody/src/architecture-guards.test.ts",
+              "packages/custody/src/custody.test.ts",
+              "packages/custody/src/dual-asset.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Atomic DVP target; partial today",
+        "PRISM": "Custody withdrawal rails",
+        "NEXUS": "Market data and order signaling"
+      }
+    },
+    {
+      "systemId": "compliance-kernel",
+      "capabilities": [
+        {
+          "capabilityId": "kernel",
+          "owner": "packages/kernel",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.kernel",
+            "ownerPackageJson": "packages/kernel/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 10,
+            "samples": [
+              "packages/kernel/src/authority-pipeline.test.ts",
+              "packages/kernel/src/compliance/compliance.test.ts",
+              "packages/kernel/src/compliance/production-candidate.test.ts",
+              "packages/kernel/src/compliance/provider-candidate/provider-candidate.test.ts",
+              "packages/kernel/src/operations/http.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "policy-engine",
+          "owner": "packages/kernel",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.policy-engine",
+            "ownerPackageJson": "packages/kernel/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 10,
+            "samples": [
+              "packages/kernel/src/authority-pipeline.test.ts",
+              "packages/kernel/src/compliance/compliance.test.ts",
+              "packages/kernel/src/compliance/production-candidate.test.ts",
+              "packages/kernel/src/compliance/provider-candidate/provider-candidate.test.ts",
+              "packages/kernel/src/operations/http.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "compliance-screening",
+          "owner": "packages/kernel",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.compliance-screening",
+            "ownerPackageJson": "packages/kernel/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 10,
+            "samples": [
+              "packages/kernel/src/authority-pipeline.test.ts",
+              "packages/kernel/src/compliance/compliance.test.ts",
+              "packages/kernel/src/compliance/production-candidate.test.ts",
+              "packages/kernel/src/compliance/provider-candidate/provider-candidate.test.ts",
+              "packages/kernel/src/operations/http.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "regulatory-digital-twin",
+          "owner": "packages/regulatory-twin",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.regulatory-digital-twin",
+            "ownerPackageJson": "packages/regulatory-twin/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 3,
+            "samples": [
+              "tests/persistence/regulatory-twin.test.ts",
+              "packages/regulatory-twin/src/operating-scope-sim.test.ts",
+              "packages/regulatory-twin/src/regulatory-twin.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Pre-posting proof gate",
+        "PRISM": "Corridor and AML filters",
+        "NEXUS": "Decision events to subscribers"
+      }
+    },
+    {
+      "systemId": "execution-authority",
+      "capabilities": [
+        {
+          "capabilityId": "permissions",
+          "owner": "packages/permissions",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.permissions",
+            "ownerPackageJson": "packages/permissions/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 3,
+            "samples": [
+              "packages/permissions/src/authority-middleware.test.ts",
+              "packages/permissions/src/authority.test.ts",
+              "packages/permissions/src/structural.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "kernel",
+          "owner": "packages/kernel",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.kernel",
+            "ownerPackageJson": "packages/kernel/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 10,
+            "samples": [
+              "packages/kernel/src/authority-pipeline.test.ts",
+              "packages/kernel/src/compliance/compliance.test.ts",
+              "packages/kernel/src/compliance/production-candidate.test.ts",
+              "packages/kernel/src/compliance/provider-candidate/provider-candidate.test.ts",
+              "packages/kernel/src/operations/http.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "implemented",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Required for every journal mutation",
+        "PRISM": "Required for payment mutation",
+        "NEXUS": "Agents never receive EA"
+      }
+    },
+    {
+      "systemId": "identity-permissions-capabilities",
+      "capabilities": [
+        {
+          "capabilityId": "identity",
+          "owner": "packages/identity",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.identity",
+            "ownerPackageJson": "packages/identity/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 14,
+            "samples": [
+              "tests/persistence/identity.test.ts",
+              "tests/wave-6-pseudonymous-identity-sybil.test.ts",
+              "tests/wave-7-privacy-identity-policy-red-team.test.ts",
+              "tests/wave-9-privacy-identity-security.test.ts",
+              "packages/config/src/product-identity.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "permissions",
+          "owner": "packages/permissions",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.permissions",
+            "ownerPackageJson": "packages/permissions/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 3,
+            "samples": [
+              "packages/permissions/src/authority-middleware.test.ts",
+              "packages/permissions/src/authority.test.ts",
+              "packages/permissions/src/structural.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "consent",
+          "owner": "packages/consent",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.consent",
+            "ownerPackageJson": "packages/consent/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 3,
+            "samples": [
+              "packages/consent/src/architecture-guards.test.ts",
+              "packages/consent/src/consent.test.ts",
+              "packages/consent/src/product/product.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "purpose-firewall",
+          "owner": "packages/consent",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.purpose-firewall",
+            "ownerPackageJson": "packages/consent/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 3,
+            "samples": [
+              "packages/consent/src/architecture-guards.test.ts",
+              "packages/consent/src/consent.test.ts",
+              "packages/consent/src/product/product.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Actor context on intents",
+        "PRISM": "Beneficiary and corridor authority",
+        "NEXUS": "API capability tokens"
+      }
+    },
+    {
+      "systemId": "helios-financial-agents",
+      "capabilities": [
+        {
+          "capabilityId": "growth-orchestrator",
+          "owner": "packages/platform",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.growth-orchestrator",
+            "ownerPackageJson": "packages/platform/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 32,
+            "samples": [
+              "tests/chunk-92-validator-operator-platform.test.ts",
+              "packages/payments/src/platform/platform.test.ts",
+              "packages/platform/src/grow/grow.test.ts",
+              "packages/platform/src/growth/opportunity.test.ts",
+              "packages/platform/src/growth/product/product.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "personal-economy-agent",
+          "owner": "packages/agent",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.personal-economy-agent",
+            "ownerPackageJson": "packages/agent/package.json",
+            "canonicalPaths": [
+              "packages/platform,"
+            ]
+          },
+          "tests": {
+            "count": 45,
+            "samples": [
+              "tests/helios-alpha14-agentic-evidence-committee.test.ts",
+              "tests/helios-earn10-agentic-earnings-committee.test.ts",
+              "tests/helios-native09-trading-agents-research-mesh.test.ts",
+              "tests/helios-native10-tradingagents-data-memory.test.ts",
+              "tests/helios-native11-agent-runtime.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-user-agent-mandates",
+          "owner": "packages/sunrey-agent",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-user-agent-mandates",
+            "ownerPackageJson": "packages/sunrey-agent/package.json",
+            "canonicalPaths": [
+              "packages/agent."
+            ]
+          },
+          "tests": {
+            "count": 24,
+            "samples": [
+              "packages/sunrey-agent/src/access-demand.test.ts",
+              "packages/sunrey-agent/src/adversarial.test.ts",
+              "packages/sunrey-agent/src/architecture-guards.test.ts",
+              "packages/sunrey-agent/src/conversation-adversarial.test.ts",
+              "packages/sunrey-agent/src/conversation.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "sunrey-ai-runtime",
+          "owner": "packages/ai-runtime",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-ai-runtime",
+            "ownerPackageJson": "packages/ai-runtime/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-agent."
+            ]
+          },
+          "tests": {
+            "count": 10,
+            "samples": [
+              "packages/ai-runtime/src/adversarial.test.ts",
+              "packages/ai-runtime/src/architecture-guards.test.ts",
+              "packages/ai-runtime/src/certification/certification.test.ts",
+              "packages/ai-runtime/src/certification/safety.test.ts",
+              "packages/ai-runtime/src/gateway.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "implemented",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Proposal-only; no ledger path",
+        "PRISM": "Helios execution-connectivity under platform/custody",
+        "NEXUS": "Routing and TCA signaling"
+      }
+    },
+    {
+      "systemId": "hin-and-vault",
+      "capabilities": [
+        {
+          "capabilityId": "sunrey-human-information-network",
+          "owner": "packages/information-market",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-human-information-network",
+            "ownerPackageJson": "packages/information-market/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 11,
+            "samples": [
+              "packages/information-market/src/architecture-guards.test.ts",
+              "packages/information-market/src/hin-anchor-recovery.test.ts",
+              "packages/information-market/src/information-market.test.ts",
+              "packages/information-market/src/network-adversarial.test.ts",
+              "packages/information-market/src/network-chain-anchor-finality.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "personal-data-vault",
+          "owner": "packages/personal-data-vault",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.personal-data-vault",
+            "ownerPackageJson": "packages/personal-data-vault/package.json",
+            "canonicalPaths": [
+              "packages/consent"
+            ]
+          },
+          "tests": {
+            "count": 4,
+            "samples": [
+              "tests/persistence/personal-data-vault.test.ts",
+              "packages/personal-data-vault/src/architecture-guards.test.ts",
+              "packages/personal-data-vault/src/personal-data-vault.test.ts",
+              "packages/personal-data-vault/src/phase-h.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "information-market",
+          "owner": "packages/information-market",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.information-market",
+            "ownerPackageJson": "packages/information-market/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 11,
+            "samples": [
+              "packages/information-market/src/architecture-guards.test.ts",
+              "packages/information-market/src/hin-anchor-recovery.test.ts",
+              "packages/information-market/src/information-market.test.ts",
+              "packages/information-market/src/network-adversarial.test.ts",
+              "packages/information-market/src/network-chain-anchor-finality.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        },
+        {
+          "capabilityId": "sunrey-hin-contribution-integration",
+          "owner": "packages/information-market",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-hin-contribution-integration",
+            "ownerPackageJson": "packages/information-market/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 11,
+            "samples": [
+              "packages/information-market/src/architecture-guards.test.ts",
+              "packages/information-market/src/hin-anchor-recovery.test.ts",
+              "packages/information-market/src/information-market.test.ts",
+              "packages/information-market/src/network-adversarial.test.ts",
+              "packages/information-market/src/network-chain-anchor-finality.test.ts"
+            ]
+          },
+          "securityBoundary": "Kernel + Execution Authority for mutations"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Off-ledger sensitive payloads",
+        "PRISM": "Consent-gated data for KYC",
+        "NEXUS": "Information rights marketplace events"
+      }
+    },
+    {
+      "systemId": "economic-awareness-fabric",
+      "capabilities": [
+        {
+          "capabilityId": "sunrey-economic-data-connector-runtime",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-economic-data-connector-runtime",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Non-authoritative observations",
+        "PRISM": "FX/oracle reference inputs",
+        "NEXUS": "Primary — federated economic signaling"
+      }
+    },
+    {
+      "systemId": "evidence-vault-commitments",
+      "capabilities": [
+        {
+          "capabilityId": "evidence",
+          "owner": "packages/evidence",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.evidence",
+            "ownerPackageJson": "packages/evidence/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 12,
+            "samples": [
+              "tests/helios-aaf02-evidence-time-feature-fabric.test.ts",
+              "tests/helios-alpha09-risk-adjusted-evidence.test.ts",
+              "tests/helios-alpha13-portfolio-forward-evidence.test.ts",
+              "tests/helios-alpha14-agentic-evidence-committee.test.ts",
+              "tests/helios-forward-alpha-alpha07-sequential-evidence.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-formal-assurance",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-formal-assurance",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Hash-chained audit trail",
+        "PRISM": "Payment decision sealing",
+        "NEXUS": "Event provenance cross-check"
+      }
+    },
+    {
+      "systemId": "productive-capacity-moonrey-infrastructure",
+      "capabilities": [
+        {
+          "capabilityId": "sunrey-productive-capacity",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-productive-capacity",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "moonrey-policy-governance",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.moonrey-policy-governance",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-production-oracles",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-production-oracles",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-unified-economic-data-fabric",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-unified-economic-data-fabric",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "GPUV settlement not production-active",
+        "PRISM": "Productive measurement adapters",
+        "NEXUS": "Oracle mesh signaling"
+      }
+    },
+    {
+      "systemId": "postgresql-persistence",
+      "capabilities": [
+        {
+          "capabilityId": "persistence",
+          "owner": "packages/persistence",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.persistence",
+            "ownerPackageJson": "packages/persistence/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 49,
+            "samples": [
+              "tests/persistence/account-product.test.ts",
+              "tests/persistence/agent-runtime.test.ts",
+              "tests/persistence/async-fabric.test.ts",
+              "tests/persistence/chunk-154-operational.test.ts",
+              "tests/persistence/chunk-2-exit-criterion.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "event-fabric",
+          "owner": "packages/events",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.event-fabric",
+            "ownerPackageJson": "packages/events/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 3,
+            "samples": [
+              "packages/events/src/async.test.ts",
+              "packages/events/src/events.test.ts",
+              "packages/events/src/operation.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "implemented",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Ledger/evidence durability",
+        "PRISM": "Payment outbox",
+        "NEXUS": "Inbox/replay for webhooks"
+      }
+    },
+    {
+      "systemId": "consumer-bff-enterprise-api",
+      "capabilities": [
+        {
+          "capabilityId": "sunrey-consumer-bff",
+          "owner": "services/api",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-consumer-bff",
+            "ownerPackageJson": "services/api/package.json",
+            "canonicalPaths": [
+              "packages/bff,",
+              "packages/lovable,"
+            ]
+          },
+          "tests": {
+            "count": 11,
+            "samples": [
+              "tests/free-api-catalog.test.ts",
+              "tests/helios-alpha04-shadow-capital.test.ts",
+              "tests/helios-h13-sandbox-capital-allocation.test.ts",
+              "tests/helios-h24-capital-lifecycle.test.ts",
+              "tests/helios-h26-production-shaped-grow-api.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-developer-sdk",
+          "owner": "packages/sunrey-sdk",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-developer-sdk",
+            "ownerPackageJson": "packages/sunrey-sdk/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-agent."
+            ]
+          },
+          "tests": {
+            "count": 9,
+            "samples": [
+              "packages/sunrey-sdk/src/agent-productization.test.ts",
+              "packages/sunrey-sdk/src/consumer-bff.test.ts",
+              "packages/sunrey-sdk/src/consumer-platform.test.ts",
+              "packages/sunrey-sdk/src/contract.test.ts",
+              "packages/sunrey-sdk/src/developer-platform.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-developer-platform",
+          "owner": "packages/sunrey-sdk",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-developer-platform",
+            "ownerPackageJson": "packages/sunrey-sdk/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-agent."
+            ]
+          },
+          "tests": {
+            "count": 9,
+            "samples": [
+              "packages/sunrey-sdk/src/agent-productization.test.ts",
+              "packages/sunrey-sdk/src/consumer-bff.test.ts",
+              "packages/sunrey-sdk/src/consumer-platform.test.ts",
+              "packages/sunrey-sdk/src/contract.test.ts",
+              "packages/sunrey-sdk/src/developer-platform.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Must not bypass Kernel for mutations",
+        "PRISM": "Payment API orchestration",
+        "NEXUS": "Primary HTTP/event surfaces"
+      }
+    },
+    {
+      "systemId": "cryptographic-pq-architecture",
+      "capabilities": [
+        {
+          "capabilityId": "security",
+          "owner": "packages/security",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.security",
+            "ownerPackageJson": "packages/security/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 23,
+            "samples": [
+              "tests/chunk-96-wallet-security.test.ts",
+              "tests/persistence/security-metadata.test.ts",
+              "tests/phase-b-security.test.ts",
+              "tests/phase-c-security.test.ts",
+              "tests/wave-2-transaction-security.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "crypto-suite-registry",
+          "owner": "packages/security",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.crypto-suite-registry",
+            "ownerPackageJson": "packages/security/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 23,
+            "samples": [
+              "tests/chunk-96-wallet-security.test.ts",
+              "tests/persistence/security-metadata.test.ts",
+              "tests/phase-b-security.test.ts",
+              "tests/phase-c-security.test.ts",
+              "tests/wave-2-transaction-security.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-pqc-testnet",
+          "owner": "packages/security",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-pqc-testnet",
+            "ownerPackageJson": "packages/security/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 23,
+            "samples": [
+              "tests/chunk-96-wallet-security.test.ts",
+              "tests/persistence/security-metadata.test.ts",
+              "tests/phase-b-security.test.ts",
+              "tests/phase-c-security.test.ts",
+              "tests/wave-2-transaction-security.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-root-of-trust",
+          "owner": "packages/security",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-root-of-trust",
+            "ownerPackageJson": "packages/security/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 23,
+            "samples": [
+              "tests/chunk-96-wallet-security.test.ts",
+              "tests/persistence/security-metadata.test.ts",
+              "tests/phase-b-security.test.ts",
+              "tests/phase-c-security.test.ts",
+              "tests/wave-2-transaction-security.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Journal and EA signatures",
+        "PRISM": "TLS and rail credential envelopes",
+        "NEXUS": "Wallet and session crypto"
+      }
+    },
+    {
+      "systemId": "messaging-event-infrastructure",
+      "capabilities": [
+        {
+          "capabilityId": "events",
+          "owner": "packages/events",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.events",
+            "ownerPackageJson": "packages/events/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 3,
+            "samples": [
+              "packages/events/src/async.test.ts",
+              "packages/events/src/events.test.ts",
+              "packages/events/src/operation.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "event-fabric",
+          "owner": "packages/events",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.event-fabric",
+            "ownerPackageJson": "packages/events/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 3,
+            "samples": [
+              "packages/events/src/async.test.ts",
+              "packages/events/src/events.test.ts",
+              "packages/events/src/operation.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "implemented",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Post-mutation domain events",
+        "PRISM": "Payment lifecycle webhooks",
+        "NEXUS": "Unified signaling backbone"
+      }
+    },
+    {
+      "systemId": "ci-cd-hetzner-deployment",
+      "capabilities": [
+        {
+          "capabilityId": "architecture-linting",
+          "owner": "tools/architectural-linter",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "implemented",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.architecture-linting",
+            "ownerPackageJson": "tools/architectural-linter/package.json",
+            "canonicalPaths": []
+          },
+          "tests": {
+            "count": 0,
+            "samples": []
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        },
+        {
+          "capabilityId": "sunrey-testnet-rc",
+          "owner": "packages/sunrey-chain",
+          "manifestStatus": "IMPLEMENTED",
+          "implementationClass": "simulated",
+          "protected": true,
+          "evidence": {
+            "manifestEntry": "docs/architecture/manifest.json#capabilities.sunrey-testnet-rc",
+            "ownerPackageJson": "packages/sunrey-chain/package.json",
+            "canonicalPaths": [
+              "packages/sunrey-chain/node."
+            ]
+          },
+          "tests": {
+            "count": 134,
+            "samples": [
+              "packages/sunrey-chain/src/access-chain-rights.test.ts",
+              "packages/sunrey-chain/src/access-fabric.test.ts",
+              "packages/sunrey-chain/src/accountability-guards.test.ts",
+              "packages/sunrey-chain/src/architecture-guards.test.ts",
+              "packages/sunrey-chain/src/assurance.test.ts"
+            ]
+          },
+          "securityBoundary": "Read-only or non-authoritative"
+        }
+      ],
+      "aggregateImplementationClass": "simulated",
+      "sff3FamilyRelevance": {
+        "ATLAS": "Kernel gating in CI",
+        "PRISM": "Provider conformance jobs",
+        "NEXUS": "Sandbox deploy acceptance"
+      }
+    }
+  ],
+  "duplicateAuthorityFindings": [
+    {
+      "finding": "Exchange/custody in-memory coin/fiat ports vs Ledger.postJournal",
+      "severity": "integration-gap",
+      "evidence": "docs/productization/SUNREY_CANONICAL_IMPLEMENTATION_INVENTORY.md §3 SETTLEMENT ENTRIES",
+      "resolution": "integration — extend sunrey-exchange native settlement to ledger"
+    },
+    {
+      "finding": "SDK DevelopmentPlatform vs Kernel-gated accounts runtime",
+      "severity": "api-authority-split",
+      "evidence": "docs/productization/SUNREY_CANONICAL_IMPLEMENTATION_INVENTORY.md §1",
+      "resolution": "hardening — BFF must route mutations through services/accounts"
+    },
+    {
+      "finding": "TS wallet height++ vs Rust BFT consensus",
+      "severity": "simulation-double",
+      "evidence": "docs/productization/SUNREY_CANONICAL_IMPLEMENTATION_INVENTORY.md §3 CONSENSUS",
+      "resolution": "reuse — Rust node canonical; TS sim is test double only"
+    },
+    {
+      "finding": "Protocol treasury (chain) vs customer treasury (packages/treasury)",
+      "severity": "bounded-context",
+      "evidence": "docs/productization/sunrey-authority-map.json",
+      "resolution": "reuse — distinct owners; no merge"
+    }
+  ],
+  "productionReadinessLimitations": [
+    "ENVIRONMENT=simulation; all LIVE_* flags false",
+    "Regulated provider adapters are fixtures/sandbox only",
+    "Exchange settlement not ledger-backed",
+    "Holds ephemeral without PostgreSQL adapter",
+    "blockchain-runtime PARTIAL (no WASM/EVM by design)",
+    "Production mainnet/genesis ceremonies are rehearsal-only",
+    "PRODUCTION_HSM_KMS_CONFIGURED=false"
+  ]
+}

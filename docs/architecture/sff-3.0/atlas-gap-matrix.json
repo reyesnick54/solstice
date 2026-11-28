@@ -1,0 +1,186 @@
+{
+  "family": "ATLAS",
+  "schemaVersion": 1,
+  "workPackages": [
+    {
+      "workPackageId": "SFF3-WP-001",
+      "title": "Ledger journal invariant hardening and compensating-entry patterns",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-002",
+      "title": "Execution Authority verification audit across all mutators",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-003",
+      "title": "Evidence Vault persistence and cross-service sealing",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-004",
+      "title": "Atomic exchange–ledger DVP integration (replace in-memory settlement ports)",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-005",
+      "title": "Custody journal alignment with canonical Ledger.postJournal",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-006",
+      "title": "Holds and available-funds PostgreSQL durability",
+      "classification": "integration",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "wiring",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-007",
+      "title": "SunRey Chain Rust consensus ↔ application evidence binding",
+      "classification": "integration",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "wiring",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-008",
+      "title": "Block finality receipts for settlement reconciliation",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-009",
+      "title": "Native asset supply book integrity monitors",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-010",
+      "title": "Chunk 71 monetary constitution regression suite extension",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-011",
+      "title": "Formal assurance hooks for ledger posting (TLA+ continuity)",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-012",
+      "title": "Crash recovery and ledger rehydration qualification",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-013",
+      "title": "Double-entry balance read model certification",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-014",
+      "title": "Settlement idempotency keys across accounts and exchange",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-015",
+      "title": "Treasury vs customer ledger boundary enforcement",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-016",
+      "title": "Access Fabric commitments without title conveyance",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-017",
+      "title": "Production economic parameter registry (read-only governance)",
+      "classification": "extension",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "capability-extension",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-018",
+      "title": "Launch-freeze hash binding for economics (no activation)",
+      "classification": "integration",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "wiring",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-019",
+      "title": "Post-genesis staged activation gates (rehearsal only)",
+      "classification": "hardening",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "assurance",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    },
+    {
+      "workPackageId": "SFF3-WP-020",
+      "title": "ATLAS integration test harness (wallet–ledger–exchange)",
+      "classification": "reuse",
+      "currentBaseline": "See sff-3.0-capability-inventory.json systems[] and manifest capabilities",
+      "gapType": "leverage",
+      "duplicateAuthorityRisk": false,
+      "replaceCanonicalSystem": false
+    }
+  ]
+}
