@@ -32,7 +32,7 @@ export type FundsReservationAuthorityPort = {
  * Spendability assessment is not itself a reservation; this port acquires holds
  * only after an approved decision, under verified Execution Authority when required.
  */
-export class SpendabilityReservationCoordinator implements FundsReservationAuthorityPort {
+export class SpendabilityReservationCoordinator {
   private readonly holds = new Map<string, ActiveSpendabilityHold>();
   private readonly accountLocks = new Map<string, Promise<void>>();
   private readonly pendingByAccount = new Map<string, bigint>();

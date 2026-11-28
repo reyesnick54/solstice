@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FrozenClock } from '../packages/config/src/clock.ts';
+import { asJurisdiction } from '../packages/domain/src/jurisdiction.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { EvidenceVault } from '../packages/evidence/src/vault.ts';
 import { ComplianceKernel } from '../packages/kernel/src/kernel.ts';
@@ -98,7 +99,7 @@ describe('SFF3-009 ATLAS EGSE acceptance', () => {
     });
     const auth = gateSpendabilityExecution(kernel, intent, {
       actor: { id: 'principal:institutional_treasurer', capabilities: [] },
-      jurisdiction: 'US',
+      jurisdiction: asJurisdiction('US'),
     });
     assert.ok(['ALLOW', 'BLOCK', 'DEFER', 'REQUIRE_MANUAL_REVIEW'].includes(auth.status));
     assert.ok(auth.evidenceRecordId.length > 0);

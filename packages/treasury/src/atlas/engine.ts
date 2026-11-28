@@ -125,7 +125,8 @@ export class EvidenceGatedSpendabilityEngine {
     let verifiedEligible = funding.verifiedEligibleMinor;
     const softReasons: SpendabilityReason[] = [];
 
-    if (input.aiConfidenceEligibleMinor !== null && input.aiConfidenceEligibleMinor > verifiedEligible) {
+    const aiConfidenceEligibleMinor = input.aiConfidenceEligibleMinor;
+    if (aiConfidenceEligibleMinor != null && aiConfidenceEligibleMinor > verifiedEligible) {
       softReasons.push(
         reason(
           'AI_CONFIDENCE_CANNOT_OVERRIDE',
