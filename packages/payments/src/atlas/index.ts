@@ -30,3 +30,4 @@ export { StatementIngestionEngine, type StatementIngestionRecord } from './state
 export { DEFAULT_XML_LIMITS, parseSafeXml, type SafeXmlDocument, type XmlParseError } from './xml/safe-xml.ts';
 export { ATLAS_VALIDATION_CODES, validationFailure, type AtlasValidationFailure } from './validation/rejection.ts';
 export { runAtlasSimulatedInstitutionalExchange, ATLAS_SIM_SCENARIO_STEPS } from './simulation/exchange.ts';
+export * from './settlement-resilience/index.ts';
