@@ -4485,6 +4485,38 @@
       "notes": "Chunk 83 findings ingestion, remediation, retest, and risk-acceptance workflow at packages/sunrey-chain/src/audit/remediation. Extends Chunk 62. Does not claim an external audit occurred or passed. TEST_FIXTURE_NOT_EXTERNAL_AUDIT cannot satisfy real external-review readiness."
     },
     {
+      "id": "sunrey-atlas-institutional-gateway",
+      "name": "ATLAS institutional integration gateway",
+      "canonicalOwner": "packages/sunrey-chain",
+      "canonicalPath": "packages/sunrey-chain/src/atlas/types.ts",
+      "publicInterface": "packages/sunrey-chain/src/atlas/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "InstitutionalBankingAdapter",
+          "kind": "type"
+        },
+        {
+          "name": "InstitutionRegistryRecord",
+          "kind": "type"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/atlas",
+        "packages/institutional-gateway",
+        "packages/integration-gateway",
+        "packages/bank-adapter"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "SFF3-005 ATLAS at packages/sunrey-chain/src/atlas. Extends Chunk 91 provider runtime. Tenant-isolated institution connectivity in simulation only. Institutions remain authoritative. Does not create balances, flip LIVE_* flags, or enable live bank connectivity."
+    },
+    {
       "id": "sunrey-mainnet-rc",
       "name": "SunRey Mainnet release-candidate freeze and qualification",
       "canonicalOwner": "packages/sunrey-chain",
@@ -7531,6 +7563,13 @@
       "owner": "packages/sunrey-chain",
       "protected": true,
       "notes": "Chunk 162 production provider binding manifest at packages/sunrey-chain/src/providers/production-binding. Extends Chunk 82/91. Connectivity stays disabled. Do not create packages/integrations-v2, packages/vendor-connectivity, packages/provider-manager, or packages/live-providers."
+    },
+    {
+      "id": "sunrey-atlas-institutional-gateway",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sunrey-chain",
+      "protected": true,
+      "notes": "SFF3-005 ATLAS institutional integration gateway at packages/sunrey-chain/src/atlas. Extends sunrey-provider-runtime. Simulation-only institution registry, adapter port, bank simulator, and internal onboarding APIs. Does not mutate canonical ledger or enable live connectivity."
     },
     {
       "id": "sunrey-audit-remediation",

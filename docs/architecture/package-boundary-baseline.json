@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T11:30:08.539526+00:00",
+  "generatedAt": "2026-11-28T12:11:04.957909+00:00",
   "inventory": {
-    "totalPackages": 49,
+    "totalPackages": 51,
     "packageNames": [
       "access-economy",
       "access-fabric",
@@ -41,6 +41,8 @@
       "risk",
       "risk-evidence",
       "security",
+      "sff-shared-foundations",
+      "sovereign-financial-fabric",
       "strategy-lab",
       "sunrey-access",
       "sunrey-access-fabric",
@@ -496,14 +498,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4653,
-      "serviceDeepImport": 652,
+      "packageDeepImport": 4676,
+      "serviceDeepImport": 655,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4653,
+      "relativeCrossPackage": 4676,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5305
+      "total": 5331
     }
   },
   "violations": [
@@ -29380,6 +29382,222 @@
       "spec": "../../../domain/src/time.ts"
     },
     {
+      "file": "packages/sunrey-chain/src/atlas/atlas.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/atlas.test.ts' deep-imports 'domain' internals via '../../../domain/src/jurisdiction.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/jurisdiction.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/atlas.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/atlas.test.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/atlas.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/atlas.test.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/atlas.test.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/atlas.test.ts' deep-imports 'security' internals via '../../../security/src/secrets.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/atlas.test.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/atlas.test.ts' deep-imports 'security' internals via '../../../security/src/secrets.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/auth.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/auth.ts' deep-imports 'security' internals via '../../../security/src/hmac.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../security/src/hmac.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/auth.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/auth.ts' deep-imports 'security' internals via '../../../security/src/secrets.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/auth.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/auth.ts' deep-imports 'security' internals via '../../../security/src/secrets.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/evidence.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/evidence.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/evidence.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/evidence.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/gateway.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/gateway.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/gateway.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/gateway.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/harness.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/harness.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/harness.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/harness.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/harness.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/harness.ts' deep-imports 'security' internals via '../../../security/src/secrets.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/registry.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/registry.ts' deep-imports 'domain' internals via '../../../domain/src/legal-entity.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/legal-entity.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/registry.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/registry.ts' deep-imports 'security' internals via '../../../security/src/secrets.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/simulator/adapter.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/simulator/adapter.ts' deep-imports 'security' internals via '../../../../security/src/hash.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/hash.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/simulator/fixtures.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/simulator/fixtures.ts' deep-imports 'domain' internals via '../../../../domain/src/jurisdiction.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/jurisdiction.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/simulator/fixtures.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/simulator/fixtures.ts' deep-imports 'security' internals via '../../../../security/src/secrets.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/simulator/state.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/simulator/state.ts' deep-imports 'security' internals via '../../../../security/src/hash.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/hash.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/types.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/types.ts' deep-imports 'domain' internals via '../../../domain/src/legal-entity.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/legal-entity.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/types.ts",
+      "line": 10,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/types.ts' deep-imports 'domain' internals via '../../../domain/src/jurisdiction.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/jurisdiction.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/types.ts",
+      "line": 11,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/types.ts' deep-imports 'security' internals via '../../../security/src/secrets.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../security/src/secrets.ts"
+    },
+    {
       "file": "packages/sunrey-chain/src/attribution-accounting.test.ts",
       "line": 4,
       "rule": "package-deep-import",
@@ -41575,15 +41793,6 @@
       "spec": "../../../evidence/src/vault.ts"
     },
     {
-      "file": "packages/treasury/src/atlas/engine.ts",
-      "line": 203,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/engine.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/time.ts"
-    },
-    {
       "file": "packages/treasury/src/atlas/fixtures.ts",
       "line": 1,
       "rule": "package-deep-import",
@@ -47288,6 +47497,33 @@
       "sourcePackage": "api",
       "targetPackage": "external-data",
       "spec": "../../../../packages/external-data/src/wave5-peg.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-ops.ts",
+      "line": 5,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-ops.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/harness.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/harness.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-ops.ts",
+      "line": 6,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-ops.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/registry.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/registry.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-ops.ts",
+      "line": 10,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-ops.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/types.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/types.ts"
     },
     {
       "file": "services/api/src/internal-production-gates.ts",

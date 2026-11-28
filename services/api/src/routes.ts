@@ -7,6 +7,7 @@ import { PlatformApiError } from './errors.ts';
 import type { ReadinessReport } from './readiness.ts';
 import type { RouteDefinition } from './http.ts';
 import { createInternalProductionGateRoutes } from './internal-production-gates.ts';
+import { createInternalAtlasOpsRoutes } from './internal-atlas-ops.ts';
 import { createInternalProviderOpsRoutes } from './internal-provider-ops.ts';
 import { createInternalOperationsRoutes } from './operations/routes.ts';
 
@@ -102,6 +103,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
 
   routes.push(...createInternalProductionGateRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalProviderOpsRoutes({ operatorToken: deps.internalOperatorToken }));
+  routes.push(...createInternalAtlasOpsRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(
     ...createInternalOperationsRoutes({
       config: deps.config,
