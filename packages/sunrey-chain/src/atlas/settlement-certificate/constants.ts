@@ -1,5 +1,7 @@
 /** SFF3-012 — ATLAS Settlement Certificate (ASC) protocol. */
 
+import type { SettlementFinalityClassification } from '../settlement-lifecycle/constants.ts';
+
 export const ATLAS_SETTLEMENT_CERTIFICATE_CAPABILITY_ID = 'sunrey-atlas-settlement-certificate' as const;
 
 export const ASC_SCHEMA_VERSION = 'atlas.settlement-certificate.v1' as const;
@@ -42,9 +44,7 @@ export const ASC_STATUS_RANK: Readonly<Record<AscCertificateStatus, number>> = O
 });
 
 /** A certificate cannot present provisional finality as institutionally final. */
-export const ASC_FINALITY_TRUTH_FOR_STATUS: Readonly<
-  Record<AscCertificateStatus, readonly import('../settlement-lifecycle/constants.ts').SettlementFinalityClassification[]>
-> = Object.freeze({
+export const ASC_FINALITY_TRUTH_FOR_STATUS = Object.freeze({
   PROVISIONAL: Object.freeze(['PROVISIONAL', 'UNKNOWN']),
   PARTIALLY_SETTLED: Object.freeze(['PROVISIONAL', 'PROVIDER_ACKNOWLEDGED', 'UNKNOWN']),
   FINALITY_VERIFIED: Object.freeze(['INSTITUTIONALLY_FINAL']),
@@ -66,7 +66,7 @@ export const ASC_FINALITY_TRUTH_FOR_STATUS: Readonly<
     'DISPUTED',
     'UNKNOWN',
   ]),
-});
+}) as Readonly<Record<AscCertificateStatus, readonly SettlementFinalityClassification[]>>;
 
 export const ASC_DISCLOSURE_PROFILES = Object.freeze([
   'TRANSACTION_PARTICIPANT',

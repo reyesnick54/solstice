@@ -3,7 +3,10 @@
  */
 
 import { commitCanonical } from '../../hash.ts';
-import type { EvidenceVault } from '@solstice/evidence';
+export type AscEvidenceVaultPort = {
+  seal(kind: string, payload: unknown): unknown;
+  list(): readonly { readonly kind: string; readonly payload: unknown }[];
+};
 
 import { ASC_PROTOCOL_VERSION, type AscCertificateStatus, type AscDisclosureProfile } from './constants.ts';
 import { buildAscAnchorRecord } from './anchoring.ts';
@@ -54,14 +57,14 @@ export type AscIssuanceAuthority = {
   readonly credential: AscIssuerCredential;
   readonly signingSecret: AscIssuerSigningSecret;
   readonly store: AscCertificateStore;
-  readonly vault: EvidenceVault | null;
+  readonly vault: AscEvidenceVaultPort | null;
   readonly authorizedDisclosureProfiles: ReadonlySet<AscDisclosureProfile>;
 };
 
 export function createAscIssuanceAuthority(input: {
   readonly credential: AscIssuerCredential;
   readonly signingSecret: AscIssuerSigningSecret;
-  readonly vault?: EvidenceVault;
+  readonly vault?: AscEvidenceVaultPort;
   readonly authorizedDisclosureProfiles?: readonly AscDisclosureProfile[];
 }): AscIssuanceAuthority {
   return Object.freeze({
@@ -78,7 +81,7 @@ export function createAscIssuanceAuthority(input: {
         'REGULATOR',
         'EXTERNAL_VERIFICATION',
       ],
-    ),
+    ) as ReadonlySet<AscDisclosureProfile>,
   });
 }
 
@@ -246,7 +249,7 @@ export function getAscCertificateHistory(
 
 export function rehydrateAscStoreFromVault(
   authority: AscIssuanceAuthority,
-  vault: EvidenceVault,
+  vault: AscEvidenceVaultPort,
 ): void {
   for (const record of vault.list()) {
     if (record.kind !== ASC_EVIDENCE_KIND) {

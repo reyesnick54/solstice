@@ -33,7 +33,7 @@ export function buildAscAnchorRecord(
     },
   });
   const evidenceBundleRoot = evidenceBundleMerkleRoot([
-    Object.freeze({ commitment: entry, role: 'PRIMARY' as const }),
+    Object.freeze({ commitment: entry, role: 'SUPPORTING' as const }),
   ]);
   const anchorRoot = commitCanonical({
     domain: 'sunrey.atlas.asc.anchor.v1',

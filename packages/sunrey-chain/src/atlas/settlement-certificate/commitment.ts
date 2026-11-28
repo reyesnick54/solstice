@@ -143,9 +143,9 @@ export function ascCertificateMaterial(
     readonly evidenceBundleRoot?: string;
   },
 ): string {
-  const certificateBindingCommitment =
+  const binding =
     input.certificateBindingCommitment ?? certificateBindingCommitment(input.domainBindings);
-  const evidenceBundleRoot = input.evidenceBundleRoot ?? ascEvidenceBundleRoot(input.evidence);
+  const bundle = input.evidenceBundleRoot ?? ascEvidenceBundleRoot(input.evidence);
   return commitCanonical({
     domain: ASC_CERTIFICATE_DOMAIN,
     schemaVersion: ASC_SCHEMA_VERSION,
@@ -158,8 +158,8 @@ export function ascCertificateMaterial(
     sourceAmount: input.sourceAmount,
     destinationAmount: input.destinationAmount,
     domainBindings: input.domainBindings,
-    certificateBindingCommitment,
-    evidenceBundleRoot,
+    certificateBindingCommitment: binding,
+    evidenceBundleRoot: bundle,
     evidence: input.evidence,
     finalityClassification: input.finalityClassification,
     reconciliation: input.reconciliation,
@@ -239,6 +239,10 @@ export function assertAtlasSettlementCertificate(certificate: AtlasSettlementCer
     createdAt: certificate.createdAt,
     issuerCredentialId: certificate.issuerCredentialId,
     commitmentAlgorithmId: certificate.commitmentAlgorithmId,
+    certificateStatus: certificate.certificateStatus,
+    supersededByCertificateId: certificate.supersededByCertificateId,
+    disputeRef: certificate.disputeRef,
+    invalidatedAt: certificate.invalidatedAt,
     certificateBindingCommitment: certificate.certificateBindingCommitment,
     evidenceBundleRoot: certificate.evidenceBundleRoot,
   });

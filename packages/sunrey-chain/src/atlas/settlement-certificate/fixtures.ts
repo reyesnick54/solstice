@@ -1,4 +1,3 @@
-import { asUtcInstant } from '@solstice/domain';
 import { commitCanonical } from '../../hash.ts';
 
 import { bindDomainCommitments } from './commitment.ts';
@@ -12,7 +11,7 @@ import type {
   AtlasSettlementCertificate,
 } from './types.ts';
 
-export const ASC_FIXTURE_NOW = asUtcInstant('2026-11-28T14:00:00.000Z');
+export const ASC_FIXTURE_NOW = '2026-11-28T14:00:00.000Z';
 export const ASC_FIXTURE_INSTITUTION = 'inst:simulation-bank-a';
 export const ASC_FIXTURE_CREDENTIAL_ID = 'asc-issuer-cred-001';
 export const ASC_FIXTURE_INSTRUCTION_ID = 'ssi_fixture_transfer_001';
