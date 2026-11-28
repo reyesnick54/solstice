@@ -5,6 +5,7 @@ import { quoteForQuantity, type ExchangePrice } from '../price.ts';
 import type { DigitalOrderType, ExchangeAccountStatus, TimeInForce } from '../taxonomy.ts';
 import type { ExchangeAccount, ExchangeFailure } from '../types.ts';
 import type { ProductizedInstrument } from './instrument.ts';
+import { validateClosedNativeTradingPair } from '../closed-native-economy/order-guard.ts';
 import { rejectClientFeeOverride } from './fees.ts';
 import type { ProductizedFeeSchedule } from './fees.ts';
 
@@ -75,6 +76,15 @@ export function validatePreTrade(input: PreTradeInput): PreTradeAcceptance | Pre
   }
   if (instrument.liveTradingEnabled !== false) {
     return reject('LIVE_TRADING_DISABLED', 'live trading remains disabled');
+  }
+  const nativePairGate = validateClosedNativeTradingPair({
+    nowUtc: new Date().toISOString(),
+    baseAssetId: instrument.baseAsset,
+    quoteAssetId: instrument.quoteAsset,
+    marketFamily: 'DIGITAL_ASSET',
+  });
+  if (!nativePairGate.ok) {
+    return reject(nativePairGate.code, nativePairGate.reasonCodes.join(','));
   }
   if (
     instrument.jurisdictionRestrictions.length > 0 &&
