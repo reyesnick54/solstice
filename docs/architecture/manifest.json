@@ -365,12 +365,13 @@
         "packages/evidence",
         "packages/events",
         "packages/identity",
-        "packages/security"
+        "packages/security",
+        "packages/sunrey-chain"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Simulation FX quotes, beneficiaries, corridors, routing, settlement, reconciliation, and simulated rail adapters. No live rails."
+      "notes": "Simulation FX quotes, beneficiaries, corridors, routing, settlement, reconciliation, simulated rail adapters, and SFF3-019 PRISM sovereign asset firewall admission orchestration. No live rails."
     },
     {
       "id": "packages/cards",
@@ -1098,7 +1099,8 @@
         "packages/custody",
         "packages/market-surveillance",
         "packages/provider-sdk",
-        "packages/sunrey-chain"
+        "packages/sunrey-chain",
+        "packages/payments"
       ],
       "codeowners": [
         "@reyesnick54"
@@ -8074,7 +8076,14 @@
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",
       "protected": false,
-      "notes": "SFF3 PRISM — cross-rail settlement orchestration. Extends packages/payments, packages/custody, packages/sunrey-exchange. Not a second settlement ledger."
+      "notes": "SFF3 PRISM — cross-rail settlement orchestration. Extends packages/payments, packages/custody, packages/sunrey-exchange. Sovereign Asset Firewall (SFF3-019) lives at packages/payments/src/prism/firewall.ts. Not a second settlement ledger."
+    },
+    {
+      "id": "sunrey-sff3-prism-sovereign-asset-firewall",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism",
+      "protected": true,
+      "notes": "SFF3-019 PRISM Sovereign Asset Firewall and native-only exchange enforcement. Cross-domain AssetAdmissionDecision, external funding admission, incident isolation, and bypass monitoring. Extends sunrey-closed-native-economy. Does not mint, post journals, or flip LIVE_* flags. Do not create packages/prism, packages/asset-firewall, or packages/sovereign-asset-registry."
     },
     {
       "id": "sunrey-prism-universal-financial-rail",

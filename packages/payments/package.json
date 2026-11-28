@@ -3,9 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "dependencies": {
+    "@solstice/sunrey-chain": "0.1.0"
+  },
   "exports": {
     ".": "./src/index.ts",
-    "./fx-reference/catalog-entries": "./src/fx-reference/catalog-entries.ts"
+    "./fx-reference/catalog-entries": "./src/fx-reference/catalog-entries.ts",
+    "./prism": "./src/prism/index.ts"
   },
   "files": [
     "src"
