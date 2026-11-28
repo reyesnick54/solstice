@@ -1,0 +1,20 @@
+{
+  "chunk": "SFF3-019",
+  "title": "PRISM Sovereign Asset Firewall and native-only exchange enforcement",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "sunrey-monetary-constitution",
+    "sunrey-native-assets",
+    "sunrey-closed-native-economy",
+    "sunrey-exchange",
+    "sunrey-exchange-native-settlement",
+    "sunrey-institutional-custody",
+    "sunrey-economic-asset-registry",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-prism-sovereign-asset-firewall"
+  ],
+  "notes": "IMPLEMENTED at packages/payments/src/prism (firewall, external funding, incidents, monitoring) extending SFF3-003 closed-native-economy and exchange/custody guards. SR and MR remain the only native crypto listings. External stablecoins settle within PRISM boundaries without minting. Simulation only; LIVE_* unchanged. Do not create packages/prism, packages/asset-firewall, or parallel registries."
+}

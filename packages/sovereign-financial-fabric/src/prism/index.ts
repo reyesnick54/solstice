@@ -9,6 +9,8 @@ export const SFF3_PRISM_CAPABILITY = Object.freeze({
   mayPostJournal: false,
   mayMoveCustodyWithoutAuthority: false,
   mayActivateLiveRails: false,
+  sovereignAssetFirewallRef: 'sunrey-sff3-prism-sovereign-asset-firewall',
+  sovereignAssetFirewallOwner: 'packages/payments/src/prism',
 });
 
 export type {
