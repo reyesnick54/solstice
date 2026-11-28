@@ -1,11 +1,10 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
 import type { InstitutionalDepositClaim, ReconciliationOutcome } from './types.ts';
 import { pdcErr, pdcOk, type ProgrammableDepositResult } from './types.ts';
 
 export function reconcileInstitutionalClaims(input: {
   readonly institutionId: string;
   readonly currency: string;
-  readonly asOfUtc: UtcInstant;
+  readonly asOfUtc: ReconciliationOutcome['asOfUtc'];
   readonly authoritativeOutstandingMinorUnits: bigint;
   readonly claims: readonly InstitutionalDepositClaim[];
   readonly correlationId: string;
