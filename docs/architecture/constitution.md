@@ -140,6 +140,7 @@ never be two implementations of these systems.
 | Unified production-candidate control room | `packages/sunrey-chain` | `packages/sunrey-chain/src/ops/control-room/index.ts` | IMPLEMENTED |
 | Distributed idempotency recovery | `packages/events` | `packages/events/src/operation/index.ts` | IMPLEMENTED |
 | Production provider binding | `packages/sunrey-chain` | `packages/sunrey-chain/src/providers/production-binding/types.ts` | IMPLEMENTED |
+| Sovereign Financial Fabric 3.0 (ATLAS / PRISM / NEXUS) | `packages/sovereign-financial-fabric` | `packages/sovereign-financial-fabric/src/index.ts` | IMPLEMENTED |
 
 Companion invariant scripts remain under `scripts/`. They are part of
 the same architecture-linting system, not a second linter.
@@ -154,7 +155,9 @@ the same architecture-linting system, not a second linter.
 `consent`, `clean-room`, `sunrey-coin`, `information-market`,
 `human-economic-contribution`, `economic-asset-registry`, `access-economy`,
 `sunrey-chain`, `sunrey-explorer`, `sunrey-exchange`, `sunrey-range`, `custody`,
-`market-surveillance`, `sunrey-sdk`, `sunrey-economics`.
+`market-surveillance`, `sunrey-sdk`, `sunrey-economics`, `sovereign-financial-fabric`.
+
+See [`SFF3_MASTER_ARCHITECTURE.md`](./SFF3_MASTER_ARCHITECTURE.md) for ATLAS, PRISM, and NEXUS family boundaries.
 
 **Services:** `accounts`, `identity`, `compliance`, `cards`, `economic-graph`,
 `treasury`, `investments`, `strategy-lab`, `consumer-platform`.

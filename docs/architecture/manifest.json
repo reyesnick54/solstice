@@ -606,6 +606,28 @@
       "notes": "Wave 4 canonical SunRey Risk Evidence layer — KYB, corporate identity, and digital-risk intelligence adapters. Evidence only. Not a second Kernel, ledger, or compliance engine."
     },
     {
+      "id": "packages/sovereign-financial-fabric",
+      "npmName": "@solstice/sovereign-financial-fabric",
+      "path": "packages/sovereign-financial-fabric",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": false,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/config",
+        "packages/money",
+        "packages/events",
+        "packages/permissions"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "Sovereign Financial Fabric 3.0 — ATLAS, PRISM, and NEXUS technology families (simulation integration foundations only). Typed ports and correlation vocabulary; orchestration wires through canonical owners (payments, ledger, kernel, custody, exchange, identity, information-market, sunrey-agent, platform/helios). Does not post journals, issue Execution Authority, mint, or flip LIVE_* flags. Do not create packages/atlas, packages/prism, packages/nexus, or packages/financial-fabric-v2."
+    },
+    {
       "id": "packages/treasury",
       "npmName": "@solstice/treasury",
       "path": "packages/treasury",
@@ -6720,7 +6742,15 @@
     "packages/reservation-ledger",
     "packages/rights-chain",
     "packages/mobility-chain",
-    "packages/entitlement-chain"
+    "packages/entitlement-chain",
+    "packages/atlas",
+    "packages/prism",
+    "packages/nexus",
+    "packages/sff3-ledger",
+    "packages/sovereign-ledger",
+    "packages/financial-fabric-v2",
+    "packages/universal-ledger-v2",
+    "packages/settlement-engine-v2"
   ],
   "capabilities": [
     {
@@ -7922,6 +7952,34 @@
       "owner": "services/api",
       "protected": true,
       "notes": "Phase B Platform API runtime at services/api. Canonical /api/v1 application entry. Not a second ledger, Kernel, Execution Authority, Agent runtime, or Exchange. Do not create packages/sunrey-api, packages/api-gateway, packages/bff, or services/platform-api."
+    },
+    {
+      "id": "sunrey-sovereign-financial-fabric",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric",
+      "protected": false,
+      "notes": "SFF3 master integration foundations. Simulation only. ADR-0036."
+    },
+    {
+      "id": "sunrey-sff3-atlas",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric",
+      "protected": false,
+      "notes": "SFF3 ATLAS — institutional banking coordination. Extends payments, treasury, persistence, services/accounts at wiring time. Not a second ledger."
+    },
+    {
+      "id": "sunrey-sff3-prism",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric",
+      "protected": false,
+      "notes": "SFF3 PRISM — cross-rail settlement orchestration. Extends packages/payments, packages/custody, packages/sunrey-exchange. Not a second settlement ledger."
+    },
+    {
+      "id": "sunrey-sff3-nexus",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric",
+      "protected": false,
+      "notes": "SFF3 NEXUS — encrypted economic intent and negotiation. Extends identity, permissions, information-market, sunrey-agent. Does not issue Execution Authority."
     }
   ],
   "boundedContexts": [
