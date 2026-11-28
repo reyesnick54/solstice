@@ -8,6 +8,7 @@ import type { RegisterInstitutionInput } from '../registry.ts';
 
 export const SIM_BANK_NORTH_ID = 'inst:sim-bank-north' as const;
 export const SIM_BANK_SOUTH_ID = 'inst:sim-bank-south' as const;
+export const SIM_BANK_WEST_ID = 'inst:sim-bank-west' as const;
 
 const READ_CAPS = [
   'ACCOUNT_INFORMATION',
@@ -75,6 +76,41 @@ export function simBankSouthRegistration(nowUtc: string): RegisterInstitutionInp
       supportedSettlementCurrencies: Object.freeze(['USD', 'MXN']),
     }),
     adapterBindingId: 'atlas-sim-bank-south-adapter',
+    nowUtc,
+  };
+}
+
+export function simBankWestRegistration(nowUtc: string): RegisterInstitutionInput {
+  return {
+    institutionId: SIM_BANK_WEST_ID,
+    legalEntityId: 'le_sim_bank_west_sa',
+    displayName: 'Simulated Bank West',
+    classification: 'BANK',
+    jurisdiction: asJurisdiction('DE'),
+    regulatoryStatusRefs: Object.freeze(['reg:sim:eu-bank-candidate']),
+    supportedCurrencies: Object.freeze(['EUR', 'USD', 'GBP']),
+    permittedCapabilities: Object.freeze([
+      ...READ_CAPS,
+      'PAYMENT_INITIATION',
+      'FUNDS_RESERVATION',
+      'PROGRAMMABLE_DEPOSIT',
+      'FX_QUOTATION',
+    ]),
+    approvedEndpoints: Object.freeze([
+      {
+        endpointId: 'sim-west-core',
+        baseUrl: 'https://simulation.invalid/atlas/west',
+        environment: 'SIMULATION',
+        tlsPolicy: 'MTLS_REQUIRED',
+      },
+    ]),
+    credentialReferences: Object.freeze([secretRef('simulation', 'atlas/west/api-key')]),
+    settlementConfiguration: Object.freeze({
+      settlementMode: 'INSTITUTION_LED',
+      defaultSettlementLagBusinessDays: 0,
+      supportedSettlementCurrencies: Object.freeze(['EUR', 'USD', 'GBP']),
+    }),
+    adapterBindingId: 'atlas-sim-bank-west-adapter',
     nowUtc,
   };
 }

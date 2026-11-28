@@ -177,6 +177,7 @@ Historical discussion remains below the table.
 | sunrey-production-provider-binding | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-audit-remediation | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-atlas-institutional-gateway | IMPLEMENTED | packages/sunrey-chain |
+| sunrey-atlas-institutional-release-candidate | IMPLEMENTED | packages/treasury |
 | sunrey-mainnet-rc | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-production-genesis-ceremony | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-production-provisioning | IMPLEMENTED | packages/sunrey-chain |

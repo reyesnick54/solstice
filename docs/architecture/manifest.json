@@ -670,12 +670,14 @@
         "packages/events",
         "packages/identity",
         "packages/security",
-        "packages/payments"
+        "packages/payments",
+        "packages/sunrey-chain",
+        "packages/sff-shared-foundations"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Canonical treasury, liquidity, corridor prefunding, deterministic routing intelligence, and settlement-risk engine. Simulation only. Not a second ledger."
+      "notes": "Canonical treasury, liquidity, corridor prefunding, deterministic routing intelligence, and settlement-risk engine. Simulation only. Not a second ledger. SFF3-018 ATLAS release-candidate orchestration wires institutional gateway simulation through packages/sunrey-chain/src/atlas."
     },
     {
       "id": "services/treasury",
@@ -4518,6 +4520,33 @@
       "notes": "SFF3-005 ATLAS at packages/sunrey-chain/src/atlas. Extends Chunk 91 provider runtime. Tenant-isolated institution connectivity in simulation only. Institutions remain authoritative. Does not create balances, flip LIVE_* flags, or enable live bank connectivity."
     },
     {
+      "id": "sunrey-atlas-institutional-release-candidate",
+      "name": "ATLAS institutional infrastructure release candidate",
+      "canonicalOwner": "packages/treasury",
+      "canonicalPath": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "publicInterface": "packages/treasury/src/atlas/release-candidate/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "runCrossCurrencyTreasurySettlement",
+          "kind": "function"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/atlas",
+        "packages/atlas-release-candidate",
+        "packages/institutional-infrastructure"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "SFF3-018 ATLAS multi-institution simulator, institution API, SDK, webhooks, metrics, and qualification at packages/sunrey-chain/src/atlas/release-candidate. Simulation only. Does not enable live connectivity or production activation."
+    },
+    {
       "id": "sunrey-mainnet-rc",
       "name": "SunRey Mainnet release-candidate freeze and qualification",
       "canonicalOwner": "packages/sunrey-chain",
@@ -7578,6 +7607,13 @@
       "owner": "packages/sunrey-chain",
       "protected": true,
       "notes": "SFF3-005 ATLAS institutional integration gateway at packages/sunrey-chain/src/atlas. Extends sunrey-provider-runtime. Simulation-only institution registry, adapter port, bank simulator, and internal onboarding APIs. Does not mutate canonical ledger or enable live connectivity."
+    },
+    {
+      "id": "sunrey-atlas-institutional-release-candidate",
+      "status": "IMPLEMENTED",
+      "owner": "packages/treasury",
+      "protected": true,
+      "notes": "SFF3-018 ATLAS institutional infrastructure release candidate at packages/sunrey-chain/src/atlas/release-candidate. Multi-institution simulator, /api/v1/atlas, SDK, webhooks, metrics, E2E demo, readiness report. Simulation only."
     },
     {
       "id": "sunrey-audit-remediation",
