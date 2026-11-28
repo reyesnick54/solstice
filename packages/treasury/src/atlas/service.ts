@@ -92,20 +92,21 @@ export function createCryptographicLedgerTwinService(input: {
       return { accepted, rejected };
     },
     ingestObservation,
-    captureSnapshot(input) {
+    captureSnapshot(snapshotInput) {
       const states = store
-        .listCurrentStates(input.tenantId)
-        .filter((s) => input.accountScope.includes(s.pseudonymousAccountRef));
-      if (states.length === 0) {
+        .listCurrentStates(snapshotInput.tenantId)
+        .filter((s) => snapshotInput.accountScope.includes(s.pseudonymousAccountRef));
+      const first = states[0];
+      if (!first) {
         throw new Error('no account state available for snapshot');
       }
       const snapshot = captureLedgerTwinSnapshot({
-        institutionId: states[0].institutionId,
-        tenantId: input.tenantId,
-        accountScope: input.accountScope,
+        institutionId: first.institutionId,
+        tenantId: snapshotInput.tenantId,
+        accountScope: snapshotInput.accountScope,
         states,
         capturedAt: input.clock.now(),
-        verificationStatus: input.verificationStatus,
+        verificationStatus: snapshotInput.verificationStatus,
       });
       store.putSnapshot(snapshot);
       evidence.sealSnapshot(snapshot);

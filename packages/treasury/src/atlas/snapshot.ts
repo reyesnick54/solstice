@@ -20,7 +20,7 @@ export function captureLedgerTwinSnapshot(input: {
   const observationRefs = [...new Set(input.states.map((s) => s.observationId))];
   const stateVersion = input.states.reduce((max, s) => Math.max(max, s.stateVersion), 0);
   const policyVersion = input.states[0]?.policyVersion ?? 'atlas-clt-policy-v1';
-  const partial: Omit<InstitutionalLedgerTwinSnapshot, 'stateCommitment' | 'merkleRootPlaceholder'> = {
+  const partial: Omit<InstitutionalLedgerTwinSnapshot, 'stateCommitment'> = {
     snapshotId: asLedgerTwinSnapshotId(`cltsnap_${randomUUID()}`),
     institutionId: input.institutionId,
     tenantId: input.tenantId,
@@ -31,6 +31,7 @@ export function captureLedgerTwinSnapshot(input: {
     verificationStatus: input.verificationStatus,
     accountStates: Object.freeze([...input.states]),
     observationRefs: Object.freeze(observationRefs),
+    merkleRootPlaceholder: null,
   };
   const stateCommitment = commitLedgerTwinSnapshot({ snapshot: partial, accountStateCommitments: commitments });
   const merkle = buildInstitutionalStateRoot({
