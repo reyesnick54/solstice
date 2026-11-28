@@ -1,0 +1,17 @@
+{
+  "chunk": "SFF3-017",
+  "title": "ATLAS Bank-Issued Programmable Deposit Gateway",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "evidence",
+    "permissions",
+    "security",
+    "sunrey-chain",
+    "sunrey-atlas-institutional-gateway",
+    "sunrey-closed-native-economy",
+    "sunrey-economic-asset-registry",
+    "sunrey-atlas-programmable-deposit-gateway"
+  ],
+  "notes": "IMPLEMENTED at packages/sunrey-chain/src/atlas/programmable-deposits. Extends SFF3-005 ATLAS institutional gateway and SFF3-003 closed native economy classifications. InstitutionalDepositClaim objects, qualified issuer registry integration, liability conservation, issuance/transfer/redemption workflows, conditional payments, sandbox permissioned commitments, reconciliation, and settlement certificates. Simulation only. SunRey is not a licensed deposit-taking institution. Does not mint SR/MR, list deposit claims on SunRey Exchange, or activate production banking. evaluateChunkRequirements returns mustStop: false. Do not create packages/programmable-deposit, packages/deposit-token, packages/bank-deposit-gateway, or packages/atlas."
+}

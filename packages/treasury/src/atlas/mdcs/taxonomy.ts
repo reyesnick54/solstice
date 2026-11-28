@@ -1,0 +1,68 @@
+/**
+ * ATLAS Multi-Domain Conditional Settlement Engine (SFF3-011) — canonical vocabulary.
+ * Simulation only. Does not post journals or issue Execution Authority.
+ */
+
+export const SETTLEMENT_INSTRUCTION_LIFECYCLE = [
+  'CREATED',
+  'VALIDATED',
+  'AUTHORIZED',
+  'RESERVATION_PENDING',
+  'RESERVED',
+  'READY_FOR_EXECUTION',
+  'SUBMITTED',
+  'PENDING_FINALITY',
+  'PARTIALLY_SETTLED',
+  'FINALIZED',
+  'RECONCILED',
+  'EXCEPTION',
+  'CANCELLED',
+  'EXPIRED',
+  'COMPENSATION_PENDING',
+  'COMPENSATED',
+] as const;
+
+export type SettlementInstructionLifecycle = (typeof SETTLEMENT_INSTRUCTION_LIFECYCLE)[number];
+
+export const SETTLEMENT_LEG_KINDS = [
+  'INSTITUTIONAL_BANK_TRANSFER',
+  'INTERNAL_FIAT_LEDGER_POSTING',
+  'NATIVE_BLOCKCHAIN_TRANSFER',
+  'CUSTODY_MOVEMENT',
+  'FX_CONVERSION',
+  'EXTERNAL_PAYMENT_PROVIDER',
+  'PRISM_STABLECOIN_SETTLEMENT',
+] as const;
+
+export type SettlementLegKind = (typeof SETTLEMENT_LEG_KINDS)[number];
+
+export const SETTLEMENT_PREDICATE_KINDS = [
+  'VERIFIED_FUNDS_RESERVATION',
+  'VALID_COUNTERPARTY_CREDENTIALS',
+  'CONFIRMED_DELIVERY_EVIDENCE',
+  'VALID_CONTRACTUAL_AUTHORIZATION',
+  'POLICY_ELIGIBILITY',
+  'REQUIRED_INSTITUTIONAL_APPROVAL',
+  'REQUIRED_BLOCKCHAIN_FINALITY',
+  'REQUIRED_EXTERNAL_PAYMENT_CONFIRMATION',
+] as const;
+
+export type SettlementPredicateKind = (typeof SETTLEMENT_PREDICATE_KINDS)[number];
+
+/** Rail-specific settlement maturity — never map HTTP 200 to irreversible settlement. */
+export const SETTLEMENT_FINALITY_STAGES = [
+  'REQUEST_ACCEPTED',
+  'PROVIDER_ACKNOWLEDGEMENT',
+  'FUNDS_RESERVED',
+  'PROVISIONAL_SETTLEMENT',
+  'REVERSIBLE_SETTLEMENT',
+  'IRREVERSIBLE_SETTLEMENT',
+  'RECONCILED_SETTLEMENT',
+] as const;
+
+export type SettlementFinalityStage = (typeof SETTLEMENT_FINALITY_STAGES)[number];
+
+export const ATLAS_MDCS_POLICY_VERSION = 'atlas-mdcs-policy-v1' as const;
+export const ATLAS_MDCS_SCHEMA_VERSION = 'atlas-mdcs-schema-v1' as const;
+
+export type DvpAbstractionKind = 'DELIVERY_VERSUS_PAYMENT' | 'PAYMENT_VERSUS_PAYMENT' | 'ORCHESTRATED_NON_ATOMIC';

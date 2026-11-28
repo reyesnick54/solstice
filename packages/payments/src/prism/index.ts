@@ -2,3 +2,32 @@ export { PRISM_ARCHITECTURE_SCHEMA, PRISM_CAPABILITY } from './types.ts';
 export type { PrismSettlementBoundary } from './types.ts';
 export { evaluatePrismProviderSettlement, prismSettlementBoundary } from './boundary.ts';
 export type { PrismProviderSettlementDecision, PrismProviderSettlementInput } from './boundary.ts';
+export * from '../prism-universal-rail/index.ts';
+export {
+  ASSET_ADMISSION_ACTIONS,
+  ASSET_ADMISSION_POLICY_VERSION,
+  ASSET_ADMISSION_SUBSYSTEMS,
+  PRISM_SFF3_019_REFERENCE,
+  PRISM_SOVEREIGN_FIREWALL_SCHEMA,
+} from './firewall-types.ts';
+export type {
+  AssetAdmissionAction,
+  AssetAdmissionAuthorizationStatus,
+  AssetAdmissionDecision,
+  AssetAdmissionRequestedIdentity,
+  AssetAdmissionSubsystem,
+  FirewallBypassSignal,
+} from './firewall-types.ts';
+export { classifyMonetaryAsset, toExternalAssetIdentity } from './classify.ts';
+export { evaluateAssetAdmissionFirewall, prismSovereignAssetFirewallPolicy } from './firewall.ts';
+export type { AssetAdmissionFirewallInput } from './firewall.ts';
+export { evaluateExternalFundingAdmission } from './external-funding.ts';
+export type { ExternalFundingAdmissionInput, ExternalFundingAdmissionResult } from './external-funding.ts';
+export { handleProhibitedAssetIncident } from './incidents.ts';
+export type { ProhibitedAssetIncident } from './incidents.ts';
+export {
+  countFirewallBypassSignals,
+  listFirewallBypassSignals,
+  recordFirewallBypassSignal,
+  resetFirewallMonitoringForTests,
+} from './monitoring.ts';
