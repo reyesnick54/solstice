@@ -38,11 +38,11 @@ export type SimulatedEvent = {
 };
 
 export type InstitutionSimulationFlags = {
-  readonly providerOutage: boolean;
-  readonly delayedSettlement: boolean;
-  readonly rejectPayments: boolean;
-  readonly emitDuplicateEvents: boolean;
-  readonly outOfOrderNotifications: boolean;
+  providerOutage: boolean;
+  delayedSettlement: boolean;
+  rejectPayments: boolean;
+  emitDuplicateEvents: boolean;
+  outOfOrderNotifications: boolean;
 };
 
 export class InstitutionSimulationState {

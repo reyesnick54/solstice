@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
 import { EvidenceVault } from '../../../evidence/src/vault.ts';
 import { systemClock } from '../../../config/src/clock.ts';
 import { InMemorySecretProvider } from '../../../security/src/secrets.ts';
@@ -117,7 +118,7 @@ describe('ATLAS institutional integration gateway', () => {
         legalEntityId: 'le_draft_only',
         displayName: 'Draft Bank',
         classification: 'BANK',
-        jurisdiction: 'US',
+        jurisdiction: asJurisdiction('US'),
         regulatoryStatusRefs: Object.freeze([]),
         supportedCurrencies: Object.freeze(['USD']),
         permittedCapabilities: Object.freeze(['BALANCE_INFORMATION']),

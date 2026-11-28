@@ -100,7 +100,10 @@ export class AtlasInstitutionalGateway {
   }
 
   private tenant(institutionId: string, correlationId: string, idempotencyKey?: string): InstitutionTenantContext {
-    return Object.freeze({ institutionId, correlationId, idempotencyKey });
+    if (idempotencyKey) {
+      return Object.freeze({ institutionId, correlationId, idempotencyKey });
+    }
+    return Object.freeze({ institutionId, correlationId });
   }
 
   private assertAccountScope(

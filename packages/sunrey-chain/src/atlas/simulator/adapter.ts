@@ -136,19 +136,19 @@ export class BankSimulatorAdapter implements InstitutionalBankingAdapter {
     const rows = this.#state
       .orderedEvents()
       .filter((e) => e.ref.accountId === ref.accountId && e.providerTimestampUtc >= fromUtc && e.providerTimestampUtc <= toUtc)
-      .map(
-        (e): InstitutionTransactionEvent =>
-          Object.freeze({
-            eventId: e.eventId,
-            ref: e.ref,
-            direction: e.direction,
-            amountMinorUnits: e.amountMinorUnits,
-            bookingStatus: e.bookingStatus,
-            narrative: e.narrative,
-            providerTimestampUtc: e.providerTimestampUtc,
-            duplicateOfEventId: e.duplicateOfEventId,
-          }),
-      );
+      .map((e): InstitutionTransactionEvent => {
+        const event: InstitutionTransactionEvent = {
+          eventId: e.eventId,
+          ref: e.ref,
+          direction: e.direction,
+          amountMinorUnits: e.amountMinorUnits,
+          bookingStatus: e.bookingStatus,
+          narrative: e.narrative,
+          providerTimestampUtc: e.providerTimestampUtc,
+          ...(e.duplicateOfEventId ? { duplicateOfEventId: e.duplicateOfEventId } : {}),
+        };
+        return Object.freeze(event);
+      });
     return atlasOk(Object.freeze(rows), ctx.correlationId);
   }
 

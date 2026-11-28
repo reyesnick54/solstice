@@ -8,7 +8,7 @@ import {
   ATLAS_LIVE_CONNECTIVITY_ENABLED,
   ATLAS_PRODUCTION_ACTIVE,
 } from '../../../packages/sunrey-chain/src/atlas/types.ts';
-import { PlatformApiError } from './errors.ts';
+import { PlatformApiError, type ApiErrorCode } from './errors.ts';
 import type { RouteDefinition } from './http.ts';
 import { assertInternalOperator } from './internal-production-gates.ts';
 
@@ -19,6 +19,26 @@ export type InternalAtlasOpsOptions = {
 
 export function createDefaultAtlasHarness(): ReturnType<typeof createAtlasHarness> {
   return createAtlasHarness();
+}
+
+function mapAtlasErrorToApiCode(code: string): ApiErrorCode {
+  switch (code) {
+    case 'INSTITUTION_NOT_FOUND':
+      return 'NOT_FOUND';
+    case 'TENANT_ISOLATION_VIOLATION':
+      return 'AUTHORIZATION_DENIED';
+    case 'RATE_LIMITED':
+      return 'RATE_LIMITED';
+    case 'PROVIDER_TIMEOUT':
+      return 'REQUEST_TIMEOUT';
+    case 'PROVIDER_UNAVAILABLE':
+    case 'PROVIDER_CIRCUIT_OPEN':
+      return 'PROVIDER_UNAVAILABLE';
+    case 'LIVE_ACTIVATION_FORBIDDEN':
+      return 'SANDBOX_ONLY';
+    default:
+      return 'VALIDATION_FAILED';
+  }
 }
 
 export function createInternalAtlasOpsRoutes(options: InternalAtlasOpsOptions = {}): readonly RouteDefinition[] {
@@ -79,7 +99,7 @@ export function createInternalAtlasOpsRoutes(options: InternalAtlasOpsOptions = 
         );
         if (!registered.ok) {
           throw new PlatformApiError({
-            code: registered.error.code,
+            code: mapAtlasErrorToApiCode(registered.error.code),
             message: registered.error.message,
             category: 'VALIDATION',
             retryable: false,
@@ -105,10 +125,19 @@ export function createInternalAtlasOpsRoutes(options: InternalAtlasOpsOptions = 
       handler: async ({ headers, params, ctx }) => {
         guard(headers);
         const institutionId = params.institutionId;
+        if (!institutionId) {
+          throw new PlatformApiError({
+            code: 'VALIDATION_FAILED',
+            message: 'institutionId is required',
+            category: 'VALIDATION',
+            retryable: false,
+            httpStatus: 400,
+          });
+        }
         const qualified = gateway.qualifyInstitution(institutionId, ctx.correlationId);
         if (!qualified.ok) {
           throw new PlatformApiError({
-            code: qualified.error.code,
+            code: mapAtlasErrorToApiCode(qualified.error.code),
             message: qualified.error.message,
             category: 'VALIDATION',
             retryable: false,
@@ -133,19 +162,30 @@ export function createInternalAtlasOpsRoutes(options: InternalAtlasOpsOptions = 
       requiresIdempotency: false,
       handler: async ({ headers, params, query, ctx }) => {
         guard(headers);
+        const institutionId = params.institutionId;
+        const accountId = params.accountId;
+        if (!institutionId || !accountId) {
+          throw new PlatformApiError({
+            code: 'VALIDATION_FAILED',
+            message: 'institutionId and accountId are required',
+            category: 'VALIDATION',
+            retryable: false,
+            httpStatus: 400,
+          });
+        }
         const currency = typeof query.currency === 'string' ? query.currency : 'USD';
         const balance = await gateway.getAvailableBalance(
-          params.institutionId,
+          institutionId,
           {
-            institutionId: params.institutionId,
-            accountId: params.accountId,
+            institutionId,
+            accountId,
             currency,
           },
           ctx.correlationId,
         );
         if (!balance.ok) {
           throw new PlatformApiError({
-            code: balance.error.code,
+            code: mapAtlasErrorToApiCode(balance.error.code),
             message: balance.error.message,
             category: 'PROVIDER',
             retryable: balance.error.code === 'PROVIDER_UNAVAILABLE' || balance.error.code === 'PROVIDER_TIMEOUT',

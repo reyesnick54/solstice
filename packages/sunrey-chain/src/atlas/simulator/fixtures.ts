@@ -2,6 +2,7 @@
  * Fixture institutions for ATLAS bank simulator.
  */
 
+import { asJurisdiction } from '../../../../domain/src/jurisdiction.ts';
 import { secretRef } from '../../../../security/src/secrets.ts';
 import type { RegisterInstitutionInput } from '../registry.ts';
 
@@ -22,7 +23,7 @@ export function simBankNorthRegistration(nowUtc: string): RegisterInstitutionInp
     legalEntityId: 'le_sim_bank_north_ltd',
     displayName: 'Simulated Bank North',
     classification: 'BANK',
-    jurisdiction: 'GB',
+    jurisdiction: asJurisdiction('GB'),
     regulatoryStatusRefs: Object.freeze(['reg:sim:gb-bank-candidate']),
     supportedCurrencies: Object.freeze(['GBP', 'EUR', 'USD']),
     permittedCapabilities: Object.freeze([...READ_CAPS, 'FX_QUOTATION']),
@@ -51,7 +52,7 @@ export function simBankSouthRegistration(nowUtc: string): RegisterInstitutionInp
     legalEntityId: 'le_sim_bank_south_inc',
     displayName: 'Simulated Bank South',
     classification: 'PAYMENT_INSTITUTION',
-    jurisdiction: 'US',
+    jurisdiction: asJurisdiction('US'),
     regulatoryStatusRefs: Object.freeze(['reg:sim:us-ptc-candidate']),
     supportedCurrencies: Object.freeze(['USD', 'MXN']),
     permittedCapabilities: Object.freeze([
