@@ -12,12 +12,12 @@ import { AtlasInstitutionalGateway } from './gateway.ts';
 import { SIM_BANK_NORTH_ID, SIM_BANK_SOUTH_ID } from './simulator/fixtures.ts';
 
 describe('ATLAS institutional integration gateway', () => {
-  it('configures two simulated institutions independently', () => {
+  it('configures three simulated institutions independently', () => {
     const { gateway } = createAtlasHarness();
     const institutions = gateway.registry().list();
-    assert.equal(institutions.length, 2);
+    assert.equal(institutions.length, 3);
     const ids = institutions.map((i) => i.institutionId).sort();
-    assert.deepEqual(ids, [SIM_BANK_NORTH_ID, SIM_BANK_SOUTH_ID].sort());
+    assert.deepEqual(ids, [SIM_BANK_NORTH_ID, SIM_BANK_SOUTH_ID, 'inst:sim-bank-west'].sort());
     for (const row of institutions) {
       assert.equal(row.operationalStatus, 'SIMULATION_ACTIVE');
       assert.equal(row.activationPolicy.liveCapabilitiesPermitted, false);

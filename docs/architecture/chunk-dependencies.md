@@ -139,6 +139,7 @@ Historical discussion remains below the table.
 | sunrey-sovereign-wallets | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-sovereign-financial-fabric | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-sff3-atlas | IMPLEMENTED | packages/sovereign-financial-fabric |
+| sunrey-atlas-programmable-deposit-gateway | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-sff3-nexus | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |
@@ -180,6 +181,7 @@ Historical discussion remains below the table.
 | sunrey-audit-remediation | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-atlas-agent-financial-firewall | IMPLEMENTED | packages/sunrey-agent |
 | sunrey-atlas-institutional-gateway | IMPLEMENTED | packages/sunrey-chain |
+| sunrey-atlas-institutional-release-candidate | IMPLEMENTED | packages/treasury |
 | sunrey-mainnet-rc | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-production-genesis-ceremony | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-production-provisioning | IMPLEMENTED | packages/sunrey-chain |

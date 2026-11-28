@@ -8,6 +8,8 @@ export * from './gateway.ts';
 export * from './harness.ts';
 export * from './simulator/index.ts';
 export * as institutionalState from './institutional-state/index.ts';
+export * as releaseCandidate from './release-candidate/index.ts';
+export * as programmableDeposits from './programmable-deposits/index.ts';
 export * as settlementLifecycle from './settlement-lifecycle/index.ts';
 export * as settlementCertificate from './settlement-certificate/index.ts';
 export * as reconciliationMesh from './reconciliation-mesh/index.ts';
