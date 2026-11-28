@@ -66,7 +66,7 @@ describe('SFF3-014 acceptance — ATLAS settlement exception recovery', () => {
     assert.ok(ex.evidenceReferences.length > 0);
     assert.ok(ex.recoveryHistory.length > 0);
     const release = await svc.releaseReservationIfAllowed(ex.exceptionId);
-    assert.equal(release.allowed, false);
+    assert.equal(release.released, false);
   });
 
   it('3. recovery actions require authority for compensation posting', () => {
