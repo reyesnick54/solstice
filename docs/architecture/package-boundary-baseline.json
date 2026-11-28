@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T16:05:34.234163+00:00",
+  "generatedAt": "2026-11-28T16:53:00.658703+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -409,7 +409,8 @@
         "provider-sdk",
         "security",
         "sunrey-exchange",
-        "sunrey-explorer"
+        "sunrey-explorer",
+        "treasury"
       ],
       "sunrey-coin": [
         "clean-room",
@@ -494,18 +495,21 @@
         "ledger",
         "money",
         "payments",
-        "permissions"
+        "permissions",
+        "security",
+        "sff-shared-foundations",
+        "sunrey-chain"
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4786,
-      "serviceDeepImport": 658,
+      "packageDeepImport": 4815,
+      "serviceDeepImport": 663,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4786,
+      "relativeCrossPackage": 4815,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5444
+      "total": 5478
     }
   },
   "violations": [
@@ -30120,6 +30124,51 @@
       "spec": "../../../security/src/secrets.ts"
     },
     {
+      "file": "packages/sunrey-chain/src/atlas/release-candidate/conditional-settlement.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/release-candidate/conditional-settlement.ts' deep-imports 'security' internals via '../../../../security/src/hash.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/hash.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/release-candidate/release-candidate.test.ts",
+      "line": 11,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/release-candidate/release-candidate.test.ts' deep-imports 'treasury' internals via '../../../../treasury/src/atlas/release-candidate/settlement-certificate.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "treasury",
+      "spec": "../../../../treasury/src/atlas/release-candidate/settlement-certificate.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/release-candidate/release-candidate.test.ts",
+      "line": 14,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/release-candidate/release-candidate.test.ts' deep-imports 'treasury' internals via '../../../../treasury/src/atlas/release-candidate/e2e-scenario.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "treasury",
+      "spec": "../../../../treasury/src/atlas/release-candidate/e2e-scenario.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/release-candidate/release-candidate.test.ts",
+      "line": 16,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/release-candidate/release-candidate.test.ts' deep-imports 'treasury' internals via '../../../../treasury/src/atlas/release-candidate/orchestrator.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "treasury",
+      "spec": "../../../../treasury/src/atlas/release-candidate/orchestrator.ts"
+    },
+    {
+      "file": "packages/sunrey-chain/src/atlas/release-candidate/webhooks.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-chain/src/atlas/release-candidate/webhooks.ts' deep-imports 'security' internals via '../../../../security/src/hmac.ts'",
+      "sourcePackage": "sunrey-chain",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/hmac.ts"
+    },
+    {
       "file": "packages/sunrey-chain/src/atlas/simulator/adapter.ts",
       "line": 5,
       "rule": "package-deep-import",
@@ -41874,6 +41923,24 @@
       "spec": "../../../sunrey-chain/src/wallet/index.ts"
     },
     {
+      "file": "packages/sunrey-sdk/examples/atlas-treasury-settlement.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-sdk/examples/atlas-treasury-settlement.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/release-candidate/institution-auth.ts'",
+      "sourcePackage": "sunrey-sdk",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/release-candidate/institution-auth.ts"
+    },
+    {
+      "file": "packages/sunrey-sdk/examples/atlas-treasury-settlement.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-sdk/examples/atlas-treasury-settlement.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/simulator/fixtures.ts'",
+      "sourcePackage": "sunrey-sdk",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/simulator/fixtures.ts"
+    },
+    {
       "file": "packages/sunrey-sdk/src/agent-mandates.ts",
       "line": 14,
       "rule": "package-deep-import",
@@ -42826,6 +42893,204 @@
       "sourcePackage": "treasury",
       "targetPackage": "domain",
       "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/e2e-scenario.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/e2e-scenario.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/simulator/fixtures.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/simulator/fixtures.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'domain' internals via '../../../../domain/src/jurisdiction.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/jurisdiction.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'domain' internals via '../../../../domain/src/time.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'kernel' internals via '../../../../kernel/src/policy/institutional-impc/index.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "kernel",
+      "spec": "../../../../kernel/src/policy/institutional-impc/index.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'kernel' internals via '../../../../kernel/src/policy/institutional-impc/fixtures/simulated-bank.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "kernel",
+      "spec": "../../../../kernel/src/policy/institutional-impc/fixtures/simulated-bank.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 13,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'security' internals via '../../../../security/src/hash.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/hash.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 14,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/harness.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/harness.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 15,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/harness.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/harness.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 16,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/simulator/fixtures.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/simulator/fixtures.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 22,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/release-candidate/conditional-settlement.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/release-candidate/conditional-settlement.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 26,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/release-candidate/agent-firewall.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/release-candidate/agent-firewall.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 27,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/release-candidate/metrics.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/release-candidate/metrics.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 28,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/release-candidate/webhooks.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/release-candidate/webhooks.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 33,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/release-candidate/persistence.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/release-candidate/persistence.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 34,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/release-candidate/reconciliation-mesh.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/release-candidate/reconciliation-mesh.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/orchestrator.ts",
+      "line": 35,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/release-candidate/programmable-deposit.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/release-candidate/programmable-deposit.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/settlement-certificate.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/settlement-certificate.ts' deep-imports 'security' internals via '../../../../security/src/hash.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/hash.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/settlement-certificate.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/settlement-certificate.ts' deep-imports 'sff-shared-foundations' internals via '../../../../sff-shared-foundations/src/correlation/correlation.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sff-shared-foundations",
+      "spec": "../../../../sff-shared-foundations/src/correlation/correlation.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/settlement-certificate.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/settlement-certificate.ts' deep-imports 'sff-shared-foundations' internals via '../../../../sff-shared-foundations/src/serialization/hash.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sff-shared-foundations",
+      "spec": "../../../../sff-shared-foundations/src/serialization/hash.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/settlement-certificate.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/settlement-certificate.ts' deep-imports 'sff-shared-foundations' internals via '../../../../sff-shared-foundations/src/version.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sff-shared-foundations",
+      "spec": "../../../../sff-shared-foundations/src/version.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/release-candidate/settlement-certificate.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/release-candidate/settlement-certificate.ts' deep-imports 'sff-shared-foundations' internals via '../../../../sff-shared-foundations/src/objects/types.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "sff-shared-foundations",
+      "spec": "../../../../sff-shared-foundations/src/objects/types.ts"
     },
     {
       "file": "packages/treasury/src/atlas/reservation.ts",
@@ -45940,6 +46205,51 @@
       "sourcePackage": "api",
       "targetPackage": "config",
       "spec": "../../../packages/config/src/clock.ts"
+    },
+    {
+      "file": "services/api/src/atlas-institutional-routes.ts",
+      "line": 5,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-institutional-routes.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/harness.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/harness.ts"
+    },
+    {
+      "file": "services/api/src/atlas-institutional-routes.ts",
+      "line": 9,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-institutional-routes.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/types.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/types.ts"
+    },
+    {
+      "file": "services/api/src/atlas-institutional-routes.ts",
+      "line": 13,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-institutional-routes.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/release-candidate/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/release-candidate/index.ts"
+    },
+    {
+      "file": "services/api/src/atlas-institutional-routes.ts",
+      "line": 14,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-institutional-routes.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/release-candidate/readiness-report.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/release-candidate/readiness-report.ts"
+    },
+    {
+      "file": "services/api/src/atlas-institutional-routes.ts",
+      "line": 19,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-institutional-routes.ts' deep-imports 'treasury' internals via '../../../packages/treasury/src/atlas/release-candidate/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "treasury",
+      "spec": "../../../packages/treasury/src/atlas/release-candidate/index.ts"
     },
     {
       "file": "services/api/src/config.ts",

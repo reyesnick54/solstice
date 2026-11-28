@@ -1,0 +1,90 @@
+openapi: 3.1.0
+info:
+  title: SunRey ATLAS institutional API
+  version: v1
+  description: >
+    Institution-facing ATLAS coordination API (simulation release candidate).
+    Does not activate live bank connectivity or production financial authority.
+servers:
+  - url: http://127.0.0.1:8787
+    description: SunRey Platform API sandbox
+tags:
+  - name: ATLAS_CAPABILITIES
+  - name: ATLAS_ACCOUNTS
+  - name: ATLAS_SETTLEMENTS
+  - name: ATLAS_METRICS
+paths:
+  /api/v1/atlas/capabilities:
+    get:
+      tags: [ATLAS_CAPABILITIES]
+      summary: Discover institution financial capabilities
+      parameters:
+        - in: header
+          name: X-Atlas-Institution-Id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Authorization
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Capability manifest
+  /api/v1/atlas/institutions/{institutionId}/accounts/{accountId}/balance:
+    get:
+      tags: [ATLAS_ACCOUNTS]
+      summary: Retrieve authenticated account balance snapshot
+      parameters:
+        - in: path
+          name: institutionId
+          required: true
+          schema: { type: string }
+        - in: path
+          name: accountId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: currency
+          schema: { type: string }
+      responses:
+        "200":
+          description: Balance snapshot
+  /api/v1/atlas/institutions/{institutionId}/settlements/{settlementId}:
+    get:
+      tags: [ATLAS_SETTLEMENTS]
+      summary: Settlement lifecycle status
+      parameters:
+        - in: path
+          name: institutionId
+          required: true
+          schema: { type: string }
+        - in: path
+          name: settlementId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Settlement record
+  /api/v1/atlas/institutions/{institutionId}/settlements/certificates/verify:
+    post:
+      tags: [ATLAS_SETTLEMENTS]
+      summary: Verify an ATLAS settlement certificate
+      parameters:
+        - in: path
+          name: institutionId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Verification outcome
+  /api/v1/atlas/metrics:
+    get:
+      tags: [ATLAS_METRICS]
+      summary: Operational metrics for the institution tenant
+      responses:
+        "200":
+          description: Metrics snapshot
