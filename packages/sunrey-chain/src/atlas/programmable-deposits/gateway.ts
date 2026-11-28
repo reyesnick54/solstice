@@ -9,10 +9,12 @@ import { createHash } from 'node:crypto';
 
 import type { Clock } from '../../../../config/src/clock.ts';
 import type { EvidenceVault } from '../../../../evidence/src/vault.ts';
-import type { ExecutionAuthority, VerifiedExecutionAuthority } from '../../../../permissions/src/execution-authority.ts';
-import type { AuthorityIssuer } from '../../../../permissions/src/execution-authority.ts';
 import type { InstitutionalRegistry } from '../registry.ts';
-import { verifyProgrammableDepositAuthority } from './authority.ts';
+import {
+  type InstitutionalAuthorizationCredential,
+  type InstitutionalAuthorizationVerifier,
+  requireInstitutionalAuthorization,
+} from './authorization.ts';
 import { scheduleConditionalPayment, createEscrowReservation } from './conditional-payments.ts';
 import { ConservationRegistry } from './conservation.ts';
 import {
@@ -42,7 +44,7 @@ export type ProgrammableDepositGatewayOptions = {
   readonly registry: InstitutionalRegistry;
   readonly clock: Clock;
   readonly vault?: EvidenceVault;
-  readonly authorityIssuer?: AuthorityIssuer;
+  readonly authorizationVerifier?: InstitutionalAuthorizationVerifier;
   readonly store?: ProgrammableDepositClaimStore;
   readonly conservation?: ConservationRegistry;
 };
@@ -58,7 +60,7 @@ export type IssueClaimInput = {
   readonly accountId: string;
   readonly fundingEvidence: LiabilityFundingEvidence;
   readonly complianceApproved: boolean;
-  readonly executionAuthority: ExecutionAuthority;
+  readonly institutionalAuthorization: InstitutionalAuthorizationCredential;
   readonly intentId: string;
   readonly idempotencyKey: string;
   readonly correlationId: string;
@@ -68,7 +70,7 @@ export class ProgrammableDepositGateway {
   readonly #registry: InstitutionalRegistry;
   readonly #clock: Clock;
   readonly #vault: EvidenceVault | undefined;
-  readonly #authorityIssuer: AuthorityIssuer | undefined;
+  readonly #authorizationVerifier: InstitutionalAuthorizationVerifier | undefined;
   readonly #store: ProgrammableDepositClaimStore;
   readonly #conservation: ConservationRegistry;
   readonly liveEnabled = PROGRAMMABLE_DEPOSIT_LIVE_ENABLED;
@@ -80,7 +82,7 @@ export class ProgrammableDepositGateway {
     this.#registry = options.registry;
     this.#clock = options.clock;
     this.#vault = options.vault;
-    this.#authorityIssuer = options.authorityIssuer;
+    this.#authorizationVerifier = options.authorizationVerifier;
     this.#store = options.store ?? new ProgrammableDepositClaimStore();
     this.#conservation = options.conservation ?? new ConservationRegistry();
   }
@@ -144,9 +146,14 @@ export class ProgrammableDepositGateway {
     if (!conservation.ok) {
       return pdcErr(conservation.code, 'liability conservation check failed', input.correlationId);
     }
-    const authority = this.#verifyAuthority(input.executionAuthority, input.accountId, input.intentId, PROGRAMMABLE_DEPOSIT_AUTHORITY_ACTIONS.ISSUE_CLAIM);
+    const authority = this.#verifyAuthorization(
+      input.institutionalAuthorization,
+      input.accountId,
+      input.intentId,
+      PROGRAMMABLE_DEPOSIT_AUTHORITY_ACTIONS.ISSUE_CLAIM,
+    );
     if (!authority.ok) {
-      return pdcErr(authority.error.code, authority.error.message, input.correlationId);
+      return pdcErr(authority.code, authority.message, input.correlationId);
     }
     const now = this.#clock.now();
     const claimId = claimIdFrom(input);
@@ -180,12 +187,12 @@ export class ProgrammableDepositGateway {
       revision: 1,
     });
     this.#store.put(draft, input.idempotencyKey);
-    return this.#finalizeIssuance(draft, authority.value, input.correlationId);
+    return this.#finalizeIssuance(draft, input.correlationId);
   }
 
   async authorizeAndIssue(
     claimId: string,
-    executionAuthority: ExecutionAuthority,
+    institutionalAuthorization: InstitutionalAuthorizationCredential,
     accountId: string,
     intentId: string,
     correlationId: string,
@@ -197,18 +204,19 @@ export class ProgrammableDepositGateway {
     if (claim.lifecycleStatus !== 'ISSUANCE_AUTHORIZED' && claim.lifecycleStatus !== 'FUNDING_VERIFIED') {
       return pdcErr('PDC_LIFECYCLE_INVALID', 'claim is not ready for issuance', correlationId);
     }
-    const authority = this.#verifyAuthority(executionAuthority, accountId, intentId, PROGRAMMABLE_DEPOSIT_AUTHORITY_ACTIONS.ISSUE_CLAIM);
+    const authority = this.#verifyAuthorization(
+      institutionalAuthorization,
+      accountId,
+      intentId,
+      PROGRAMMABLE_DEPOSIT_AUTHORITY_ACTIONS.ISSUE_CLAIM,
+    );
     if (!authority.ok) {
-      return pdcErr(authority.error.code, authority.error.message, correlationId);
+      return pdcErr(authority.code, authority.message, correlationId);
     }
-    return this.#finalizeIssuance(claim, authority.value, correlationId);
+    return this.#finalizeIssuance(claim, correlationId);
   }
 
-  #finalizeIssuance(
-    claim: InstitutionalDepositClaim,
-    _authority: VerifiedExecutionAuthority,
-    correlationId: string,
-  ): ProgrammableDepositResult<InstitutionalDepositClaim> {
+  #finalizeIssuance(claim: InstitutionalDepositClaim, correlationId: string): ProgrammableDepositResult<InstitutionalDepositClaim> {
     const conservation = this.#conservation.assertCanIssue({
       institutionId: claim.issuingInstitutionId,
       underlyingLiabilityRef: claim.underlyingLiabilityRef,
@@ -247,7 +255,7 @@ export class ProgrammableDepositGateway {
     readonly claimId: string;
     readonly toHolderId: string;
     readonly amountMinorUnits: bigint;
-    readonly executionAuthority: ExecutionAuthority;
+    readonly institutionalAuthorization: InstitutionalAuthorizationCredential;
     readonly accountId: string;
     readonly intentId: string;
     readonly correlationId: string;
@@ -265,14 +273,14 @@ export class ProgrammableDepositGateway {
     if (input.amountMinorUnits > claim.outstandingAmountMinorUnits) {
       return pdcErr('PDC_INSUFFICIENT_OUTSTANDING', 'transfer exceeds outstanding claim', input.correlationId);
     }
-    const authority = this.#verifyAuthority(
-      input.executionAuthority,
+    const authority = this.#verifyAuthorization(
+      input.institutionalAuthorization,
       input.accountId,
       input.intentId,
       PROGRAMMABLE_DEPOSIT_AUTHORITY_ACTIONS.TRANSFER_CLAIM,
     );
     if (!authority.ok) {
-      return pdcErr(authority.error.code, authority.error.message, input.correlationId);
+      return pdcErr(authority.code, authority.message, input.correlationId);
     }
     const now = this.#clock.now();
     const nextOutstanding = claim.outstandingAmountMinorUnits - input.amountMinorUnits;
@@ -356,7 +364,7 @@ export class ProgrammableDepositGateway {
   confirmIssuerRedemption(input: {
     readonly claimId: string;
     readonly amountMinorUnits: bigint;
-    readonly executionAuthority: ExecutionAuthority;
+    readonly institutionalAuthorization: InstitutionalAuthorizationCredential;
     readonly accountId: string;
     readonly intentId: string;
     readonly correlationId: string;
@@ -368,14 +376,14 @@ export class ProgrammableDepositGateway {
     if (claim.lifecycleStatus !== 'REDEMPTION_REQUESTED' && claim.lifecycleStatus !== 'REDEMPTION_PENDING') {
       return pdcErr('PDC_LIFECYCLE_INVALID', 'redemption is not active', input.correlationId);
     }
-    const authority = this.#verifyAuthority(
-      input.executionAuthority,
+    const authority = this.#verifyAuthorization(
+      input.institutionalAuthorization,
       input.accountId,
       input.intentId,
       PROGRAMMABLE_DEPOSIT_AUTHORITY_ACTIONS.REDEEM_CLAIM,
     );
     if (!authority.ok) {
-      return pdcErr(authority.error.code, authority.error.message, input.correlationId);
+      return pdcErr(authority.code, authority.message, input.correlationId);
     }
     const now = this.#clock.now();
     const remaining = claim.outstandingAmountMinorUnits - input.amountMinorUnits;
@@ -472,27 +480,18 @@ export class ProgrammableDepositGateway {
     return pdcErr('PDC_CLAIM_NOT_FOUND', 'no claim bound to liability (expected duplicate on second issue)', input.correlationId);
   }
 
-  #verifyAuthority(
-    authority: ExecutionAuthority,
+  #verifyAuthorization(
+    credential: InstitutionalAuthorizationCredential,
     accountId: string,
     intentId: string,
     actionType: (typeof PROGRAMMABLE_DEPOSIT_AUTHORITY_ACTIONS)[keyof typeof PROGRAMMABLE_DEPOSIT_AUTHORITY_ACTIONS],
-  ): ReturnType<typeof verifyProgrammableDepositAuthority> {
-    if (!this.#authorityIssuer) {
-      return {
-        ok: false,
-        error: {
-          code: 'PDC_EXECUTION_AUTHORITY_MISSING',
-          message: 'authority issuer is not configured',
-        },
-      };
-    }
-    return verifyProgrammableDepositAuthority({
-      authority,
-      issuer: this.#authorityIssuer,
-      clock: this.#clock,
-      scope: { actionType, accountId, intentId },
-    });
+  ) {
+    return requireInstitutionalAuthorization(
+      this.#authorizationVerifier,
+      credential,
+      { actionType, accountId, intentId },
+      this.#clock.now(),
+    );
   }
 
   #seal(operation: string, institutionId: string, claimId: string, correlationId: string, payload: Record<string, unknown>): string {

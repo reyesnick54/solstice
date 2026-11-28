@@ -4,7 +4,7 @@ export * from './types.ts';
 export * from './issuer.ts';
 export * from './conservation.ts';
 export * from './store.ts';
-export * from './authority.ts';
+export * from './authorization.ts';
 export * from './exchange-guard.ts';
 export * from './evidence.ts';
 export * from './settlement-certificate.ts';

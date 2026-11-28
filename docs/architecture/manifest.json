@@ -4526,16 +4526,12 @@
       "status": "IMPLEMENTED",
       "protected": true,
       "financialStateMutation": false,
-      "executionAuthorityRequired": true,
+      "executionAuthorityRequired": false,
       "kernelAuthorizationRequired": false,
       "protectedSymbols": [
         {
           "name": "InstitutionalDepositClaim",
           "kind": "type"
-        },
-        {
-          "name": "ProgrammableDepositGateway",
-          "kind": "class"
         }
       ],
       "forbiddenAliases": [
