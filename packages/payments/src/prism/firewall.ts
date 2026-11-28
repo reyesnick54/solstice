@@ -219,8 +219,6 @@ export function evaluateAssetAdmissionFirewall(input: AssetAdmissionFirewallInpu
       ? { nativeAssetId: identity.declaredSymbol }
       : {}),
     marketFamily: identity?.marketFamily ?? 'DIGITAL_ASSET',
-    wrapped: input.wrapped,
-    bridge: input.bridge,
   });
 
   const allowed = admission.allowed && input.action !== 'LEGACY_CONFIG_BYPASS';

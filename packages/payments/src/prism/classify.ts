@@ -71,6 +71,6 @@ export function toExternalAssetIdentity(
     externalNetwork: input.externalNetwork ?? 'unverified',
     contractAddress: input.contractIdentifier ?? null,
     declaredSymbol: input.declaredSymbol ?? input.nativeAssetId ?? '',
-    instrumentId: input.instrumentId,
+    ...(input.instrumentId != null ? { instrumentId: input.instrumentId } : {}),
   });
 }
