@@ -1,0 +1,16 @@
+{
+  "chunk": "SFF3-001",
+  "title": "SFF 3.0 comprehensive repository baseline audit",
+  "requires": [
+    "ledger",
+    "kernel",
+    "permissions",
+    "evidence",
+    "sunrey-chain",
+    "payments",
+    "events",
+    "architecture-linting"
+  ],
+  "deliverables": "docs/architecture/sff-3.0/",
+  "notes": "Documentation and machine inventory only. Does not activate production, mainnet, or live regulated connectivity. Extends Phase A canonical implementation inventory with ATLAS/PRISM/NEXUS framing and 60 work-package mapping."
+}

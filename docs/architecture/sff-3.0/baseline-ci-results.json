@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "auditTask": "SFF3-001",
+  "auditedCommit": "576dccd88b0a50dba39a226237e5262527b9f5f8",
+  "recordedAt": "2026-11-28T11:18:00Z",
+  "environment": "simulation",
+  "ciPipelineReference": ".github/workflows/ci.yml",
+  "checks": [
+    {
+      "stage": "INTEGRITY",
+      "command": "npm run integrity:check",
+      "status": "pass",
+      "evidence": "/tmp/sff3-integrity.log"
+    },
+    {
+      "stage": "ARCHITECTURE",
+      "command": "npm run lint:architecture",
+      "status": "pass",
+      "evidence": "/tmp/sff3-arch-lint.log",
+      "detail": "architectural-linter: ok"
+    },
+    {
+      "stage": "PRODUCTION_SAFETY",
+      "command": "npm run check:production-safety",
+      "status": "pass",
+      "evidence": "/tmp/sff3-posture.log",
+      "detail": "PRODUCTION_READY=false PRODUCTION_ACTIVE=false LIVE_CONNECTIVITY_ENABLED=false production_authorized=false"
+    },
+    {
+      "stage": "KERNEL_GATING",
+      "command": "npm run gate",
+      "status": "pass",
+      "evidence": "/tmp/sff3-kernel-gate.log",
+      "detail": "78 registered paths, all Kernel-authorized"
+    },
+    {
+      "stage": "TEST_FULL_REPOSITORY",
+      "command": "npm test",
+      "status": "fail",
+      "exitCode": 0,
+      "evidence": "/tmp/sff3-npm-test.log",
+      "summary": {
+        "tests": 4346,
+        "suites": 800,
+        "pass": 3888,
+        "fail": 458,
+        "skipped": 0,
+        "durationMs": 110760.965932
+      },
+      "notes": "Pre-existing: run-repository-tests.mjs reports exit code 0 despite 458 failing test files. Not introduced by SFF3-001 documentation-only PR."
+    },
+    {
+      "stage": "TEST_PHASE_1_EXIT_CRITERION",
+      "command": "node --test tests/phase-1-exit-criterion.test.ts",
+      "status": "pass",
+      "summary": { "tests": 1, "pass": 1, "fail": 0 }
+    }
+  ],
+  "notRunInAudit": [
+    "Python architectural invariants (lint-architectural-invariants.py)",
+    "Rust cargo test (packages/sunrey-chain/rust)",
+    "Secret scan",
+    "PostgreSQL persistence integration job"
+  ],
+  "checksAttemptedWithoutDeps": [
+    {
+      "stage": "TYPECHECK",
+      "command": "npm run typecheck",
+      "status": "skipped",
+      "reason": "tsc not on PATH — npm ci not executed on audit VM (documentation-only PR)",
+      "evidence": "/tmp/sff3-typecheck.log"
+    }
+  ],
+  "hetznerDeployment": {
+    "document": "docs/deployment/SUNREY_HETZNER_SANDBOX_DEPLOYMENT.md",
+    "workflows": [
+      ".github/workflows/helios-sandbox-deploy-acceptance.yml",
+      ".github/workflows/sandbox-acceptance.yml"
+    ],
+    "posture": "simulation sandbox only"
+  },
+  "qualificationCrossReference": "docs/qualification/PRODUCTION_READINESS_REPORT.md documents historical failure counts; audit confirms large failure subset persists at this SHA."
+}
