@@ -39,7 +39,12 @@ export { RAIL_RECOVERY_POLICIES, policyForRail, recommendRecoveryForRail } from 
 export { mayReleaseReservation, PREMATURE_RESERVATION_RELEASE_FORBIDDEN } from './reservation-rules.ts';
 export { InMemorySettlementExceptionStore, type SettlementExceptionStore } from './store.ts';
 export { AtlasSettlementEmergencyControls, EMERGENCY_ERASES_OBLIGATIONS } from './emergency.ts';
-export { sealSettlementException, sealRecoveryTransition, bindSettlementCertificate } from './evidence.ts';
+export {
+  sealSettlementException,
+  sealRecoveryTransition,
+  bindSettlementCertificate,
+  type SettlementCertificateBinding,
+} from './evidence.ts';
 export { DEFAULT_ESCALATION_THRESHOLDS, SettlementEscalationAlerter, evaluateEscalation } from './escalation.ts';
 export { planCompensation, compensationReadyForPosting } from './compensation-bridge.ts';
 export { buildOpsConsoleSnapshot } from './console.ts';

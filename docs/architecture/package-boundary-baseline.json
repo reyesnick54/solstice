@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T13:22:51.813Z",
+  "generatedAt": "2026-11-28T15:48:47.145375+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -274,7 +274,8 @@
         "ledger",
         "money",
         "permissions",
-        "security"
+        "security",
+        "sunrey-chain"
       ],
       "permissions": [
         "config",
@@ -498,14 +499,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4694,
-      "serviceDeepImport": 655,
+      "packageDeepImport": 4729,
+      "serviceDeepImport": 662,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4694,
+      "relativeCrossPackage": 4729,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5349
+      "total": 5391
     }
   },
   "violations": [
@@ -18006,6 +18007,150 @@
       "spec": "../../../../domain/src/currency.ts"
     },
     {
+      "file": "packages/payments/src/atlas/settlement-resilience/chaos.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/chaos.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/chaos.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/chaos.ts' deep-imports 'evidence' internals via '../../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/chaos.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/chaos.ts' deep-imports 'events' internals via '../../../../events/src/operation/index.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../../events/src/operation/index.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/compensation-bridge.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/compensation-bridge.ts' deep-imports 'events' internals via '../../../../events/src/operation/compensation.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../../events/src/operation/compensation.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/compensation-bridge.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/compensation-bridge.ts' deep-imports 'permissions' internals via '../../../../permissions/src/execution-authority.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "permissions",
+      "spec": "../../../../permissions/src/execution-authority.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/evidence.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/evidence.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/evidence.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/evidence.ts' deep-imports 'evidence' internals via '../../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/service.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/service.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/service.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/service.ts' deep-imports 'evidence' internals via '../../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/service.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/service.ts' deep-imports 'events' internals via '../../../../events/src/operation/index.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../../events/src/operation/index.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'sunrey-chain' internals via '../../../../sunrey-chain/src/atlas/types.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../../sunrey-chain/src/atlas/types.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'config' internals via '../../../../config/src/flags.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/flags.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'evidence' internals via '../../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/settlement-resilience.test.ts' deep-imports 'events' internals via '../../../../events/src/operation/index.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../../events/src/operation/index.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas/settlement-resilience/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas/settlement-resilience/types.ts' deep-imports 'permissions' internals via '../../../../permissions/src/execution-authority.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "permissions",
+      "spec": "../../../../permissions/src/execution-authority.ts"
+    },
+    {
       "file": "packages/payments/src/atlas/simulation/exchange.ts",
       "line": 1,
       "rule": "package-deep-import",
@@ -21316,6 +21461,51 @@
       "sourcePackage": "persistence",
       "targetPackage": "sunrey-agent",
       "spec": "../../../sunrey-agent/src/types.ts"
+    },
+    {
+      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "persistence",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
+      "line": 12,
+      "rule": "package-deep-import",
+      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'treasury' internals via '../../../treasury/src/atlas/ids.ts'",
+      "sourcePackage": "persistence",
+      "targetPackage": "treasury",
+      "spec": "../../../treasury/src/atlas/ids.ts"
+    },
+    {
+      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
+      "line": 13,
+      "rule": "package-deep-import",
+      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'treasury' internals via '../../../treasury/src/atlas/commitment.ts'",
+      "sourcePackage": "persistence",
+      "targetPackage": "treasury",
+      "spec": "../../../treasury/src/atlas/commitment.ts"
+    },
+    {
+      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
+      "line": 14,
+      "rule": "package-deep-import",
+      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'treasury' internals via '../../../treasury/src/atlas/clt-store.ts'",
+      "sourcePackage": "persistence",
+      "targetPackage": "treasury",
+      "spec": "../../../treasury/src/atlas/clt-store.ts"
+    },
+    {
+      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
+      "line": 21,
+      "rule": "package-deep-import",
+      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'treasury' internals via '../../../treasury/src/atlas/clt-types.ts'",
+      "sourcePackage": "persistence",
+      "targetPackage": "treasury",
+      "spec": "../../../treasury/src/atlas/clt-types.ts"
     },
     {
       "file": "packages/persistence/src/capital-mesh/pg-capital-mesh-store.ts",
@@ -41892,6 +42082,24 @@
       "spec": "../../domain/src/legal-entity.ts"
     },
     {
+      "file": "packages/treasury/src/atlas/atlas-clt.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/atlas-clt.test.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/atlas-clt.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/atlas-clt.test.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
       "file": "packages/treasury/src/atlas/atlas.test.ts",
       "line": 4,
       "rule": "package-deep-import",
@@ -41928,6 +42136,24 @@
       "spec": "../../../permissions/src/execution-authority.ts"
     },
     {
+      "file": "packages/treasury/src/atlas/clt-test-helpers.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/clt-test-helpers.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/clt-types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/clt-types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
       "file": "packages/treasury/src/atlas/engine.ts",
       "line": 3,
       "rule": "package-deep-import",
@@ -41955,6 +42181,15 @@
       "spec": "../../../evidence/src/vault.ts"
     },
     {
+      "file": "packages/treasury/src/atlas/evidence.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/evidence.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
       "file": "packages/treasury/src/atlas/fixtures.ts",
       "line": 1,
       "rule": "package-deep-import",
@@ -41977,6 +42212,24 @@
       "line": 1,
       "rule": "package-deep-import",
       "message": "'packages/treasury/src/atlas/gates.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/gateway.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/gateway.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/gateway.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/gateway.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
       "sourcePackage": "treasury",
       "targetPackage": "domain",
       "spec": "../../../domain/src/time.ts"
@@ -42045,6 +42298,15 @@
       "spec": "../../../domain/src/time.ts"
     },
     {
+      "file": "packages/treasury/src/atlas/projection.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/projection.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
       "file": "packages/treasury/src/atlas/reevaluation.ts",
       "line": 1,
       "rule": "package-deep-import",
@@ -42070,6 +42332,60 @@
       "sourcePackage": "treasury",
       "targetPackage": "permissions",
       "spec": "../../../permissions/src/execution-authority.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/sequence.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/sequence.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/service.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/service.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/service.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/service.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/simulator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/simulator.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/simulator.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/simulator.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/treasury/src/atlas/snapshot.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/treasury/src/atlas/snapshot.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "treasury",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
     },
     {
       "file": "packages/treasury/src/atlas/types.ts",
@@ -47661,6 +47977,33 @@
       "spec": "../../../../packages/external-data/src/wave5-peg.ts"
     },
     {
+      "file": "services/api/src/internal-atlas-ledger-twin.ts",
+      "line": 6,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-ledger-twin.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "config",
+      "spec": "../../../packages/config/src/clock.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-ledger-twin.ts",
+      "line": 7,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-ledger-twin.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/time.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-ledger-twin.ts",
+      "line": 17,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-ledger-twin.ts' deep-imports 'treasury' internals via '../../../packages/treasury/src/atlas/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "treasury",
+      "spec": "../../../packages/treasury/src/atlas/index.ts"
+    },
+    {
       "file": "services/api/src/internal-atlas-ops.ts",
       "line": 5,
       "rule": "service-deep-import",
@@ -47683,6 +48026,42 @@
       "line": 10,
       "rule": "service-deep-import",
       "message": "'services/api/src/internal-atlas-ops.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/types.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/types.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-settlement-resilience.ts",
+      "line": 5,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-settlement-resilience.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "config",
+      "spec": "../../../packages/config/src/clock.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-settlement-resilience.ts",
+      "line": 6,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-settlement-resilience.ts' deep-imports 'evidence' internals via '../../../packages/evidence/src/vault.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "evidence",
+      "spec": "../../../packages/evidence/src/vault.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-settlement-resilience.ts",
+      "line": 11,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-settlement-resilience.ts' deep-imports 'payments' internals via '../../../packages/payments/src/atlas/settlement-resilience/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "payments",
+      "spec": "../../../packages/payments/src/atlas/settlement-resilience/index.ts"
+    },
+    {
+      "file": "services/api/src/internal-atlas-settlement-resilience.ts",
+      "line": 15,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-atlas-settlement-resilience.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/types.ts'",
       "sourcePackage": "api",
       "targetPackage": "sunrey-chain",
       "spec": "../../../packages/sunrey-chain/src/atlas/types.ts"
@@ -48649,204 +49028,6 @@
       "sourcePackage": "treasury",
       "targetPackage": "treasury",
       "spec": "../../../packages/treasury/src/index.ts"
-    },
-    {
-      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
-      "line": 3,
-      "rule": "package-deep-import",
-      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
-      "sourcePackage": "persistence",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/time.ts"
-    },
-    {
-      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
-      "line": 12,
-      "rule": "package-deep-import",
-      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'treasury' internals via '../../../treasury/src/atlas/ids.ts'",
-      "sourcePackage": "persistence",
-      "targetPackage": "treasury",
-      "spec": "../../../treasury/src/atlas/ids.ts"
-    },
-    {
-      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
-      "line": 13,
-      "rule": "package-deep-import",
-      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'treasury' internals via '../../../treasury/src/atlas/commitment.ts'",
-      "sourcePackage": "persistence",
-      "targetPackage": "treasury",
-      "spec": "../../../treasury/src/atlas/commitment.ts"
-    },
-    {
-      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
-      "line": 14,
-      "rule": "package-deep-import",
-      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'treasury' internals via '../../../treasury/src/atlas/clt-store.ts'",
-      "sourcePackage": "persistence",
-      "targetPackage": "treasury",
-      "spec": "../../../treasury/src/atlas/clt-store.ts"
-    },
-    {
-      "file": "packages/persistence/src/atlas/pg-ledger-twin-store.ts",
-      "line": 21,
-      "rule": "package-deep-import",
-      "message": "'packages/persistence/src/atlas/pg-ledger-twin-store.ts' deep-imports 'treasury' internals via '../../../treasury/src/atlas/clt-types.ts'",
-      "sourcePackage": "persistence",
-      "targetPackage": "treasury",
-      "spec": "../../../treasury/src/atlas/clt-types.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/atlas-clt.test.ts",
-      "line": 4,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/atlas-clt.test.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "config",
-      "spec": "../../../config/src/clock.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/atlas-clt.test.ts",
-      "line": 6,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/atlas-clt.test.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "evidence",
-      "spec": "../../../evidence/src/vault.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/clt-types.ts",
-      "line": 1,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/clt-types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/time.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/evidence.ts",
-      "line": 1,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/evidence.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "evidence",
-      "spec": "../../../evidence/src/vault.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/gateway.ts",
-      "line": 3,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/gateway.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "config",
-      "spec": "../../../config/src/clock.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/gateway.ts",
-      "line": 4,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/gateway.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/time.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/projection.ts",
-      "line": 3,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/projection.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/time.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/sequence.ts",
-      "line": 1,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/sequence.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/time.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/service.ts",
-      "line": 1,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/service.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "config",
-      "spec": "../../../config/src/clock.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/service.ts",
-      "line": 2,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/service.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "evidence",
-      "spec": "../../../evidence/src/vault.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/simulator.ts",
-      "line": 1,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/simulator.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "config",
-      "spec": "../../../config/src/clock.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/simulator.ts",
-      "line": 3,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/simulator.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "evidence",
-      "spec": "../../../evidence/src/vault.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/snapshot.ts",
-      "line": 3,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/snapshot.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/time.ts"
-    },
-    {
-      "file": "services/api/src/internal-atlas-ledger-twin.ts",
-      "line": 6,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/internal-atlas-ledger-twin.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "config",
-      "spec": "../../../packages/config/src/clock.ts"
-    },
-    {
-      "file": "services/api/src/internal-atlas-ledger-twin.ts",
-      "line": 17,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/internal-atlas-ledger-twin.ts' deep-imports 'treasury' internals via '../../../packages/treasury/src/atlas/index.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "treasury",
-      "spec": "../../../packages/treasury/src/atlas/index.ts"
-    },
-    {
-      "file": "packages/treasury/src/atlas/clt-test-helpers.ts",
-      "line": 1,
-      "rule": "package-deep-import",
-      "message": "'packages/treasury/src/atlas/clt-test-helpers.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
-      "sourcePackage": "treasury",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/time.ts"
-    },
-    {
-      "file": "services/api/src/internal-atlas-ledger-twin.ts",
-      "line": 7,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/internal-atlas-ledger-twin.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "domain",
-      "spec": "../../../packages/domain/src/time.ts"
     }
   ]
 }
