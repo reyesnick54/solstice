@@ -65,6 +65,7 @@ export const REPOSITORY_TEST_GLOBS = [
   "packages/risk/src/*.test.ts",
   "packages/security/src/*.test.ts",
   "packages/security/src/regulated/**/*.test.ts",
+  "packages/sff-shared-foundations/src/**/*.test.ts",
   "packages/strategy-lab/src/*.test.ts",
   "packages/strategy-lab/src/**/*.test.ts",
   "packages/sunrey-agent/src/**/*.test.ts",

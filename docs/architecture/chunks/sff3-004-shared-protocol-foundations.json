@@ -1,0 +1,15 @@
+{
+  "chunk": "SFF3-004",
+  "title": "SFF 3.0 Shared Protocol and Security Foundations",
+  "requires": [
+    "architecture-linting",
+    "money",
+    "domain",
+    "permissions",
+    "security",
+    "config",
+    "evidence",
+    "events"
+  ],
+  "notes": "Shared non-authoritative protocol schemas, serialization, lifecycle, idempotency, privacy, key separation, threat model, and simulation-only integration harness for ATLAS, PRISM, and NEXUS. Does not post journals, issue Execution Authority, or enable live financial connectivity."
+}

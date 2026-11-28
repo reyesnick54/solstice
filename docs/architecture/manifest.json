@@ -606,6 +606,28 @@
       "notes": "Wave 4 canonical SunRey Risk Evidence layer — KYB, corporate identity, and digital-risk intelligence adapters. Evidence only. Not a second Kernel, ledger, or compliance engine."
     },
     {
+      "id": "packages/sff-shared-foundations",
+      "npmName": "@solstice/sff-shared-foundations",
+      "path": "packages/sff-shared-foundations",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/money",
+        "packages/security",
+        "packages/config",
+        "packages/permissions",
+        "packages/domain"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "SFF 3.0 shared protocol schemas, serialization, lifecycle, idempotency, privacy, key separation, threat model, and simulation harness for ATLAS/PRISM/NEXUS. Not a ledger, Kernel, or live connectivity plane."
+    },
+    {
       "id": "packages/sovereign-financial-fabric",
       "npmName": "@solstice/sovereign-financial-fabric",
       "path": "packages/sovereign-financial-fabric",
@@ -1945,6 +1967,32 @@
       "codeowners": [
         "@reyesnick54"
       ]
+    },
+    {
+      "id": "sunrey-sff-shared-protocol",
+      "name": "SFF 3.0 shared economic protocol foundations",
+      "canonicalOwner": "packages/sff-shared-foundations",
+      "canonicalPath": "packages/sff-shared-foundations/src/index.ts",
+      "publicInterface": "packages/sff-shared-foundations/src/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [],
+      "forbiddenAliases": [
+        "packages/sunrey-protocol",
+        "packages/sff-protocol",
+        "packages/atlas-protocol",
+        "packages/prism-protocol",
+        "packages/nexus-protocol",
+        "packages/sff-ledger",
+        "packages/economic-protocol-v2"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "SFF3-004 shared schemas, serialization, lifecycle, idempotency, privacy, key separation, threat model, and simulation harness. Not a ledger, Kernel, mint, or live connectivity plane."
     },
     {
       "id": "sunrey-distributed-idempotency-recovery",
@@ -7903,6 +7951,13 @@
       "owner": "packages/sunrey-chain",
       "protected": true,
       "notes": "Chunk 156 unified production-candidate observability, engineering SLOs, control room, incident correlation, and cross-domain operational health at packages/sunrey-chain/src/ops/control-room. Extends the existing ops owner. Read/operations plane only. Does not post ledger, mint, issue Execution Authority, or enable LIVE_* flags. Do not create packages/observability, packages/control-room, packages/sunrey-ops, or packages/sre."
+    },
+    {
+      "id": "sunrey-sff-shared-protocol",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sff-shared-foundations",
+      "protected": true,
+      "notes": "SFF3-004 SFF 3.0 shared protocol schemas, deterministic serialization and hashing, economic transaction lifecycle, correlation, idempotency, privacy classification, key separation, threat model, golden vectors, and simulation-only ATLAS/PRISM/NEXUS harness. Non-authoritative. Does not post journals, issue Execution Authority, mint, or enable LIVE_* connectivity. Do not create packages/sunrey-protocol, packages/sff-protocol, packages/atlas-protocol, packages/prism-protocol, packages/nexus-protocol, packages/sff-ledger, or packages/economic-protocol-v2."
     },
     {
       "id": "sunrey-distributed-idempotency-recovery",
