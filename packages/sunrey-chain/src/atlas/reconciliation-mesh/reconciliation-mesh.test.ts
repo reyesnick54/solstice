@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { systemClock } from '../../../../config/src/clock.ts';
-import { asUtcInstant } from '../../../../domain/src/time.ts';
 import type { FinancialDiscrepancy } from './types.ts';
 import {
   AtlasReconciliationMeshService,
@@ -126,14 +125,14 @@ describe('SFF3-013 ATLAS Continuous Institutional Reconciliation Mesh', () => {
         sourceSystem: 'UNIVERSAL_LEDGER',
         amountMinor: 1n,
         currency: 'USD',
-        observedAt: asUtcInstant('2026-01-01T00:00:00.000Z'),
+        observedAt: '2026-01-01T00:00:00.000Z',
       }),
       rec({
         recordId: 'w2',
         sourceSystem: 'UNIVERSAL_LEDGER',
         amountMinor: 2n,
         currency: 'USD',
-        observedAt: asUtcInstant('2026-01-02T00:00:00.000Z'),
+        observedAt: '2026-01-02T00:00:00.000Z',
       }),
     ];
     const cp = checkpointFromRecords(INSTITUTION, 'UNIVERSAL_LEDGER', 'run-1', rows, now);
