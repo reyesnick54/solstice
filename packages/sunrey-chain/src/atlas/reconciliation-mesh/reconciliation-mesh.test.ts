@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { systemClock } from '../../../../config/src/clock.ts';
+import { asUtcInstant } from '../../../../domain/src/time.ts';
+import type { FinancialDiscrepancy } from './types.ts';
 import {
   AtlasReconciliationMeshService,
   InMemoryCheckpointStore,
@@ -124,14 +126,14 @@ describe('SFF3-013 ATLAS Continuous Institutional Reconciliation Mesh', () => {
         sourceSystem: 'UNIVERSAL_LEDGER',
         amountMinor: 1n,
         currency: 'USD',
-        observedAt: '2026-01-01T00:00:00.000Z',
+        observedAt: asUtcInstant('2026-01-01T00:00:00.000Z'),
       }),
       rec({
         recordId: 'w2',
         sourceSystem: 'UNIVERSAL_LEDGER',
         amountMinor: 2n,
         currency: 'USD',
-        observedAt: '2026-01-02T00:00:00.000Z',
+        observedAt: asUtcInstant('2026-01-02T00:00:00.000Z'),
       }),
     ];
     const cp = checkpointFromRecords(INSTITUTION, 'UNIVERSAL_LEDGER', 'run-1', rows, now);
@@ -205,7 +207,7 @@ describe('SFF3-013 ATLAS Continuous Institutional Reconciliation Mesh', () => {
         Object.freeze({
           discrepancyId: 'd1',
           institutionId: INSTITUTION,
-          sourceSystems: Object.freeze(['BANK_STATEMENT']),
+          sourceSystems: Object.freeze(['BANK_STATEMENT' as const]),
           financialExposureMinor: 10n,
           currency: 'USD',
           transactionReferences: Object.freeze(['t1']),
@@ -216,11 +218,11 @@ describe('SFF3-013 ATLAS Continuous Institutional Reconciliation Mesh', () => {
           resolutionStatus: 'OPEN',
           classification: 'AMOUNT_MISMATCH',
           resolutionHistory: Object.freeze([]),
-        }),
+        } satisfies FinancialDiscrepancy),
         Object.freeze({
           discrepancyId: 'd2',
           institutionId: INSTITUTION,
-          sourceSystems: Object.freeze(['BANK_STATEMENT']),
+          sourceSystems: Object.freeze(['BANK_STATEMENT' as const]),
           financialExposureMinor: 10n,
           currency: 'USD',
           transactionReferences: Object.freeze(['t2']),
@@ -231,7 +233,7 @@ describe('SFF3-013 ATLAS Continuous Institutional Reconciliation Mesh', () => {
           resolutionStatus: 'OPEN',
           classification: 'AMOUNT_MISMATCH',
           resolutionHistory: Object.freeze([]),
-        }),
+        } satisfies FinancialDiscrepancy),
       ],
     });
     for (const insight of insights) {

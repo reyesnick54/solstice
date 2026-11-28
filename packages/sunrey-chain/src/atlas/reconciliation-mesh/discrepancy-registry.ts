@@ -1,7 +1,7 @@
 import type { UtcInstant } from '../../../../domain/src/time.ts';
 
 import { classifyDiscrepancySeverity } from './severity.ts';
-import type { ReconciliationClassification } from './taxonomy.ts';
+import type { ReconciliationClassification, ReconciliationSourceSystem } from './taxonomy.ts';
 import type {
   DiscrepancyResolutionEvent,
   FinancialDiscrepancy,
@@ -45,7 +45,7 @@ export function registerMatchAsDiscrepancy(input: {
   readonly match: ReconciliationMatchResult;
   readonly institutionId: string;
   readonly materialityThresholdMinor: bigint;
-  readonly sourceSystems: readonly string[];
+  readonly sourceSystems: readonly ReconciliationSourceSystem[];
   readonly transactionReferences: readonly string[];
   readonly evidenceRefs: readonly string[];
   readonly discoveredAt: UtcInstant;
@@ -76,7 +76,7 @@ export function registerMatchAsDiscrepancy(input: {
         }),
       ];
 
-  return Object.freeze({
+  const row: FinancialDiscrepancy = {
     discrepancyId,
     institutionId: input.institutionId,
     sourceSystems: Object.freeze([...input.sourceSystems]),
@@ -90,7 +90,8 @@ export function registerMatchAsDiscrepancy(input: {
     resolutionStatus: input.existing?.resolutionStatus ?? 'OPEN',
     classification,
     resolutionHistory: Object.freeze(history),
-  });
+  };
+  return Object.freeze(row);
 }
 
 export function appendResolutionEvent(
