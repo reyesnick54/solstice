@@ -188,3 +188,4 @@ export * as productionEconomicActivation from './economics/production-activation
 export * as chainRuntime from './runtime/index.ts';
 export * as accessRights from './access/index.ts';
 export * as economicProof from './economic-proof/index.ts';
+export * as atlas from './atlas/index.ts';
