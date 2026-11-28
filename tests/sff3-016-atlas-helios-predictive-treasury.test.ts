@@ -5,6 +5,7 @@ import { FrozenClock } from '../packages/config/src/clock.ts';
 import { ENVIRONMENT } from '../packages/config/src/flags.ts';
 import { asAccountId, type Account } from '../packages/domain/src/account.ts';
 import { asJurisdiction } from '../packages/domain/src/jurisdiction.ts';
+import { createProductCatalog } from '../packages/domain/src/product.ts';
 import { isOk } from '../packages/domain/src/result.ts';
 import { EvidenceVault } from '../packages/evidence/src/vault.ts';
 import { ComplianceKernel } from '../packages/kernel/src/kernel.ts';
@@ -37,30 +38,25 @@ function structuralCatalog(accountId = SIM_BANK_ACCOUNT_ID): StructuralCatalog {
     currency: 'USD',
     status: 'OPEN',
     openedAt: SIM_BANK_AS_OF,
-    statusChangedAt: SIM_BANK_AS_OF,
-    idempotencyKey: 'sim-bank-account',
+    version: 1,
   });
   return Object.freeze({
-    products: new Map(),
-    legalEntities: new Map(),
+    products: createProductCatalog([]),
+    legalEntities: Object.freeze({ get: () => undefined }),
     accounts: Object.freeze({
       get: (id: Account['id']) => (id === account.id ? account : undefined),
-      list: () => Object.freeze([account]),
     }),
   });
 }
 
 function kernelFacts(accountId = SIM_BANK_ACCOUNT_ID): KernelFacts {
   return Object.freeze({
-    actor: Object.freeze({ id: 'agent:helios_treasury', role: 'AGENT', capabilities: Object.freeze([]) }),
+    actor: Object.freeze({ id: 'agent:helios_treasury', capabilities: Object.freeze([]) }),
     jurisdiction: asJurisdiction('US'),
     policyIdentity: Object.freeze({
       institutionId: SIM_BANK_INSTITUTION_ID,
       policyPackId: 'pack:institutional-treasury-v1',
     }),
-    amount: undefined,
-    sourceAccount: undefined,
-    destinationAccount: undefined,
     compliance: Object.freeze({ sanctionsClear: true, pepClear: true }),
   });
 }
