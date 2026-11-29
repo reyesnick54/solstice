@@ -1,0 +1,23 @@
+{
+  "chunk": "SFF3-041",
+  "title": "NEXUS Economic Communication Firewall",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "security",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-sovereign-economic-identity",
+    "sunrey-nexus-economic-message-protocol",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-nexus-relay-fabric",
+    "sunrey-nexus-sovereign-inbox",
+    "sunrey-kernel",
+    "sunrey-evidence-vault",
+    "sunrey-agent",
+    "sunrey-nexus-economic-communication-firewall"
+  ],
+  "notes": "Canonical ECF owner at packages/sovereign-financial-fabric/src/nexus/economic-communication-firewall. Layered relay, endpoint, economic, and execution security; counterparty trust profiles; payment-request fraud controls; Helios prompt-injection gateway; abuse reporting; incident escalation; credential revocation; evidence-minimized audit. Does not inspect relay plaintext, issue Execution Authority, post journals, or enable live regulated execution. Simulation only."
+}

@@ -15,6 +15,14 @@ export const SFF3_NEXUS_CAPABILITY = Object.freeze({
 });
 
 export * from './proof-of-economic-intent/index.ts';
+export {
+  ECF_CAPABILITY,
+  ECF_CAPABILITY_ID,
+  ECF_REFERENCE,
+  EconomicCommunicationFirewallService,
+  runEcfAdversarialScenarios,
+} from './economic-communication-firewall/index.ts';
+export * as economicCommunicationFirewall from './economic-communication-firewall/index.ts';
 export * from './verified-economic-receipt/index.ts';
 
 export type {
@@ -38,6 +46,8 @@ export {
   runM2mSimulationScenarios,
   runGpuClusterCommercialSimulation,
 } from './machine-economic-communications/index.ts';
+export * as agentNegotiation from './agent-negotiation/index.ts';
+export { NEGOTIATION_CAPABILITY_ID, NexusAgentCommerceSdk } from './agent-negotiation/index.ts';
 export {
   SFF3_NEXUS_SOVEREIGN_INBOX_CAPABILITY,
   SovereignInboxService,
