@@ -55,7 +55,7 @@ export class PrismLiquidityReservationStore {
   }
 
   /**
-   * Atomically reserve quantity from an in-memory pool (simulation authoritative ledger).
+   * Atomically reserve quantity from an in-memory simulation liquidity pool (not Ledger).
    * External provider pools must be confirmed through LiquidityReservationPort first.
    */
   tryReserveFromPool(
