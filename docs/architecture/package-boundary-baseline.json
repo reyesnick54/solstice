@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T05:17:11.133643+00:00",
+  "generatedAt": "2026-11-29T05:55:59.802789+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -503,14 +503,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4924,
+      "packageDeepImport": 4952,
       "serviceDeepImport": 672,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4924,
+      "relativeCrossPackage": 4952,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5596
+      "total": 5624
     }
   },
   "violations": [
@@ -40338,6 +40338,258 @@
       "sourcePackage": "sunrey-exchange",
       "targetPackage": "money",
       "spec": "../../money/src/money.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/atlas-reconciliation.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/atlas-reconciliation.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/batch-auction.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/batch-auction.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/dashboard.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/dashboard.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/engine.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/engine.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/engine.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/engine.ts' deep-imports 'config' internals via '../../../config/src/flags.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "config",
+      "spec": "../../../config/src/flags.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/fixtures.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/fixtures.ts' deep-imports 'domain' internals via '../../../domain/src/jurisdiction.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/jurisdiction.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/fixtures.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/fixtures.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/funding.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/funding.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/integrity.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/integrity.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/markets.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/markets.ts' deep-imports 'domain' internals via '../../../domain/src/jurisdiction.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/jurisdiction.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/markets.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/markets.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/prism-bridge.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/prism-bridge.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/prism-native-liquidity.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/prism-native-liquidity.test.ts' deep-imports 'config' internals via '../../../config/src/flags.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "config",
+      "spec": "../../../config/src/flags.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/prism-native-liquidity.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/prism-native-liquidity.test.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/quality.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/quality.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/registry.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/registry.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/research.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/research.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/rfq.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/rfq.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/simulator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/simulator.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/simulator.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/simulator.ts' deep-imports 'market-surveillance' internals via '../../../market-surveillance/src/detectors.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "market-surveillance",
+      "spec": "../../../market-surveillance/src/detectors.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/simulator.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/simulator.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/simulator.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/simulator.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/state.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/state.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/surveillance.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/surveillance.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/surveillance.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/surveillance.ts' deep-imports 'market-surveillance' internals via '../../../market-surveillance/src/detectors.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "market-surveillance",
+      "spec": "../../../market-surveillance/src/detectors.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/surveillance.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/surveillance.ts' deep-imports 'market-surveillance' internals via '../../../market-surveillance/src/types.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "market-surveillance",
+      "spec": "../../../market-surveillance/src/types.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/types.ts' deep-imports 'domain' internals via '../../../domain/src/jurisdiction.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/jurisdiction.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/prism-native-liquidity/types.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
     },
     {
       "file": "packages/sunrey-exchange/src/product/api.ts",
