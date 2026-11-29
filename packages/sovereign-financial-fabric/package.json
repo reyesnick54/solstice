@@ -19,6 +19,7 @@
     "./atlas": "./src/atlas/index.ts",
     "./prism": "./src/prism/index.ts",
     "./nexus": "./src/nexus/index.ts",
+    "./nexus/sovereign-inbox": "./src/nexus/sovereign-inbox/index.ts",
     "./nexus/messaging": "./src/nexus/messaging/index.ts",
     "./nexus/message-replication": "./src/nexus/message-replication/index.ts",
     "./nexus/economic-message-protocol": "./src/nexus/economic-message-protocol/index.ts",

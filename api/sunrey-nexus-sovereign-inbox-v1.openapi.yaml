@@ -1,0 +1,48 @@
+openapi: 3.1.0
+info:
+  title: SunRey NEXUS Sovereign Inbox API
+  version: sunrey.nexus.sovereign-inbox.v1
+  description: Simulation-only encrypted inbox relay and sync metadata. No financial balances or Execution Authority.
+paths:
+  /api/v1/nexus/inbox/capabilities:
+    get:
+      summary: Inbox capability discovery
+      responses:
+        '200':
+          description: Capability metadata
+  /api/v1/nexus/inbox:
+    post:
+      summary: Create sovereign inbox
+      responses:
+        '201':
+          description: Inbox created
+  /api/v1/nexus/inbox/{inboxId}:
+    get:
+      summary: Inbox metadata
+      parameters:
+        - name: inboxId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Inbox state
+  /api/v1/nexus/inbox/{inboxId}/sync:
+    post:
+      summary: Synchronize authorized device
+      parameters:
+        - name: inboxId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sync delta
+  /api/v1/nexus/inbox/demo/scenarios:
+    get:
+      summary: Sandbox scenarios A–M
+      responses:
+        '200':
+          description: Scenario results
