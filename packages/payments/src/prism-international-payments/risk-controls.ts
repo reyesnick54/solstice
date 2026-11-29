@@ -30,9 +30,10 @@ export function assessInternationalFxRisk(input: {
 }): FxRiskAssessment {
   const signals: FxRiskSignal[] = [];
   if (!input.recommendation) {
+    const unsupportedSignals: readonly FxRiskSignal[] = Object.freeze(['UNSUPPORTED_CONVERSION']);
     return Object.freeze({
       blocked: true,
-      signals: Object.freeze(['UNSUPPORTED_CONVERSION']),
+      signals: unsupportedSignals,
       reason: 'no_route_recommendation',
     });
   }
