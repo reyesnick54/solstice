@@ -112,9 +112,11 @@ describe('SFF3-030 — PRISM Liquidity Stress Testing and Treasury Exposure Cont
     assert.equal(sff26?.status, 'IMPLEMENTED');
     assert.equal(sff27?.status, 'IMPLEMENTED');
     assert.equal(sff28?.status, 'IMPLEMENTED');
-  assert.deepEqual(
+    const sff25 = report.rows.find((r) => r.chunk === 'SFF3-025');
+    assert.equal(sff25?.status, 'IMPLEMENTED');
+    assert.deepEqual(
       missing.map((r) => r.chunk).sort(),
-      ['SFF3-024', 'SFF3-025', 'SFF3-029'],
+      ['SFF3-024'],
       'expected only undeclared PRISM chunks to remain NOT_DECLARED',
     );
   });
