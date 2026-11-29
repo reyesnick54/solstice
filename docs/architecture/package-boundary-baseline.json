@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T11:37:13.097543+00:00",
+  "generatedAt": "2026-11-29T15:25:16.598380+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -52174,6 +52174,69 @@
       "sourcePackage": "treasury",
       "targetPackage": "treasury",
       "spec": "../../../packages/treasury/src/index.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 5,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "config",
+      "spec": "../../../packages/config/src/clock.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 6,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/time.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 7,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'evidence' internals via '../../../packages/evidence/src/vault.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "evidence",
+      "spec": "../../../packages/evidence/src/vault.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 8,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'kernel' internals via '../../../packages/kernel/src/kernel.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "kernel",
+      "spec": "../../../packages/kernel/src/kernel.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 9,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'permissions' internals via '../../../packages/permissions/src/execution-authority.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "permissions",
+      "spec": "../../../packages/permissions/src/execution-authority.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 15,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'platform' internals via '../../../packages/platform/src/helios/institutional-intelligence/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "platform",
+      "spec": "../../../packages/platform/src/helios/institutional-intelligence/index.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 16,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'platform' internals via '../../../packages/platform/src/helios/institutional-treasury/simulation.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "platform",
+      "spec": "../../../packages/platform/src/helios/institutional-treasury/simulation.ts"
     }
   ]
 }
