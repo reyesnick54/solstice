@@ -143,6 +143,7 @@ Historical discussion remains below the table.
 | sunrey-sff3-nexus | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-nexus-message-replication | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/message-replication |
 | sunrey-nexus-economic-message-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-message-protocol |
+| sunrey-nexus-proof-of-economic-intent | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent |
 | sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |

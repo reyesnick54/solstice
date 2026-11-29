@@ -8301,6 +8301,13 @@
       "notes": "SFF3-039 NEXUS Economic Message Protocol. Versioned economic message schemas, type registry, validation engine, ActionIntent translation, Helios safety, sovereign asset guard, fixtures, and SDK foundations. Not Execution Authority."
     },
     {
+      "id": "sunrey-nexus-proof-of-economic-intent",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent",
+      "protected": false,
+      "notes": "SFF3-040 NEXUS Proof of Economic Intent. Domain-separated commitments, verification engine, consumption controls, PEI-to-ActionIntent translation, disclosure profiles, sandbox integration with Kernel, ATLAS, PRISM ESC, and ASC. Not Execution Authority. Simulation only."
+    },
+    {
       "id": "sunrey-sff3-nexus-e2e-encryption",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
