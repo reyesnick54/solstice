@@ -9,13 +9,15 @@
     "@solstice/domain": "0.1.0",
     "@solstice/events": "0.1.0",
     "@solstice/money": "0.1.0",
-    "@solstice/permissions": "0.1.0"
+    "@solstice/permissions": "0.1.0",
+    "@solstice/sff-shared-foundations": "0.1.0"
   },
   "exports": {
     ".": "./src/index.ts",
     "./atlas": "./src/atlas/index.ts",
     "./prism": "./src/prism/index.ts",
     "./nexus": "./src/nexus/index.ts",
+    "./nexus/economic-message-protocol": "./src/nexus/economic-message-protocol/index.ts",
     "./correlation": "./src/correlation/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./gates": "./src/gates/index.ts",

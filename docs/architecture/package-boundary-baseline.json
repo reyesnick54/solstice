@@ -483,9 +483,18 @@
       "sunrey-sdk": [
         "config",
         "domain",
+        "sovereign-financial-fabric",
         "sunrey-agent",
         "sunrey-chain",
         "sunrey-exchange"
+      ],
+      "sovereign-financial-fabric": [
+        "config",
+        "domain",
+        "events",
+        "money",
+        "permissions",
+        "sff-shared-foundations"
       ],
       "treasury": [
         "config",
