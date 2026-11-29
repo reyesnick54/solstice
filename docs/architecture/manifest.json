@@ -8393,6 +8393,13 @@
       "notes": "SFF3-047 NEXUS Verified Delivery and Conditional Payment Orchestration. Contractual delivery specifications, delivery attestations, evidence policies, verification engine, verified delivery commitments, payment release predicates, metered settlement accounting, ATLAS conditional slots, PRISM ESC bindings, economic performance certificates, PEG observations, dispute handling, disclosure, APIs, and GPU-hour sandbox. Does not issue Execution Authority, post journals, or mint MoonRey. Simulation only."
     },
     {
+      "id": "sunrey-nexus-productive-capacity-protocol",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/productive-capacity",
+      "protected": false,
+      "notes": "SFF3-046 NEXUS Productive Capacity Discovery and Reservation Protocol. Versioned offers, discovery, normalization, evaluation, reservation lifecycle with provider confirmation and concurrency checks, PEI term binding, PRISM funding separation, PEG claim occupancy, negotiation turns, provider SDK, and operational dashboards. Not MoonRey issuance, not ledger posting, not Execution Authority. Simulation only."
+    },
+    {
       "id": "sunrey-sff3-nexus-e2e-encryption",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
