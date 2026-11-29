@@ -162,6 +162,7 @@ Historical discussion remains below the table.
 | sunrey-sff3-product-apis | IMPLEMENTED | packages/sovereign-financial-fabric/src/product-apis |
 | sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
 | sunrey-nexus-machine-economic-communications | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/machine-economic-communications |
+| sunrey-sff3-resilience-disaster-recovery | IMPLEMENTED | packages/sovereign-financial-fabric/src/resilience |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |
 | sunrey-prism-executable-quotations | IMPLEMENTED | packages/payments/src/prism-executable-quotes |

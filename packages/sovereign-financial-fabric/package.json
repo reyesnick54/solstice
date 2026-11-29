@@ -41,7 +41,8 @@
     "./formal-assurance": "./src/formal-assurance/index.ts",
     "./product-apis": "./src/product-apis/index.ts",
     "./sff3-performance-qualification": "./src/sff3-performance-qualification/index.ts",
-    "./cryptographic-assurance": "./src/cryptographic-assurance/index.ts"
+    "./cryptographic-assurance": "./src/cryptographic-assurance/index.ts",
+    "./resilience": "./src/resilience/index.ts"
   },
   "files": [
     "src"
