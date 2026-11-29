@@ -1,20 +1,24 @@
+import { asLegalEntityId } from '../../../domain/src/legal-entity.ts';
 import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import { SUNREY_MOONREY_MARKET_ID } from '../ids.ts';
 import type { LiquidityProviderRecord, MarketMakerMandate } from './types.ts';
+import type { NativeLiquidityExecutionMethod } from './taxonomy.ts';
+
+const SIMULATION_LP_CAPABILITIES = Object.freeze([
+  'CENTRAL_LIMIT_ORDER_BOOK',
+  'INSTITUTIONAL_RFQ',
+] as const satisfies readonly NativeLiquidityExecutionMethod[]);
 
 export function simulationLiquidityProvider(id: string, marketId = SUNREY_MOONREY_MARKET_ID): LiquidityProviderRecord {
   return Object.freeze({
     providerId: id,
-    legalEntityId: `le_${id}`,
+    legalEntityId: asLegalEntityId(`le_${id}`),
     beneficialOwnershipVerificationRef: `bov_${id}`,
     jurisdiction: asJurisdiction('GB'),
     regulatoryEligibility: 'SIMULATION_QUALIFIED',
     authorizedMarkets: Object.freeze([marketId]),
-    approvedTradingCapabilities: Object.freeze([
-      'CENTRAL_LIMIT_ORDER_BOOK',
-      'INSTITUTIONAL_RFQ',
-    ]),
+    approvedTradingCapabilities: SIMULATION_LP_CAPABILITIES,
     fundingStatus: 'VERIFIED',
     nativeInventoryRefs: Object.freeze([`inv_native_${id}`]),
     fiatInventoryRefs: Object.freeze([`inv_fiat_${id}`]),

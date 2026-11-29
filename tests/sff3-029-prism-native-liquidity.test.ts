@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FrozenClock } from '../packages/config/src/clock.ts';
+import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { ENVIRONMENT, LIVE_EXCHANGE_ENABLED } from '../packages/config/src/flags.ts';
 import { EvidenceVault } from '../packages/evidence/src/vault.ts';
 import {
@@ -20,7 +21,7 @@ describe('SFF3-029 acceptance — PRISM native asset liquidity', () => {
   });
 
   it('executes simulation scenarios A–K with evidence sealing', async () => {
-    const clock = new FrozenClock(PRISM_NATIVE_LIQUIDITY_SIM_NOW);
+    const clock = new FrozenClock(asUtcInstant(PRISM_NATIVE_LIQUIDITY_SIM_NOW));
     const evidence = new EvidenceVault(clock);
     const reports = await runPrismNativeLiquiditySimulationSuite(evidence);
     assert.equal(reports.length, 11);
