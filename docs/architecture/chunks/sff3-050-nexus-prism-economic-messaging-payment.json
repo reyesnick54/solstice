@@ -1,0 +1,22 @@
+{
+  "chunk": "SFF3-050",
+  "title": "NEXUS-PRISM Economic Messaging and Payment Integration",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "kernel",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-economic-message-protocol",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-nexus-prism-economic-messaging-payment",
+    "sunrey-prism-economic-settlement-capsule",
+    "sunrey-prism-infrastructure-release-candidate",
+    "treasury",
+    "ledger"
+  ],
+  "notes": "Canonical owner at packages/sovereign-financial-fabric/src/nexus/economic-messaging-payment-integration. EconomicConversationTransactionContext, Economic Communication Firewall, message-to-payment gateway, PEI verification, PRISM quotation and ESC ports, ATLAS certificate slots, status bridge, privacy filter, idempotent instruction consumption, integrated demonstrations, Consumer BFF and qualification APIs. Does not issue Execution Authority or post journals. Simulation only. No packages/nexus-prism-payment or parallel payment-gateway owners."
+}

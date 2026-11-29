@@ -8344,6 +8344,13 @@
       "notes": "SFF3-040 NEXUS Proof of Economic Intent. Domain-separated commitments, verification engine, consumption controls, PEI-to-ActionIntent translation, disclosure profiles, sandbox integration with Kernel, ATLAS, PRISM ESC, and ASC. Not Execution Authority. Simulation only."
     },
     {
+      "id": "sunrey-nexus-prism-economic-messaging-payment",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/economic-messaging-payment-integration",
+      "protected": false,
+      "notes": "SFF3-050 NEXUS-PRISM economic messaging and payment integration. EconomicConversationTransactionContext, communication firewall, message-to-payment gateway, EconomicActionSubmission workflow, status bridge, privacy filter, idempotency, demonstrations A–E, adversarial scenarios, qualification report. Simulation only. Not Execution Authority."
+    },
+    {
       "id": "sunrey-sff3-nexus-e2e-encryption",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
