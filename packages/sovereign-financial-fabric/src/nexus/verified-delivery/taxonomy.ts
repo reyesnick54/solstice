@@ -1,0 +1,68 @@
+export const DELIVERY_EVIDENCE_SOURCES = [
+  'PROVIDER_REPORTED_TELEMETRY',
+  'HARDWARE_BACKED_DEVICE_OBSERVATION',
+  'CUSTOMER_ACCEPTANCE',
+  'INDEPENDENT_MONITORING_SERVICE',
+  'INSTITUTIONAL_ATTESTATION',
+  'AUTHORIZED_THIRD_PARTY_INSPECTION',
+  'VERIFIED_ACCOUNTING_OR_USAGE_RECORD',
+  'APPROVED_ORACLE_OBSERVATION',
+] as const;
+
+export type DeliveryEvidenceSourceKind = (typeof DELIVERY_EVIDENCE_SOURCES)[number];
+
+export const DELIVERY_ASSURANCE_CLASSIFICATIONS = [
+  'REPORTED',
+  'AUTHENTICATED',
+  'CORROBORATED',
+  'VERIFIED',
+  'PARTIALLY_VERIFIED',
+  'DISPUTED',
+  'REJECTED',
+  'INSUFFICIENT_EVIDENCE',
+] as const;
+
+export type DeliveryAssuranceClassification = (typeof DELIVERY_ASSURANCE_CLASSIFICATIONS)[number];
+
+export const PAYMENT_RELEASE_MODES = [
+  'FIXED_COMPLETION',
+  'PARTIAL_DELIVERY',
+  'MILESTONE',
+  'USAGE_BASED',
+  'BOUNDED_PERIODIC',
+] as const;
+
+export type PaymentReleaseMode = (typeof PAYMENT_RELEASE_MODES)[number];
+
+export const ATTESTATION_VERIFICATION_STATUSES = [
+  'PENDING',
+  'SIGNATURE_VALID',
+  'SIGNATURE_INVALID',
+  'SCOPE_MISMATCH',
+  'REVOKED_SIGNER',
+] as const;
+
+export type AttestationVerificationStatus = (typeof ATTESTATION_VERIFICATION_STATUSES)[number];
+
+export type EvidencePartyTrust = 'PROVIDER_CONTROLLED' | 'CUSTOMER_CONTROLLED' | 'INDEPENDENT' | 'INSTITUTIONAL';
+
+export function evidenceSourcePartyTrust(kind: DeliveryEvidenceSourceKind): EvidencePartyTrust {
+  switch (kind) {
+    case 'PROVIDER_REPORTED_TELEMETRY':
+      return 'PROVIDER_CONTROLLED';
+    case 'HARDWARE_BACKED_DEVICE_OBSERVATION':
+      return 'INDEPENDENT';
+    case 'CUSTOMER_ACCEPTANCE':
+      return 'CUSTOMER_CONTROLLED';
+    case 'INDEPENDENT_MONITORING_SERVICE':
+    case 'AUTHORIZED_THIRD_PARTY_INSPECTION':
+    case 'APPROVED_ORACLE_OBSERVATION':
+      return 'INDEPENDENT';
+    case 'INSTITUTIONAL_ATTESTATION':
+      return 'INSTITUTIONAL';
+    case 'VERIFIED_ACCOUNTING_OR_USAGE_RECORD':
+      return 'INSTITUTIONAL';
+    default:
+      return 'PROVIDER_CONTROLLED';
+  }
+}
