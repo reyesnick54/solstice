@@ -1,0 +1,20 @@
+{
+  "chunk": "SFF3-059",
+  "title": "SFF 3.0 Performance Benchmarking and Integrated Security Qualification",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "kernel",
+    "ledger",
+    "evidence",
+    "security",
+    "sunrey-sff3-atlas",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-nexus",
+    "sunrey-sff3-performance-security-qualification",
+    "treasury"
+  ],
+  "notes": "Canonical owner at packages/sovereign-financial-fabric/src/sff3-performance-qualification with execution harness at performance/sff3. Measured ATLAS, PRISM, NEXUS, Helios, API, ledger, exchange, and chain benchmarks; progressive, burst, and mini-soak load; financial invariant monitoring; unified release qualification matrix; security consolidation; scaling notes distinguished from measured capacity. Simulation only. Does not disable Kernel gating, post unauthorized journals, flip LIVE_* flags, or claim production SLAs. No packages/sff3-benchmark or parallel performance owners."
+}

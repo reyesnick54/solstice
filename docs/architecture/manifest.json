@@ -8400,6 +8400,13 @@
       "notes": "SFF3-055 formal assurance of monetary conservation and settlement invariants. Canonical SFF3 invariant registry, bounded executable state machines, property sequences, counterexample reporting, runtime monitor, ledger conformance, CI sff3-formal-assurance-check. Reuses sunrey-formal-assurance and sunrey-assurance. Model checked within stated bounds only; not whole-system verification. Simulation only. No packages/sff3-formal-assurance or parallel formal owners."
     },
     {
+      "id": "sunrey-sff3-performance-security-qualification",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/sff3-performance-qualification",
+      "protected": false,
+      "notes": "SFF3-059 SFF 3.0 performance benchmarking and integrated security qualification. Reproducible harness for ATLAS, PRISM, NEXUS, Helios, financial core, and chain benchmarks; progressive, burst, and mini-soak load; financial invariant monitoring; unified release qualification matrix; security consolidation; scaling notes. Simulation only. Does not disable Kernel gating, flip LIVE_* flags, or claim production SLAs. Harness at performance/sff3."
+    },
+    {
       "id": "sunrey-nexus-verified-delivery",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/verified-delivery",
