@@ -155,7 +155,7 @@ export async function runPrismNativeLiquidityScenario(
         verifiedInventoryMinor: 10n,
         at: NOW,
       });
-      reserveRfqLiquidity({ quote, at: NOW });
+      reserveRfqLiquidity({ quote, marketId: rfq.marketId, at: NOW });
       const authorized = authorizeRfqExecution({ ...rfq, state: 'RESERVED' });
       return { scenarioId, passed: authorized.state === 'AUTHORIZED', detail: 'institutional RFQ executable' };
     }

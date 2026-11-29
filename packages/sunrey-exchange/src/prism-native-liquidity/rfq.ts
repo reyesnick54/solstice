@@ -87,6 +87,7 @@ export function submitInstitutionalRfqQuote(input: {
 
 export function reserveRfqLiquidity(input: {
   readonly quote: InstitutionalNativeRfqQuote;
+  readonly marketId: ExchangeMarketId;
   readonly at: UtcInstant;
 }): LiquidityReservation {
   if (!input.quote.fundingVerified) {
@@ -94,7 +95,7 @@ export function reserveRfqLiquidity(input: {
   }
   return Object.freeze({
     reservationId: id('nliq_res'),
-    marketId: '' as ExchangeMarketId,
+    marketId: input.marketId,
     providerId: input.quote.providerId,
     quantity: input.quote.availableQuantity,
     priceUnits: input.quote.executablePriceUnits,
