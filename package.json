@@ -43,6 +43,7 @@
     "qualify:backend-rc": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-backend-rc.mjs",
     "qualify:backend-db": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-backend-db.mjs",
     "qualify:performance": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-performance.mjs",
+    "qualify:sff3-057": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-sff3-057.mjs",
     "qualify:wave9": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-wave9.mjs",
     "qualify:wave9:fast": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-wave9.mjs --profile smoke",
     "smoke:exchange-alpha": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/smoke-exchange-alpha.mjs",

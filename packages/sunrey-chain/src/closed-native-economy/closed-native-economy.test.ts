@@ -41,6 +41,17 @@ describe('closed-native-economy', () => {
     assert.equal(bridge.allowed, false);
   });
 
+  it('rejects external credit of allowlisted native tickers', () => {
+    for (const assetId of ['SR', 'SUNREY_COIN', 'MR', 'MOONREY_COIN'] as const) {
+      const decision = evaluateClosedNativeAdmission({
+        action: 'CREDIT_EXTERNAL_AS_NATIVE_WALLET',
+        nativeAssetId: assetId,
+      });
+      assert.equal(decision.allowed, false);
+      assert.ok(decision.reasonCodes.includes('SETTLEMENT_OUTSIDE_PRISM_BOUNDARY'));
+    }
+  });
+
   it('blocks deposit-triggered minting', () => {
     const guard = evaluateDepositMintGuard({
       source: 'STABLECOIN_DEPOSIT',

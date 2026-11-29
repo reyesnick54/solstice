@@ -221,7 +221,7 @@ export class CustodyService {
     const walletGuard = guardNativeWalletCredit({
       ownerId: current.customerId,
       assetId: current.notice.quantity.assetId,
-      source: 'EXTERNAL_DEPOSIT',
+      source: 'CHAIN',
       scaledAmount: current.notice.quantity.scaledUnits,
     });
     if (!walletGuard.credited) {

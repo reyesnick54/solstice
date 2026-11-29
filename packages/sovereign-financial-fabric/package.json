@@ -36,7 +36,8 @@
     "./correlation": "./src/correlation/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./gates": "./src/gates/index.ts",
-    "./doctrine": "./src/doctrine/index.ts"
+    "./doctrine": "./src/doctrine/index.ts",
+    "./adversarial-security-qualification": "./src/adversarial-security-qualification/index.ts"
   },
   "files": [
     "src"

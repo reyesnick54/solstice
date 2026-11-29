@@ -26,7 +26,7 @@ export function guardNativeWalletCredit(attempt: NativeWalletCreditAttempt): {
     });
     return Object.freeze({ credited: false, assetId: null, reasonCodes: decision.reasonCodes });
   }
-  if (attempt.source === 'EXTERNAL_DEPOSIT' && !isNativeTradingAllowlisted(attempt.assetId)) {
+  if (attempt.source === 'EXTERNAL_DEPOSIT') {
     const decision = evaluateClosedNativeAdmission({
       action: 'CREDIT_EXTERNAL_AS_NATIVE_WALLET',
       nativeAssetId: attempt.assetId,
