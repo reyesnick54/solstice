@@ -329,6 +329,7 @@ export {
   NEXUS_SEI_CAPABILITY,
   buildSovereignEconomicIdentity,
   createSeiVerificationApi,
+  NEXUS_SEI_IDENTITY_METHOD,
   simulationSeiFixtures,
   type SovereignEconomicIdentity,
   type PortableCommunicationCredential,
