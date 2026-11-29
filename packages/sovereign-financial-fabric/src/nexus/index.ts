@@ -15,6 +15,7 @@ export const SFF3_NEXUS_CAPABILITY = Object.freeze({
 });
 
 export * from './proof-of-economic-intent/index.ts';
+export * from './verified-economic-receipt/index.ts';
 
 export type {
   NexusActorAttestation,

@@ -8344,6 +8344,13 @@
       "notes": "SFF3-040 NEXUS Proof of Economic Intent. Domain-separated commitments, verification engine, consumption controls, PEI-to-ActionIntent translation, disclosure profiles, sandbox integration with Kernel, ATLAS, PRISM ESC, and ASC. Not Execution Authority. Simulation only."
     },
     {
+      "id": "sunrey-nexus-verified-economic-receipt",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/verified-economic-receipt",
+      "protected": false,
+      "notes": "SFF3-043 NEXUS Verified Economic Receipt. Signed receipts, Economic Evidence Correlation Graph, read-only verification engine, selective disclosure, encrypted delivery idempotency, lifecycle and commitment-only chain anchoring. Integrates PEI, PRISM ESC, ATLAS ASC by reference. Not Execution Authority. Simulation only."
+    },
+    {
       "id": "sunrey-sff3-nexus-e2e-encryption",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
