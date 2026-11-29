@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T04:39:17.824265+00:00",
+  "generatedAt": "2026-11-29T04:54:30.172659+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -503,14 +503,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4869,
-      "serviceDeepImport": 668,
+      "packageDeepImport": 4902,
+      "serviceDeepImport": 672,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4869,
+      "relativeCrossPackage": 4902,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5537
+      "total": 5574
     }
   },
   "violations": [
@@ -19431,6 +19431,303 @@
       "sourcePackage": "payments",
       "targetPackage": "events",
       "spec": "../../../events/src/workflow.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/asc-certificate.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/asc-certificate.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/atlas/settlement-certificate/commitment.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/atlas/settlement-certificate/commitment.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/asc-certificate.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/asc-certificate.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/atlas/settlement-lifecycle/constants.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/atlas/settlement-lifecycle/constants.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/capsule.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/capsule.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/chaos.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/chaos.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/chaos.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/chaos.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/chaos.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/chaos.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/chaos.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/chaos.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/dashboard.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/dashboard.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/dependency-graph.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/dependency-graph.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/dependency-graph.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/dependency-graph.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/evidence-vault.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/evidence-vault.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/evidence-vault.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/evidence-vault.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/exceptions.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/exceptions.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/exceptions.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/exceptions.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/funding-evidence.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/funding-evidence.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/funding-evidence.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/funding-evidence.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/funding-evidence.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/funding-evidence.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/orchestrator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/orchestrator.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/orchestrator.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/orchestrator.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/orchestrator.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/orchestrator.ts' deep-imports 'events' internals via '../../../events/src/envelope.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../events/src/envelope.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/orchestrator.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/orchestrator.ts' deep-imports 'events' internals via '../../../events/src/durable-bus.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../events/src/durable-bus.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/orchestrator.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/orchestrator.ts' deep-imports 'events' internals via '../../../events/src/memory-outbox.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../events/src/memory-outbox.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/orchestrator.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/orchestrator.ts' deep-imports 'events' internals via '../../../events/src/transport.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "events",
+      "spec": "../../../events/src/transport.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/orchestrator.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/prism-cross-rail-settlement.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/prism-cross-rail-settlement.test.ts' deep-imports 'config' internals via '../../../config/src/flags.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/flags.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/scenarios.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/scenarios.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/scenarios.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/scenarios.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/scenarios.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/scenarios.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/scenarios.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/scenarios.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/suspension.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/suspension.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/suspension.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/suspension.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/types.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-cross-rail-settlement/types.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-cross-rail-settlement/types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
     },
     {
       "file": "packages/payments/src/prism-external-stablecoin-settlement/adapter-port.ts",
@@ -49383,6 +49680,42 @@
       "sourcePackage": "api",
       "targetPackage": "sunrey-chain",
       "spec": "../../../packages/sunrey-chain/src/atlas/types.ts"
+    },
+    {
+      "file": "services/api/src/internal-prism-cross-rail-settlement.ts",
+      "line": 5,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-prism-cross-rail-settlement.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "config",
+      "spec": "../../../packages/config/src/clock.ts"
+    },
+    {
+      "file": "services/api/src/internal-prism-cross-rail-settlement.ts",
+      "line": 6,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-prism-cross-rail-settlement.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/time.ts"
+    },
+    {
+      "file": "services/api/src/internal-prism-cross-rail-settlement.ts",
+      "line": 7,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-prism-cross-rail-settlement.ts' deep-imports 'evidence' internals via '../../../packages/evidence/src/vault.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "evidence",
+      "spec": "../../../packages/evidence/src/vault.ts"
+    },
+    {
+      "file": "services/api/src/internal-prism-cross-rail-settlement.ts",
+      "line": 13,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/internal-prism-cross-rail-settlement.ts' deep-imports 'payments' internals via '../../../packages/payments/src/prism-cross-rail-settlement/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "payments",
+      "spec": "../../../packages/payments/src/prism-cross-rail-settlement/index.ts"
     },
     {
       "file": "services/api/src/internal-production-gates.ts",
