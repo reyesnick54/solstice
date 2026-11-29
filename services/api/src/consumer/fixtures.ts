@@ -58,6 +58,7 @@ import type { ActionStatusResource } from './action-status.ts';
 import { ConsumerBff, memoryPreferenceStore } from './orchestrator.ts';
 import { createAgentBffFacade, type AgentBffFacade } from './agent-dispatch.ts';
 import { ExchangeBffSurface } from './exchange.ts';
+import { NativeAssetOnRampBffSurface } from './native-asset-onramp.ts';
 import { createSandboxAgentRuntime, provisionSandboxAgent } from './agent.ts';
 import type { AgentConversationRuntime } from '../../../../packages/sunrey-agent/src/runtime.ts';
 import type {
@@ -180,6 +181,7 @@ export type SandboxWorld = {
   readonly hinContributions: HinContributionSurface;
   readonly productiveEconomy: ProductiveEconomySurface;
   readonly exchange: ExchangeBffSurface;
+  readonly nativeAssetOnramp: NativeAssetOnRampBffSurface;
   readonly dataRights: ConsentDataRightsEngine;
   readonly vault: PersonalDataVaultProduct;
   readonly access: HumanAccessEconomyProduct;
@@ -900,6 +902,7 @@ export function createSandboxWorld(options: { readonly providerDown?: boolean } 
     productiveEconomy,
     vault,
     exchange: new ExchangeBffSurface(() => NOW),
+    nativeAssetOnramp: new NativeAssetOnRampBffSurface(() => NOW),
     dataRights,
     access,
     personalEconomy,
@@ -934,6 +937,7 @@ export function consumerBffRuntimeFromWorld(world: SandboxWorld): ConsumerBffRun
     hinContributions: world.hinContributions,
     productiveEconomy: world.productiveEconomy,
     exchange: world.exchange,
+    nativeAssetOnramp: world.nativeAssetOnramp,
     dataRights: world.dataRights,
     vault: world.vault,
     access: world.access,

@@ -1,0 +1,19 @@
+{
+  "chunk": "SFF3-024",
+  "title": "PRISM Native Asset Fiat On-Ramp",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-closed-native-economy",
+    "sunrey-prism-native-asset-fiat-onramp",
+    "ledger",
+    "sunrey-exchange",
+    "custody",
+    "sff-shared-foundations"
+  ],
+  "notes": "Canonical simulation on-ramp at packages/payments/src/prism-native-asset-onramp. Funding and native purchase remain separate. Funding does not mint SR/MR. Purchases route through bounded exchange and custody ports. ATLAS reconciliation binding is evidence-only. Consumer BFF at services/api/src/consumer/native-asset-onramp.ts. No live providers. Do not create packages/onramp or parallel pricing engines."
+}

@@ -172,6 +172,7 @@ export type ConsumerBffRuntime = {
   readonly opportunity?: OpportunityIntelligenceBff;
   readonly subscriptions?: SubscriptionIntelligenceBff;
   readonly previewDiagnostics?: () => Readonly<Record<string, unknown>>;
+  readonly nativeAssetOnramp?: import('./native-asset-onramp.ts').NativeAssetOnRampBffSurface;
   readonly providerDown?: Readonly<Record<string, boolean>>;
   /** Durable self-registered customers (hosted sandbox); see durable-customer-auth.ts. */
   readonly customerAuth?: import('./durable-customer-auth.ts').DurableCustomerAuth;
@@ -565,6 +566,15 @@ function dispatchAuthenticated(
     }
     if (exchange) {
       return exchange;
+    }
+  }
+  if (runtime.nativeAssetOnramp) {
+    const onramp = dispatchNativeAssetOnramp(runtime.nativeAssetOnramp, request, principal, requestId, headers);
+    if (onramp instanceof Promise) {
+      return onramp;
+    }
+    if (onramp) {
+      return onramp;
     }
   }
   if (runtime.wallets) {
@@ -1830,6 +1840,49 @@ function dispatchExchange(
   return null;
 }
 
+function dispatchNativeAssetOnramp(
+  onramp: import('./native-asset-onramp.ts').NativeAssetOnRampBffSurface,
+  request: BffRequest,
+  principal: import('./ports.ts').BffPrincipal,
+  requestId: string,
+  headers: Record<string, string>,
+): BffResponse | null | Promise<BffResponse | null> {
+  const { method, path, body } = request;
+  const rec = body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
+  if (path === '/api/v1/onramp/funding-options' && method === 'GET') {
+    return (async () => result(await onramp.fundingOptions(principal, requestId), headers))();
+  }
+  if (path === '/api/v1/onramp/funding' && method === 'POST') {
+    return (async () => result(await onramp.requestFunding(principal, rec, requestId), headers, 201))();
+  }
+  if (path.startsWith('/api/v1/onramp/funding/') && path.endsWith('/instructions') && method === 'POST') {
+    const fundingId = path.slice('/api/v1/onramp/funding/'.length, -'/instructions'.length);
+    return (async () => result(await onramp.fundingInstructions(principal, fundingId, requestId), headers))();
+  }
+  if (path.startsWith('/api/v1/onramp/funding/') && path.endsWith('/confirm') && method === 'POST') {
+    const fundingId = path.slice('/api/v1/onramp/funding/'.length, -'/confirm'.length);
+    return (async () => result(await onramp.confirmFunding(principal, fundingId, requestId), headers))();
+  }
+  if (path === '/api/v1/onramp/purchases' && method === 'POST') {
+    return (async () => result(await onramp.createPurchase(principal, rec, requestId), headers, 201))();
+  }
+  if (path.startsWith('/api/v1/onramp/purchases/') && path.endsWith('/quote') && method === 'POST') {
+    const purchaseId = path.slice('/api/v1/onramp/purchases/'.length, -'/quote'.length);
+    return (async () => result(await onramp.purchaseQuote(principal, purchaseId, requestId), headers))();
+  }
+  if (path.startsWith('/api/v1/onramp/purchases/') && path.endsWith('/confirm') && method === 'POST') {
+    const purchaseId = path.slice('/api/v1/onramp/purchases/'.length, -'/confirm'.length);
+    return (async () => result(await onramp.confirmPurchase(principal, purchaseId, rec, requestId), headers))();
+  }
+  if (path.startsWith('/api/v1/onramp/purchases/') && method === 'GET') {
+    const purchaseId = path.slice('/api/v1/onramp/purchases/'.length);
+    if (purchaseId.length > 0 && !purchaseId.includes('/')) {
+      return (async () => result(await onramp.purchaseStatus(principal, purchaseId, requestId), headers))();
+    }
+  }
+  return null;
+}
+
 type GrowHeliosSurface = GrowBffSurface & {
   readonly allocate?: (principal: import('./ports.ts').BffPrincipal, requestId: string) => unknown;
   readonly activeCapital?: (principal: import('./ports.ts').BffPrincipal, requestId: string) => unknown;
@@ -2402,6 +2455,14 @@ export const CONSUMER_BFF_ROUTES = [
   'GET /api/v1/exchange/markets/{id}/chart',
   'GET /api/v1/exchange/eligibility',
   'GET /api/v1/exchange/holdings',
+  'GET /api/v1/onramp/funding-options',
+  'POST /api/v1/onramp/funding',
+  'POST /api/v1/onramp/funding/{fundingId}/instructions',
+  'POST /api/v1/onramp/funding/{fundingId}/confirm',
+  'POST /api/v1/onramp/purchases',
+  'POST /api/v1/onramp/purchases/{purchaseId}/quote',
+  'POST /api/v1/onramp/purchases/{purchaseId}/confirm',
+  'GET /api/v1/onramp/purchases/{purchaseId}',
   'POST /api/v1/exchange/fund',
   'POST /api/v1/exchange/preview',
   'POST /api/v1/exchange/proposals',
