@@ -8206,6 +8206,13 @@
       "notes": "SFF3-026 PRISM Executable Quotation and Liquidity Reservation Protocol. ExecutableEconomicQuote, LiquidityReservation lifecycle, order-book depth, market guards, capsule binding, concurrency-safe reservations, recovery, monitoring, and benchmarks. Extends sunrey-exchange order-book bridge. Simulation only; no PEVE/HIN executable pricing."
     },
     {
+      "id": "sunrey-prism-economic-settlement-capsule",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-economic-settlement-capsule",
+      "protected": false,
+      "notes": "SFF3-022 PRISM Economic Settlement Capsule. Signed versioned settlement workflow binding, verification engine, lifecycle, durable store, recovery integration with ATLAS resilience, selective disclosure, and cryptographic vectors. Not Execution Authority. No live connectivity."
+    },
+    {
       "id": "sunrey-sff3-nexus",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",

@@ -13,6 +13,8 @@ export const SFF3_PRISM_CAPABILITY = Object.freeze({
   sovereignAssetFirewallOwner: 'packages/payments/src/prism',
   executableQuotationsRef: 'sunrey-prism-executable-quotations',
   executableQuotationsOwner: 'packages/payments/src/prism-executable-quotes',
+  economicSettlementCapsuleRef: 'sunrey-prism-economic-settlement-capsule',
+  economicSettlementCapsuleOwner: 'packages/payments/src/prism-economic-settlement-capsule',
 });
 
 export type {
