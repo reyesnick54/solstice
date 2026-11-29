@@ -11,6 +11,7 @@
     "./helios/strategy-lab-bridge": "./src/helios/feature-fabric/compiler/strategy-lab-bridge.ts",
     "./helios/regime": "./src/helios/multi-asset/regime/taxonomy.ts",
     "./helios/budget": "./src/helios/budget.ts",
+    "./helios/nexus-autonomous-commerce": "./src/helios/nexus-autonomous-commerce/index.ts",
     "./helios/strategy-evolution/evol08": "./src/helios/strategy-evolution/evol08/index.ts",
     "./helios/strategy-evolution/evol09/holdout": "./src/helios/strategy-evolution/evol09/holdout.ts",
     "./helios/strategy-evolution/evol13": "./src/helios/strategy-evolution/evol13/index.ts",

@@ -156,6 +156,7 @@ Historical discussion remains below the table.
 | sunrey-nexus-prism-economic-messaging-payment | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-messaging-payment-integration |
 | sunrey-sff3-formal-assurance | IMPLEMENTED | packages/sovereign-financial-fabric/src/formal-assurance |
 | sunrey-sff3-performance-security-qualification | IMPLEMENTED | packages/sovereign-financial-fabric/src/sff3-performance-qualification |
+| sunrey-helios-nexus-autonomous-commerce | IMPLEMENTED | packages/platform/src/helios/nexus-autonomous-commerce |
 | sunrey-nexus-verified-delivery | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/verified-delivery |
 | sunrey-nexus-productive-capacity-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/productive-capacity |
 | sunrey-sff3-product-apis | IMPLEMENTED | packages/sovereign-financial-fabric/src/product-apis |
