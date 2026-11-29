@@ -1,6 +1,7 @@
 import { objectCommitmentId } from '@solstice/sff-shared-foundations';
 
-import type { PeiDisclosureProfile, PeiDisclosedProof, ProofOfEconomicIntent } from './types.ts';
+import type { PeiDisclosureProfile } from './constants.ts';
+import type { PeiDisclosedProof, ProofOfEconomicIntent } from './types.ts';
 
 const PROFILE_FIELDS: Readonly<Record<PeiDisclosureProfile, readonly string[]>> = Object.freeze({
   ORIGINAL_PARTICIPANTS: Object.freeze([
@@ -29,7 +30,7 @@ export function discloseProof(
   profile: PeiDisclosureProfile,
   disclosedAt: string,
 ): PeiDisclosedProof {
-  const fields = PROFILE_FIELDS[profile];
+  const fields = PROFILE_FIELDS[profile] ?? [];
   const disclosed: Record<string, string | null> = {};
   for (const key of fields) {
     const raw = (proof as Record<string, unknown>)[key];

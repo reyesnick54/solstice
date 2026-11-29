@@ -4,7 +4,8 @@ import { signProofOfEconomicIntent } from './signing.ts';
 import { InMemoryPeiStore } from './store.ts';
 import { translateProofToActionIntent } from './translation.ts';
 import { verifyProofOfEconomicIntent } from './verification.ts';
-import type { PeiBuildInput, PeiDisclosureProfile, PeiSigningCredential, PeiVerificationContext } from './types.ts';
+import type { PeiDisclosureProfile } from './constants.ts';
+import type { PeiBuildInput, PeiSigningCredential, PeiVerificationContext } from './types.ts';
 import type { CanonicalEconomicTerms, ProofOfEconomicIntent } from './types.ts';
 
 export type PeiEvidenceSealer = {
