@@ -1,0 +1,21 @@
+{
+  "chunk": "SFF3-032",
+  "title": "PRISM International Payments and Stablecoin-Enabled FX Routing",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "events",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-route-optimizer",
+    "sunrey-prism-external-stablecoin-settlement",
+    "sunrey-prism-economic-settlement-capsule",
+    "sunrey-prism-cross-rail-settlement",
+    "sunrey-sff3-atlas",
+    "sunrey-prism-international-payments"
+  ],
+  "notes": "Integrated international payment orchestration at packages/payments/src/prism-international-payments. Corridor registry with jurisdiction-specific provider manifests, InternationalPaymentIntent, multi-leg FX plans, deterministic cost disclosure, external stablecoin-assisted settlement workflow (non-native), route optimizer integration, FX risk controls, in-memory orchestration (simulation), customer tracking, corridor simulator, and scenarios A–J. Simulation only. Do not create packages/international-payments or parallel FX orchestration owners."
+}

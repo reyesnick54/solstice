@@ -8280,6 +8280,13 @@
       "notes": "SFF3-033 PRISM Infrastructure Release Candidate. Withdrawal orchestration, RefundAndReturnInstruction, source-aware refunds, ATLAS settlement resilience integration, provider playbooks, durable recovery, operational controls, customer transparency, recovery dashboard, truth audit, sandbox e2e, and readiness report. Simulation only. Does not post journals, mint, reverse irreversible chain transfers, or flip LIVE_* flags. No packages/prism-infrastructure or packages/prism-recovery."
     },
     {
+      "id": "sunrey-prism-international-payments",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-international-payments",
+      "protected": false,
+      "notes": "SFF3-032 PRISM integrated international payments and stablecoin-enabled FX routing. International corridor registry, payment intent, multi-leg FX execution, route optimizer integration, deterministic cost disclosure, external stablecoin-assisted settlement workflow, FX risk controls, in-memory orchestration (simulation), customer tracking, corridor simulator, and scenarios A–J. Simulation only. Not a second FX engine or live corridor activation."
+    },
+    {
       "id": "sunrey-sff3-nexus",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",
