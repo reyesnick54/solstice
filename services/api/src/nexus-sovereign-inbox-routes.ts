@@ -25,6 +25,18 @@ function requireSession(ctx: { userId: string | null }): string {
   return ctx.userId;
 }
 
+function requireInboxOwner(ownerIdentityRef: string, userId: string): void {
+  if (ownerIdentityRef !== userId) {
+    throw new PlatformApiError({
+      code: 'AUTHORIZATION_DENIED',
+      message: 'inbox belongs to another identity',
+      category: 'AUTHORIZATION',
+      retryable: false,
+      httpStatus: 403,
+    });
+  }
+}
+
 export function createNexusSovereignInboxRoutes(): readonly RouteDefinition[] {
   return Object.freeze([
     {
@@ -54,8 +66,20 @@ export function createNexusSovereignInboxRoutes(): readonly RouteDefinition[] {
           environment?: string;
           verificationToken?: string;
         };
+        const inboxId = payload.inboxId ?? `inbox:${userId}`;
+        const existing = globalService.getInbox(inboxId);
+        if (existing) {
+          requireInboxOwner(existing.ownerIdentityRef, userId);
+          throw new PlatformApiError({
+            code: 'CONFLICT',
+            message: 'inbox already exists',
+            category: 'CONFLICT',
+            retryable: false,
+            httpStatus: 409,
+          });
+        }
         const result = globalService.createInbox({
-          inboxId: payload.inboxId ?? `inbox:${userId}`,
+          inboxId,
           ownerIdentityRef: userId,
           ownerDeviceRef: payload.deviceRef ?? `dev:${ctx.deviceId ?? 'primary'}`,
           environment: (payload.environment as 'MOBILE') ?? 'MOBILE',
@@ -86,7 +110,7 @@ export function createNexusSovereignInboxRoutes(): readonly RouteDefinition[] {
       endpointClass: 'sensitive',
       requiresIdempotency: false,
       handler: async ({ params, ctx }) => {
-        requireSession(ctx);
+        const userId = requireSession(ctx);
         const inboxId = params.inboxId ?? '';
         const inbox = globalService.getInbox(inboxId);
         if (!inbox) {
@@ -98,6 +122,7 @@ export function createNexusSovereignInboxRoutes(): readonly RouteDefinition[] {
             httpStatus: 404,
           });
         }
+        requireInboxOwner(inbox.ownerIdentityRef, userId);
         return { status: 200, body: { inbox } };
       },
     },
@@ -107,8 +132,19 @@ export function createNexusSovereignInboxRoutes(): readonly RouteDefinition[] {
       endpointClass: 'sensitive',
       requiresIdempotency: true,
       handler: async ({ params, body, ctx }) => {
-        requireSession(ctx);
+        const userId = requireSession(ctx);
         const inboxId = params.inboxId ?? '';
+        const inbox = globalService.getInbox(inboxId);
+        if (!inbox) {
+          throw new PlatformApiError({
+            code: 'NOT_FOUND',
+            message: 'inbox not found',
+            category: 'VALIDATION',
+            retryable: false,
+            httpStatus: 404,
+          });
+        }
+        requireInboxOwner(inbox.ownerIdentityRef, userId);
         const payload = body as { deviceRef?: string; priorCheckpoint?: number };
         const result = globalService.synchronizeDevice({
           inboxId,

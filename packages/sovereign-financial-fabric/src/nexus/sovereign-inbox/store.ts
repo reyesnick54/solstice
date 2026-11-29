@@ -46,6 +46,7 @@ export class RelayCiphertextStore {
   }
 }
 
+/** In-memory mandatory-evidence ref index; not the canonical `packages/ledger` journal. */
 export class MandatoryEvidenceLedger {
   readonly #byConversation = new Map<ConversationRef, readonly string[]>();
 
