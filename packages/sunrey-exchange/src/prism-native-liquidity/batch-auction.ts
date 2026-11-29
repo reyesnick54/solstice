@@ -1,5 +1,5 @@
 import type { UtcInstant } from '../../../domain/src/time.ts';
-import type { ExchangeMarketId } from '../ids.ts';
+import { asInstrumentId, resolveAlphaMarketRef, type ExchangeMarketId } from '../ids.ts';
 import { clearAuction, openAuction } from '../auction.ts';
 import type { AuctionBook } from '../types-universal.ts';
 import { executionMethodSupported, assertApprovedNativeMarket } from './markets.ts';
@@ -21,10 +21,12 @@ export function openNativeBatchAuction(input: {
   if (!executionMethodSupported(config, 'PERIODIC_BATCH_AUCTION')) {
     throw new TypeError('market does not support batch auction');
   }
+  const alpha = resolveAlphaMarketRef(input.marketId);
+  const instrumentId = asInstrumentId(alpha?.instrument ?? `instrument:${input.marketId}`);
   const book = openAuction({
     auctionId: input.auctionId,
     marketId: input.marketId,
-    instrumentId: input.marketId,
+    instrumentId,
     openHeight: 1n,
     closeHeight: 100n,
     clearingMethod: 'UNIFORM_PRICE',

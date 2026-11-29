@@ -109,6 +109,7 @@ export async function runPrismNativeLiquidityScenario(
         side: 'BUY',
         orderType: 'MARKET_WITH_PROTECTION',
         quantity: 5n,
+        priceUnits: null,
       }, NOW);
       const multiLevel = ops.trades.length >= 1 && ack.outcome === 'ACK';
       return { scenarioId, passed: multiLevel, detail: 'large purchase walks book' };
