@@ -51,6 +51,8 @@
     "smoke:exchange-alpha": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/smoke-exchange-alpha.mjs",
     "qualify:wave9:dr": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-wave9.mjs --suite database-failure,backup-restore,full-stack-restart",
     "test:wave9-regression": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/wave-9-chaos-regression.test.ts",
+    "chaos:sff3-058": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/chaos/sff3-058-qualify.mjs",
+    "test:sff3-058": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/sff3-058-resilience-disaster-recovery.test.ts",
     "test:performance-regression": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/wave6-prompt16-performance-regression.test.ts",
     "build:backend-rc-artifacts": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/build-backend-rc-artifacts.mjs",
     "test:phase-f": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec packages/sunrey-agent/src/productization*.test.ts packages/sunrey-sdk/src/agent-productization.test.ts services/api/src/consumer-agent.test.ts",
