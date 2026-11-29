@@ -149,6 +149,7 @@ Historical discussion remains below the table.
 | sunrey-nexus-proof-of-economic-intent | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent |
 | sunrey-nexus-economic-communication-firewall | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-communication-firewall |
 | sunrey-nexus-commercial-documents | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/commercial-documents |
+| sunrey-nexus-verified-economic-receipt | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/verified-economic-receipt |
 | sunrey-nexus-agent-negotiation | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/agent-negotiation |
 | sunrey-nexus-infrastructure-release-candidate | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate |
 | sunrey-nexus-prism-economic-messaging-payment | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-messaging-payment-integration |
