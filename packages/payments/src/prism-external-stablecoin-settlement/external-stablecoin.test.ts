@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it, beforeEach } from 'node:test';
 
+import type { CurrencyCode } from '../../../domain/src/currency.ts';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import { Money } from '../../../money/src/money.ts';
 
@@ -18,10 +19,17 @@ import {
 import { StablecoinSettlementWebhookStore } from './webhooks.ts';
 import { createExternalStablecoinSettlementRuntime } from './runtime.ts';
 import { ExternalFundingCoordinator } from './funding-coordinator.ts';
+import { StablecoinSettlementProviderSimulator } from './simulator.ts';
 import { snapshotExternalSettlementDashboard } from './monitoring-dashboard.ts';
 import { EXTERNAL_FUNDING_LIFECYCLE_STAGES, EXTERNAL_STABLECOIN_SETTLEMENT_CAPABILITY } from './types.ts';
 
 const now = () => asUtcInstant(new Date().toISOString());
+
+function simulatorFromRuntime(
+  runtime: NonNullable<ReturnType<typeof createExternalStablecoinSettlementRuntime>>,
+): StablecoinSettlementProviderSimulator {
+  return runtime.adapter as StablecoinSettlementProviderSimulator;
+}
 
 describe('SFF3-021 external stablecoin settlement framework', () => {
   beforeEach(() => {
@@ -65,7 +73,7 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
       fundingId: 'fund_usd_1',
       principalRef: 'cust-100',
       instrumentKey: usdInstrument.instrumentKey,
-      fiatCurrency: 'USD',
+      fiatCurrency: 'USD' as CurrencyCode,
       idempotencyKey: 'idem_1',
     });
     const result = await coordinator.processBlockchainObservation({
@@ -86,13 +94,13 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
     const runtime = createExternalStablecoinSettlementRuntime();
     const registry = approvedSettlementInstrumentRegistry();
     const usdInstrument = registry[0]!;
-    runtime!.adapter.setStablecoinBehavior('EXTERNAL_TX_FAILURE');
+    simulatorFromRuntime(runtime!).setStablecoinBehavior('EXTERNAL_TX_FAILURE');
     const coordinator = new ExternalFundingCoordinator(runtime!.adapter, now);
     coordinator.createFunding({
       fundingId: 'fund_obs_only',
       principalRef: 'cust-101',
       instrumentKey: usdInstrument.instrumentKey,
-      fiatCurrency: 'USD',
+      fiatCurrency: 'USD' as CurrencyCode,
       idempotencyKey: 'idem_obs',
     });
     const result = await coordinator.processBlockchainObservation({
@@ -103,12 +111,12 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
       idempotencyKey: 'idem_obs',
     });
     assert.equal(result.credited, false);
-    assert.equal(result.code, 'BLOCKCHAIN_OBSERVATION_ONLY');
+    assert.equal('code' in result && result.code, 'BLOCKCHAIN_OBSERVATION_ONLY');
   });
 
   it('prevents duplicate credits from duplicate provider notifications', async () => {
     const runtime = createExternalStablecoinSettlementRuntime();
-    runtime!.adapter.setStablecoinBehavior('DUPLICATE_NOTIFICATION');
+    simulatorFromRuntime(runtime!).setStablecoinBehavior('DUPLICATE_NOTIFICATION');
     const registry = approvedSettlementInstrumentRegistry();
     const usdInstrument = registry[0]!;
     const coordinator = new ExternalFundingCoordinator(runtime!.adapter, now);
@@ -116,7 +124,7 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
       fundingId: 'fund_dup',
       principalRef: 'cust-dup',
       instrumentKey: usdInstrument.instrumentKey,
-      fiatCurrency: 'USD',
+      fiatCurrency: 'USD' as CurrencyCode,
       idempotencyKey: 'idem_dup',
     });
     const first = await coordinator.processBlockchainObservation({
@@ -140,7 +148,7 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
 
   it('rejects unsupported external contracts', async () => {
     const runtime = createExternalStablecoinSettlementRuntime();
-    runtime!.adapter.setStablecoinBehavior('WRONG_CONTRACT');
+    simulatorFromRuntime(runtime!).setStablecoinBehavior('WRONG_CONTRACT');
     const registry = approvedSettlementInstrumentRegistry();
     const usdInstrument = registry[0]!;
     const coordinator = new ExternalFundingCoordinator(runtime!.adapter, now);
@@ -148,7 +156,7 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
       fundingId: 'fund_wrong',
       principalRef: 'cust-wrong',
       instrumentKey: usdInstrument.instrumentKey,
-      fiatCurrency: 'USD',
+      fiatCurrency: 'USD' as CurrencyCode,
       idempotencyKey: 'idem_wrong',
     });
     const result = await coordinator.processBlockchainObservation({
@@ -159,7 +167,7 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
       idempotencyKey: 'idem_wrong',
     });
     assert.equal(result.credited, false);
-    assert.equal(result.code, 'BLOCKCHAIN_OBSERVATION_ONLY');
+    assert.equal('code' in result && result.code, 'BLOCKCHAIN_OBSERVATION_ONLY');
   });
 
   it('applies depeg risk restrictions', () => {
@@ -216,7 +224,7 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
 
   it('exposes operational dashboard metrics', async () => {
     const runtime = createExternalStablecoinSettlementRuntime();
-    runtime!.adapter.setStablecoinBehavior('EUR_STABLECOIN_SUCCESS');
+    simulatorFromRuntime(runtime!).setStablecoinBehavior('EUR_STABLECOIN_SUCCESS');
     const registry = approvedSettlementInstrumentRegistry();
     const eurInstrument = registry.find((row) => row.tokenDenomination === 'EUR')!;
     const coordinator = new ExternalFundingCoordinator(runtime!.adapter, now);
@@ -224,7 +232,7 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
       fundingId: 'fund_eur',
       principalRef: 'cust-eur',
       instrumentKey: eurInstrument.instrumentKey,
-      fiatCurrency: 'EUR',
+      fiatCurrency: 'EUR' as CurrencyCode,
       idempotencyKey: 'idem_eur',
     });
     await coordinator.processBlockchainObservation({
@@ -252,7 +260,7 @@ describe('SFF3-021 external stablecoin settlement framework', () => {
     const quote = await runtime!.adapter.requestFiatConversionQuotation({
       instrumentKey: instrument.instrumentKey,
       sourceAmount: Money.fromMinorUnits(100_000000n, 'USD'),
-      destinationCurrency: 'USD',
+      destinationCurrency: 'USD' as CurrencyCode,
       indicativeOnly: false,
     });
     assert.ok(quote.ok);

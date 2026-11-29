@@ -29,6 +29,13 @@ export type CreditAttemptResult =
       readonly funding: ExternalFundingRecord;
       readonly eligibleFiatFunding: false;
       readonly code: string;
+      readonly duplicate?: false;
+    }
+  | {
+      readonly credited: boolean;
+      readonly funding: ExternalFundingRecord;
+      readonly eligibleFiatFunding: boolean;
+      readonly duplicate: true;
     };
 
 export class ExternalFundingCoordinator {

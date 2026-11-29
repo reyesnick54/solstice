@@ -5,13 +5,17 @@ import { Money } from '../../../money/src/money.ts';
 import { unsupported } from '../prism-universal-rail/adapter-port.ts';
 import type {
   FinancialRailCapabilities,
-  FinancialRailInstruction,
   FundingInstructionValidation,
   PayoutDestinationValidation,
   QuotationRequest,
   TransactionStatus,
 } from '../prism-universal-rail/adapter-port.ts';
-import type { FinancialRailQuote, FinancialRailRecord, OperationResult } from '../prism-universal-rail/types.ts';
+import type {
+  FinancialRailInstruction,
+  FinancialRailQuote,
+  FinancialRailRecord,
+  OperationResult,
+} from '../prism-universal-rail/types.ts';
 import { SimulatedFinancialRailAdapter } from '../prism-universal-rail/simulated-adapter.ts';
 
 import type {
@@ -271,8 +275,8 @@ export class StablecoinSettlementProviderSimulator
     if (!init.ok) {
       return init;
     }
-    const instrumentRef = instruction.complianceEvidenceRefs.find((row) => row.startsWith('instrument:'));
-    const externalRef = instruction.complianceEvidenceRefs.find((row) => row.startsWith('ext:'));
+    const instrumentRef = instruction.complianceEvidenceRefs.find((row: string) => row.startsWith('instrument:'));
+    const externalRef = instruction.complianceEvidenceRefs.find((row: string) => row.startsWith('ext:'));
     const instrumentKey = instrumentRef?.slice('instrument:'.length) ?? '';
     this.stablecoinTx.set(instruction.transactionId, {
       status: init.value,
@@ -350,7 +354,7 @@ export class StablecoinSettlementProviderSimulator
     return super.validateFundingInstructions(input);
   }
 
-  validatePayoutDestination(input: {
+  override validatePayoutDestination(input: {
     readonly destinationRef: string;
     readonly method: string;
     readonly amount: Money;
