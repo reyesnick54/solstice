@@ -96,7 +96,7 @@ export function buildPrismSff3019To030QualificationReport(repoRoot: string): {
         status,
         owner: expected.owner || null,
         runtimeIntegration: ownerExists,
-        persistence: expected.chunk === 'SFF3-030',
+        persistence: false,
         negativeTests: tests.some((t) => t.includes('prism') || t.includes('atlas')),
         notes:
           status === 'NOT_DECLARED'
