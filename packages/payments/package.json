@@ -9,7 +9,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./fx-reference/catalog-entries": "./src/fx-reference/catalog-entries.ts",
-    "./prism": "./src/prism/index.ts"
+    "./prism": "./src/prism/index.ts",
+    "./prism-native-custody-settlement": "./src/prism-native-custody-settlement/index.ts"
   },
   "files": [
     "src"
