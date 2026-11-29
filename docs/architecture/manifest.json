@@ -8400,6 +8400,13 @@
       "notes": "SFF3-054 product-facing APIs. ProductCapabilityManifest, Consumer BFF PRISM/NEXUS/Helios extensions, PRISM enterprise and NEXUS developer routes, administrative controls, webhook notification contracts, financial status taxonomy, transaction approval views, sandbox demo profile, OpenAPI, contract tests, and readiness report. Does not issue Execution Authority, post journals, flip LIVE_* flags, or route NEXUS plaintext through the BFF. Simulation only."
     },
     {
+      "id": "sunrey-sff3-performance-security-qualification",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/sff3-performance-qualification",
+      "protected": false,
+      "notes": "SFF3-059 SFF 3.0 performance benchmarking and integrated security qualification. Reproducible harness for ATLAS, PRISM, NEXUS, Helios, financial core, and chain benchmarks; progressive, burst, and mini-soak load; financial invariant monitoring; unified release qualification matrix; security consolidation; scaling notes. Simulation only. Does not disable Kernel gating, flip LIVE_* flags, or claim production SLAs. Harness at performance/sff3."
+    },
+    {
       "id": "sunrey-nexus-verified-delivery",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/verified-delivery",
@@ -8433,6 +8440,13 @@
       "owner": "packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate",
       "protected": false,
       "notes": "SFF3-048 NEXUS Economic Communication Network Release Candidate. Truth audit for SFF3-034..040, protocol specification, Developer SDK consolidation, relay operator toolkit, network governance registry, protocol version governance, conformance suites, security test vectors, multi-relay sandbox, measured benchmarks, SBOM, integrated e2e with Kernel/PRISM/ATLAS simulation, and readiness report. Does not issue Execution Authority, mint relay cryptocurrency, or enable LIVE_* connectivity."
+    },
+    {
+      "id": "sunrey-sff3-cryptographic-assurance",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/cryptographic-assurance",
+      "protected": false,
+      "notes": "SFF3-056 SFF 3.0 cryptographic assurance, key management integration, and post-quantum migration architecture. Cryptographic asset registry, key separation, NEXUS E2E audit, commitment audit, randomness audit, downgrade protection, PQC dependency graph, sandbox PQ experiment classification, benchmarks, narrow signing port, incident runbooks, migration safeguards, negative vectors, assurance report. Extends packages/security assurance key lifecycle only. Simulation only. Not quantum-proof."
     }
   ],
   "boundedContexts": [
