@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T04:36:13.017991+00:00",
+  "generatedAt": "2026-11-29T04:54:07.285145+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -503,14 +503,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4865,
+      "packageDeepImport": 4886,
       "serviceDeepImport": 668,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4865,
+      "relativeCrossPackage": 4886,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5533
+      "total": 5554
     }
   },
   "violations": [
@@ -19431,6 +19431,195 @@
       "sourcePackage": "payments",
       "targetPackage": "events",
       "spec": "../../../events/src/workflow.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/adapter-port.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/adapter-port.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/adapter-port.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/adapter-port.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/adapter-port.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/adapter-port.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/atlas-bridge.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/atlas-bridge.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/compliance-integration.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/compliance-integration.ts' deep-imports 'security' internals via '../../../security/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "security",
+      "spec": "../../../security/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/external-stablecoin.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/external-stablecoin.test.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/external-stablecoin.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/external-stablecoin.test.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/external-stablecoin.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/external-stablecoin.test.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/funding-coordinator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/funding-coordinator.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/funding-coordinator.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/funding-coordinator.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/funding-coordinator.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/funding-coordinator.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/funding-coordinator.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/funding-coordinator.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/risk-monitor.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/risk-monitor.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/runtime.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/runtime.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/simulator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/simulator.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/simulator.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/simulator.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/simulator.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/simulator.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/simulator.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/simulator.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/types.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/types.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-external-stablecoin-settlement/webhooks.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-external-stablecoin-settlement/webhooks.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
     },
     {
       "file": "packages/payments/src/prism-native-asset-onramp/atlas.ts",
