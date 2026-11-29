@@ -145,6 +145,7 @@ Historical discussion remains below the table.
 | sunrey-nexus-sovereign-economic-identity | IMPLEMENTED | packages/identity/src/nexus |
 | sunrey-nexus-message-replication | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/message-replication |
 | sunrey-nexus-economic-message-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-message-protocol |
+| sunrey-nexus-relay-fabric | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/relay-fabric |
 | sunrey-nexus-proof-of-economic-intent | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent |
 | sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
