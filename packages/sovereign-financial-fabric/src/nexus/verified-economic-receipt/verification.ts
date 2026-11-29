@@ -142,8 +142,9 @@ export function verifyVerifiedEconomicReceipt(input: VerifyVerifiedEconomicRecei
     chainAnchorChecked = false;
   }
 
-  const offlineScope: VerVerificationResult['offlineScope'] =
-    offlineMode || input.chainAvailable === false ? 'SIGNATURE_AND_COMMITMENTS_ONLY' : 'FULL';
+  const offlineScope: VerVerificationResult['offlineScope'] = offlineMode
+    ? 'SIGNATURE_AND_COMMITMENTS_ONLY'
+    : 'FULL';
 
   const valid = reasons.length === 0;
   return Object.freeze({

@@ -2,6 +2,7 @@
  * NEXUS Verified Economic Receipt API — read-only verification; no ledger mutation.
  */
 
+import type { RouteDefinition, RouteHandler } from './http.ts';
 import {
   NEXUS_VERIFIED_ECONOMIC_RECEIPT_CAPABILITY,
   ReceiptVerificationEngine,
@@ -27,7 +28,52 @@ function seedSimulationReceipts(): void {
   simulationReceipts.set(verified.receiptId, verified);
 }
 
-export function createNexusVerifiedReceiptRoutes(): readonly import('./http.ts').RouteDefinition[] {
+const verifyReceiptHandler: RouteHandler = async (input) => {
+  seedSimulationReceipts();
+  const payload = input.body as { receiptId?: string; receipt?: VerifiedEconomicReceipt; offlineMode?: boolean };
+  const receipt =
+    payload.receipt ??
+    (payload.receiptId ? simulationReceipts.get(payload.receiptId) : buildVerFixtureReceipt('verified'));
+  if (!receipt) {
+    return { status: 404, body: { valid: false, reasons: ['RECEIPT_NOT_FOUND'] } };
+  }
+  const result = ReceiptVerificationEngine.verify({
+    receipt,
+    credential: verFixtureCredential(),
+    signingSecret: verFixtureSigningSecret(),
+    nowUtc: VER_FIXTURE_NOW,
+    offlineMode: payload.offlineMode === true,
+    chainAvailable: payload.offlineMode === true ? false : true,
+  });
+  return {
+    status: 200,
+    body: {
+      valid: result.valid,
+      reasons: result.reasons,
+      offlineScope: result.offlineScope,
+      receiptId: receipt.receiptId,
+    },
+  };
+};
+
+const discloseReceiptHandler: RouteHandler = async (input) => {
+  const payload = input.body as { profile?: VerDisclosureProfile; receiptId?: string };
+  seedSimulationReceipts();
+  const receipt = simulationReceipts.get(payload.receiptId ?? '') ?? buildVerFixtureReceipt('verified');
+  const profile = payload.profile ?? 'AUDITOR';
+  const disclosed = discloseVerReceipt(profile, receipt, VER_FIXTURE_NOW);
+  return { status: 200, body: disclosed };
+};
+
+const exportReceiptHandler: RouteHandler = async (input) => {
+  seedSimulationReceipts();
+  const receipt = simulationReceipts.get(input.params.receiptId ?? '') ?? buildVerFixtureReceipt('verified');
+  const machine = exportVerMachineV1(receipt);
+  const human = buildVerHumanRepresentation(receipt, true, false, VER_FIXTURE_NOW);
+  return { status: 200, body: { machine, human } };
+};
+
+export function createNexusVerifiedReceiptRoutes(): readonly RouteDefinition[] {
   return Object.freeze([
     {
       method: 'GET',
@@ -49,60 +95,21 @@ export function createNexusVerifiedReceiptRoutes(): readonly import('./http.ts')
       path: '/api/v1/nexus/receipts/verify',
       endpointClass: 'sensitive',
       requiresIdempotency: false,
-      handler: async ({ body }) => {
-        seedSimulationReceipts();
-        const payload = body as { receiptId?: string; receipt?: VerifiedEconomicReceipt; offlineMode?: boolean };
-        const receipt =
-          payload.receipt ??
-          (payload.receiptId ? simulationReceipts.get(payload.receiptId) : buildVerFixtureReceipt('verified'));
-        if (!receipt) {
-          return { status: 404, body: { valid: false, reasons: ['RECEIPT_NOT_FOUND'] } };
-        }
-        const result = ReceiptVerificationEngine.verify({
-          receipt,
-          credential: verFixtureCredential(),
-          signingSecret: verFixtureSigningSecret(),
-          nowUtc: VER_FIXTURE_NOW,
-          offlineMode: payload.offlineMode === true,
-          chainAvailable: payload.offlineMode === true ? false : true,
-        });
-        return {
-          status: 200,
-          body: {
-            valid: result.valid,
-            reasons: result.reasons,
-            offlineScope: result.offlineScope,
-            receiptId: receipt.receiptId,
-          },
-        };
-      },
+      handler: verifyReceiptHandler,
     },
     {
       method: 'POST',
       path: '/api/v1/nexus/receipts/disclose',
       endpointClass: 'sensitive',
       requiresIdempotency: false,
-      handler: async ({ body }) => {
-        const payload = body as { profile?: VerDisclosureProfile; receiptId?: string };
-        seedSimulationReceipts();
-        const receipt = simulationReceipts.get(payload.receiptId ?? '') ?? buildVerFixtureReceipt('verified');
-        const profile = payload.profile ?? 'AUDITOR';
-        const disclosed = discloseVerReceipt(profile, receipt, VER_FIXTURE_NOW);
-        return { status: 200, body: disclosed };
-      },
+      handler: discloseReceiptHandler,
     },
     {
       method: 'GET',
       path: '/api/v1/nexus/receipts/:receiptId/export',
       endpointClass: 'sensitive',
       requiresIdempotency: false,
-      handler: async ({ params }) => {
-        seedSimulationReceipts();
-        const receipt = simulationReceipts.get(params.receiptId ?? '') ?? buildVerFixtureReceipt('verified');
-        const machine = exportVerMachineV1(receipt);
-        const human = buildVerHumanRepresentation(receipt, true, false, VER_FIXTURE_NOW);
-        return { status: 200, body: { machine, human } };
-      },
+      handler: exportReceiptHandler,
     },
     {
       method: 'GET',

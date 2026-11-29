@@ -10,7 +10,7 @@ export type VerReceiptStore = {
 
 export function createVerReceiptStore(): VerReceiptStore {
   const byId = new Map<string, VerifiedEconomicReceipt>();
-  const historyByCorrelation = new Map<string, VerReceiptHistoryEntry[]>();
+  const historyByCorrelation = new Map<string, readonly VerReceiptHistoryEntry[]>();
 
   return Object.freeze({
     put(receipt: VerifiedEconomicReceipt) {

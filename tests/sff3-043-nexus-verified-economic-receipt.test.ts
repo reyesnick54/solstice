@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FrozenClock } from '../packages/config/src/clock.ts';
+import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { EvidenceVault } from '../packages/evidence/src/vault.ts';
 import {
   assertAtlasSettlementCertificate,
@@ -121,7 +122,7 @@ describe('SFF3-043 — NEXUS Verified Economic Receipt Protocol', () => {
   });
 
   it('G — refund receipt remains in reconstructable history', () => {
-    const clock = new FrozenClock(VER_FIXTURE_NOW);
+    const clock = new FrozenClock(asUtcInstant(VER_FIXTURE_NOW));
     const evidence = new EvidenceVault(clock);
     const service = createVerService({
       seal(kind, payload) {
