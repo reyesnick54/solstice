@@ -9,7 +9,11 @@
     "./consumer": "./src/consumer-platform/index.ts",
     "./bff": "./src/consumer-bff/index.ts",
     "./consumer-bff": "./src/consumer-bff/index.ts",
-    "./atlas-institutional": "./src/atlas-institutional/index.ts"
+    "./atlas-institutional": "./src/atlas-institutional/index.ts",
+    "./nexus-economic-message": "./src/nexus-economic-message/index.ts"
+  },
+  "dependencies": {
+    "@solstice/sovereign-financial-fabric": "0.1.0"
   },
   "files": [
     "src",
