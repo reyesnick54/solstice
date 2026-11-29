@@ -21,3 +21,5 @@ export type {
   NexusIdentityPort,
   NexusIntentWorkflowPort,
 } from './ports.ts';
+
+export * as messageReplication from './message-replication/index.ts';
