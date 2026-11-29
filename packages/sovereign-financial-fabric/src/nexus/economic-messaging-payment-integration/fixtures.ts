@@ -45,7 +45,7 @@ export function fixturePaymentRequestEnvelope(overrides: Partial<NexusEconomicMe
     expiresAt: INTEGRATION_FIXTURE_EXPIRES,
     nonce: 'nonce-pay-req-001-unique',
     signatureBindingDigest: 'sigbind:sim-001',
-    lifecycleState: 'ACTIVE',
+    lifecycleState: 'DELIVERED',
     classification: 'FINANCIAL_AUTHORIZATION_REQUEST',
     settlementCapsuleRef: null,
     atlasSettlementCertificateRef: null,

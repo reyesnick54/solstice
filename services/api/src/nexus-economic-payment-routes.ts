@@ -58,7 +58,7 @@ export function createNexusEconomicPaymentRoutes(
     {
       method: 'GET',
       path: '/api/v1/nexus/economic-payments/qualification/readiness',
-      endpointClass: 'sensitive',
+      endpointClass: 'internal',
       requiresIdempotency: false,
       handler: async () => {
         assertSimulation();
@@ -68,7 +68,7 @@ export function createNexusEconomicPaymentRoutes(
     {
       method: 'GET',
       path: '/api/v1/nexus/economic-payments/qualification/audit',
-      endpointClass: 'sensitive',
+      endpointClass: 'internal',
       requiresIdempotency: false,
       handler: async () => {
         assertSimulation();
@@ -78,7 +78,7 @@ export function createNexusEconomicPaymentRoutes(
     {
       method: 'GET',
       path: '/api/v1/nexus/economic-payments/qualification/e2e',
-      endpointClass: 'sensitive',
+      endpointClass: 'internal',
       requiresIdempotency: false,
       handler: async () => {
         assertSimulation();
@@ -95,7 +95,7 @@ export function createNexusEconomicPaymentRoutes(
     {
       method: 'GET',
       path: '/api/v1/nexus/economic-payments/qualification/adversarial',
-      endpointClass: 'sensitive',
+      endpointClass: 'internal',
       requiresIdempotency: false,
       handler: async () => {
         assertSimulation();

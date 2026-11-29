@@ -177,7 +177,9 @@ export function runEconomicActionSubmissionWorkflow(input: {
       receivingPartyRef: input.envelope.recipientScopeRef,
       exchangeRate: null,
       materialRisks: Object.freeze(['SIMULATION_CORRIDOR']),
-      contractualConditions: Object.freeze(canonicalTerms.deliveryConditions),
+      contractualConditions: Object.freeze(
+        canonicalTerms.deliveryConditions ? [canonicalTerms.deliveryConditions] : [],
+      ),
     });
     return {
       ok: false,

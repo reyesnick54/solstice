@@ -63,9 +63,9 @@ export function extractedTermsToCanonical(
     minimumProceedsMinor: terms.minimumAcceptableProceedsMinor,
     maximumSlippageBps: '50',
     transactionPurpose: terms.commercialPurpose,
-    deliveryConditions: terms.deliveryConditions,
+    deliveryConditions: terms.deliveryConditions.length > 0 ? terms.deliveryConditions.join(';') : null,
     quoteRef: terms.quoteConstraints[0] ?? 'none',
-    settlementRouteConstraints: Object.freeze(['SIMULATION_ONLY']),
+    settlementRouteConstraints: 'SIMULATION_ONLY',
     executionDeadline: terms.expiration,
   });
 }
