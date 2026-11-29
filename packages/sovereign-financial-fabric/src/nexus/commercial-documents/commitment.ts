@@ -51,6 +51,13 @@ export function invoiceMaterialTermsCommitment(invoice: Pick<
   });
 }
 
+export function stripInvoiceCommitmentFields(
+  invoice: SignedEconomicInvoice,
+): Omit<SignedEconomicInvoice, 'digitalSignatureHex' | 'invoiceCommitmentId'> {
+  const { digitalSignatureHex: _signature, invoiceCommitmentId: _commitment, ...body } = invoice;
+  return body;
+}
+
 export function invoiceBodyCommitment(invoice: Omit<SignedEconomicInvoice, 'digitalSignatureHex' | 'invoiceCommitmentId'>): string {
   const material = invoiceMaterialTermsCommitment(invoice);
   return pcdObjectCommitment(PCD_INVOICE_TERMS_DOMAIN, {

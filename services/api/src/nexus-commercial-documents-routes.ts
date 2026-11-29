@@ -8,7 +8,7 @@ import {
   runPcdSimulationScenarios,
 } from '@solstice/sovereign-financial-fabric/nexus/commercial-documents';
 import { PlatformApiError } from './errors.ts';
-import type { RouteDefinition } from './http.ts';
+import type { RouteDefinition, RouteHandler } from './http.ts';
 
 const globalService = NexusCommercialDocumentsSdk.createService();
 
@@ -25,8 +25,8 @@ function requireSession(ctx: { userId: string | null }): string {
   return ctx.userId;
 }
 
-export function createNexusCommercialDocumentRoutes(): readonly RouteDefinition[] {
-  return Object.freeze([
+export function createNexusCommercialDocumentRoutes(): RouteDefinition[] {
+  return [
     {
       method: 'GET',
       path: '/api/v1/nexus/commercial-documents/capabilities',
@@ -44,7 +44,7 @@ export function createNexusCommercialDocumentRoutes(): readonly RouteDefinition[
     {
       method: 'GET',
       path: '/api/v1/nexus/commercial-documents/simulation-scenarios',
-      endpointClass: 'standard',
+      endpointClass: 'public',
       requiresIdempotency: false,
       handler: async () => ({
         status: 200,
@@ -56,7 +56,7 @@ export function createNexusCommercialDocumentRoutes(): readonly RouteDefinition[
       path: '/api/v1/nexus/commercial-documents/invoices/:invoiceId',
       endpointClass: 'sensitive',
       requiresIdempotency: false,
-      handler: async ({ params, ctx }) => {
+      handler: (async ({ params, ctx }: Parameters<RouteHandler>[0]) => {
         requireSession(ctx);
         const invoiceId = params.invoiceId ?? '';
         const invoice = globalService.store.getInvoice(invoiceId);
@@ -70,19 +70,19 @@ export function createNexusCommercialDocumentRoutes(): readonly RouteDefinition[
           });
         }
         return { status: 200, body: { invoice } };
-      },
+      }) satisfies RouteHandler,
     },
     {
       method: 'GET',
       path: '/api/v1/institution/nexus/commercial-documents/agreements/:agreementId/versions',
       endpointClass: 'sensitive',
       requiresIdempotency: false,
-      handler: async ({ params, ctx }) => {
+      handler: (async ({ params, ctx }: Parameters<RouteHandler>[0]) => {
         requireSession(ctx);
         const agreementId = params.agreementId ?? '';
         const versions = globalService.store.listAgreementVersions(agreementId);
         return { status: 200, body: { agreementId, versions } };
-      },
+      }) satisfies RouteHandler,
     },
-  ]);
+  ];
 }

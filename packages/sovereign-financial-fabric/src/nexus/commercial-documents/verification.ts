@@ -1,4 +1,4 @@
-import { invoiceBodyCommitment, invoiceMaterialTermsCommitment } from './commitment.ts';
+import { invoiceBodyCommitment, invoiceMaterialTermsCommitment, stripInvoiceCommitmentFields } from './commitment.ts';
 import { assertInvoiceTotalsMatch } from './invoice-arithmetic.ts';
 import { deriveInvoicePaymentStatus } from './lifecycle.ts';
 import { pcdSimulationHmacHex, pcdSimulationVerifyHmac } from './crypto.ts';
@@ -58,11 +58,7 @@ export function verifySignedEconomicInvoice(
   duplicateKeySeen: boolean,
 ): PcdInvoiceVerificationResult {
   const reasons: string[] = [];
-  const expectedCommitment = invoiceBodyCommitment({
-    ...invoice,
-    digitalSignatureHex: '',
-    invoiceCommitmentId: '',
-  });
+  const expectedCommitment = invoiceBodyCommitment(stripInvoiceCommitmentFields(invoice));
   const commitmentIntact = expectedCommitment === invoice.invoiceCommitmentId;
   if (!commitmentIntact) {
     reasons.push('invoice commitment mismatch');

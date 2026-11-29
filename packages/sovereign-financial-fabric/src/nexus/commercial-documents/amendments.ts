@@ -1,5 +1,5 @@
 import { PCD_SIGNATURE_ALGORITHM } from './constants.ts';
-import { invoiceBodyCommitment } from './commitment.ts';
+import { invoiceBodyCommitment, stripInvoiceCommitmentFields } from './commitment.ts';
 import { assertInvoiceLifecycleTransition } from './lifecycle.ts';
 import { pcdSimulationHmacHex } from './crypto.ts';
 import { signEconomicInvoice } from './signing.ts';
@@ -42,9 +42,7 @@ export function issueCreditNote(input: {
   readonly credential: PcdSigningCredential;
 }): CreditNote {
   const creditNoteCommitmentId = invoiceBodyCommitment({
-    ...input.original,
-    digitalSignatureHex: '',
-    invoiceCommitmentId: '',
+    ...stripInvoiceCommitmentFields(input.original),
     totalPayableMinor: input.amountMinor,
     lifecycleStatus: 'CANCELLED',
   });

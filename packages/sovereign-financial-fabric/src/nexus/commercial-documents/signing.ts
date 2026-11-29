@@ -107,7 +107,10 @@ export function signCommercialAgreement(
     isNotExecutionAuthority: true,
     isNotLegalEnforceabilityClaim: true,
   });
-  const sig = pcdSimulationHmacHex(credential.secretUtf8, agreementSignatureMaterial(unsigned));
+  const sig = pcdSimulationHmacHex(
+    credential.secretUtf8,
+    agreementSignatureMaterial(unsigned as ProgrammableCommercialAgreement),
+  );
   return Object.freeze({ ...unsigned, digitalSignatureHex: sig });
 }
 
@@ -134,7 +137,10 @@ export function signPaymentRequest(input: BuildPaymentRequestInput, credential: 
     signatureAlgorithm: PCD_SIGNATURE_ALGORITHM,
     isNotExecutionAuthority: true,
   });
-  const sig = pcdSimulationHmacHex(credential.secretUtf8, paymentRequestSignatureMaterial(unsigned));
+  const sig = pcdSimulationHmacHex(
+    credential.secretUtf8,
+    paymentRequestSignatureMaterial(unsigned as SignedPaymentRequest),
+  );
   return Object.freeze({ ...unsigned, digitalSignatureHex: sig });
 }
 
