@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { asUtcInstant } from '../../../domain/src/time.ts';
-import { Money } from '../../../money/src/money.ts';
+import { asUtcInstant } from '@solstice/domain';
+import { Money } from '@solstice/money';
 import { benchmarkAgainstBaseline } from './benchmark.ts';
 import { createUsdSarSimulationGraph } from './graph.ts';
 import { createSimulationHeliosRoutePort } from './helios.ts';

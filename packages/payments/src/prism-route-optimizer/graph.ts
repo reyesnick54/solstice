@@ -1,5 +1,5 @@
-import { asUtcInstant, type UtcInstant } from '../../../domain/src/time.ts';
-import { Money } from '../../../money/src/money.ts';
+import { asUtcInstant, type UtcInstant } from '@solstice/domain';
+import { Money } from '@solstice/money';
 import { PAYMENT_ROUTE_GRAPH_VERSION } from './taxonomy.ts';
 import { QUOTE_CLASSIFICATIONS } from './taxonomy.ts';
 import type { PaymentRouteEdge, PaymentRouteGraph, PaymentRouteNode } from './types.ts';

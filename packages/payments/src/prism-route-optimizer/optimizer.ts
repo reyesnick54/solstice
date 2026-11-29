@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 
-import { Money } from '../../../money/src/money.ts';
+import { Money } from '@solstice/money';
 import { estimateDestinationMinor, estimateTotalFees, filterEligibleEdges } from './eligibility.ts';
 import { buildHeliosRouteAdvisories, type HeliosRouteIntelligencePort } from './helios.ts';
 import { scoreEdgeObjectives, weightsForPreference } from './objectives.ts';

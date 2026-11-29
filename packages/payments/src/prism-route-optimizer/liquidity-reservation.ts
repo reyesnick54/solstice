@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Money } from '../../../money/src/money.ts';
+import type { Money } from '@solstice/money';
 import type { RouteLiquidityReservationPort } from './types.ts';
 
 export type InMemoryLiquidityReservationRecord = {

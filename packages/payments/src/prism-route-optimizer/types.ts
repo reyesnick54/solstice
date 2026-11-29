@@ -1,5 +1,5 @@
-import type { Money } from '../../../money/src/money.ts';
-import type { UtcInstant } from '../../../domain/src/time.ts';
+import type { Money } from '@solstice/money';
+import type { UtcInstant } from '@solstice/domain';
 import type {
   FinalityClassification,
   QuoteClassification,

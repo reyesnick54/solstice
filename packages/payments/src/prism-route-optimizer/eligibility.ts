@@ -1,5 +1,5 @@
-import { isExpired } from '../../../config/src/clock.ts';
-import { Money } from '../../../money/src/money.ts';
+import { isExpired } from '@solstice/config';
+import { Money } from '@solstice/money';
 import { QUOTE_CLASSIFICATIONS } from './taxonomy.ts';
 import type { PaymentRouteEdge, RouteEligibilityContext, RouteRejectionRecord } from './types.ts';
 

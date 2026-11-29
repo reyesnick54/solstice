@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type { Money } from '../../../money/src/money.ts';
+import type { Money } from '@solstice/money';
 import type { RouteRecommendation } from './types.ts';
 
 export type EscpRouteCapsuleDraft = {

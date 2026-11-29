@@ -1,5 +1,5 @@
-import { asUtcInstant } from '../../../domain/src/time.ts';
-import { Money } from '../../../money/src/money.ts';
+import { asUtcInstant } from '@solstice/domain';
+import { Money } from '@solstice/money';
 import { createUsdSarSimulationGraph } from './graph.ts';
 import { createSimulationHeliosRoutePort } from './helios.ts';
 import { optimizePaymentRoute } from './optimizer.ts';
