@@ -134,5 +134,5 @@ export function freezeReservation(row: LiquidityReservation): LiquidityReservati
 }
 
 export function moneyMinor(m: Money): bigint {
-  return m.toMinorUnits();
+  return m.minorUnits;
 }
