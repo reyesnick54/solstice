@@ -8,8 +8,8 @@ import {
   buildAtlasPrismInstitutionalReleaseCandidateReadinessReport,
   buildAtlasPrismIntegrationTruthAudit,
   buildAtlasPrismTechnicalIntegrationReport,
-  runIntegratedAtlasPrismDemonstrations,
 } from '@solstice/payments/atlas-prism-institutional-release-candidate';
+import { runIntegratedAtlasPrismDemonstrations } from './atlas-prism-integration-e2e.ts';
 import { PlatformApiError } from './errors.ts';
 import type { RouteDefinition } from './http.ts';
 

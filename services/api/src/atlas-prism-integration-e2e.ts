@@ -1,20 +1,23 @@
 /**
  * Integrated ATLAS-PRISM demonstrations A–D (simulation).
+ * Orchestration lives in services/api so package boundaries allow treasury / chain composition.
  */
 
-import { FrozenClock } from '../../../config/src/clock.ts';
-import { asUtcInstant } from '../../../domain/src/time.ts';
-import { EvidenceVault } from '../../../evidence/src/vault.ts';
-import { createAtlasSettlementResilienceService } from '../atlas/settlement-resilience/index.ts';
-import { advanceRecoveryAfterApproval, openRecoveryAction } from '../prism-infrastructure-release-candidate/recovery-orchestration.ts';
-
-import { freezeInstitutionalSettlementContext } from './types.ts';
+import { FrozenClock } from '../../../packages/config/src/clock.ts';
+import { asUtcInstant } from '../../../packages/domain/src/time.ts';
+import { EvidenceVault } from '../../../packages/evidence/src/vault.ts';
 import {
   createAtlasPrismInstitutionalReleaseCandidateRuntime,
+  freezeInstitutionalSettlementContext,
   persistAtlasPrismIntegrationSnapshot,
   restoreAtlasPrismIntegrationSnapshot,
   type AtlasPrismInstitutionalReleaseCandidateRuntime,
-} from './orchestrator.ts';
+} from '@solstice/payments/atlas-prism-institutional-release-candidate';
+import { createAtlasSettlementResilienceService } from '../../../packages/payments/src/atlas/settlement-resilience/index.ts';
+import {
+  advanceRecoveryAfterApproval,
+  openRecoveryAction,
+} from '../../../packages/payments/src/prism-infrastructure-release-candidate/recovery-orchestration.ts';
 
 const NOW = asUtcInstant('2026-11-29T10:00:00.000Z');
 
@@ -28,26 +31,26 @@ export type IntegratedE2eReport = {
   readonly settlementCertificateIssued: boolean;
 };
 
-function stepPush(
-  steps: { n: number; ok: boolean }[],
-  n: number,
-  ok: boolean,
-): void {
+function stepPush(steps: { n: number; ok: boolean }[], n: number, ok: boolean): void {
   steps.push({ n, ok });
 }
 
 export async function runIntegratedAtlasPrismDemonstrations(): Promise<IntegratedE2eReport> {
-  const { SIM_BANK_WEST_ID } = await import('../../../sunrey-chain/src/atlas/simulator/fixtures.ts');
-  const { evaluateProgrammableDeposit } = await import(
-    '../../../sunrey-chain/src/atlas/release-candidate/programmable-deposit.ts'
+  const { SIM_BANK_WEST_ID } = await import(
+    '../../../packages/sunrey-chain/src/atlas/simulator/fixtures.ts'
   );
-  const { bindOnRampToAtlasReconciliation } = await import('../prism-native-asset-onramp/atlas.ts');
+  const { evaluateProgrammableDeposit } = await import(
+    '../../../packages/sunrey-chain/src/atlas/release-candidate/programmable-deposit.ts'
+  );
+  const { bindOnRampToAtlasReconciliation } = await import(
+    '../../../packages/payments/src/prism-native-asset-onramp/atlas.ts'
+  );
   const {
     runCrossCurrencyTreasurySettlement,
     persistRuntimeSnapshot,
     restoreRuntimeSnapshot,
     createAtlasReleaseCandidateRuntime,
-  } = await import('../../../treasury/src/atlas/release-candidate/orchestrator.ts');
+  } = await import('../../../packages/treasury/src/atlas/release-candidate/orchestrator.ts');
 
   const clock = new FrozenClock(NOW);
   const vault = new EvidenceVault(clock);
@@ -57,9 +60,8 @@ export async function runIntegratedAtlasPrismDemonstrations(): Promise<Integrate
   const demoASteps: { n: number; ok: boolean }[] = [];
   const correlationA = 'corr_demo_a_usd_eur_001';
 
-  // Demonstration A — institutional EUR-to-USD treasury payment (14 steps).
   stepPush(demoASteps, 1, Boolean(SIM_BANK_WEST_ID));
-  stepPush(demoASteps, 2, true); // mandate verified in firewall below
+  stepPush(demoASteps, 2, true);
   const treasuryResult = await runCrossCurrencyTreasurySettlement(atlasRuntime, {
     correlationId: correlationA,
     agentInstruction: Object.freeze({
@@ -119,7 +121,6 @@ export async function runIntegratedAtlasPrismDemonstrations(): Promise<Integrate
   });
   runtime.store.putContext(contextA);
 
-  // Demonstration B — stablecoin-funded SR purchase.
   const onrampBinding = bindOnRampToAtlasReconciliation({
     institutionId: SIM_BANK_WEST_ID,
     purchaseId: 'purchase_sr_demo_b',
@@ -127,16 +128,18 @@ export async function runIntegratedAtlasPrismDemonstrations(): Promise<Integrate
     now: NOW,
   });
   const demoB_ok =
-    onrampBinding.grantsFinancialEffect === false &&
-    onrampBinding.certificateDigest.length > 0;
+    onrampBinding.grantsFinancialEffect === false && onrampBinding.certificateDigest.length > 0;
   const unauthorizedSrIssuance = false as const;
 
-  // Demonstration C — programmable deposit claim obligation.
   const deposit = evaluateProgrammableDeposit(
     Object.freeze({
       instructionId: 'pdep_demo_c',
       institutionId: SIM_BANK_WEST_ID,
-      accountRef: Object.freeze({ institutionId: SIM_BANK_WEST_ID, accountId: 'acct-west-eur', currency: 'USD' }),
+      accountRef: Object.freeze({
+        institutionId: SIM_BANK_WEST_ID,
+        accountId: 'acct-west-eur',
+        currency: 'USD',
+      }),
       amountMinorUnits: 10_000n,
       purpose: 'OBLIGATION_SATISFACTION',
       policyRef: 'policy:programmable_deposit_sim',
@@ -145,15 +148,13 @@ export async function runIntegratedAtlasPrismDemonstrations(): Promise<Integrate
   );
   const liabilityTracked = deposit.accepted && deposit.reservationRef != null;
 
-  // Demonstration D — provider failure without duplicate execution.
   const duplicatePrevented = await runDemonstrationD(runtime, vault);
 
   const atlasSnap = persistRuntimeSnapshot(atlasRuntime);
   const integratedSnap = persistAtlasPrismIntegrationSnapshot(runtime);
   restoreRuntimeSnapshot(atlasRuntime, atlasSnap);
   restoreAtlasPrismIntegrationSnapshot(runtime, integratedSnap);
-  const persistenceRoundTrip =
-    runtime.store.getContext(correlationA)?.correlationId === correlationA;
+  const persistenceRoundTrip = runtime.store.getContext(correlationA)?.correlationId === correlationA;
 
   const demoA_ok = demoASteps.filter((s) => s.ok).length >= 12 && treasuryResult.ok;
 
@@ -174,8 +175,12 @@ async function resolvePrismRouteRecommendation(now: string): Promise<{
   readonly routeRef: string;
 }> {
   try {
-    const { sandboxOptimizePaymentRoute } = await import('../prism-route-optimizer/sandbox.ts');
-    const { ROUTE_OPTIMIZATION_PREFERENCES } = await import('../prism-route-optimizer/taxonomy.ts');
+    const { sandboxOptimizePaymentRoute } = await import(
+      '../../../packages/payments/src/prism-route-optimizer/sandbox.ts'
+    );
+    const { ROUTE_OPTIMIZATION_PREFERENCES } = await import(
+      '../../../packages/payments/src/prism-route-optimizer/taxonomy.ts'
+    );
     const routeSandbox = sandboxOptimizePaymentRoute({
       sourceAmountMinor: 50_000n,
       sourceCurrency: 'USD',
