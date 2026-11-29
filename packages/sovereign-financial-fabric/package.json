@@ -39,6 +39,7 @@
     "./doctrine": "./src/doctrine/index.ts",
     "./adversarial-security-qualification": "./src/adversarial-security-qualification/index.ts",
     "./formal-assurance": "./src/formal-assurance/index.ts",
+    "./product-apis": "./src/product-apis/index.ts",
     "./sff3-performance-qualification": "./src/sff3-performance-qualification/index.ts",
     "./cryptographic-assurance": "./src/cryptographic-assurance/index.ts"
   },

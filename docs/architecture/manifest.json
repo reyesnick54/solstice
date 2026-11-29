@@ -8400,6 +8400,13 @@
       "notes": "SFF3-055 formal assurance of monetary conservation and settlement invariants. Canonical SFF3 invariant registry, bounded executable state machines, property sequences, counterexample reporting, runtime monitor, ledger conformance, CI sff3-formal-assurance-check. Reuses sunrey-formal-assurance and sunrey-assurance. Model checked within stated bounds only; not whole-system verification. Simulation only. No packages/sff3-formal-assurance or parallel formal owners."
     },
     {
+      "id": "sunrey-sff3-product-apis",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/product-apis",
+      "protected": false,
+      "notes": "SFF3-054 product-facing APIs. ProductCapabilityManifest, Consumer BFF PRISM/NEXUS/Helios extensions, PRISM enterprise and NEXUS developer routes, administrative controls, webhook notification contracts, financial status taxonomy, transaction approval views, sandbox demo profile, OpenAPI, contract tests, and readiness report. Does not issue Execution Authority, post journals, flip LIVE_* flags, or route NEXUS plaintext through the BFF. Simulation only."
+    },
+    {
       "id": "sunrey-sff3-performance-security-qualification",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/sff3-performance-qualification",

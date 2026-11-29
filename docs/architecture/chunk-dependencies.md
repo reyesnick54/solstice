@@ -159,6 +159,7 @@ Historical discussion remains below the table.
 | sunrey-sff3-performance-security-qualification | IMPLEMENTED | packages/sovereign-financial-fabric/src/sff3-performance-qualification |
 | sunrey-nexus-verified-delivery | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/verified-delivery |
 | sunrey-nexus-productive-capacity-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/productive-capacity |
+| sunrey-sff3-product-apis | IMPLEMENTED | packages/sovereign-financial-fabric/src/product-apis |
 | sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
 | sunrey-nexus-machine-economic-communications | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/machine-economic-communications |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
