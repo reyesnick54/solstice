@@ -57,3 +57,18 @@ export {
 } from './sovereign-inbox/index.ts';
 export * as messaging from './messaging/index.ts';
 export { NEXUS_E2E_MESSAGING_CAPABILITY, NEXUS_SFF3_036_REFERENCE } from './messaging/capability.ts';
+export {
+  NEXUS_PRISM_ECONOMIC_MESSAGING_PAYMENT_CAPABILITY,
+  SFF3_NEXUS_050_REFERENCE,
+  runAllIntegratedDemonstrations,
+  buildNexusPrismEconomicIntegrationReadinessReport,
+} from './economic-messaging-payment-integration/index.ts';
+
+export {
+  NEXUS_SFF3_048_REFERENCE,
+  NEXUS_INFRASTRUCTURE_RC_CAPABILITY,
+  buildNexusInfrastructureReleaseCandidateReadinessReport,
+  buildNexusWorkPackageTruthAudit,
+  runNexusInfrastructureSandboxE2e,
+  runNexusProtocolConformanceSuite,
+} from './infrastructure-release-candidate/index.ts';
