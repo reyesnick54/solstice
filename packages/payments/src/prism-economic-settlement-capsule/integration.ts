@@ -3,7 +3,7 @@
  * Orchestration references only — no live connectivity or journal posting.
  */
 
-import { settlementCapsuleCommitmentId } from '../../../sunrey-chain/src/atlas/release-candidate/conditional-settlement.ts';
+import { atlasConditionalCapsuleCommitmentId } from './crypto.ts';
 
 import type { NexusEconomicMessageSlot, ProofOfEconomicIntentSlot } from './types.ts';
 
@@ -26,7 +26,7 @@ export function bindEscToConditionalSettlement(
   return Object.freeze({
     settlementId,
     selectedOptionId,
-    conditionalCapsuleCommitmentId: settlementCapsuleCommitmentId(settlementId, selectedOptionId),
+    conditionalCapsuleCommitmentId: atlasConditionalCapsuleCommitmentId(settlementId, selectedOptionId),
   });
 }
 

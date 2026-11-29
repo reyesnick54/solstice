@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FrozenClock } from '../../../config/src/clock.ts';
-import { EvidenceVault } from '../../../evidence/src/vault.ts';
-
 import {
+  ESC_EVIDENCE_KIND,
   ESC_SIMULATION_POSTURE,
   ESC_VECTOR_EXPECTATIONS,
   ESC_VALID_CAPSULE_VECTOR,
-  buildEscFixtureCapsule,
   buildEscFixtureDraft,
   createPrismEscService,
   discloseEscCapsule,
@@ -18,7 +15,6 @@ import {
   verifyEconomicSettlementCapsule,
   ESC_FIXTURE_NOW,
   ESC_FIXTURE_TENANT,
-  ESC_FIXTURE_EXPIRES,
 } from './index.ts';
 
 describe('PRISM Economic Settlement Capsule unit', () => {
@@ -36,14 +32,19 @@ describe('PRISM Economic Settlement Capsule unit', () => {
   });
 
   it('persists lifecycle history across restart', () => {
-    const vault = new EvidenceVault(new FrozenClock(ESC_FIXTURE_NOW));
-    const service = createPrismEscService(vault);
+    const sealed: { kind: string; evidenceId: string }[] = [];
+    const service = createPrismEscService({
+      seal(kind, payload) {
+        sealed.push({ kind, evidenceId: `ev:${sealed.length + 1}` });
+        return { evidenceId: `ev:${sealed.length}` };
+      },
+    });
     const capsule = service.createDraft(buildEscFixtureDraft({ lifecycleStatus: 'DRAFT' }), escFixtureCredential());
     const snap = service.store.snapshot();
     const reloaded = createPrismEscService();
     reloaded.store.rehydrate(snap);
     assert.equal(reloaded.store.getCapsule(capsule.capsuleId)?.capsuleId, capsule.capsuleId);
-    assert.ok(vault.list().some((row) => row.kind === 'PRISM_ECONOMIC_SETTLEMENT_CAPSULE'));
+    assert.ok(sealed.some((row) => row.kind === ESC_EVIDENCE_KIND));
   });
 
   it('selective disclosure omits forbidden secrets', () => {
@@ -62,5 +63,15 @@ describe('PRISM Economic Settlement Capsule unit', () => {
       materialChangeInvalidatesAuthorization(a, b, 'ref-a', 'ref-a'),
       true,
     );
+  });
+
+  it('verification enforces tenant binding', () => {
+    const result = verifyEconomicSettlementCapsule({
+      capsule: ESC_VALID_CAPSULE_VECTOR,
+      credential: escFixtureCredential(),
+      context: { nowUtc: ESC_FIXTURE_NOW, tenantId: 'other-tenant' },
+    });
+    assert.equal(result.valid, false);
+    assert.ok(result.reasons.includes('CROSS_TENANT_CAPSULE'));
   });
 });

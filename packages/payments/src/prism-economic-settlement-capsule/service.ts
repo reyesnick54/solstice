@@ -1,11 +1,10 @@
-import type { EvidenceVault } from '../../../evidence/src/vault.ts';
-
 import { materialChangeInvalidatesAuthorization, extractMaterialTerms } from './commitment.ts';
 import { assertEscLifecycleTransition } from './lifecycle.ts';
 import {
   InMemoryEscCapsuleStore,
   sealCapsuleToEvidenceVault,
   sealEscLifecycleTransition,
+  type EscEvidenceSealer,
 } from './store.ts';
 import { signEconomicSettlementCapsule, type BuildEscCapsuleInput } from './signing.ts';
 import {
@@ -54,7 +53,7 @@ export type PrismEscService = {
   ): EconomicSettlementCapsule;
 };
 
-export function createPrismEscService(vault?: EvidenceVault): PrismEscService {
+export function createPrismEscService(evidence?: EscEvidenceSealer): PrismEscService {
   const store = new InMemoryEscCapsuleStore();
 
   const appendHistory = (
@@ -71,15 +70,18 @@ export function createPrismEscService(vault?: EvidenceVault): PrismEscService {
       transitionedAt: at,
       reason,
       materialTermsCommitment: capsule.materialTermsCommitment,
-      sealedEvidenceRef: vault === undefined ? null : sealEscLifecycleTransition(vault, {
-        capsuleId: capsule.capsuleId,
-        fromStatus: from,
-        toStatus: to,
-        transitionedAt: at,
-        reason,
-        materialTermsCommitment: capsule.materialTermsCommitment,
-        sealedEvidenceRef: null,
-      }),
+      sealedEvidenceRef:
+        evidence === undefined
+          ? null
+          : sealEscLifecycleTransition(evidence, {
+              capsuleId: capsule.capsuleId,
+              fromStatus: from,
+              toStatus: to,
+              transitionedAt: at,
+              reason,
+              materialTermsCommitment: capsule.materialTermsCommitment,
+              sealedEvidenceRef: null,
+            }),
     });
     store.appendLifecycle(entry);
   };
@@ -92,8 +94,8 @@ export function createPrismEscService(vault?: EvidenceVault): PrismEscService {
         credential,
       );
       store.persistCapsule(capsule);
-      if (vault) {
-        sealCapsuleToEvidenceVault(vault, capsule);
+      if (evidence) {
+        sealCapsuleToEvidenceVault(evidence, capsule);
       }
       appendHistory(capsule, null, capsule.lifecycleStatus, input.createdAt, 'CREATED');
       return capsule;

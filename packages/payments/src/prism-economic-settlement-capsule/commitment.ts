@@ -1,4 +1,4 @@
-import { commitCanonical } from '../../../sunrey-chain/src/hash.ts';
+import { commitCanonical } from './crypto.ts';
 
 import { ESC_MATERIAL_TERMS_DOMAIN } from './constants.ts';
 import type { EconomicSettlementCapsule } from './types.ts';

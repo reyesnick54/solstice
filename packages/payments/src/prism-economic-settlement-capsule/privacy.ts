@@ -1,4 +1,4 @@
-import { commitCanonical } from '../../../sunrey-chain/src/hash.ts';
+import { commitCanonical } from './crypto.ts';
 
 import {
   ESC_DISCLOSURE_DOMAIN,

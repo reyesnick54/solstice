@@ -1,7 +1,9 @@
-import type { EvidenceVault } from '../../../evidence/src/vault.ts';
-
 import { ESC_EVIDENCE_KIND, ESC_LIFECYCLE_EVIDENCE_KIND } from './constants.ts';
 import type { EconomicSettlementCapsule, EscCapsuleLifecycleHistoryEntry } from './types.ts';
+
+export type EscEvidenceSealer = {
+  seal(kind: string, payload: unknown): { readonly evidenceId: string };
+};
 
 export type EscCapsuleStoreSnapshot = {
   readonly capsules: ReadonlyMap<string, EconomicSettlementCapsule>;
@@ -25,7 +27,6 @@ export class InMemoryEscCapsuleStore {
     if (prior !== undefined && prior.materialTermsCommitment !== capsule.materialTermsCommitment) {
       throw new Error('material terms are immutable; issue a new capsule instead of mutating terms');
     }
-    this.capsules.set(capsule.capsuleId, capsule);
     const priorNonceOwner = this.nonceOwners.get(capsule.replay.nonce);
     if (priorNonceOwner !== undefined && priorNonceOwner !== capsule.capsuleId) {
       throw new Error('nonce already consumed by another capsule');
@@ -36,6 +37,7 @@ export class InMemoryEscCapsuleStore {
       throw new Error('idempotency key already consumed by another capsule');
     }
     this.idempotencyOwners.set(capsule.idempotencyKey, capsule.capsuleId);
+    this.capsules.set(capsule.capsuleId, capsule);
   }
 
   appendLifecycle(entry: EscCapsuleLifecycleHistoryEntry): void {
@@ -99,10 +101,7 @@ export class InMemoryEscCapsuleStore {
   }
 }
 
-export function sealCapsuleToEvidenceVault(
-  vault: EvidenceVault,
-  capsule: EconomicSettlementCapsule,
-): string {
+export function sealCapsuleToEvidenceVault(vault: EscEvidenceSealer, capsule: EconomicSettlementCapsule): string {
   const record = vault.seal(ESC_EVIDENCE_KIND, {
     capsuleId: capsule.capsuleId,
     capsuleCommitmentId: capsule.capsuleCommitmentId,
@@ -113,10 +112,7 @@ export function sealCapsuleToEvidenceVault(
   return record.evidenceId;
 }
 
-export function sealEscLifecycleTransition(
-  vault: EvidenceVault,
-  entry: EscCapsuleLifecycleHistoryEntry,
-): string {
+export function sealEscLifecycleTransition(vault: EscEvidenceSealer, entry: EscCapsuleLifecycleHistoryEntry): string {
   const record = vault.seal(ESC_LIFECYCLE_EVIDENCE_KIND, {
     capsuleId: entry.capsuleId,
     fromStatus: entry.fromStatus,
@@ -128,19 +124,13 @@ export function sealEscLifecycleTransition(
   return record.evidenceId;
 }
 
-export function rehydrateEscStoreFromVault(
-  store: InMemoryEscCapsuleStore,
-  vault: EvidenceVault,
-): number {
+export function rehydrateEscStoreFromVault(store: InMemoryEscCapsuleStore, vault: { list(): readonly { kind: string; payload: unknown }[] }): number {
   let count = 0;
   for (const row of vault.list()) {
     if (row.kind !== ESC_EVIDENCE_KIND) {
       continue;
     }
-    const payload = row.payload as {
-      capsuleId?: string;
-      capsuleCommitmentId?: string;
-    };
+    const payload = row.payload as { capsuleId?: string };
     if (typeof payload.capsuleId !== 'string') {
       continue;
     }

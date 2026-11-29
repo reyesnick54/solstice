@@ -1,7 +1,4 @@
-import { Money } from '../../../money/src/money.ts';
-import { commitCanonical } from '../../../sunrey-chain/src/hash.ts';
-import { sffObjectSchema } from '../../../sff-shared-foundations/src/version.ts';
-
+import { commitCanonical } from './crypto.ts';
 import { signEconomicSettlementCapsule } from './signing.ts';
 import type { EconomicSettlementCapsule, EscCorrelationBundle, EscSigningCredential, SettlementDependencyGraph } from './types.ts';
 
@@ -12,6 +9,7 @@ export const ESC_FIXTURE_TENANT = 'tenant-sim-alice' as const;
 export const ESC_FIXTURE_NONCE = 'esc-fixture-nonce-001' as const;
 export const ESC_FIXTURE_IDEMPOTENCY = 'esc-idem-0001' as const;
 const SFF_PROTOCOL_VERSION = '3.0.0' as const;
+const CORRELATION_SCHEMA = 'sunrey.sff3.correlation-bundle.v1' as const;
 
 export const escFixtureCredential = (): EscSigningCredential =>
   Object.freeze({
@@ -42,7 +40,7 @@ function fixtureDependencies(satisfied = true): SettlementDependencyGraph {
 
 function fixtureCorrelation(): EscCorrelationBundle {
   return Object.freeze({
-    schema: sffObjectSchema('correlation-bundle'),
+    schema: CORRELATION_SCHEMA,
     protocolVersion: SFF_PROTOCOL_VERSION,
     bundleId: 'corr-esc-fixture-001',
     economicMessageId: 'msg-esc-001',
@@ -62,11 +60,10 @@ function fixtureCorrelation(): EscCorrelationBundle {
 export function buildEscFixtureDraft(overrides: Partial<Parameters<typeof signEconomicSettlementCapsule>[0]> = {}): Parameters<
   typeof signEconomicSettlementCapsule
 >[0] {
-  const money = Money.fromMinorUnits(100_00n, 'USD');
   const usd = Object.freeze({
     kind: 'MONEY_MINOR_UNITS' as const,
-    currency: money.currency,
-    minorUnits: money.minorUnits.toString(),
+    currency: 'USD',
+    minorUnits: '10000',
   });
   return {
     protocolVersion: SFF_PROTOCOL_VERSION,

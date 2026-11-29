@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FrozenClock } from '../packages/config/src/clock.ts';
-import { EvidenceVault } from '../packages/evidence/src/vault.ts';
-
 import {
   ESC_FIXTURE_EXPIRES,
   ESC_FIXTURE_NOW,
@@ -177,11 +174,10 @@ describe('SFF3-022 — PRISM Economic Settlement Capsule', () => {
   });
 
   it('capsule state survives service restart via store snapshot', () => {
-    const vault = new EvidenceVault(new FrozenClock(ESC_FIXTURE_NOW));
-    const service = createPrismEscService(vault);
+    const service = createPrismEscService();
     const capsule = service.createDraft(buildEscFixtureDraft(), escFixtureCredential());
     const snap = service.store.snapshot();
-    const restored = createPrismEscService(vault);
+    const restored = createPrismEscService();
     restored.store.rehydrate(snap);
     assert.deepEqual(restored.store.getCapsule(capsule.capsuleId)?.materialTermsCommitment, capsule.materialTermsCommitment);
   });

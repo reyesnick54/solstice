@@ -1,8 +1,4 @@
-import {
-  atlasSimulationHmacHex,
-  atlasSimulationVerifyHmac,
-} from '../../../sunrey-chain/src/atlas/institutional-state/signing-simulation.ts';
-import { commitCanonical } from '../../../sunrey-chain/src/hash.ts';
+import { commitCanonical, escSimulationHmacHex, escSimulationVerifyHmac } from './crypto.ts';
 
 import { ESC_SCHEMA_VERSION, ESC_SIGNATURE_DOMAIN } from './constants.ts';
 import {
@@ -76,7 +72,7 @@ export function signEconomicSettlementCapsule(
     capsuleCommitmentId,
     principalSignatureHex: '',
   });
-  const signatureHex = atlasSimulationHmacHex(credential.secretUtf8, escSignatureMaterial(unsigned));
+  const signatureHex = escSimulationHmacHex(credential.secretUtf8, escSignatureMaterial(unsigned));
   return Object.freeze({
     ...unsigned,
     principalSignatureHex: signatureHex,
@@ -87,5 +83,5 @@ export function verifyEscSignature(capsule: EconomicSettlementCapsule, credentia
   if (capsule.principalSignatureHex.length === 0) {
     return false;
   }
-  return atlasSimulationVerifyHmac(credential.secretUtf8, escSignatureMaterial(capsule), capsule.principalSignatureHex);
+  return escSimulationVerifyHmac(credential.secretUtf8, escSignatureMaterial(capsule), capsule.principalSignatureHex);
 }

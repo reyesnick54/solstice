@@ -1,5 +1,10 @@
-import type { ReplayProtectionFields } from '../../../sff-shared-foundations/src/idempotency/requirements.ts';
 import type { ESC_SCHEMA_VERSION, EscLifecycleStatus } from './constants.ts';
+
+export type ReplayProtectionFields = {
+  readonly nonce: string;
+  readonly issuedAt: string;
+  readonly expiresAt: string;
+};
 
 export type SettlementDependencyNode = {
   readonly dependencyId: string;

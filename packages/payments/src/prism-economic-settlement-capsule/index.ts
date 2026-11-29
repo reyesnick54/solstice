@@ -62,6 +62,7 @@ export {
   sealCapsuleToEvidenceVault,
   sealEscLifecycleTransition,
   type EscCapsuleStoreSnapshot,
+  type EscEvidenceSealer,
 } from './store.ts';
 
 export { planCapsuleSettlementRecovery, type EscRecoveryPlan } from './recovery.ts';
