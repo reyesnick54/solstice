@@ -1,0 +1,18 @@
+{
+  "chunk": "SFF3-022",
+  "title": "PRISM Economic Settlement Capsule Protocol",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "security",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-sff-shared-foundations",
+    "sunrey-evidence-vault",
+    "sunrey-prism-economic-settlement-capsule"
+  ],
+  "notes": "Canonical ESC owner at packages/payments/src/prism-economic-settlement-capsule. Composes with ATLAS conditional settlement, ASC slots, universal financial rail, and settlement resilience. Capsule verification, lifecycle, persistence, recovery, disclosure APIs, and cryptographic vectors. Does not issue Execution Authority or post journals. No live financial connectivity."
+}

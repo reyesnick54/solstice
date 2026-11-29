@@ -143,6 +143,8 @@ Historical discussion remains below the table.
 | sunrey-sff3-nexus | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |
+| sunrey-prism-external-stablecoin-settlement | IMPLEMENTED | packages/payments/src/prism-external-stablecoin-settlement |
+| sunrey-prism-economic-settlement-capsule | IMPLEMENTED | packages/payments/src/prism-economic-settlement-capsule |
 | sunrey-sff3-prism-sovereign-asset-firewall | IMPLEMENTED | packages/payments/src/prism |
 | sunrey-prism-treasury-liquidity-stress | IMPLEMENTED | packages/payments/src/prism/treasury-exposure |
 | sunrey-pqc-testnet | IMPLEMENTED | packages/security |

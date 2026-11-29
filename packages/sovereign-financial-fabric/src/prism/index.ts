@@ -11,6 +11,8 @@ export const SFF3_PRISM_CAPABILITY = Object.freeze({
   mayActivateLiveRails: false,
   sovereignAssetFirewallRef: 'sunrey-sff3-prism-sovereign-asset-firewall',
   sovereignAssetFirewallOwner: 'packages/payments/src/prism',
+  economicSettlementCapsuleRef: 'sunrey-prism-economic-settlement-capsule',
+  economicSettlementCapsuleOwner: 'packages/payments/src/prism-economic-settlement-capsule',
 });
 
 export type {
