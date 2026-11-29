@@ -8206,6 +8206,13 @@
       "notes": "SFF3-026 PRISM Executable Quotation and Liquidity Reservation Protocol. ExecutableEconomicQuote, LiquidityReservation lifecycle, order-book depth, market guards, capsule binding, concurrency-safe reservations, recovery, monitoring, and benchmarks. Extends sunrey-exchange order-book bridge. Simulation only; no PEVE/HIN executable pricing."
     },
     {
+      "id": "sunrey-prism-external-stablecoin-settlement",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-external-stablecoin-settlement",
+      "protected": false,
+      "notes": "SFF3-021 PRISM External Stablecoin Settlement Provider Framework. Extends FinancialRailAdapter, sovereign asset firewall, compliance screening, authenticated webhook ingestion, instrument configuration, risk monitoring, funding lifecycle coordinator, and simulation providers (Circle/Bridge/BVNK evaluation profiles). Provider evidence required for fiat eligibility. No native stablecoin assets or live provider connectivity."
+    },
+    {
       "id": "sunrey-prism-economic-settlement-capsule",
       "status": "IMPLEMENTED",
       "owner": "packages/payments/src/prism-economic-settlement-capsule",
