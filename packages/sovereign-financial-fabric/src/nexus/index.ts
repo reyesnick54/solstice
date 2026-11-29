@@ -25,6 +25,7 @@ export {
 export * as economicCommunicationFirewall from './economic-communication-firewall/index.ts';
 export * from './commercial-documents/index.ts';
 export { NexusCommercialDocumentsSdk, PCD_CAPABILITY_ID } from './commercial-documents/index.ts';
+export * from './productive-capacity/index.ts';
 
 export type {
   NexusActorAttestation,

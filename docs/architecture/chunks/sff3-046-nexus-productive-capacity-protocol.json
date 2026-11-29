@@ -1,0 +1,20 @@
+{
+  "chunk": "SFF3-046",
+  "title": "NEXUS Productive Capacity Discovery and Reservation Protocol",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "security",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-productive-capacity-protocol",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-productive-capacity",
+    "sunrey-access-fabric",
+    "sunrey-evidence-vault",
+    "sunrey-prism-economic-settlement-capsule"
+  ],
+  "notes": "Canonical owner at packages/sovereign-financial-fabric/src/nexus/productive-capacity. Versioned offers, discovery, evaluation, reservation lifecycle, provider confirmation, concurrency controls, PEI binding, PRISM funding separation, PEG claim occupancy, negotiation turns, SDK, and dashboards. Simulation only. Does not mint MoonRey, set MR price, post journals, or issue Execution Authority."
+}
