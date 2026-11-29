@@ -21,6 +21,7 @@ export {
   DEFAULT_NEXUS_PROTOCOL_VERSION_POLICY,
   negotiateNexusProtocolVersion,
   NEXUS_PROTOCOL_GOVERNANCE_SCHEMA,
+  type ProtocolNegotiationResult,
 } from './protocol-version-governance.ts';
 export {
   DEFAULT_RELAY_OPERATOR_TOOLKIT_PLAN,
