@@ -154,6 +154,7 @@ Historical discussion remains below the table.
 | sunrey-nexus-infrastructure-release-candidate | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate |
 | sunrey-nexus-prism-economic-messaging-payment | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-messaging-payment-integration |
 | sunrey-sff3-formal-assurance | IMPLEMENTED | packages/sovereign-financial-fabric/src/formal-assurance |
+| sunrey-sff3-performance-security-qualification | IMPLEMENTED | packages/sovereign-financial-fabric/src/sff3-performance-qualification |
 | sunrey-nexus-verified-delivery | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/verified-delivery |
 | sunrey-nexus-productive-capacity-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/productive-capacity |
 | sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
