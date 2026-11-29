@@ -1,0 +1,14 @@
+{
+  "chunk": "SFF3-029",
+  "title": "PRISM Native Asset Liquidity and Market-Making Engine",
+  "requires": [
+    "architecture-linting",
+    "sunrey-exchange",
+    "sunrey-exchange-market-operations",
+    "sunrey-prism-native-liquidity",
+    "sunrey-closed-native-economy",
+    "market-surveillance",
+    "sunrey-prism-universal-financial-rail"
+  ],
+  "notes": "Canonical native SR/MR liquidity infrastructure at packages/sunrey-exchange/src/prism-native-liquidity. Reuses matching.ts and MarketOperationsEngine; liquidity provider registry, mandates, RFQ, batch auction, surveillance, PRISM ramp binding, ATLAS settlement certificates, and simulation scenarios A–K. Simulation only. No live market making. Do not create packages/liquidity-engine, packages/market-making, or a second matching engine."
+}
