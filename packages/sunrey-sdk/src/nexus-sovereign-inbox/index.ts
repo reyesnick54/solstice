@@ -1,0 +1,1 @@
+export { NexusSovereignInboxClient, type NexusSovereignInboxClientOptions } from './client.ts';

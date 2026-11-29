@@ -1482,6 +1482,7 @@
         "packages/ai-runtime",
         "packages/model-registry",
         "packages/payments",
+        "packages/sovereign-financial-fabric",
         "packages/persistence",
         "packages/treasury",
         "packages/sunrey-chain",
@@ -8277,6 +8278,13 @@
       "owner": "packages/sovereign-financial-fabric",
       "protected": false,
       "notes": "SFF3 NEXUS — encrypted economic intent and negotiation. Extends identity, permissions, information-market, sunrey-agent. Does not issue Execution Authority."
+    },
+    {
+      "id": "sunrey-nexus-sovereign-inbox",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/sovereign-inbox",
+      "protected": false,
+      "notes": "SFF3-037 NEXUS Sovereign Inbox — encrypted multi-device messaging, relay ciphertext persistence, device enrollment and revocation, sync checkpoints, privacy-preserving notifications, attachment handling, vault-scoped backup, Helios communication permission gate, and mandatory financial evidence retention. Simulation only. Does not issue Execution Authority or expose centralized plaintext."
     },
     {
       "id": "sunrey-nexus-message-replication",
