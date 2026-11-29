@@ -17,6 +17,7 @@ import { createAtlasInstitutionalRoutes } from './atlas-institutional-routes.ts'
 import { createInstitutionalNativeAssetOnrampRoutes } from './institutional-native-asset-onramp.ts';
 import { createPrismTreasuryRiskRoutes } from './prism-treasury-risk-routes.ts';
 import { createNexusSovereignInboxRoutes } from './nexus-sovereign-inbox-routes.ts';
+import { createNexusCommercialDocumentRoutes } from './nexus-commercial-documents-routes.ts';
 import { createNexusVerifiedReceiptRoutes } from './nexus-verified-receipt-routes.ts';
 import { createPrismInfrastructureRoutes } from './prism-infrastructure-routes.ts';
 import { createPrismMetlRoutes } from './prism-metl-routes.ts';
@@ -124,6 +125,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createInstitutionalNativeAssetOnrampRoutes());
   routes.push(...createPrismTreasuryRiskRoutes({ environment: deps.config.environment }));
   routes.push(...createNexusSovereignInboxRoutes());
+  routes.push(...createNexusCommercialDocumentRoutes());
   routes.push(...createNexusVerifiedReceiptRoutes());
   routes.push(...createPrismInfrastructureRoutes({ environment: deps.config.environment }));
   routes.push(...createPrismMetlRoutes({ environment: deps.config.environment }));

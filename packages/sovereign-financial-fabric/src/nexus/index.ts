@@ -23,6 +23,8 @@ export {
   runEcfAdversarialScenarios,
 } from './economic-communication-firewall/index.ts';
 export * as economicCommunicationFirewall from './economic-communication-firewall/index.ts';
+export * from './commercial-documents/index.ts';
+export { NexusCommercialDocumentsSdk, PCD_CAPABILITY_ID } from './commercial-documents/index.ts';
 export * from './verified-economic-receipt/index.ts';
 
 export type {

@@ -28,6 +28,7 @@
     "./nexus/economic-communication-firewall": "./src/nexus/economic-communication-firewall/index.ts",
     "./nexus/machine-economic-communications": "./src/nexus/machine-economic-communications/index.ts",
     "./nexus/agent-negotiation": "./src/nexus/agent-negotiation/index.ts",
+    "./nexus/commercial-documents": "./src/nexus/commercial-documents/index.ts",
     "./correlation": "./src/correlation/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./gates": "./src/gates/index.ts",

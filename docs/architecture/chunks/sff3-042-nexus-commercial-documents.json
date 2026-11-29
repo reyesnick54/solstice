@@ -1,0 +1,20 @@
+{
+  "chunk": "SFF3-042",
+  "title": "NEXUS Programmable Commercial Document Protocol",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "security",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-economic-message-protocol",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-nexus-commercial-documents",
+    "sunrey-evidence-vault",
+    "sunrey-prism-economic-settlement-capsule",
+    "sunrey-prism-executable-quotations"
+  ],
+  "notes": "Canonical commercial document owner at packages/sovereign-financial-fabric/src/nexus/commercial-documents. SignedEconomicInvoice, ProgrammableCommercialAgreement, SignedPaymentRequest, lifecycle engines, exact Money arithmetic, duplicate prevention, milestone schedules, credit-note/amendment workflows, encrypted attachment commitments, selective disclosure, Helios advisory-only assistance, PRISM quotation and ESC correlation ports. Contract acceptance is separate from financial execution. Does not issue Execution Authority or post journals. Simulation only."
+}
