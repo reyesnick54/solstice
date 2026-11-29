@@ -4,6 +4,8 @@ Canonical owner: `packages/payments/src/prism-international-payments`.
 
 Simulation only. No live corridor activation, bank connectivity, or native stablecoin ledger holdings.
 
+Orchestration state is held in `InMemoryInternationalPaymentStore` only (not PostgreSQL). `authorizePayment` records a customer authorization reference; it does not verify Execution Authority. `markCompleted` does not post ledger journals or assert settlement finality. Regulated execution remains `CLIENT → API → Kernel → Execution Authority → payments service → Ledger`.
+
 ## Components
 
 | Concern | Location |
