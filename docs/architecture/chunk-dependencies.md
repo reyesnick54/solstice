@@ -153,6 +153,7 @@ Historical discussion remains below the table.
 | sunrey-nexus-agent-negotiation | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/agent-negotiation |
 | sunrey-nexus-infrastructure-release-candidate | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate |
 | sunrey-nexus-prism-economic-messaging-payment | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-messaging-payment-integration |
+| sunrey-sff3-formal-assurance | IMPLEMENTED | packages/sovereign-financial-fabric/src/formal-assurance |
 | sunrey-nexus-verified-delivery | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/verified-delivery |
 | sunrey-nexus-productive-capacity-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/productive-capacity |
 | sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
