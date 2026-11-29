@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T05:55:59.802789+00:00",
+  "generatedAt": "2026-11-29T05:56:07.727278+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -503,14 +503,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4952,
+      "packageDeepImport": 4950,
       "serviceDeepImport": 672,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4952,
+      "relativeCrossPackage": 4950,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5624
+      "total": 5622
     }
   },
   "violations": [
@@ -40383,24 +40383,6 @@
       "sourcePackage": "sunrey-exchange",
       "targetPackage": "config",
       "spec": "../../../config/src/flags.ts"
-    },
-    {
-      "file": "packages/sunrey-exchange/src/prism-native-liquidity/fixtures.ts",
-      "line": 1,
-      "rule": "package-deep-import",
-      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/fixtures.ts' deep-imports 'domain' internals via '../../../domain/src/jurisdiction.ts'",
-      "sourcePackage": "sunrey-exchange",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/jurisdiction.ts"
-    },
-    {
-      "file": "packages/sunrey-exchange/src/prism-native-liquidity/fixtures.ts",
-      "line": 2,
-      "rule": "package-deep-import",
-      "message": "'packages/sunrey-exchange/src/prism-native-liquidity/fixtures.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
-      "sourcePackage": "sunrey-exchange",
-      "targetPackage": "domain",
-      "spec": "../../../domain/src/time.ts"
     },
     {
       "file": "packages/sunrey-exchange/src/prism-native-liquidity/funding.ts",
