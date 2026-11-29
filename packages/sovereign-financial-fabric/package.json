@@ -36,7 +36,8 @@
     "./correlation": "./src/correlation/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./gates": "./src/gates/index.ts",
-    "./doctrine": "./src/doctrine/index.ts"
+    "./doctrine": "./src/doctrine/index.ts",
+    "./sff3-final-release-candidate": "./src/sff3-final-release-candidate/index.ts"
   },
   "files": [
     "src"

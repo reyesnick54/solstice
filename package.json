@@ -167,6 +167,8 @@
     "demo:peve": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/platform/src/value/demo.ts",
     "demo:treasury": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/treasury/src/demo.ts",
     "demo:atlas-institutional-rc": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/demo-atlas-institutional-rc.mjs",
+    "demo:sff3-060-executive": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/demo-sff3-060-executive-scenarios.mjs",
+    "qualify:sff3-060": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/generate-sff3-060-qualification-artifacts.mjs",
     "demo:investments": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/investments/src/demo.ts",
     "demo:rdt": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/regulatory-twin/src/demo.ts",
     "demo:risk": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/risk/src/demo.ts",

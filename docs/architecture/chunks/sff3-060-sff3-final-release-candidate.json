@@ -1,0 +1,24 @@
+{
+  "chunk": "SFF3-060",
+  "title": "Sovereign Financial Fabric 3.0 Final Release Candidate",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "kernel",
+    "ledger",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-atlas",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-nexus",
+    "sunrey-atlas-institutional-release-candidate",
+    "sunrey-prism-infrastructure-release-candidate",
+    "sunrey-nexus-infrastructure-release-candidate",
+    "sunrey-atlas-prism-institutional-release-candidate",
+    "sunrey-nexus-prism-economic-messaging-payment",
+    "sunrey-sff3-final-release-candidate"
+  ],
+  "notes": "Canonical owner at packages/sovereign-financial-fabric/src/sff3-final-release-candidate. Repository-wide SFF3-001..050 truth audit, authority matrix, financial and security qualification evidence aggregation, sandbox deployment manifest, production activation gate registry, five executive demonstration orchestrations, release qualification matrix, unresolved issue register, invention disclosure drafts, and engineering closure documentation. Simulation only. Does not flip LIVE_* flags, activate mainnet, issue Execution Authority, or post journals. No packages/sff3-final, packages/financial-fabric-v3, or parallel release engines."
+}
