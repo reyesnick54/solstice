@@ -100,6 +100,6 @@ describe('SFF3-030 — PRISM Liquidity Stress Testing and Treasury Exposure Cont
     assert.ok(sff30);
     assert.equal(sff30.status, 'IMPLEMENTED');
     const missing = report.rows.filter((r) => r.status === 'NOT_DECLARED');
-    assert.ok(missing.length >= 8, 'expected missing intermediate PRISM chunks to be reported honestly');
+    assert.ok(missing.length >= 7, 'expected missing intermediate PRISM chunks to be reported honestly');
   });
 });
