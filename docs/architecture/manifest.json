@@ -8241,6 +8241,13 @@
       "notes": "SFF3-030 PRISM Liquidity Stress Testing and Treasury Exposure Controls. TreasuryExposureState, stress and reverse-stress engines, hierarchical limits, pre-execution gates, Helios advisory mitigations, dashboard and snapshots. Does not mint, move funds, or impose guaranteed backing. Simulation only."
     },
     {
+      "id": "sunrey-prism-infrastructure-release-candidate",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-infrastructure-release-candidate",
+      "protected": false,
+      "notes": "SFF3-033 PRISM Infrastructure Release Candidate. Withdrawal orchestration, RefundAndReturnInstruction, source-aware refunds, ATLAS settlement resilience integration, provider playbooks, durable recovery, operational controls, customer transparency, recovery dashboard, truth audit, sandbox e2e, and readiness report. Simulation only. Does not post journals, mint, reverse irreversible chain transfers, or flip LIVE_* flags. No packages/prism-infrastructure or packages/prism-recovery."
+    },
+    {
       "id": "sunrey-sff3-nexus",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",

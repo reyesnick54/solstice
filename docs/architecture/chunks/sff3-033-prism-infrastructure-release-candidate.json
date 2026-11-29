@@ -1,0 +1,23 @@
+{
+  "chunk": "SFF3-033",
+  "title": "PRISM Infrastructure Release Candidate — withdrawal, refund, recovery",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-prism-external-stablecoin-settlement",
+    "sunrey-prism-economic-settlement-capsule",
+    "sunrey-prism-cross-rail-settlement",
+    "sunrey-prism-native-custody-settlement",
+    "sunrey-prism-treasury-liquidity-stress",
+    "sunrey-prism-infrastructure-release-candidate",
+    "treasury",
+    "ledger"
+  ],
+  "notes": "Canonical owner at packages/payments/src/prism-infrastructure-release-candidate. Consolidated withdrawal orchestration, RefundAndReturnInstruction, source-aware refunds, ATLAS settlement resilience integration, provider incident playbooks, durable recovery, reservation protection, customer withdrawal transparency, operational controls, recovery dashboard, liquidity stress integration, sandbox e2e qualification, Consumer BFF and operational API contracts. Does not post journals, issue Execution Authority, mint, reverse irreversible chain transfers, or flip LIVE_* flags. No packages/prism-infrastructure, packages/prism-recovery, or parallel withdrawal owners."
+}

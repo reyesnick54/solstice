@@ -15,7 +15,8 @@
     "./prism": "./src/prism/index.ts",
     "./prism-route-optimizer": "./src/prism-route-optimizer/index.ts",
     "./prism/treasury-exposure": "./src/prism/treasury-exposure/index.ts",
-    "./prism-native-custody-settlement": "./src/prism-native-custody-settlement/index.ts"
+    "./prism-native-custody-settlement": "./src/prism-native-custody-settlement/index.ts",
+    "./prism-infrastructure-release-candidate": "./src/prism-infrastructure-release-candidate/index.ts"
   },
   "files": [
     "src"
