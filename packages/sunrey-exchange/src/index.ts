@@ -320,3 +320,11 @@ export {
 } from './alpha/index.ts';
 export type { AlphaLiquidityConfig, AlphaPostedQuote, AlphaLiquidityStatus } from './alpha/index.ts';
 export type { CapitalMarketBarStoreSnapshot } from './capital-market/index.ts';
+export * as prismNativeLiquidity from './prism-native-liquidity/index.ts';
+export {
+  PrismNativeLiquidityEngine,
+  PRISM_NATIVE_LIQUIDITY_CAPABILITY,
+  runPrismNativeLiquiditySimulationSuite,
+  approvedNativeMarketConfigurations,
+  PRODUCTION_MARKET_MAKING_ENABLED,
+} from './prism-native-liquidity/index.ts';

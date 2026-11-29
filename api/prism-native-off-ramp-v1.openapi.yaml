@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info:
+  title: SunRey PRISM Native Asset Fiat Off-Ramp
+  version: 1.0.0
+  description: Simulation-only institutional and consumer surfaces for native SR/MR sale and fiat withdrawal.
+servers:
+  - url: https://api.sunrey.xyz/api/v1
+paths:
+  /prism/off-ramp/sales/quote:
+    post:
+      operationId: createNativeOffRampSaleQuote
+      summary: Indicative native asset sale quotation (non-binding)
+      responses:
+        '200':
+          description: Sale quote
+  /prism/off-ramp/sales/{saleId}/authorize:
+    post:
+      operationId: authorizeNativeOffRampSale
+      summary: Authorize sale and submit Exchange order
+      parameters:
+        - name: saleId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sale authorized
+  /prism/off-ramp/sales/{saleId}:
+    get:
+      operationId: getNativeOffRampSaleStatus
+      summary: Sale lifecycle status and disclosures
+      parameters:
+        - name: saleId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sale status
+  /prism/off-ramp/fiat-proceeds:
+    get:
+      operationId: getNativeOffRampFiatProceeds
+      summary: Available fiat proceeds after settled sales
+      responses:
+        '200':
+          description: Proceeds balance
+  /prism/off-ramp/withdrawals/quote:
+    post:
+      operationId: createNativeOffRampWithdrawalQuote
+      summary: Withdrawal quotation (separate from sale authorization)
+      responses:
+        '200':
+          description: Withdrawal quote
+  /prism/off-ramp/withdrawals/{withdrawalId}/authorize:
+    post:
+      operationId: authorizeNativeOffRampWithdrawal
+      summary: Authorize fiat payout with Economic Settlement Capsule binding
+      parameters:
+        - name: withdrawalId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Withdrawal authorized
+  /prism/off-ramp/withdrawals/{withdrawalId}:
+    get:
+      operationId: getNativeOffRampWithdrawalStatus
+      summary: Withdrawal and ATLAS reconciliation status
+      parameters:
+        - name: withdrawalId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Withdrawal status

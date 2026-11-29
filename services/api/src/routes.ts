@@ -14,6 +14,7 @@ import { createInternalAtlasLedgerTwinRoutes } from './internal-atlas-ledger-twi
 import { createInternalAtlasSettlementResilienceRoutes } from './internal-atlas-settlement-resilience.ts';
 import { createInternalPrismCrossRailSettlementRoutes } from './internal-prism-cross-rail-settlement.ts';
 import { createAtlasInstitutionalRoutes } from './atlas-institutional-routes.ts';
+import { createInstitutionalNativeAssetOnrampRoutes } from './institutional-native-asset-onramp.ts';
 import { createPrismTreasuryRiskRoutes } from './prism-treasury-risk-routes.ts';
 
 export const FUTURE_NAMESPACES = [
@@ -114,6 +115,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createInternalPrismCrossRailSettlementRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalAtlasLedgerTwinRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createAtlasInstitutionalRoutes());
+  routes.push(...createInstitutionalNativeAssetOnrampRoutes());
   routes.push(...createPrismTreasuryRiskRoutes({ environment: deps.config.environment }));
   routes.push(
     ...createInternalOperationsRoutes({
