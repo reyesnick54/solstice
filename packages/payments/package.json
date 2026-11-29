@@ -19,7 +19,8 @@
     "./prism/treasury-exposure": "./src/prism/treasury-exposure/index.ts",
     "./prism-native-custody-settlement": "./src/prism-native-custody-settlement/index.ts",
     "./prism-infrastructure-release-candidate": "./src/prism-infrastructure-release-candidate/index.ts",
-    "./prism-international-payments": "./src/prism-international-payments/index.ts"
+    "./prism-international-payments": "./src/prism-international-payments/index.ts",
+    "./prism-merchant-economic-translation": "./src/prism-merchant-economic-translation/index.ts"
   },
   "files": [
     "src"
