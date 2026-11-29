@@ -1,0 +1,19 @@
+{
+  "chunk": "SFF3-030",
+  "title": "PRISM Liquidity Stress Testing and Treasury Exposure Controls",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-prism-treasury-liquidity-stress",
+    "sunrey-closed-native-economy",
+    "treasury",
+    "ledger"
+  ],
+  "notes": "Canonical framework at packages/payments/src/prism/treasury-exposure. TreasuryExposureState, exposure aggregation, native executable liquidity coverage, fiat settlement coverage, concentration, hierarchical exposure limits, pre-execution checks, stress and reverse stress engines, Helios mitigation recommendations (advisory only), risk states, dashboard API, snapshots, and SFF3-019..030 qualification report. Does not mint, post journals, guarantee redemption, or flip LIVE_* flags. Do not create packages/prism-treasury-risk, packages/liquidity-engine, or parallel stress owners."
+}
