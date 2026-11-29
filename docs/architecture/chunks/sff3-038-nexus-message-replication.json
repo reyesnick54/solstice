@@ -1,0 +1,13 @@
+{
+  "chunk": "SFF3-038",
+  "title": "NEXUS Distributed Message Replication, Availability and Retention",
+  "requires": [
+    "architecture-linting",
+    "sunrey-sovereign-financial-fabric",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-message-replication",
+    "permissions",
+    "security"
+  ],
+  "notes": "SFF3-038 at packages/sovereign-financial-fabric/src/nexus/message-replication. EncryptedMessageObject, ReplicationPlacementEngine, authenticated replication acknowledgements, EncryptedAvailabilityManifest, retention and expiry, partition reconciliation, transport deduplication, quota guards, relay reliability metrics, multi-relay simulation fabric, and honest simulation benchmarks. Does not issue Execution Authority, post journals, mint operator rewards, or require chain availability for ordinary messaging. Do not create packages/nexus-relay, packages/message-replication, or packages/nexus-protocol."
+}

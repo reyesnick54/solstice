@@ -23,6 +23,7 @@ export { classifyMonetaryAsset, toExternalAssetIdentity } from './classify.ts';
 export { evaluateAssetAdmissionFirewall, prismSovereignAssetFirewallPolicy } from './firewall.ts';
 export type { AssetAdmissionFirewallInput } from './firewall.ts';
 export { evaluateExternalFundingAdmission } from './external-funding.ts';
+export * from '../prism-native-asset-onramp/index.ts';
 export type { ExternalFundingAdmissionInput, ExternalFundingAdmissionResult } from './external-funding.ts';
 export { handleProhibitedAssetIncident } from './incidents.ts';
 export type { ProhibitedAssetIncident } from './incidents.ts';
@@ -39,3 +40,4 @@ export {
   buildPrismSff3019To030QualificationReport,
   serializeTreasuryRiskDashboardForApi,
 } from './treasury-exposure/index.ts';
+export * from '../prism-native-off-ramp/index.ts';

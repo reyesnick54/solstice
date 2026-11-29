@@ -1,0 +1,17 @@
+{
+  "chunk": "SFF3-026",
+  "title": "PRISM Executable Quotations and Liquidity Reservation Protocol",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-executable-quotations",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-exchange",
+    "sunrey-sff-shared-foundations"
+  ],
+  "notes": "Canonical protocol at packages/payments/src/prism-executable-quotes. ExecutableEconomicQuote, LiquidityReservation lifecycle, order-book depth, market guards, settlement capsule binding, concurrency-safe reservation store, recovery, monitoring, and simulation benchmarks. Extends packages/sunrey-exchange via order-book bridge only. Does not create a second Exchange, custody ledger, or pricing authority from PEVE/HIN/productive measurements. Simulation only."
+}
