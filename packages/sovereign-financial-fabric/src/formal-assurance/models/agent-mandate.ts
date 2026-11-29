@@ -1,4 +1,4 @@
-import { exploreModel, requireVerified, type FormalModel } from '../explore.ts';
+import { exploreModel, requireVerified, type FormalModel, type Transition } from '../explore.ts';
 import type { ModelCheckResult } from '../types.ts';
 
 export type AgentMandateState = {
@@ -39,7 +39,7 @@ export const agentMandateModel: FormalModel<AgentMandateState> = {
       return [];
     }
     const n = state.step + 1;
-    const out: ReturnType<FormalModel<AgentMandateState>['next']> = [];
+    const out: Transition<AgentMandateState>[] = [];
     if (state.spent + 5 <= state.agentLimit) {
       out.push({
         name: 'authorized_proposal',

@@ -1,4 +1,4 @@
-import { exploreModel, requireVerified, type FormalModel } from '../explore.ts';
+import { exploreModel, requireVerified, type FormalModel, type Transition } from '../explore.ts';
 import type { ModelCheckResult } from '../types.ts';
 
 export type NativeSupplyState = {
@@ -68,7 +68,7 @@ export const nativeMonetarySupplyModel: FormalModel<NativeSupplyState> = {
       return [];
     }
     const n = state.step + 1;
-    const out: ReturnType<FormalModel<NativeSupplyState>['next']> = [];
+    const out: Transition<NativeSupplyState>[] = [];
     if (circulating(state) >= 5) {
       out.push({
         name: 'transfer_sr',

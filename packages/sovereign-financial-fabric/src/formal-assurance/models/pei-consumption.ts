@@ -1,4 +1,4 @@
-import { exploreModel, requireVerified, type FormalModel } from '../explore.ts';
+import { exploreModel, requireVerified, type FormalModel, type Transition } from '../explore.ts';
 import type { ModelCheckResult } from '../types.ts';
 
 export type PeiState = {
@@ -48,7 +48,7 @@ export const peiConsumptionModel: FormalModel<PeiState> = {
       return [];
     }
     const n = state.step + 1;
-    const out: ReturnType<FormalModel<PeiState>['next']> = [];
+    const out: Transition<PeiState>[] = [];
     if (!state.signerBound) {
       out.push({ name: 'bind_signer', next: { ...state, signerBound: true, step: n } });
     }

@@ -1,4 +1,4 @@
-import { exploreModel, requireVerified, type FormalModel } from '../explore.ts';
+import { exploreModel, requireVerified, type FormalModel, type Transition } from '../explore.ts';
 import type { ModelCheckResult } from '../types.ts';
 
 export type EscState = {
@@ -59,7 +59,7 @@ export const escBindingModel: FormalModel<EscState> = {
       return [];
     }
     const n = state.step + 1;
-    const out: ReturnType<FormalModel<EscState>['next']> = [];
+    const out: Transition<EscState>[] = [];
     if (!state.reservationBound) {
       out.push({
         name: 'bind_reservation',

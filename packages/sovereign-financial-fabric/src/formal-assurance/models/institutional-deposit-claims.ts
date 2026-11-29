@@ -1,4 +1,4 @@
-import { exploreModel, requireVerified, type FormalModel } from '../explore.ts';
+import { exploreModel, requireVerified, type FormalModel, type Transition } from '../explore.ts';
 import type { ModelCheckResult } from '../types.ts';
 
 type Claim = {
@@ -50,7 +50,7 @@ export const institutionalDepositClaimModel: FormalModel<DepositClaimState> = {
       return [];
     }
     const n = state.step + 1;
-    const out: ReturnType<FormalModel<DepositClaimState>['next']> = [];
+    const out: Transition<DepositClaimState>[] = [];
     const liability = `liab-${n}`;
     if (issuedClaims(state) < state.liabilitiesOutstanding) {
       out.push({

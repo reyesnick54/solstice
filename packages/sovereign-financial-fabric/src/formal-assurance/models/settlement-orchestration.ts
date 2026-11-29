@@ -1,4 +1,4 @@
-import { exploreModel, requireVerified, type FormalModel } from '../explore.ts';
+import { exploreModel, requireVerified, type FormalModel, type Transition } from '../explore.ts';
 import type { ModelCheckResult } from '../types.ts';
 
 type SettlementLeg = 'PENDING_AUTH' | 'RESERVED' | 'PROVIDER_ACK' | 'FINAL' | 'FAILED' | 'COMPENSATED';
@@ -51,7 +51,7 @@ export const settlementOrchestrationModel: FormalModel<SettlementState> = {
       return [];
     }
     const n = state.step + 1;
-    const out: ReturnType<FormalModel<SettlementState>['next']> = [];
+    const out: Transition<SettlementState>[] = [];
     if (state.leg === 'PENDING_AUTH' && !state.hasAuthority) {
       out.push({
         name: 'grant_authority',

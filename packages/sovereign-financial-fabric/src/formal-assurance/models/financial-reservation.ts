@@ -1,4 +1,4 @@
-import { exploreModel, requireVerified, type FormalModel } from '../explore.ts';
+import { exploreModel, requireVerified, type FormalModel, type Transition } from '../explore.ts';
 import type { ModelCheckResult } from '../types.ts';
 
 type ReservationSlot = {
@@ -58,7 +58,7 @@ export const financialReservationModel: FormalModel<ReservationState> = {
       return [];
     }
     const n = state.step + 1;
-    const out: ReturnType<FormalModel<ReservationState>['next']> = [];
+    const out: Transition<ReservationState>[] = [];
     if (state.available >= 10 && state.reservations.filter((r) => r.status === 'ACTIVE').length < 3) {
       out.push({
         name: 'acquire',
