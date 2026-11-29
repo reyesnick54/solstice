@@ -11,6 +11,8 @@ export const SFF3_NEXUS_CAPABILITY = Object.freeze({
   mayBypassKernel: false,
 });
 
+export * from './proof-of-economic-intent/index.ts';
+
 export type {
   NexusActorAttestation,
   NexusEncryptedChannelPort,
