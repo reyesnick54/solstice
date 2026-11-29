@@ -18,5 +18,8 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@solstice/payments": "0.1.0"
   }
 }
