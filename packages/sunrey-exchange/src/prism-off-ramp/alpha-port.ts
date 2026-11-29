@@ -118,7 +118,11 @@ export function createAlphaOffRampExchangePort(input?: { readonly now?: UtcInsta
     },
     indicativePriceUnits(nativeAssetId) {
       const snapshot = sandbox.alpha.snapshot(marketRefFor(nativeAssetId));
-      return snapshot?.lastTrade?.price.priceUnits ?? snapshot?.mid?.priceUnits ?? 10_000n;
+      const midFromBook =
+        snapshot?.bestBid && snapshot?.bestAsk
+          ? (snapshot.bestBid.priceUnits + snapshot.bestAsk.priceUnits) / 2n
+          : null;
+      return snapshot?.lastTrade?.price.priceUnits ?? midFromBook ?? 10_000n;
     },
     reserveNativeForSale(input) {
       const participant = sandbox.alpha.participants.get(input.customerId);

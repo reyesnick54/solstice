@@ -3,6 +3,7 @@
  * Orchestration only; canonical Exchange, custody, and payments remain authoritative.
  */
 
+import { asCurrencyCode, isCurrencyCode } from '../../../../packages/domain/src/currency.ts';
 import { asUtcInstant } from '../../../../packages/domain/src/time.ts';
 import { asCustomerId } from '../../../../packages/domain/src/customer.ts';
 import { createNativeAssetOffRampRuntime } from '../../../../packages/payments/src/prism-native-off-ramp/runtime.ts';
@@ -36,6 +37,11 @@ function big(value: unknown): bigint {
   }
 }
 
+function currencyFromBody(value: unknown) {
+  const code = str(value);
+  return code && isCurrencyCode(code) ? code : asCurrencyCode('USD');
+}
+
 export function createPrismOffRampBffSurface(): PrismOffRampBffSurface {
   const runtime = createNativeAssetOffRampRuntime({
     ports: { exchange: createAlphaOffRampExchangePort() },
@@ -65,7 +71,7 @@ export function createPrismOffRampBffSurface(): PrismOffRampBffSurface {
         sourceWalletRef: str(body.walletRef) ?? `wallet_${principal.customerId}`,
         nativeAssetId: asset,
         nativeQuantity: big(body.quantity),
-        settlementCurrency: (str(body.currency) as 'USD') ?? 'USD',
+        settlementCurrency: currencyFromBody(body.currency),
         minimumFiatProceedsMinor: big(body.minimumProceedsMinor),
         maximumFeesMinor: big(body.maximumFeesMinor) || 10_000_000n,
         maximumSlippageBps: Number(body.maximumSlippageBps ?? 500),
@@ -97,7 +103,7 @@ export function createPrismOffRampBffSurface(): PrismOffRampBffSurface {
         return bffError({ errorCode: 'VALIDATION', category: 'VALIDATION', message: authorized.reason, retryable: false, requestId });
       }
       const submitted = runtime.reserveAndSubmitSale(saleId);
-      if ('ok' in submitted && submitted.ok === false) {
+      if ('ok' in submitted) {
         return bffError({ errorCode: 'VALIDATION', category: 'VALIDATION', message: submitted.reason, retryable: false, requestId });
       }
       return { sale: submitted, disclosureRef: submitted.disclosureRef, noGuaranteedRedemptionPrice: true };
@@ -125,7 +131,7 @@ export function createPrismOffRampBffSurface(): PrismOffRampBffSurface {
         authorizedPrincipal: asCustomerId(principal.customerId),
         sourceFiatAccountRef: usdAccount,
         availableWithdrawalMinor: big(body.amountMinor),
-        currency: (str(body.currency) as 'USD') ?? 'USD',
+        currency: currencyFromBody(body.currency),
         verifiedBeneficiaryId: ben.beneficiaryId,
         destinationAccountRef: ben.accountCoordinate.coordinateRef,
         payoutRoute: route,
@@ -154,7 +160,7 @@ export function createPrismOffRampBffSurface(): PrismOffRampBffSurface {
         authorizationReference: `bff_wauth_${requestId}`,
         beneficiary: ben,
       });
-      if ('ok' in authorized && authorized.ok === false) {
+      if ('ok' in authorized) {
         return bffError({ errorCode: 'VALIDATION', category: 'VALIDATION', message: authorized.reason, retryable: false, requestId });
       }
       return { withdrawal: authorized, capsuleCommitmentId: authorized.capsuleCommitmentId };

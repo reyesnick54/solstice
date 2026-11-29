@@ -7,6 +7,7 @@ import { buildPayoutSettlementCapsule } from './settlement.ts';
 import { SIM_OFF_RAMP_NOW } from './constants.ts';
 import { freezeBeneficiary } from '../beneficiary.ts';
 import { asBeneficiaryId, asScreeningRef } from '../ids.ts';
+import { asCurrencyCode } from '../../../domain/src/currency.ts';
 import { asCustomerId } from '../../../domain/src/customer.ts';
 
 describe('SFF3-025 PRISM native off-ramp package', () => {
@@ -22,7 +23,7 @@ describe('SFF3-025 PRISM native off-ramp package', () => {
       ownerId: asCustomerId('cust'),
       kind: 'PERSON',
       destinationCountry: 'US',
-      currency: 'USD',
+      currency: asCurrencyCode('USD'),
       legalName: 'Test',
       accountCoordinate: { scheme: 'ACH', coordinateRef: 'ref_a', displayHint: '****' },
       screeningStatus: 'CLEAR',
@@ -44,7 +45,7 @@ describe('SFF3-025 PRISM native off-ramp package', () => {
     const capsule = buildPayoutSettlementCapsule({
       withdrawalId: 'wdr_test',
       payoutMinor: 1000n,
-      currency: 'USD',
+      currency: asCurrencyCode('USD'),
       beneficiaryFingerprint: 'fp',
       now: SIM_OFF_RAMP_NOW,
     });

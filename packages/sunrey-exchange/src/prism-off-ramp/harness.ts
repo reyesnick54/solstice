@@ -1,3 +1,4 @@
+import { asCurrencyCode } from '../../../domain/src/currency.ts';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import { asCustomerId } from '../../../domain/src/customer.ts';
 import { freezeBeneficiary } from '../../../payments/src/beneficiary.ts';
@@ -14,7 +15,7 @@ function beneficiary(ownerId: string, suffix: string) {
     ownerId: asCustomerId(ownerId),
     kind: 'PERSON',
     destinationCountry: suffix === 'eur' ? 'DE' : 'US',
-    currency: suffix === 'eur' ? 'EUR' : 'USD',
+    currency: asCurrencyCode(suffix === 'eur' ? 'EUR' : 'USD'),
     legalName: 'Sim Customer',
     accountCoordinate: {
       scheme: 'IBAN',
@@ -48,15 +49,13 @@ export function createOffRampHarness(): OffRampHarness {
   runtime.registerCustomer({ customerId, usdAccountId: usdAccount, sunrey: 1_000_000n, moonrey: 500_000n });
   runtime.registerBeneficiary(beneficiary(customerId, 'usd'));
 
-  const api = runtime as OffRampHarness;
-
-  api.runScenarioA = async () => {
+  const runScenarioA = async () => {
     const intent = runtime.createSaleIntent({
       authorizedPrincipal: asCustomerId(customerId),
       sourceWalletRef: 'wallet_sr',
       nativeAssetId: 'SUNREY_COIN',
       nativeQuantity: 100_000n,
-      settlementCurrency: 'USD',
+      settlementCurrency: asCurrencyCode('USD'),
       minimumFiatProceedsMinor: 1n,
       maximumFeesMinor: 10_000_000n,
       maximumSlippageBps: 500,
@@ -74,7 +73,7 @@ export function createOffRampHarness(): OffRampHarness {
       authorizedPrincipal: asCustomerId(customerId),
       sourceFiatAccountRef: usdAccount,
       availableWithdrawalMinor: runtime.availableFiatProceeds(usdAccount),
-      currency: 'USD',
+      currency: asCurrencyCode('USD'),
       verifiedBeneficiaryId: asBeneficiaryId('ben_usd'),
       destinationAccountRef: 'coord_usd',
       payoutRoute: 'DOMESTIC_BANK',
@@ -93,7 +92,7 @@ export function createOffRampHarness(): OffRampHarness {
     return { saleId: intent.saleId, withdrawalId: wIntent.withdrawalId };
   };
 
-  api.runScenarioB = async () => {
+  const runScenarioB = async () => {
     const cust = 'cust_offramp_b';
     const acct = 'acct_offramp_b_usd';
     runtime.registerCustomer({ customerId: cust, usdAccountId: acct, moonrey: 200_000n });
@@ -103,7 +102,7 @@ export function createOffRampHarness(): OffRampHarness {
       sourceWalletRef: 'wallet_mr',
       nativeAssetId: 'MOONREY_COIN',
       nativeQuantity: 50_000n,
-      settlementCurrency: 'USD',
+      settlementCurrency: asCurrencyCode('USD'),
       minimumFiatProceedsMinor: 1n,
       maximumFeesMinor: 10_000_000n,
       maximumSlippageBps: 500,
@@ -121,7 +120,7 @@ export function createOffRampHarness(): OffRampHarness {
       authorizedPrincipal: asCustomerId(cust),
       sourceFiatAccountRef: acct,
       availableWithdrawalMinor: runtime.availableFiatProceeds(acct),
-      currency: 'EUR',
+      currency: asCurrencyCode('EUR'),
       verifiedBeneficiaryId: asBeneficiaryId('ben_eur'),
       destinationAccountRef: 'coord_eur',
       payoutRoute: 'INTERNATIONAL_BANK',
@@ -140,12 +139,12 @@ export function createOffRampHarness(): OffRampHarness {
     return { saleId: sale.saleId, withdrawalId: wdr.withdrawalId };
   };
 
-  api.runScenarioC = async () => {
+  const runScenarioC = async () => {
     const wdr = runtime.createWithdrawalIntent({
       authorizedPrincipal: asCustomerId(customerId),
       sourceFiatAccountRef: usdAccount,
       availableWithdrawalMinor: 500n,
-      currency: 'USD',
+      currency: asCurrencyCode('USD'),
       verifiedBeneficiaryId: asBeneficiaryId('ben_usd'),
       destinationAccountRef: 'coord_usd',
       payoutRoute: 'EXTERNAL_STABLECOIN_FIAT_BRIDGE',
@@ -164,7 +163,7 @@ export function createOffRampHarness(): OffRampHarness {
     return { withdrawalId: wdr.withdrawalId };
   };
 
-  api.runScenarioD = () => {
+  const runScenarioD = () => {
     const cust = 'cust_partial';
     const acct = 'acct_partial_usd';
     runtime.registerCustomer({ customerId: cust, usdAccountId: acct, sunrey: 1_000_000n });
@@ -173,7 +172,7 @@ export function createOffRampHarness(): OffRampHarness {
       sourceWalletRef: 'wallet_sr',
       nativeAssetId: 'SUNREY_COIN',
       nativeQuantity: 900_000_000n,
-      settlementCurrency: 'USD',
+      settlementCurrency: asCurrencyCode('USD'),
       minimumFiatProceedsMinor: 1n,
       maximumFeesMinor: 10_000_000n,
       maximumSlippageBps: 500,
@@ -190,7 +189,7 @@ export function createOffRampHarness(): OffRampHarness {
     return { saleId: sale.saleId, status: runtime.sales.get(sale.saleId)!.status };
   };
 
-  api.runScenarioE = () => {
+  const runScenarioE = () => {
     const cust = 'cust_cancel';
     const acct = 'acct_cancel_usd';
     runtime.registerCustomer({ customerId: cust, usdAccountId: acct, sunrey: 100_000n });
@@ -199,7 +198,7 @@ export function createOffRampHarness(): OffRampHarness {
       sourceWalletRef: 'wallet_sr',
       nativeAssetId: 'SUNREY_COIN',
       nativeQuantity: 100_000n,
-      settlementCurrency: 'USD',
+      settlementCurrency: asCurrencyCode('USD'),
       minimumFiatProceedsMinor: 1n,
       maximumFeesMinor: 10_000_000n,
       maximumSlippageBps: 500,
@@ -217,7 +216,7 @@ export function createOffRampHarness(): OffRampHarness {
     return { saleId: sale.saleId };
   };
 
-  api.runScenarioF = async () => {
+  const runScenarioF = async () => {
     const adapter = runtime.rail.adapters.get('prism-sim-us-domestic-ach');
     if (adapter && 'setBehavior' in adapter) {
       (adapter as { setBehavior: (b: string) => void }).setBehavior('PROVIDER_OUTAGE');
@@ -226,7 +225,7 @@ export function createOffRampHarness(): OffRampHarness {
       authorizedPrincipal: asCustomerId(customerId),
       sourceFiatAccountRef: usdAccount,
       availableWithdrawalMinor: 100n,
-      currency: 'USD',
+      currency: asCurrencyCode('USD'),
       verifiedBeneficiaryId: asBeneficiaryId('ben_usd'),
       destinationAccountRef: 'coord_usd',
       payoutRoute: 'DOMESTIC_BANK',
@@ -249,7 +248,7 @@ export function createOffRampHarness(): OffRampHarness {
     return { withdrawalId: wdr.withdrawalId, status };
   };
 
-  api.runScenarioG = async () => {
+  const runScenarioG = async () => {
     const custG = 'cust_scenario_g';
     const acctG = 'acct_scenario_g_usd';
     runtime.registerCustomer({ customerId: custG, usdAccountId: acctG, usdMinor: 50_000n });
@@ -258,7 +257,7 @@ export function createOffRampHarness(): OffRampHarness {
       authorizedPrincipal: asCustomerId(custG),
       sourceFiatAccountRef: acctG,
       availableWithdrawalMinor: 100n,
-      currency: 'USD',
+      currency: asCurrencyCode('USD'),
       verifiedBeneficiaryId: asBeneficiaryId('ben_usd'),
       destinationAccountRef: 'coord_usd',
       payoutRoute: 'DOMESTIC_BANK',
@@ -290,7 +289,7 @@ export function createOffRampHarness(): OffRampHarness {
     return { ok: false as const, reason: 'unexpected_success' };
   };
 
-  api.runScenarioH = () => {
+  const runScenarioH = () => {
     const cust = 'cust_concurrent';
     const acct = 'acct_concurrent_usd';
     runtime.registerCustomer({ customerId: cust, usdAccountId: acct, sunrey: 100_000n });
@@ -299,7 +298,7 @@ export function createOffRampHarness(): OffRampHarness {
       sourceWalletRef: 'wallet_sr',
       nativeAssetId: 'SUNREY_COIN',
       nativeQuantity: 100_000n,
-      settlementCurrency: 'USD',
+      settlementCurrency: asCurrencyCode('USD'),
       minimumFiatProceedsMinor: 1n,
       maximumFeesMinor: 10_000_000n,
       maximumSlippageBps: 500,
@@ -315,7 +314,7 @@ export function createOffRampHarness(): OffRampHarness {
       sourceWalletRef: 'wallet_sr',
       nativeAssetId: 'SUNREY_COIN',
       nativeQuantity: 100_000n,
-      settlementCurrency: 'USD',
+      settlementCurrency: asCurrencyCode('USD'),
       minimumFiatProceedsMinor: 1n,
       maximumFeesMinor: 10_000_000n,
       maximumSlippageBps: 500,
@@ -335,7 +334,7 @@ export function createOffRampHarness(): OffRampHarness {
     return { secondRejected: 'ok' in second && second.ok === false };
   };
 
-  api.runScenarioI = () => {
+  const runScenarioI = () => {
     const cust = 'cust_premature';
     const acct = 'acct_premature_usd';
     runtime.registerCustomer({ customerId: cust, usdAccountId: acct, sunrey: 0n, usdMinor: 0n });
@@ -343,7 +342,7 @@ export function createOffRampHarness(): OffRampHarness {
       authorizedPrincipal: asCustomerId(cust),
       sourceFiatAccountRef: acct,
       availableWithdrawalMinor: 10_000n,
-      currency: 'USD',
+      currency: asCurrencyCode('USD'),
       verifiedBeneficiaryId: asBeneficiaryId('ben_usd'),
       destinationAccountRef: 'coord_usd',
       payoutRoute: 'DOMESTIC_BANK',
@@ -357,5 +356,15 @@ export function createOffRampHarness(): OffRampHarness {
     return 'ok' in quote ? quote : { ok: false as const, reason: 'unexpected_quote' };
   };
 
-  return api;
+  return Object.assign(runtime, {
+    runScenarioA,
+    runScenarioB,
+    runScenarioC,
+    runScenarioD,
+    runScenarioE,
+    runScenarioF,
+    runScenarioG,
+    runScenarioH,
+    runScenarioI,
+  }) as OffRampHarness;
 }
