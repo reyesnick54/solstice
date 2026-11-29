@@ -43,7 +43,12 @@ const CHUNK_EXPECTATIONS: readonly { chunk: string; title: string; owner: string
     owner: 'packages/payments/src/prism-route-optimizer',
     testPrefix: 'sff3-023',
   }),
-  Object.freeze({ chunk: 'SFF3-024', title: 'PRISM provider concentration monitoring', owner: '', testPrefix: 'sff3-024' }),
+  Object.freeze({
+    chunk: 'SFF3-024',
+    title: 'PRISM native asset fiat on-ramp',
+    owner: 'packages/payments/src/prism-native-asset-onramp',
+    testPrefix: 'sff3-024',
+  }),
   Object.freeze({
     chunk: 'SFF3-025',
     title: 'PRISM native asset fiat off-ramp',
