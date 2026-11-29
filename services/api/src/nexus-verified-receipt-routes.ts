@@ -69,7 +69,18 @@ const exportReceiptHandler: RouteHandler = async (input) => {
   seedSimulationReceipts();
   const receipt = simulationReceipts.get(input.params.receiptId ?? '') ?? buildVerFixtureReceipt('verified');
   const machine = exportVerMachineV1(receipt);
-  const human = buildVerHumanRepresentation(receipt, true, false, VER_FIXTURE_NOW);
+  const verification = ReceiptVerificationEngine.verify({
+    receipt,
+    credential: verFixtureCredential(),
+    signingSecret: verFixtureSigningSecret(),
+    nowUtc: VER_FIXTURE_NOW,
+  });
+  const human = buildVerHumanRepresentation(
+    receipt,
+    verification.valid,
+    verification.offlineScope === 'SIGNATURE_AND_COMMITMENTS_ONLY',
+    VER_FIXTURE_NOW,
+  );
   return { status: 200, body: { machine, human } };
 };
 
