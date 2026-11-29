@@ -1,5 +1,6 @@
 import {
   createDefaultCryptoSuiteRegistry,
+  cryptoSuiteId,
   evaluateCryptoPolicy,
   INITIAL_CRYPTO_MIGRATION_STATE,
   SUITE_SUNREY_ED25519_V1,
@@ -37,8 +38,8 @@ export function negotiateWithDowngradeProtection(
   }
 
   const registry = createDefaultCryptoSuiteRegistry();
-  const serverSuites = new Set(registry.list().map((suite) => suite.suiteId));
-  const intersection = input.clientSuites.filter((id) => serverSuites.has(id));
+  const serverSuiteIds = new Set(registry.list().map((suite) => suite.suiteId as string));
+  const intersection = input.clientSuites.filter((id) => serverSuiteIds.has(id));
   if (intersection.length === 0) {
     return { ok: false, reason: 'NO_INTERSECTION' };
   }
@@ -54,7 +55,7 @@ export function negotiateWithDowngradeProtection(
       networkId: 'sunrey-sim',
       actorType: 'APPLICATION',
       keyPurpose: input.keyPurpose,
-      suiteId,
+      suiteId: cryptoSuiteId(suiteId),
       environment: 'simulation',
       migrationState: INITIAL_CRYPTO_MIGRATION_STATE,
       operation: 'SIGN',

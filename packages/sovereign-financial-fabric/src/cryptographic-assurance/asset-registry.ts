@@ -28,25 +28,41 @@ export type CryptographicAssetRecord = {
   readonly pqIntegrationClass?: PqIntegrationClass;
 };
 
-const BASE_RECORDS: readonly CryptographicAssetRecord[] = CRYPTOGRAPHIC_INVENTORY.map((row) =>
-  Object.freeze({
+type InventoryRow = (typeof CRYPTOGRAPHIC_INVENTORY)[number];
+
+function inventoryToAssetRecord(row: InventoryRow): CryptographicAssetRecord {
+  const libraryVersion =
+    'libraryVersion' in row && typeof row.libraryVersion === 'string' ? row.libraryVersion : null;
+  const keyLifecycle = 'keyLifecycle' in row ? String(row.keyLifecycle) : 'canonical descriptor';
+  const threatAssumptions =
+    'quantumExposure' in row ? String(row.quantumExposure) : 'application-dependent';
+  const migrationCapability =
+    'migrationPriority' in row ? String(row.migrationPriority) : 'coordinated upgrade';
+
+  const base: CryptographicAssetRecord = {
     id: row.id,
     algorithm: row.algorithm,
     library: row.provider,
-    libraryVersion: 'libraryVersion' in row ? (row.libraryVersion ?? null) : null,
+    libraryVersion,
     keyType: row.purpose,
     securityPurpose: row.purpose,
     owningSubsystem: row.owner,
     keyStorage: 'simulation KeyProvider / future HSM-KMS port',
-    keyLifecycle: row.keyLifecycle,
+    keyLifecycle,
     supportedProtocolVersion: 'sunrey-protocol-0',
-    threatAssumptions: row.quantumExposure,
-    migrationCapability: row.migrationPriority,
+    threatAssumptions,
+    migrationCapability,
     knownLimitations: 'Not production-certified; simulation posture only',
-    pqIntegrationClass: row.algorithm.includes('ML_')
-      ? ('STANDARDS_BASED_IMPLEMENTATION' as const)
-      : undefined,
-  }),
+  };
+
+  if (row.algorithm.includes('ML_')) {
+    return Object.freeze({ ...base, pqIntegrationClass: 'STANDARDS_BASED_IMPLEMENTATION' });
+  }
+  return Object.freeze(base);
+}
+
+const BASE_RECORDS: readonly CryptographicAssetRecord[] = CRYPTOGRAPHIC_INVENTORY.map(
+  inventoryToAssetRecord,
 );
 
 export const SFF3_CRYPTOGRAPHIC_EXTENSIONS: readonly CryptographicAssetRecord[] = Object.freeze([
