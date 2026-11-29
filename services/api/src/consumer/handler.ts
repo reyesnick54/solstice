@@ -116,6 +116,7 @@ import { AGENT_AUTHORIZATION_POLICY } from './agent-authorization.ts';
 import { getAgentMandate, grantAgentMandate, revokeAgentMandate } from './agent-mandates.ts';
 import { dispatchVaultOpportunities } from './vault-opportunities.ts';
 import { dispatchWave8, WAVE8_BFF_ROUTES } from './wave8-dispatch.ts';
+import { dispatchSff3Product, SFF3_PRODUCT_BFF_ROUTES } from './sff3-product-dispatch.ts';
 import { authorizeConsumerRoute } from './authorization.ts';
 import { CONTRACT_RESPONSE_HEADERS } from './api-contract.ts';
 import { BLOCKCHAIN_TX_STATUSES, ECONOMIC_CLAIM_STATUSES } from './status-semantics.ts';
@@ -360,6 +361,11 @@ function dispatchAuthenticated(
       });
     }
     return json(wave8.status, wave8.body, mergedHeaders as Record<string, string>);
+  }
+
+  const sff3Product = dispatchSff3Product({ method, path, body, requestId }, principal, headers);
+  if (sff3Product) {
+    return json(sff3Product.status, sff3Product.body, sff3Product.headers);
   }
 
   if (path === '/api/v1/me' && method === 'GET') {
@@ -2705,4 +2711,5 @@ export const CONSUMER_BFF_ROUTES = [
   'POST /api/v1/webhooks/cards',
   ...SUBSCRIPTION_BFF_ROUTES,
   ...WAVE8_BFF_ROUTES,
+  ...SFF3_PRODUCT_BFF_ROUTES,
 ] as const;
