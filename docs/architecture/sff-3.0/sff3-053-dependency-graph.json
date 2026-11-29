@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "reference": "SFF3-053",
+  "description": "Cross-system dependency slice for sovereign economic ecosystem integration",
+  "nodes": [
+    { "id": "packages/sovereign-financial-fabric", "kind": "package", "role": "SFF3 orchestration" },
+    { "id": "packages/sovereign-financial-fabric/src/ecosystem-integration", "kind": "module", "role": "SFF3-053 owner" },
+    { "id": "packages/sunrey-chain", "kind": "package", "role": "Native monetary state" },
+    { "id": "packages/ledger", "kind": "package", "role": "Universal Ledger" },
+    { "id": "packages/sunrey-exchange", "kind": "package", "role": "SR/MR market execution" },
+    { "id": "packages/information-market", "kind": "package", "role": "HIN" },
+    { "id": "packages/personal-data-vault", "kind": "package", "role": "Vault references" },
+    { "id": "packages/personal-economic-graph", "kind": "package", "role": "PEG" },
+    { "id": "packages/payments", "kind": "package", "role": "ATLAS and PRISM" },
+    { "id": "packages/kernel", "kind": "package", "role": "Compliance Kernel" },
+    { "id": "packages/platform/src/helios", "kind": "module", "role": "Helios intelligence" }
+  ],
+  "edges": [
+    { "from": "packages/sovereign-financial-fabric/src/nexus", "to": "packages/payments", "relation": "settlement-orchestration" },
+    { "from": "packages/sovereign-financial-fabric/src/nexus", "to": "packages/information-market", "relation": "hin-service-request" },
+    { "from": "packages/sovereign-financial-fabric/src/ecosystem-integration", "to": "packages/kernel", "relation": "action-intent-eligibility" },
+    { "from": "packages/payments", "to": "packages/sunrey-exchange", "relation": "native-asset-trade" },
+    { "from": "packages/platform/src/helios", "to": "packages/sovereign-financial-fabric/src/nexus", "relation": "discovery-recommendation" }
+  ]
+}

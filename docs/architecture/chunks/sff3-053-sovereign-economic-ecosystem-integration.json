@@ -1,0 +1,27 @@
+{
+  "chunk": "SFF3-053",
+  "title": "SunRey Sovereign Economic Ecosystem Integration",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "kernel",
+    "ledger",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-atlas",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-prism-economic-messaging-payment",
+    "sunrey-sff3-sovereign-economic-ecosystem-integration",
+    "information-market",
+    "personal-economic-graph",
+    "personal-data-vault",
+    "sunrey-exchange",
+    "custody",
+    "sunrey-chain",
+    "platform"
+  ],
+  "notes": "Canonical owner at packages/sovereign-financial-fabric/src/ecosystem-integration. Unifies ATLAS, PRISM, NEXUS, Helios with SunRey Chain, Ledger, Exchange, HIN, Vault, PEG, EAF, and Access through Sff3EconomicContext and integration ports. Purpose Firewall, claim deduplication, evidence graph, capability gates, privacy correlation, ecosystem demonstrations A–E. Does not issue Execution Authority or post journals. Simulation only. No parallel ecosystem integration packages."
+}
