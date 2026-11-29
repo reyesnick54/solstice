@@ -8273,6 +8273,13 @@
       "notes": "SFF3-025 PRISM native asset fiat off-ramp. NativeAssetSaleIntent and FiatWithdrawalIntent lifecycles, custody reservations, Exchange execution, separate withdrawal authorization, beneficiary controls, Economic Settlement Capsules, and ATLAS reconciliation hooks. Simulation only; no fixed redemption, no native burn on sale. Do not create packages/off-ramp or parallel exit engines."
     },
     {
+      "id": "sunrey-prism-international-payments",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-international-payments",
+      "protected": false,
+      "notes": "SFF3-032 PRISM integrated international payments and stablecoin-enabled FX routing. International corridor registry, payment intent, multi-leg FX execution, route optimizer integration, deterministic cost disclosure, external stablecoin-assisted settlement workflow, FX risk controls, durable orchestration, customer tracking, corridor simulator, and scenarios A–J. Simulation only. Not a second FX engine or live corridor activation."
+    },
+    {
       "id": "sunrey-sff3-nexus",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",
