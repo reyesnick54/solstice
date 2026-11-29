@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "reference": "SFF3-053",
+  "environment": "simulation",
+  "productionActive": false,
+  "blockers": [
+    {
+      "id": "live-payment-corridors",
+      "severity": "HIGH",
+      "summary": "Live regulated banking and payment corridors remain disabled"
+    },
+    {
+      "id": "ecosystem-persistence",
+      "severity": "MEDIUM",
+      "summary": "PostgreSQL-backed ecosystem correlation persistence not yet bound to integration registry"
+    },
+    {
+      "id": "launch-ceremony",
+      "severity": "HIGH",
+      "summary": "Production Execution Authority and mainnet activation require Chunk 164–166 ceremony"
+    },
+    {
+      "id": "prism-certification",
+      "severity": "MEDIUM",
+      "summary": "Partner-certified PRISM corridors not activated"
+    },
+    {
+      "id": "hin-ctd-production",
+      "severity": "MEDIUM",
+      "summary": "HIN compute-to-data production paths remain simulation fixtures"
+    },
+    {
+      "id": "eaf-oracles",
+      "severity": "LOW",
+      "summary": "EAF production oracle feeds remain inactive"
+    }
+  ]
+}

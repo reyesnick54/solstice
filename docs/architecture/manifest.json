@@ -8393,6 +8393,13 @@
       "notes": "SFF3-057 adversarial security and financial agent qualification. Threat model, authorization bypass suite, NEXUS/PRISM/custody/productive/HIN qualification orchestration, finding registry, release-blocking policy, qualification report. Does not replace independent audit. Simulation only. Not Execution Authority."
     },
     {
+      "id": "sunrey-sff3-sovereign-economic-ecosystem-integration",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/ecosystem-integration",
+      "protected": false,
+      "notes": "SFF3-053 SunRey Sovereign Economic Ecosystem Integration. Canonical Sff3EconomicContext, repository-wide integration audit, authority map and dependency graph loaders, Purpose Firewall, claim deduplication, unified evidence graph, cross-domain event subscriptions, ecosystem capability gates, privacy-preserving correlation, health observability, monetary constitution guards, SR/MR-only exchange admission, integrated demonstrations A–E, adversarial scenarios, integration evidence report and blocker register. Simulation only. Does not issue Execution Authority, post journals, or mint native assets."
+    },
+    {
       "id": "sunrey-sff3-formal-assurance",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/formal-assurance",
