@@ -19,6 +19,7 @@ import { createPrismTreasuryRiskRoutes } from './prism-treasury-risk-routes.ts';
 import { createNexusSovereignInboxRoutes } from './nexus-sovereign-inbox-routes.ts';
 import { createPrismInfrastructureRoutes } from './prism-infrastructure-routes.ts';
 import { createPrismMetlRoutes } from './prism-metl-routes.ts';
+import { createAtlasPrismIntegrationRoutes } from './atlas-prism-integration-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -37,6 +38,7 @@ export const FUTURE_NAMESPACES = [
   '/api/v1/data',
   '/api/v1/hin',
   '/api/v1/atlas',
+  '/api/v1/institutional/integration',
   '/api/v1/nexus/inbox',
 ] as const;
 
@@ -124,6 +126,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createNexusSovereignInboxRoutes());
   routes.push(...createPrismInfrastructureRoutes({ environment: deps.config.environment }));
   routes.push(...createPrismMetlRoutes({ environment: deps.config.environment }));
+  routes.push(...createAtlasPrismIntegrationRoutes());
   routes.push(
     ...createInternalOperationsRoutes({
       config: deps.config,

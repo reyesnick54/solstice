@@ -8344,6 +8344,13 @@
       "notes": "SFF3-040 NEXUS Proof of Economic Intent. Domain-separated commitments, verification engine, consumption controls, PEI-to-ActionIntent translation, disclosure profiles, sandbox integration with Kernel, ATLAS, PRISM ESC, and ASC. Not Execution Authority. Simulation only."
     },
     {
+      "id": "sunrey-atlas-prism-institutional-release-candidate",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/atlas-prism-institutional-release-candidate",
+      "protected": false,
+      "notes": "SFF3-049 ATLAS-PRISM unified institutional banking and settlement integration release candidate. InstitutionalSettlementContext, unified reservations and finality, truth audit through SFF3-048 baseline, recovery ownership, institutional API contracts, demonstrations A–D, readiness and technical integration reports. Simulation only. Does not post journals, mint, issue Execution Authority, or flip LIVE_* flags. Do not create packages/atlas-prism or packages/institutional-settlement-engine."
+    },
+    {
       "id": "sunrey-sff3-nexus-e2e-encryption",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
