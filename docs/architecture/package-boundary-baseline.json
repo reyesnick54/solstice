@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T17:35:12.802828+00:00",
+  "generatedAt": "2026-11-29T04:36:13.017991+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -503,14 +503,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4848,
+      "packageDeepImport": 4865,
       "serviceDeepImport": 668,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4848,
+      "relativeCrossPackage": 4865,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5516
+      "total": 5533
     }
   },
   "violations": [
@@ -19431,6 +19431,159 @@
       "sourcePackage": "payments",
       "targetPackage": "events",
       "spec": "../../../events/src/workflow.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/atlas.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/atlas.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/atlas.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/atlas.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/atlas/reconciliation-mesh/certificate.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/atlas/reconciliation-mesh/certificate.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/atlas.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/atlas.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/atlas/reconciliation-mesh/types.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/atlas/reconciliation-mesh/types.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/capsule.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/capsule.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/capsule.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/capsule.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/exchange-port.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/exchange-port.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/exchange-port.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/exchange-port.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/ledger-port.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/ledger-port.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/ledger-port.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/ledger-port.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/ledger-port.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/ledger-port.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/native-asset-onramp.test.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/native-asset-onramp.test.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/orchestrator.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/orchestrator.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/orchestrator.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/orchestrator.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/scenarios.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/scenarios.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/types.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/types.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/types.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-native-asset-onramp/types.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-native-asset-onramp/types.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
     },
     {
       "file": "packages/payments/src/prism-universal-rail/adapter-port.ts",
@@ -47262,7 +47415,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 62,
+      "line": 63,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'sunrey-agent' internals via '../../../../packages/sunrey-agent/src/runtime.ts'",
       "sourcePackage": "api",
@@ -47271,7 +47424,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 76,
+      "line": 77,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'platform' internals via '../../../../packages/platform/src/growth/product/service.ts'",
       "sourcePackage": "api",
@@ -47280,7 +47433,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 78,
+      "line": 79,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'custody' internals via '../../../../packages/custody/src/product/sandbox.ts'",
       "sourcePackage": "api",
@@ -47289,7 +47442,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 79,
+      "line": 80,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'custody' internals via '../../../../packages/custody/src/product/service.ts'",
       "sourcePackage": "api",
@@ -47298,21 +47451,12 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 82,
+      "line": 83,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'sunrey-exchange' internals via '../../../../packages/sunrey-exchange/src/native-clearing/engine.ts'",
       "sourcePackage": "api",
       "targetPackage": "sunrey-exchange",
       "spec": "../../../../packages/sunrey-exchange/src/native-clearing/engine.ts"
-    },
-    {
-      "file": "services/api/src/consumer/fixtures.ts",
-      "line": 84,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'information-market' internals via '../../../../packages/information-market/src/rights-marketplace/index.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "information-market",
-      "spec": "../../../../packages/information-market/src/rights-marketplace/index.ts"
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
@@ -47325,7 +47469,16 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 88,
+      "line": 86,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'information-market' internals via '../../../../packages/information-market/src/rights-marketplace/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "information-market",
+      "spec": "../../../../packages/information-market/src/rights-marketplace/index.ts"
+    },
+    {
+      "file": "services/api/src/consumer/fixtures.ts",
+      "line": 89,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'external-data' internals via '../../../../packages/external-data/src/index.ts'",
       "sourcePackage": "api",
@@ -47334,7 +47487,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 98,
+      "line": 99,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'platform' internals via '../../../../packages/platform/src/subscription-intelligence/index.ts'",
       "sourcePackage": "api",
@@ -47343,7 +47496,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 99,
+      "line": 100,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'personal-economic-graph' internals via '../../../../packages/personal-economic-graph/src/ids.ts'",
       "sourcePackage": "api",
@@ -47352,7 +47505,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 100,
+      "line": 101,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'personal-economic-graph' internals via '../../../../packages/personal-economic-graph/src/store.ts'",
       "sourcePackage": "api",
@@ -47361,7 +47514,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 101,
+      "line": 102,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'human-access-economy' internals via '../../../../packages/human-access-economy/src/service.ts'",
       "sourcePackage": "api",
@@ -47370,7 +47523,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 106,
+      "line": 107,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'information-market' internals via '../../../../packages/information-market/src/network/access-integration/index.ts'",
       "sourcePackage": "api",
@@ -47379,7 +47532,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 107,
+      "line": 108,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'human-access-economy' internals via '../../../../packages/human-access-economy/src/hin-access.ts'",
       "sourcePackage": "api",
@@ -47388,7 +47541,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 109,
+      "line": 110,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'consent' internals via '../../../../packages/consent/src/service.ts'",
       "sourcePackage": "api",
@@ -47397,7 +47550,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 110,
+      "line": 111,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'consent' internals via '../../../../packages/consent/src/product/engine.ts'",
       "sourcePackage": "api",
@@ -47406,7 +47559,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 111,
+      "line": 112,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'personal-data-vault' internals via '../../../../packages/personal-data-vault/src/service.ts'",
       "sourcePackage": "api",
@@ -47415,7 +47568,7 @@
     },
     {
       "file": "services/api/src/consumer/fixtures.ts",
-      "line": 115,
+      "line": 116,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/fixtures.ts' deep-imports 'personal-data-vault' internals via '../../../../packages/personal-data-vault/src/product/index.ts'",
       "sourcePackage": "api",
