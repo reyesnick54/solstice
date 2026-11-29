@@ -7,6 +7,7 @@ import {
   buildSovereignEcosystemIntegrationAudit,
   buildSff3EconomicContext,
   SFF3_SOVEREIGN_ECONOMIC_ECOSYSTEM_CAPABILITY,
+  ECOSYSTEM_FIXTURE_NOW,
 } from './index.ts';
 
 describe('SFF3-053 ecosystem integration unit', () => {
@@ -19,7 +20,7 @@ describe('SFF3-053 ecosystem integration unit', () => {
   it('economic context includes correlation and consent fields', () => {
     const ctx = buildSff3EconomicContext({
       correlationId: 'corr:unit-053',
-      createdAt: '2026-11-29T12:00:00.000Z',
+      createdAt: ECOSYSTEM_FIXTURE_NOW,
       economicActorRef: 'actor:1',
       controllingPrincipalRef: 'principal:1',
       economicIdentityRef: 'sei:1',

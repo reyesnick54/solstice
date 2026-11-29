@@ -25,6 +25,10 @@ export type BuildSff3EconomicContextInput = {
   readonly claimFingerprint?: string;
 };
 
+function optionalField<K extends string, V>(key: K, value: V | undefined): Partial<Record<K, V>> {
+  return value === undefined ? {} : ({ [key]: value } as Partial<Record<K, V>>);
+}
+
 export function buildSff3EconomicContext(input: BuildSff3EconomicContextInput): Sff3EconomicContext {
   const correlationId = asSff3CorrelationId(input.correlationId);
   return Object.freeze({
@@ -36,18 +40,18 @@ export function buildSff3EconomicContext(input: BuildSff3EconomicContextInput): 
     economicIdentityRef: input.economicIdentityRef,
     permissionRefs: Object.freeze(input.permissionRefs ?? []),
     economicActionRef: input.economicActionRef,
-    financialAccountRef: input.financialAccountRef,
-    nativeWalletRef: input.nativeWalletRef,
-    productiveAssetRef: input.productiveAssetRef,
     economicRightsRefs: Object.freeze(input.economicRightsRefs ?? []),
-    commercialAgreementRef: input.commercialAgreementRef,
     authorizationEvidenceRefs: Object.freeze(input.authorizationEvidenceRefs ?? []),
     settlementEvidenceRefs: Object.freeze(input.settlementEvidenceRefs ?? []),
     economicContributionEvidenceRefs: Object.freeze(input.economicContributionEvidenceRefs ?? []),
     applicablePolicyRefs: Object.freeze(input.applicablePolicyRefs ?? []),
-    informationConsentRef: input.informationConsentRef,
-    vaultObjectRef: input.vaultObjectRef,
-    claimFingerprint: input.claimFingerprint,
+    ...optionalField('financialAccountRef', input.financialAccountRef),
+    ...optionalField('nativeWalletRef', input.nativeWalletRef),
+    ...optionalField('productiveAssetRef', input.productiveAssetRef),
+    ...optionalField('commercialAgreementRef', input.commercialAgreementRef),
+    ...optionalField('informationConsentRef', input.informationConsentRef),
+    ...optionalField('vaultObjectRef', input.vaultObjectRef),
+    ...optionalField('claimFingerprint', input.claimFingerprint),
   });
 }
 

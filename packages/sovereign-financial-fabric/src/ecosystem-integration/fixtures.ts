@@ -1,4 +1,6 @@
-export const ECOSYSTEM_FIXTURE_NOW = '2026-11-29T12:00:00.000Z' as const;
+import type { UtcInstant } from '@solstice/domain';
+
+export const ECOSYSTEM_FIXTURE_NOW = '2026-11-29T12:00:00.000Z' as UtcInstant;
 
 export const FIXTURE_CORRELATION = 'corr:sff3-053-ecosystem-demo' as const;
 
