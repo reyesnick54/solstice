@@ -163,6 +163,7 @@ Historical discussion remains below the table.
 | sunrey-prism-treasury-liquidity-stress | IMPLEMENTED | packages/payments/src/prism/treasury-exposure |
 | sunrey-prism-merchant-economic-translation | IMPLEMENTED | packages/payments/src/prism-merchant-economic-translation |
 | sunrey-prism-infrastructure-release-candidate | IMPLEMENTED | packages/payments/src/prism-infrastructure-release-candidate |
+| sunrey-atlas-prism-institutional-release-candidate | IMPLEMENTED | packages/payments/src/atlas-prism-institutional-release-candidate |
 | sunrey-prism-international-payments | IMPLEMENTED | packages/payments/src/prism-international-payments |
 | sunrey-pqc-testnet | IMPLEMENTED | packages/security |
 | sunrey-ops-resilience | IMPLEMENTED | packages/sunrey-chain |

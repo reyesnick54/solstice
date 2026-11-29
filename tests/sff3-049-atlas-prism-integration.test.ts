@@ -61,9 +61,7 @@ describe('SFF3-049 — ATLAS-PRISM unified institutional banking and settlement 
   });
 
   it('4. integrated demonstrations A–D', async () => {
-    const { runIntegratedAtlasPrismDemonstrations } = await import(
-      '../services/api/src/atlas-prism-integration-e2e.ts'
-    );
+    const { runIntegratedAtlasPrismDemonstrations } = await import('../services/api/src/atlas-prism-integration-e2e.ts');
     const demo = await runIntegratedAtlasPrismDemonstrations();
     assert.equal(demo.ok, true);
     assert.equal(demo.demonstrationA.ok, true);

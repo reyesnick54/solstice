@@ -51,3 +51,4 @@ export {
   restoreAtlasPrismIntegrationSnapshot,
   type AtlasPrismInstitutionalReleaseCandidateRuntime,
 } from './orchestrator.ts';
+export type { IntegratedE2eReport } from './qualification-types.ts';

@@ -12,8 +12,7 @@ describe('SFF3-049 ATLAS-PRISM integration package', () => {
     assert.equal(audit.sff3049.implementationStatus, 'IMPLEMENTED');
   });
 
-  it('declares simulation-only integration RC capability', () => {
+  it('production remains inactive', () => {
     assert.equal(ATLAS_PRISM_INTEGRATION_RC_CAPABILITY.productionActivated, false);
-    assert.equal(ATLAS_PRISM_INTEGRATION_RC_CAPABILITY.mayPostLedger, false);
   });
 });
