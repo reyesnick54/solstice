@@ -48,7 +48,7 @@ const SCENARIOS: readonly {
     run() {
       const lease = { workerId: 'w1', fencingToken: 1n, held: true };
       if (!lease.held) throw new Error('reservation lost');
-      throw new SimulatedCrash('WORKER_TERMINATED');
+      throw new SimulatedCrash('BEFORE_PROVIDER_CALL');
     },
   }),
   Object.freeze({

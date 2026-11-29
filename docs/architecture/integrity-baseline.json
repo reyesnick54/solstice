@@ -2,8 +2,14 @@
   "purpose": "Informational structural baseline. manifest.json remains architecture authority.",
   "architectureSchemaVersion": 1,
   "canonicalPackageCount": 62,
+<<<<<<< HEAD
   "canonicalCapabilityCount": 218,
   "canonicalComponentCount": 150,
   "chunkDeclarationCount": 219,
+=======
+  "canonicalCapabilityCount": 217,
+  "canonicalComponentCount": 150,
+  "chunkDeclarationCount": 218,
+>>>>>>> 13d4d11a (fix(ci): resolve SFF3-058 typecheck regression and sync integrity baseline)
   "singleTestScriptInvariant": true
 }
