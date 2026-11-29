@@ -147,6 +147,7 @@ Historical discussion remains below the table.
 | sunrey-prism-route-optimizer | IMPLEMENTED | packages/payments/src/prism-route-optimizer |
 | sunrey-prism-external-stablecoin-settlement | IMPLEMENTED | packages/payments/src/prism-external-stablecoin-settlement |
 | sunrey-prism-economic-settlement-capsule | IMPLEMENTED | packages/payments/src/prism-economic-settlement-capsule |
+| sunrey-prism-native-asset-fiat-onramp | IMPLEMENTED | packages/payments/src/prism-native-asset-onramp |
 | sunrey-prism-cross-rail-settlement | IMPLEMENTED | packages/payments/src/prism-cross-rail-settlement |
 | sunrey-prism-native-custody-settlement | IMPLEMENTED | packages/payments/src/prism-native-custody-settlement |
 | sunrey-prism-native-liquidity | IMPLEMENTED | packages/sunrey-exchange/src/prism-native-liquidity |

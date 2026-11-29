@@ -13,6 +13,7 @@
     ".": "./src/index.ts",
     "./fx-reference/catalog-entries": "./src/fx-reference/catalog-entries.ts",
     "./prism": "./src/prism/index.ts",
+    "./prism-native-asset-onramp": "./src/prism-native-asset-onramp/index.ts",
     "./prism-executable-quotes": "./src/prism-executable-quotes/index.ts",
     "./prism-route-optimizer": "./src/prism-route-optimizer/index.ts",
     "./prism/treasury-exposure": "./src/prism/treasury-exposure/index.ts",
