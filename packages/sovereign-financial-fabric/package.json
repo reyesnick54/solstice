@@ -16,6 +16,7 @@
     "./atlas": "./src/atlas/index.ts",
     "./prism": "./src/prism/index.ts",
     "./nexus": "./src/nexus/index.ts",
+    "./nexus/relay-fabric": "./src/nexus/relay-fabric/index.ts",
     "./correlation": "./src/correlation/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./gates": "./src/gates/index.ts",

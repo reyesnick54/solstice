@@ -8246,6 +8246,13 @@
       "owner": "packages/sovereign-financial-fabric",
       "protected": false,
       "notes": "SFF3 NEXUS — encrypted economic intent and negotiation. Extends identity, permissions, information-market, sunrey-agent. Does not issue Execution Authority."
+    },
+    {
+      "id": "sunrey-nexus-relay-fabric",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/relay-fabric",
+      "protected": false,
+      "notes": "SFF3-035 NEXUS Decentralized Relay Fabric and peer discovery. RelayOperatorRegistry, privacy-preserving discovery, relay node runtime, store-and-forward envelopes, multi-relay sandbox, failover, admission controls, metrics, and qualification tests. Simulation transport only; no libp2p live sockets. Does not post journals, issue Execution Authority, or operate a relay cryptocurrency."
     }
   ],
   "boundedContexts": [

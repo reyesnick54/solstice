@@ -1,0 +1,16 @@
+{
+  "chunk": "SFF3-035",
+  "title": "NEXUS Decentralized Relay Fabric and Peer Discovery",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "permissions",
+    "security",
+    "identity",
+    "events",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-relay-fabric",
+    "sunrey-sff-shared-foundations"
+  ],
+  "notes": "Canonical relay fabric at packages/sovereign-financial-fabric/src/nexus/relay-fabric. RelayOperatorRegistry, privacy-preserving discovery, relay selection, authenticated simulated transport, RelayEnvelope store-and-forward, multi-relay sandbox (alpha/bravo/charlie), failover, admission controls, metrics, bootstrap onboarding, deployment guide, and ADR-0047. Does not post journals, issue Execution Authority, or require a relay cryptocurrency. Ordinary messaging does not depend on blockchain transaction processing. Do not create packages/nexus, packages/relayer, or packages/libp2p."
+}

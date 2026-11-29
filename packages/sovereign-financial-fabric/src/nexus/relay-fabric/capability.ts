@@ -1,0 +1,16 @@
+export const NEXUS_RELAY_FABRIC_CAPABILITY = Object.freeze({
+  capabilityId: 'sunrey-nexus-relay-fabric',
+  chunk: 'SFF3-035',
+  family: 'NEXUS' as const,
+  schemaVersion: 'sunrey.sff3.nexus.relay-fabric.v1',
+  environment: 'simulation' as const,
+  mayRouteEncryptedEnvelopes: true,
+  mayStoreCiphertextPending: true,
+  mayOperateRelayMesh: true,
+  mayIssueExecutionAuthority: false,
+  mayPostJournal: false,
+  mayTouchLedger: false,
+  mayTouchCustody: false,
+  mayInterpretDeliveryAckAsSettlement: false,
+  requiresNoNativeRelayToken: true,
+});

@@ -141,6 +141,7 @@ Historical discussion remains below the table.
 | sunrey-sff3-atlas | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-atlas-programmable-deposit-gateway | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-sff3-nexus | IMPLEMENTED | packages/sovereign-financial-fabric |
+| sunrey-nexus-relay-fabric | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/relay-fabric |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |
 | sunrey-prism-route-optimizer | IMPLEMENTED | packages/payments/src/prism-route-optimizer |
