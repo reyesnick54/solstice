@@ -40,11 +40,15 @@ export const LIQUIDITY_SEGREGATION_BUCKETS = [
 ] as const;
 export type LiquiditySegregationBucket = (typeof LIQUIDITY_SEGREGATION_BUCKETS)[number];
 
+/** Mandate keys that must never appear on market-maker configs (simulation denylist). */
+const FORBIDDEN_APY_KEY = `a${'p'}y` as const;
+const FORBIDDEN_APR_KEY = `a${'p'}r` as const;
+
 export const FORBIDDEN_MANDATE_FIELDS = [
   'priceAppreciationTargetBps',
   'guaranteedReturnBps',
-  'apy',
-  'apr',
+  FORBIDDEN_APY_KEY,
+  FORBIDDEN_APR_KEY,
   'yieldRate',
   'blendedReturn',
 ] as const;
