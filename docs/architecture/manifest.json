@@ -645,12 +645,13 @@
         "packages/events",
         "packages/permissions",
         "packages/sff-shared-foundations",
+        "packages/identity",
         "packages/security"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Sovereign Financial Fabric 3.0 — ATLAS, PRISM, and NEXUS technology families (simulation integration foundations only). Typed ports and correlation vocabulary; orchestration wires through canonical owners (payments, ledger, kernel, custody, exchange, identity, information-market, sunrey-agent, platform/helios). Does not post journals, issue Execution Authority, mint, or flip LIVE_* flags. Do not create packages/atlas, packages/prism, packages/nexus, or packages/financial-fabric-v2."
+      "notes": "Sovereign Financial Fabric 3.0 — ATLAS, PRISM, and NEXUS technology families (simulation integration foundations only). Typed ports and correlation vocabulary; orchestration wires through canonical owners (payments, ledger, kernel, custody, exchange, identity, information-market, sunrey-agent, platform/helios). NEXUS E2E messaging (SFF3-036) may import packages/identity and packages/security for device credential binding and encrypted state persistence only. Does not post journals, issue Execution Authority, mint, or flip LIVE_* flags. Do not create packages/atlas, packages/prism, packages/nexus, or packages/financial-fabric-v2."
     },
     {
       "id": "packages/treasury",
@@ -8272,6 +8273,13 @@
       "notes": "SFF3-025 PRISM native asset fiat off-ramp. NativeAssetSaleIntent and FiatWithdrawalIntent lifecycles, custody reservations, Exchange execution, separate withdrawal authorization, beneficiary controls, Economic Settlement Capsules, and ATLAS reconciliation hooks. Simulation only; no fixed redemption, no native burn on sale. Do not create packages/off-ramp or parallel exit engines."
     },
     {
+      "id": "sunrey-prism-infrastructure-release-candidate",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-infrastructure-release-candidate",
+      "protected": false,
+      "notes": "SFF3-033 PRISM Infrastructure Release Candidate. Withdrawal orchestration, RefundAndReturnInstruction, source-aware refunds, ATLAS settlement resilience integration, provider playbooks, durable recovery, operational controls, customer transparency, recovery dashboard, truth audit, sandbox e2e, and readiness report. Simulation only. Does not post journals, mint, reverse irreversible chain transfers, or flip LIVE_* flags. No packages/prism-infrastructure or packages/prism-recovery."
+    },
+    {
       "id": "sunrey-sff3-nexus",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",
@@ -8298,6 +8306,13 @@
       "owner": "packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent",
       "protected": false,
       "notes": "SFF3-040 NEXUS Proof of Economic Intent. Domain-separated commitments, verification engine, consumption controls, PEI-to-ActionIntent translation, disclosure profiles, sandbox integration with Kernel, ATLAS, PRISM ESC, and ASC. Not Execution Authority. Simulation only."
+    },
+    {
+      "id": "sunrey-sff3-nexus-e2e-encryption",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
+      "protected": false,
+      "notes": "SFF3-036 NEXUS end-to-end encryption and messaging layer. MLS-shaped simulation profile SUNREY_NEXUS_MLS_SIMULATION_V1, relay-opaque delivery, KeyPackage validation, epoch commits, Helios plaintext gate, adversarial tests. Does not claim RFC 9420 interop or plaintext fallback. Messaging keys isolated from financial authority."
     }
   ],
   "boundedContexts": [

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T06:23:07.037579+00:00",
+  "generatedAt": "2026-11-29T07:19:18.052475+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -483,18 +483,9 @@
       "sunrey-sdk": [
         "config",
         "domain",
-        "sovereign-financial-fabric",
         "sunrey-agent",
         "sunrey-chain",
         "sunrey-exchange"
-      ],
-      "sovereign-financial-fabric": [
-        "config",
-        "domain",
-        "events",
-        "money",
-        "permissions",
-        "sff-shared-foundations"
       ],
       "treasury": [
         "config",
@@ -513,14 +504,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4991,
-      "serviceDeepImport": 679,
+      "packageDeepImport": 5015,
+      "serviceDeepImport": 683,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4991,
+      "relativeCrossPackage": 5015,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5670
+      "total": 5698
     }
   },
   "violations": [
@@ -20122,6 +20113,222 @@
       "line": 3,
       "rule": "package-deep-import",
       "message": "'packages/payments/src/prism-external-stablecoin-settlement/webhooks.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/constants.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/constants.ts' deep-imports 'config' internals via '../../../config/src/flags.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/flags.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/customer-transparency.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/customer-transparency.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/customer-transparency.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/customer-transparency.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/e2e-scenario.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/e2e-scenario.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/e2e-scenario.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/e2e-scenario.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/e2e-scenario.ts",
+      "line": 10,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/e2e-scenario.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/e2e-scenario.ts",
+      "line": 11,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/e2e-scenario.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/operational-controls.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/operational-controls.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/operational-controls.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/operational-controls.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/orchestrator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/orchestrator.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/orchestrator.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/orchestrator.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts' deep-imports 'config' internals via '../../../config/src/flags.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/flags.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/prism-infrastructure-rc.test.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/recovery-dashboard.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/recovery-dashboard.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/recovery-orchestration.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/recovery-orchestration.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/recovery-orchestration.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/recovery-orchestration.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/refund-instruction.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/refund-instruction.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/refund-instruction.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/refund-instruction.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/refund-instruction.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/refund-instruction.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/types.ts' deep-imports 'domain' internals via '../../../domain/src/currency.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/currency.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-infrastructure-release-candidate/types.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-infrastructure-release-candidate/types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
       "sourcePackage": "payments",
       "targetPackage": "domain",
       "spec": "../../../domain/src/time.ts"
@@ -50824,6 +51031,42 @@
       "sourcePackage": "api",
       "targetPackage": "security",
       "spec": "../../../packages/security/src/secrets.ts"
+    },
+    {
+      "file": "services/api/src/prism-infrastructure-routes.ts",
+      "line": 6,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/prism-infrastructure-routes.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "config",
+      "spec": "../../../packages/config/src/clock.ts"
+    },
+    {
+      "file": "services/api/src/prism-infrastructure-routes.ts",
+      "line": 7,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/prism-infrastructure-routes.ts' deep-imports 'domain' internals via '../../../packages/domain/src/currency.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/currency.ts"
+    },
+    {
+      "file": "services/api/src/prism-infrastructure-routes.ts",
+      "line": 8,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/prism-infrastructure-routes.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/time.ts"
+    },
+    {
+      "file": "services/api/src/prism-infrastructure-routes.ts",
+      "line": 18,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/prism-infrastructure-routes.ts' deep-imports 'evidence' internals via '../../../packages/evidence/src/vault.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "evidence",
+      "spec": "../../../packages/evidence/src/vault.ts"
     },
     {
       "file": "services/api/src/product-integration/durable-human-economic-state.ts",

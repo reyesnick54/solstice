@@ -1,0 +1,14 @@
+{
+  "chunk": "SFF3-036",
+  "title": "NEXUS end-to-end encryption and messaging layer security",
+  "requires": [
+    "architecture-linting",
+    "identity",
+    "security",
+    "evidence",
+    "sunrey-sff3-nexus",
+    "sunrey-sff3-nexus-e2e-encryption",
+    "sunrey-agent"
+  ],
+  "notes": "Canonical simulation MLS-shaped messaging at packages/sovereign-financial-fabric/src/nexus/messaging. KeyPackage validation, relay-opaque delivery, epoch commits, Helios plaintext gate, adversarial tests, and security documentation. Does not claim RFC 9420 interop until reviewed OpenMLS binding lands. No plaintext fallback; messaging keys isolated from financial authority. Do not create packages/nexus or packages/messaging."
+}

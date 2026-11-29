@@ -144,6 +144,7 @@ Historical discussion remains below the table.
 | sunrey-nexus-message-replication | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/message-replication |
 | sunrey-nexus-economic-message-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-message-protocol |
 | sunrey-nexus-proof-of-economic-intent | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent |
+| sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |
 | sunrey-prism-executable-quotations | IMPLEMENTED | packages/payments/src/prism-executable-quotes |
@@ -157,6 +158,7 @@ Historical discussion remains below the table.
 | sunrey-prism-native-asset-fiat-off-ramp | IMPLEMENTED | packages/payments/src/prism-native-off-ramp |
 | sunrey-sff3-prism-sovereign-asset-firewall | IMPLEMENTED | packages/payments/src/prism |
 | sunrey-prism-treasury-liquidity-stress | IMPLEMENTED | packages/payments/src/prism/treasury-exposure |
+| sunrey-prism-infrastructure-release-candidate | IMPLEMENTED | packages/payments/src/prism-infrastructure-release-candidate |
 | sunrey-pqc-testnet | IMPLEMENTED | packages/security |
 | sunrey-ops-resilience | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-validator-operations | IMPLEMENTED | packages/sunrey-chain |
