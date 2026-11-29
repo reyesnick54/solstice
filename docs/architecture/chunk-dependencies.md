@@ -141,6 +141,7 @@ Historical discussion remains below the table.
 | sunrey-sff3-atlas | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-atlas-programmable-deposit-gateway | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-sff3-nexus | IMPLEMENTED | packages/sovereign-financial-fabric |
+| sunrey-nexus-sovereign-economic-identity | IMPLEMENTED | packages/identity/src/nexus |
 | sunrey-nexus-message-replication | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/message-replication |
 | sunrey-nexus-economic-message-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-message-protocol |
 | sunrey-nexus-proof-of-economic-intent | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent |

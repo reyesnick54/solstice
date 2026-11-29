@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T07:52:20.424213+00:00",
+  "generatedAt": "2026-11-29T08:00:19.010653+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -504,14 +504,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 5040,
+      "packageDeepImport": 5042,
       "serviceDeepImport": 683,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 5040,
+      "relativeCrossPackage": 5042,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5723
+      "total": 5725
     }
   },
   "violations": [
@@ -10657,6 +10657,24 @@
       "sourcePackage": "identity",
       "targetPackage": "domain",
       "spec": "../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/identity/src/nexus/time.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/identity/src/nexus/time.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "identity",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/identity/src/nexus/time.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/identity/src/nexus/time.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "identity",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
     },
     {
       "file": "packages/identity/src/password.ts",

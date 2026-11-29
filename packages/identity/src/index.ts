@@ -324,3 +324,13 @@ export {
   isProductionWebAuthnAvailable,
 } from './webauthn-production.ts';
 export { authenticateRequestMiddleware, dispatchAuthHttp, type AuthHttpRequest, type AuthHttpResponse } from './http/auth-http.ts';
+export * as nexus from './nexus/index.ts';
+export {
+  NEXUS_SEI_CAPABILITY,
+  buildSovereignEconomicIdentity,
+  createSeiVerificationApi,
+  NEXUS_SEI_IDENTITY_METHOD,
+  simulationSeiFixtures,
+  type SovereignEconomicIdentity,
+  type PortableCommunicationCredential,
+} from './nexus/index.ts';
