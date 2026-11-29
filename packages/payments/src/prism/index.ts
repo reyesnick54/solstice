@@ -3,6 +3,7 @@ export type { PrismSettlementBoundary } from './types.ts';
 export { evaluatePrismProviderSettlement, prismSettlementBoundary } from './boundary.ts';
 export type { PrismProviderSettlementDecision, PrismProviderSettlementInput } from './boundary.ts';
 export * from '../prism-universal-rail/index.ts';
+export * from '../prism-executable-quotes/index.ts';
 export {
   ASSET_ADMISSION_ACTIONS,
   ASSET_ADMISSION_POLICY_VERSION,

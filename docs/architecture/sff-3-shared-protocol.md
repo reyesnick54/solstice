@@ -31,6 +31,11 @@ FinancialReservation, EconomicSettlementCapsule, SettlementLeg,
 SettlementEvidence, AtlasSettlementCertificate, NexusEconomicMessage,
 ProofOfEconomicIntent, EconomicReceipt, and ProviderFinalityEvidence.
 
+PRISM executable quotation protocol objects (`ExecutableEconomicQuote`,
+`LiquidityReservation`) are specified at
+`packages/payments/src/prism-executable-quotes` (SFF3-026) and bind to
+`EconomicSettlementCapsule` without becoming ledger or Exchange owners.
+
 Each object carries explicit `protocolVersion`, privacy class, replay
 nonce/expiry, correlation bundle, and a commitment id derived from canonical
 bytes — never from `JSON.stringify`.
