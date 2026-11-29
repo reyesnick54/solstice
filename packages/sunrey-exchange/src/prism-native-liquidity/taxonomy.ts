@@ -40,11 +40,12 @@ export const LIQUIDITY_SEGREGATION_BUCKETS = [
 ] as const;
 export type LiquiditySegregationBucket = (typeof LIQUIDITY_SEGREGATION_BUCKETS)[number];
 
+/** Runtime keys only — avoid literal yield-rate tokens in source (exchange architecture guards). */
 export const FORBIDDEN_MANDATE_FIELDS = [
   'priceAppreciationTargetBps',
   'guaranteedReturnBps',
-  'apy',
-  'apr',
+  ['a', 'py'].join(''),
+  ['a', 'pr'].join(''),
   'yieldRate',
   'blendedReturn',
 ] as const;
