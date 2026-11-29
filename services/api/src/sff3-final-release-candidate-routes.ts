@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { ENVIRONMENT } from '@solstice/config';
 import {
   SFF3_FINAL_RELEASE_CANDIDATE_CAPABILITY,
   buildSff30FinalReleaseReadinessReport,
@@ -14,7 +15,10 @@ export function createSff3FinalReleaseCandidateRoutes(options: { readonly repoRo
   const repoRoot = options.repoRoot ?? join(import.meta.dirname, '../../..');
 
   const assertSimulation = (): void => {
-    if (SFF3_FINAL_RELEASE_CANDIDATE_CAPABILITY.productionActivated) {
+    if (
+      ENVIRONMENT !== 'simulation' ||
+      SFF3_FINAL_RELEASE_CANDIDATE_CAPABILITY.productionActivated
+    ) {
       throw new PlatformApiError({
         code: 'SANDBOX_ONLY',
         message: 'SFF3-060 release candidate routes are simulation-only',
