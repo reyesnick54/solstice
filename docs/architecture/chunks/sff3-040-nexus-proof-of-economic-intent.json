@@ -1,0 +1,18 @@
+{
+  "chunk": "SFF3-040",
+  "title": "NEXUS Proof of Economic Intent Cryptographic Protocol",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "security",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-evidence-vault",
+    "sunrey-kernel",
+    "sunrey-prism-economic-settlement-capsule"
+  ],
+  "notes": "Canonical PEI owner at packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent. Domain-separated commitments, verification engine, instruction consumption, PEI-to-ActionIntent translation, disclosure profiles, sandbox integration with Kernel, ATLAS spendability ports, PRISM ESC, and ASC slots. Does not issue Execution Authority or post journals. Simulation only."
+}

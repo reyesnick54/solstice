@@ -643,7 +643,9 @@
         "packages/config",
         "packages/money",
         "packages/events",
-        "packages/permissions"
+        "packages/permissions",
+        "packages/sff-shared-foundations",
+        "packages/security"
       ],
       "codeowners": [
         "@reyesnick54"
@@ -8246,6 +8248,13 @@
       "owner": "packages/sovereign-financial-fabric",
       "protected": false,
       "notes": "SFF3 NEXUS — encrypted economic intent and negotiation. Extends identity, permissions, information-market, sunrey-agent. Does not issue Execution Authority."
+    },
+    {
+      "id": "sunrey-nexus-proof-of-economic-intent",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent",
+      "protected": false,
+      "notes": "SFF3-040 NEXUS Proof of Economic Intent. Domain-separated commitments, verification engine, consumption controls, PEI-to-ActionIntent translation, disclosure profiles, sandbox integration with Kernel, ATLAS, PRISM ESC, and ASC. Not Execution Authority. Simulation only."
     }
   ],
   "boundedContexts": [
