@@ -8274,11 +8274,25 @@
       "notes": "SFF3-025 PRISM native asset fiat off-ramp. NativeAssetSaleIntent and FiatWithdrawalIntent lifecycles, custody reservations, Exchange execution, separate withdrawal authorization, beneficiary controls, Economic Settlement Capsules, and ATLAS reconciliation hooks. Simulation only; no fixed redemption, no native burn on sale. Do not create packages/off-ramp or parallel exit engines."
     },
     {
+      "id": "sunrey-prism-merchant-economic-translation",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-merchant-economic-translation",
+      "protected": false,
+      "notes": "SFF3-031 PRISM Merchant Economic Translation Layer. MerchantRegistry, offers, payment intents, funding composition, Access V1 preservation, gated native conversion, ESC and ATLAS conditional settlement, stablecoin rails outside native Exchange, delivery evidence, refunds, Helios advisory-only, reconciliation and monitoring. Simulation only. Does not post journals, mint, or flip LIVE_* flags."
+    },
+    {
       "id": "sunrey-prism-infrastructure-release-candidate",
       "status": "IMPLEMENTED",
       "owner": "packages/payments/src/prism-infrastructure-release-candidate",
       "protected": false,
       "notes": "SFF3-033 PRISM Infrastructure Release Candidate. Withdrawal orchestration, RefundAndReturnInstruction, source-aware refunds, ATLAS settlement resilience integration, provider playbooks, durable recovery, operational controls, customer transparency, recovery dashboard, truth audit, sandbox e2e, and readiness report. Simulation only. Does not post journals, mint, reverse irreversible chain transfers, or flip LIVE_* flags. No packages/prism-infrastructure or packages/prism-recovery."
+    },
+    {
+      "id": "sunrey-prism-international-payments",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-international-payments",
+      "protected": false,
+      "notes": "SFF3-032 PRISM integrated international payments and stablecoin-enabled FX routing. International corridor registry, payment intent, multi-leg FX execution, route optimizer integration, deterministic cost disclosure, external stablecoin-assisted settlement workflow, FX risk controls, in-memory orchestration (simulation), customer tracking, corridor simulator, and scenarios A–J. Simulation only. Not a second FX engine or live corridor activation."
     },
     {
       "id": "sunrey-sff3-nexus",
@@ -8293,6 +8307,13 @@
       "owner": "packages/sovereign-financial-fabric/src/nexus/sovereign-inbox",
       "protected": false,
       "notes": "SFF3-037 NEXUS Sovereign Inbox — encrypted multi-device messaging, relay ciphertext persistence, device enrollment and revocation, sync checkpoints, privacy-preserving notifications, attachment handling, vault-scoped backup, Helios communication permission gate, and mandatory financial evidence retention. Simulation only. Does not issue Execution Authority or expose centralized plaintext."
+    },
+    {
+      "id": "sunrey-nexus-sovereign-economic-identity",
+      "status": "IMPLEMENTED",
+      "owner": "packages/identity/src/nexus",
+      "protected": false,
+      "notes": "SFF3-034 NEXUS Sovereign Economic Identity (SEI). Communication credentials, device lifecycle, privacy-preserving discovery, key rotation and revocation, ATLAS passport integration, verification API, simulation fixtures. Extends canonical packages/identity. Does not issue Execution Authority or create a competing identity authority. Simulation only."
     },
     {
       "id": "sunrey-nexus-message-replication",

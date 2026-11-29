@@ -142,6 +142,7 @@ Historical discussion remains below the table.
 | sunrey-atlas-programmable-deposit-gateway | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-sff3-nexus | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-nexus-sovereign-inbox | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/sovereign-inbox |
+| sunrey-nexus-sovereign-economic-identity | IMPLEMENTED | packages/identity/src/nexus |
 | sunrey-nexus-message-replication | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/message-replication |
 | sunrey-nexus-economic-message-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-message-protocol |
 | sunrey-nexus-proof-of-economic-intent | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent |
@@ -159,7 +160,9 @@ Historical discussion remains below the table.
 | sunrey-prism-native-asset-fiat-off-ramp | IMPLEMENTED | packages/payments/src/prism-native-off-ramp |
 | sunrey-sff3-prism-sovereign-asset-firewall | IMPLEMENTED | packages/payments/src/prism |
 | sunrey-prism-treasury-liquidity-stress | IMPLEMENTED | packages/payments/src/prism/treasury-exposure |
+| sunrey-prism-merchant-economic-translation | IMPLEMENTED | packages/payments/src/prism-merchant-economic-translation |
 | sunrey-prism-infrastructure-release-candidate | IMPLEMENTED | packages/payments/src/prism-infrastructure-release-candidate |
+| sunrey-prism-international-payments | IMPLEMENTED | packages/payments/src/prism-international-payments |
 | sunrey-pqc-testnet | IMPLEMENTED | packages/security |
 | sunrey-ops-resilience | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-validator-operations | IMPLEMENTED | packages/sunrey-chain |
