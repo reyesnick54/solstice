@@ -33,7 +33,7 @@ export function runPrismFinancialSecuritySuite(): QualificationSuiteReport {
   }
   const spoofStable = evaluateAssetAdmissionFirewall({
     nowUtc: NOW,
-    subsystem: 'EXTERNAL_FUNDING',
+    subsystem: 'EXTERNAL_DEPOSIT',
     action: 'EXTERNAL_STABLECOIN_FUNDING',
     identity: { declaredSymbol: 'USDC', marketFamily: 'DIGITAL_ASSET' },
     providerReference: 'unverified-provider',
@@ -141,44 +141,46 @@ export function runHinPrivacySecuritySuite(): QualificationSuiteReport {
         artifactDigest: 'sha256:agg',
         allowedOutputClasses: ['AGGREGATE_STATISTIC'],
       });
-      const request = net.submitInformationRequest({
-        requesterId: 'req_good',
-        requestedRight: 'AGGREGATED_ANALYTICS',
-        purpose: 'DEVICE_SIGNAL_RESEARCH',
-        computationId: computation.ok ? computation.value.computationId : 'missing',
-        duration: 'P21D',
-        compensationAsset: 'APPROVED_FIAT',
-        compensationMinor: 5n,
-        jurisdiction: 'GB',
-      });
-      if (request.ok) {
-        const approved = net.approveInformationConsent({
-          requestId: request.value.requestId,
-          subjectId: subject.value.subjectId,
-          descriptorId: descriptor.value.descriptorId,
-          processingClass: 'AGGREGATED_ANALYTICS',
-          outputClass: 'AGGREGATE_STATISTIC',
-          expiresAt: expires,
+      if (computation.ok) {
+        const request = net.submitInformationRequest({
+          requesterId: 'req_good',
+          requestedRight: 'AGGREGATED_ANALYTICS',
+          purpose: 'DEVICE_SIGNAL_RESEARCH',
+          computationId: computation.value.computationId,
+          duration: 'P21D',
+          compensationAsset: 'APPROVED_FIAT',
+          compensationMinor: 5n,
+          jurisdiction: 'GB',
         });
-        if (approved.ok) {
-          const impersonation = net.submitCleanRoomComputation({
-            requesterId: 'req_evil',
-            purpose: 'DEVICE_SIGNAL_RESEARCH',
-            rightId: approved.value.right.rightId,
-            approvedComputationId: computation.ok ? computation.value.computationId : 'missing',
+        if (request.ok) {
+          const approved = net.approveInformationConsent({
+            requestId: request.value.requestId,
+            subjectId: subject.value.subjectId,
+            descriptorId: descriptor.value.descriptorId,
+            processingClass: 'AGGREGATED_ANALYTICS',
             outputClass: 'AGGREGATE_STATISTIC',
             expiresAt: expires,
-            jurisdiction: 'GB',
-            cohortSize: 12,
           });
-          scenarios.push(
-            row(
-              'requester-impersonation-blocked',
-              impersonation.ok === false,
-              impersonation.ok ? 'SHOULD_DENY' : impersonation.error.code,
-              'Evil requester cannot use good requester consent',
-            ),
-          );
+          if (approved.ok) {
+            const impersonation = net.submitCleanRoomComputation({
+              requesterId: 'req_evil',
+              purpose: 'DEVICE_SIGNAL_RESEARCH',
+              rightId: approved.value.right.rightId,
+              approvedComputationId: computation.value.computationId,
+              outputClass: 'AGGREGATE_STATISTIC',
+              expiresAt: expires,
+              jurisdiction: 'GB',
+              cohortSize: 12,
+            });
+            scenarios.push(
+              row(
+                'requester-impersonation-blocked',
+                impersonation.ok === false,
+                impersonation.ok ? 'SHOULD_DENY' : impersonation.error.code,
+                'Evil requester cannot use good requester consent',
+              ),
+            );
+          }
         }
       }
     }
