@@ -17,6 +17,7 @@ import { createAtlasInstitutionalRoutes } from './atlas-institutional-routes.ts'
 import { createInstitutionalNativeAssetOnrampRoutes } from './institutional-native-asset-onramp.ts';
 import { createPrismTreasuryRiskRoutes } from './prism-treasury-risk-routes.ts';
 import { createPrismInfrastructureRoutes } from './prism-infrastructure-routes.ts';
+import { createPrismMetlRoutes } from './prism-metl-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -119,6 +120,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createInstitutionalNativeAssetOnrampRoutes());
   routes.push(...createPrismTreasuryRiskRoutes({ environment: deps.config.environment }));
   routes.push(...createPrismInfrastructureRoutes({ environment: deps.config.environment }));
+  routes.push(...createPrismMetlRoutes({ environment: deps.config.environment }));
   routes.push(
     ...createInternalOperationsRoutes({
       config: deps.config,

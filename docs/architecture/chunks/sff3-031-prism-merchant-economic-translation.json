@@ -1,0 +1,25 @@
+{
+  "chunk": "SFF3-031",
+  "title": "PRISM Merchant Economic Translation Layer",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-prism-economic-settlement-capsule",
+    "sunrey-prism-external-stablecoin-settlement",
+    "sunrey-prism-route-optimizer",
+    "sunrey-prism-native-custody-settlement",
+    "sunrey-prism-cross-rail-settlement",
+    "sunrey-prism-treasury-liquidity-stress",
+    "sunrey-prism-merchant-economic-translation",
+    "sunrey-closed-native-economy",
+    "sunrey-exchange-native-settlement",
+    "treasury",
+    "ledger"
+  ],
+  "notes": "Canonical owner at packages/payments/src/prism-merchant-economic-translation. MerchantRegistry, MerchantEconomicOffer, MerchantPaymentIntent, Economic Funding Composition Engine, Access V1 preservation (token conversion zero), separately gated native conversion, ESC and ATLAS conditional settlement orchestration, external stablecoin rails outside native Exchange, verified delivery interfaces, refunds with funding-source fidelity, Helios advisory-only integration, reconciliation and monitoring. Simulation only. Does not post journals, issue Execution Authority, mint, or flip LIVE_* flags. Do not create packages/metl, packages/merchant-economic-translation, or parallel merchant settlement owners."
+}
