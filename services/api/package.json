@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@solstice/payments": "0.1.0",
+    "@solstice/platform": "0.1.0",
     "@solstice/sovereign-financial-fabric": "0.1.0"
   }
 }

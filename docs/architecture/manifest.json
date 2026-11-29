@@ -8414,6 +8414,13 @@
       "notes": "SFF3-059 SFF 3.0 performance benchmarking and integrated security qualification. Reproducible harness for ATLAS, PRISM, NEXUS, Helios, financial core, and chain benchmarks; progressive, burst, and mini-soak load; financial invariant monitoring; unified release qualification matrix; security consolidation; scaling notes. Simulation only. Does not disable Kernel gating, flip LIVE_* flags, or claim production SLAs. Harness at performance/sff3."
     },
     {
+      "id": "sunrey-helios-nexus-autonomous-commerce",
+      "status": "IMPLEMENTED",
+      "owner": "packages/platform/src/helios/nexus-autonomous-commerce",
+      "protected": false,
+      "notes": "SFF3-052 NEXUS-Helios autonomous economic negotiation integration. HeliosEconomicParticipantProfile, governed discovery, assessment, bounded negotiation, mandate gates, task lifecycle, ATLAS/PRISM/NEXUS ports, GPU procurement demonstration, adversarial controls, oversight APIs, Strategy Lab research hooks. Intelligence and proposal only. Not Execution Authority. Simulation only."
+    },
+    {
       "id": "sunrey-nexus-verified-delivery",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/verified-delivery",
