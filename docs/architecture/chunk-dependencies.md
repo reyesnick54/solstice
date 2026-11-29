@@ -148,6 +148,7 @@ Historical discussion remains below the table.
 | sunrey-prism-cross-rail-settlement | IMPLEMENTED | packages/payments/src/prism-cross-rail-settlement |
 | sunrey-prism-native-custody-settlement | IMPLEMENTED | packages/payments/src/prism-native-custody-settlement |
 | sunrey-sff3-prism-sovereign-asset-firewall | IMPLEMENTED | packages/payments/src/prism |
+| sunrey-prism-treasury-liquidity-stress | IMPLEMENTED | packages/payments/src/prism/treasury-exposure |
 | sunrey-pqc-testnet | IMPLEMENTED | packages/security |
 | sunrey-ops-resilience | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-validator-operations | IMPLEMENTED | packages/sunrey-chain |
