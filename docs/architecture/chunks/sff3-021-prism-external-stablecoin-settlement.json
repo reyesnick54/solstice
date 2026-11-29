@@ -1,0 +1,18 @@
+{
+  "chunk": "SFF3-021",
+  "title": "PRISM External Stablecoin Settlement Provider Framework",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "security",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-prism-sovereign-asset-firewall",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-closed-native-economy",
+    "sunrey-prism-external-stablecoin-settlement"
+  ],
+  "notes": "Governed external stablecoin settlement at packages/payments/src/prism-external-stablecoin-settlement. Extends FinancialRailAdapter, PRISM sovereign firewall, ATLAS evidence bridges, and universal rail webhook ingestion. Provider-authenticated fiat funding only; external stablecoins never become native assets. Simulation providers for Circle, Bridge, and BVNK evaluation profiles without live APIs. Do not create packages/prism, packages/stablecoin, packages/external-settlement, or parallel settlement registries."
+}
