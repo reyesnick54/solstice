@@ -8213,6 +8213,13 @@
       "notes": "SFF3-022 PRISM Economic Settlement Capsule. Signed versioned settlement workflow binding, verification engine, lifecycle, durable store, recovery integration with ATLAS resilience, selective disclosure, and cryptographic vectors. Not Execution Authority. No live connectivity."
     },
     {
+      "id": "sunrey-prism-native-custody-settlement",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-native-custody-settlement",
+      "protected": true,
+      "notes": "SFF3-027 PRISM native asset custody and Exchange settlement integration. NativeAssetSettlementInstruction, authority map, DvP and ATLAS conditional settlement, per-fill financial settlement, custody reconciliation, chain verification, deposit/withdrawal controls, recovery, ASC evidence bridge, and Consumer BFF non-authoritative views. Extends packages/custody, packages/sunrey-exchange, and ATLAS. Does not mint, burn, post journals, or flip LIVE_* flags."
+    },
+    {
       "id": "sunrey-sff3-nexus",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",
