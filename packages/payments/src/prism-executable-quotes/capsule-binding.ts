@@ -1,8 +1,12 @@
 import { createHash } from 'node:crypto';
 
 import type { UtcInstant } from '../../../domain/src/time.ts';
-import type { EconomicSettlementCapsule } from '../../../sff-shared-foundations/src/objects/types.ts';
 import { authorizeQuoteForExecution } from './quote-service.ts';
+
+/** Minimal settlement capsule reference for PRISM quote binding (SFF 3.0 capsule objectId). */
+export type EconomicSettlementCapsuleRef = {
+  readonly objectId: string;
+};
 import type { CapsuleQuoteValidity, ExecutableEconomicQuote, LiquidityReservation } from './types.ts';
 
 function digest(label: string, payload: string): string {
@@ -10,7 +14,7 @@ function digest(label: string, payload: string): string {
 }
 
 export function bindQuoteValidityToCapsule(input: {
-  readonly capsule: EconomicSettlementCapsule;
+  readonly capsule: EconomicSettlementCapsuleRef;
   readonly quote: ExecutableEconomicQuote;
   readonly reservation: LiquidityReservation | null;
   readonly now: UtcInstant;

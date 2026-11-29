@@ -3,10 +3,7 @@ import { describe, it } from 'node:test';
 
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import { Money } from '../../../money/src/money.ts';
-import { createCorrelationBundle } from '../../../sff-shared-foundations/src/correlation/correlation.ts';
-import { sffObjectSchema, SFF_PROTOCOL_VERSION } from '../../../sff-shared-foundations/src/version.ts';
-import type { EconomicSettlementCapsule } from '../../../sff-shared-foundations/src/objects/types.ts';
-import { bindQuoteValidityToCapsule } from './capsule-binding.ts';
+import { bindQuoteValidityToCapsule, type EconomicSettlementCapsuleRef } from './capsule-binding.ts';
 import { computeOrderBookDepth } from './depth.ts';
 import { benchmarkReservationContention } from './benchmark.ts';
 import { recoverReservationsAfterRestart } from './recovery.ts';
@@ -26,32 +23,8 @@ const baseProtections: ExecutionProtectionPolicy = Object.freeze({
   timeInForce: null,
 });
 
-function sampleCapsule(): EconomicSettlementCapsule {
-  return Object.freeze({
-    schema: sffObjectSchema('settlement-capsule'),
-    protocolVersion: SFF_PROTOCOL_VERSION,
-    objectId: 'capsule_sim_1',
-    commitmentId: 'cmt_capsule_1',
-    privacyClass: 'INSTITUTIONAL_CONFIDENTIAL',
-    correlation: createCorrelationBundle({
-      bundleId: 'bundle_sim_1',
-      economicMessageId: 'msg_1',
-      userOrAgentIntentId: 'intent_1',
-      financialAuthorizationId: null,
-      reservationId: null,
-      executionId: null,
-      externalSettlementId: null,
-      accountingEntryIds: Object.freeze([]),
-      evidenceIds: Object.freeze([]),
-      finalReceiptId: null,
-      createdAt: NOW,
-    }),
-    replay: Object.freeze({ nonce: 'nonce_capsule', expiresAt: LATER }),
-    createdAt: NOW,
-    capsuleLabel: 'PRISM_SIM',
-    legs: Object.freeze([]),
-    settlementMode: 'ATOMIC',
-  });
+function sampleCapsule(): EconomicSettlementCapsuleRef {
+  return Object.freeze({ objectId: 'capsule_sim_1' });
 }
 
 const levels = [

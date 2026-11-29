@@ -1,6 +1,6 @@
 import { sortBook } from '../matching.ts';
 import type { DigitalOrder } from '../types.ts';
-import type { OrderBookLevel } from '../../../payments/src/prism-executable-quotes/depth.ts';
+import type { OrderBookLevel } from '@solstice/payments/prism-executable-quotes';
 
 /** Bridge canonical exchange order books into PRISM executable depth calculations. */
 export function digitalOrdersToBookLevels(
