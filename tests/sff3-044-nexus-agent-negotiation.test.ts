@@ -52,7 +52,7 @@ describe('SFF3-044 — NEXUS Agent-to-Agent Economic Negotiation Engine', () => 
       amountMinor: 35_000_00n,
       agentId: 'agent:a',
       now: NOW,
-      expiresAt: '2026-11-30T00:00:00.000Z',
+      expiresAt: asUtcInstant('2026-11-30T00:00:00.000Z'),
       dailyAggregateLimitMinor: 60_000_00n,
       maxExposureMinor: 60_000_00n,
     });
@@ -63,7 +63,7 @@ describe('SFF3-044 — NEXUS Agent-to-Agent Economic Negotiation Engine', () => 
       amountMinor: 30_000_00n,
       agentId: 'agent:b',
       now: NOW,
-      expiresAt: '2026-11-30T00:00:00.000Z',
+      expiresAt: asUtcInstant('2026-11-30T00:00:00.000Z'),
       dailyAggregateLimitMinor: 60_000_00n,
       maxExposureMinor: 60_000_00n,
     });
