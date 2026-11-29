@@ -1,0 +1,15 @@
+{
+  "chunk": "SFF3-039",
+  "title": "NEXUS Economic Message Protocol",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sovereign-financial-fabric",
+    "sunrey-sff3-nexus",
+    "sunrey-prism-economic-settlement-capsule"
+  ],
+  "notes": "Canonical NEXUS EMP owner at packages/sovereign-financial-fabric/src/nexus/economic-message-protocol. Versioned NexusEconomicMessage schemas, message type registry, validation engine, ActionIntent translation interfaces, Helios safety handling, PRISM sovereign asset guard, simulation scenarios, and SDK foundations. Does not issue Execution Authority, post journals, or bypass the Compliance Kernel."
+}

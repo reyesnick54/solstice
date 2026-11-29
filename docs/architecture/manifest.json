@@ -644,6 +644,7 @@
         "packages/money",
         "packages/events",
         "packages/permissions",
+        "packages/sff-shared-foundations",
         "packages/security"
       ],
       "codeowners": [
@@ -1177,12 +1178,13 @@
         "packages/security",
         "packages/config",
         "packages/domain",
-        "packages/sunrey-agent"
+        "packages/sunrey-agent",
+        "packages/sovereign-financial-fabric"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Official SunRey developer SDK and versioned public API adapter. Not a second chain, ledger, or exchange. Private keys never leave the injected local signer. Chunk 98 agent mandate APIs adapt packages/sunrey-agent."
+      "notes": "Official SunRey developer SDK and versioned public API adapter. Not a second chain, ledger, or exchange. Private keys never leave the injected local signer. Chunk 98 agent mandate APIs adapt packages/sunrey-agent. SFF3-039 NEXUS EMP surfaces via ./nexus-economic-message."
     },
     {
       "id": "packages/sunrey-range",
@@ -8282,6 +8284,13 @@
       "owner": "packages/sovereign-financial-fabric/src/nexus/message-replication",
       "protected": false,
       "notes": "SFF3-038 NEXUS distributed encrypted message replication, availability manifests, retention, partition recovery, relay metrics, and simulation benchmarks. Does not decrypt payloads, issue Execution Authority, mint operator compensation, or require chain availability for ordinary messaging."
+    },
+    {
+      "id": "sunrey-nexus-economic-message-protocol",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/economic-message-protocol",
+      "protected": false,
+      "notes": "SFF3-039 NEXUS Economic Message Protocol. Versioned economic message schemas, type registry, validation engine, ActionIntent translation, Helios safety, sovereign asset guard, fixtures, and SDK foundations. Not Execution Authority."
     }
   ],
   "boundedContexts": [
