@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FrozenClock } from '../packages/config/src/clock.ts';
+import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { EvidenceVault } from '../packages/evidence/src/vault.ts';
 import { bindEscToConditionalSettlement } from '../packages/payments/src/prism-economic-settlement-capsule/index.ts';
 import {
@@ -28,7 +29,7 @@ describe('SFF3-047 — NEXUS Verified Delivery and Conditional Payment Orchestra
   });
 
   it('integrated GPU-hour demonstration reconciles financial effects', () => {
-    const clock = new FrozenClock('2026-03-15T12:00:00.000Z' as const);
+    const clock = new FrozenClock(asUtcInstant('2026-03-15T12:00:00.000Z'));
     const vault = new EvidenceVault(clock);
     const result = runGpuEnterpriseVerifiedDeliverySandbox(vault);
     assert.equal(result.reconciliationPass, true);
@@ -89,7 +90,7 @@ describe('SFF3-047 — NEXUS Verified Delivery and Conditional Payment Orchestra
   });
 
   it('selective disclosure profiles omit fields appropriately', () => {
-    const clock = new FrozenClock('2026-03-15T12:00:00.000Z' as const);
+    const clock = new FrozenClock(asUtcInstant('2026-03-15T12:00:00.000Z'));
     const vault = new EvidenceVault(clock);
     const result = runGpuEnterpriseVerifiedDeliverySandbox(vault);
     assert.equal(result.partialPaymentMinor, '12000');
@@ -116,7 +117,7 @@ describe('SFF3-047 — NEXUS Verified Delivery and Conditional Payment Orchestra
   });
 
   it('adversarial tests pass', () => {
-    const clock = new FrozenClock('2026-03-15T12:00:00.000Z' as const);
+    const clock = new FrozenClock(asUtcInstant('2026-03-15T12:00:00.000Z'));
     const vault = new EvidenceVault(clock);
     const rows = runVerifiedDeliveryAdversarialSuite(vault);
     for (const row of rows) {

@@ -25,7 +25,15 @@ export function buildDeliveryEvidencePolicy(input: {
     manualReviewConditions: [...input.manualReviewConditions],
   };
   return Object.freeze({
-    ...body,
+    policyId: input.policyId,
+    requiredEvidenceSources: input.requiredEvidenceSources,
+    requiredIndependentSourceParties: input.requiredIndependentSourceParties,
+    minimumEvidenceFreshnessSeconds: input.minimumEvidenceFreshnessSeconds,
+    permittedMeasurementToleranceRatio: input.permittedMeasurementToleranceRatio,
+    requiredSignatureKinds: input.requiredSignatureKinds,
+    conflictResolutionRule: input.conflictResolutionRule,
+    partialDeliveryRule: input.partialDeliveryRule,
+    manualReviewConditions: input.manualReviewConditions,
     policyCommitmentId: vdelObjectCommitment(body),
   });
 }

@@ -3,9 +3,10 @@ import type {
   ContractualDeliverySpecification,
   DeliveryAttestation,
   VerifiedDeliveryCommitment,
+  VerifiedDeliveryObservation,
 } from './types.ts';
 import { VDEL_SCHEMA_VERSION } from './constants.ts';
-import type { DeliveryAssuranceClassification, VerifiedDeliveryObservation } from './types.ts';
+import type { DeliveryAssuranceClassification } from './taxonomy.ts';
 
 function specificationCommitmentMaterial(
   input: Omit<ContractualDeliverySpecification, 'schemaVersion' | 'specificationCommitmentId'>,
