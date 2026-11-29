@@ -31,7 +31,7 @@ export function createInstitutionalNativeAssetOnrampRoutes(): readonly RouteDefi
           throw new PlatformApiError({
             code: 'NOT_FOUND',
             message: 'purchase not found',
-            category: 'CLIENT',
+            category: 'NOT_FOUND',
             retryable: false,
             httpStatus: 404,
           });
