@@ -39,3 +39,4 @@ export {
   buildPrismSff3019To030QualificationReport,
   serializeTreasuryRiskDashboardForApi,
 } from './treasury-exposure/index.ts';
+export * from '../prism-native-off-ramp/index.ts';

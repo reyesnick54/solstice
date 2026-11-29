@@ -1,0 +1,17 @@
+{
+  "chunk": "SFF3-025",
+  "title": "PRISM native asset fiat off-ramp",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-exchange",
+    "sunrey-exchange-native-settlement",
+    "sunrey-institutional-custody",
+    "sunrey-prism-native-asset-fiat-off-ramp"
+  ],
+  "notes": "Native SunRey Coin and MoonRey Coin sales through canonical Exchange liquidity with separate fiat withdrawal authorization via PRISM universal rails and ATLAS settlement capsules. Implemented at packages/payments/src/prism-native-off-ramp. No fixed redemption obligation, no native burn on sale, simulation only. Do not create packages/off-ramp, packages/fiat-off-ramp, or parallel exchange exit engines."
+}
