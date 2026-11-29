@@ -7,6 +7,7 @@ import {
   buildNativeAssetSettlementInstruction,
   verifyNativeAssetSettlementInstruction,
 } from './instruction.ts';
+import type { AuthorityLayerBalance } from './authority-map.ts';
 import { createPrismNativeSettlementCoordinator } from './coordinator.ts';
 import { createInMemoryPrismFiatLiquidityPort, createInMemoryPrismNativeDvpPort } from './simulator.ts';
 import type { AuthorityMapSnapshot } from './authority-map.ts';
@@ -69,7 +70,7 @@ function authoritySnapshot(): AuthorityMapSnapshot {
         ownerRef: 'buyer_a',
         segregated: true,
       },
-    ]),
+    ] satisfies readonly AuthorityLayerBalance[]),
   });
 }
 

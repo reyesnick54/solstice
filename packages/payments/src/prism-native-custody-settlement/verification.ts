@@ -1,4 +1,15 @@
-import type { NativeChainTransfer, NativeCustodyChainPort } from '@solstice/sunrey-chain';
+import type { NativeCustodyChainPort } from '@solstice/sunrey-chain';
+
+type ChainTxView = {
+  readonly chainId: string;
+  readonly networkId: string;
+  readonly assetId: string;
+  readonly source: string;
+  readonly destination: string;
+  readonly quantity: bigint;
+  readonly nonce: bigint;
+  readonly signatureHex: string | null;
+};
 
 const CANONICAL_NATIVE_ASSETS = ['SUNREY_COIN', 'MOONREY_COIN'] as const;
 type CanonicalNativeAsset = (typeof CANONICAL_NATIVE_ASSETS)[number];
@@ -27,7 +38,7 @@ export type NativeTxVerificationResult =
       readonly valid: true;
       readonly duplicate: boolean;
       readonly status: 'BFT_FINALIZED' | 'MEMPOOL';
-      readonly tx: NativeChainTransfer;
+      readonly tx: ChainTxView;
     }
   | {
       readonly valid: false;
@@ -54,7 +65,7 @@ export function verifyNativeBlockchainTransaction(
     });
   }
   const query = chain.queryByTxId(input.txId);
-  if (query.kind === 'NOT_FOUND' || query.kind === 'UNKNOWN') {
+  if (query.kind !== 'FINALIZED' && query.kind !== 'MEMPOOL') {
     reasons.push('TX_NOT_FOUND');
     return Object.freeze({ valid: false, reasons: Object.freeze(reasons) });
   }
@@ -98,23 +109,16 @@ export function verifyNativeBlockchainTransaction(
   });
 }
 
-function placeholderTx(input: NativeTxVerificationInput): NativeChainTransfer {
+function placeholderTx(input: NativeTxVerificationInput): ChainTxView {
   return Object.freeze({
-    txId: input.txId,
     source: input.expectedSender,
     destination: input.expectedRecipient,
-    assetId: input.expectedAssetId as 'SUNREY_COIN',
+    assetId: input.expectedAssetId,
     quantity: input.expectedQuantity,
-    feeAssetId: input.expectedAssetId as 'SUNREY_COIN',
-    maxFee: 0n,
     nonce: input.expectedNonce,
     networkId: input.expectedNetworkId,
     chainId: input.expectedChainId,
-    canonicalBytesHex: '',
-    previewHash: '',
     signatureHex: 'sim',
-    signerPublicKeyHex: null,
-    suiteId: 'SUITE_SUNREY_ED25519_V1',
   });
 }
 

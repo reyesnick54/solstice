@@ -18,12 +18,16 @@ import {
   buildNativeAssetSettlementInstruction,
   detectDoubleCountViolations,
   type AuthorityMapSnapshot,
+  type BuildNativeAssetSettlementInstructionInput,
+  type AuthorityLayerBalance,
 } from '../packages/payments/src/prism-native-custody-settlement/index.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const NOW = asUtcInstant('2026-11-29T04:00:00.000Z');
 
-function instruction(overrides: Record<string, unknown> = {}) {
+function instruction(
+  overrides: Partial<BuildNativeAssetSettlementInstructionInput> = {},
+): BuildNativeAssetSettlementInstructionInput {
   return {
     settlementId: 'set_acc',
     orderRef: 'ord_acc',
@@ -79,7 +83,7 @@ function map(): AuthorityMapSnapshot {
         ownerRef: 'seller',
         segregated: true,
       },
-    ]),
+    ] satisfies readonly AuthorityLayerBalance[]),
   });
 }
 
@@ -269,7 +273,7 @@ describe('SFF3-027 — PRISM native asset custody and Exchange settlement', () =
           ownerRef: 'cust_a',
           segregated: true,
         },
-      ]),
+      ] satisfies readonly AuthorityLayerBalance[]),
     });
     assert.equal(detectDoubleCountViolations(badMap).length, 1);
   });
