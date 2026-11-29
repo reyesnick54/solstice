@@ -4,12 +4,16 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@solstice/config": "0.1.0",
+    "@solstice/domain": "0.1.0",
+    "@solstice/money": "0.1.0",
     "@solstice/sunrey-chain": "0.1.0"
   },
   "exports": {
     ".": "./src/index.ts",
     "./fx-reference/catalog-entries": "./src/fx-reference/catalog-entries.ts",
     "./prism": "./src/prism/index.ts",
+    "./prism-route-optimizer": "./src/prism-route-optimizer/index.ts",
     "./prism/treasury-exposure": "./src/prism/treasury-exposure/index.ts",
     "./prism-native-custody-settlement": "./src/prism-native-custody-settlement/index.ts"
   },
