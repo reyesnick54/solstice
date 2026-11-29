@@ -167,7 +167,11 @@ export function runOnRampSimulationScenarios(): readonly ScenarioResult[] {
   });
 
   const orchF = createNativeOnRampOrchestrator({
-    exchange: createSimulatedOnRampExchangePort({ defaultLiquidityNative: 1_000_000n, partialFillRatio: 0.5 }),
+    exchange: createSimulatedOnRampExchangePort({
+      defaultLiquidityNative: 1_000_000n,
+      partialFillNumerator: 1n,
+      partialFillDenominator: 2n,
+    }),
   });
   const fundF = fundAndCredit(orchF, 'cust_f', 'DOMESTIC_BANK_TRANSFER', 'USD', 6_000n, 'idem_fund_f');
   const purF = orchF.createPurchaseIntent({

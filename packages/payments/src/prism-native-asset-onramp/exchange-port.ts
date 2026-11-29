@@ -50,7 +50,9 @@ export type OnRampExchangePort = {
 
 export type SimulatedExchangeConfig = {
   readonly defaultLiquidityNative: bigint;
-  readonly partialFillRatio?: number;
+  /** When set, fill quantity = indicative * numerator / denominator (integer only). */
+  readonly partialFillNumerator?: bigint;
+  readonly partialFillDenominator?: bigint;
   readonly rejectInsufficientLiquidity?: boolean;
   readonly quoteTtlSeconds?: number;
 };
@@ -114,9 +116,10 @@ export function createSimulatedOnRampExchangePort(config: SimulatedExchangeConfi
           reason: 'INSUFFICIENT_LIQUIDITY',
         });
       }
-      const ratio = config.partialFillRatio ?? 1;
-      const filled = BigInt(Math.floor(Number(quote.indicativeNativeQuantity) * ratio));
-      const status = ratio < 1 ? 'PARTIALLY_FILLED' as const : 'FILLED' as const;
+      const num = config.partialFillNumerator ?? 1n;
+      const den = config.partialFillDenominator ?? 1n;
+      const filled = (quote.indicativeNativeQuantity * num) / den;
+      const status = num < den ? 'PARTIALLY_FILLED' as const : 'FILLED' as const;
       return Object.freeze({
         orderRef: `ord_${request.idempotencyKey}`,
         status,
