@@ -31,3 +31,5 @@ export {
   runSovereignInboxSandboxScenarios,
   NEXUS_SOVEREIGN_INBOX_SCHEMA_VERSION,
 } from './sovereign-inbox/index.ts';
+export * as messaging from './messaging/index.ts';
+export { NEXUS_E2E_MESSAGING_CAPABILITY, NEXUS_SFF3_036_REFERENCE } from './messaging/capability.ts';
