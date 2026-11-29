@@ -159,6 +159,7 @@ Historical discussion remains below the table.
 | sunrey-sff3-prism-sovereign-asset-firewall | IMPLEMENTED | packages/payments/src/prism |
 | sunrey-prism-treasury-liquidity-stress | IMPLEMENTED | packages/payments/src/prism/treasury-exposure |
 | sunrey-prism-infrastructure-release-candidate | IMPLEMENTED | packages/payments/src/prism-infrastructure-release-candidate |
+| sunrey-prism-international-payments | IMPLEMENTED | packages/payments/src/prism-international-payments |
 | sunrey-pqc-testnet | IMPLEMENTED | packages/security |
 | sunrey-ops-resilience | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-validator-operations | IMPLEMENTED | packages/sunrey-chain |
