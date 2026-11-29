@@ -8199,6 +8199,13 @@
       "notes": "SFF3-020 PRISM Universal Financial Rail Adapter. Versioned registry, canonical adapter port, simulation providers, finality profiles, event ingestion, and metrics. Extends provider runtime and ATLAS reconciliation bridges. Simulation only; no live regulated connectivity."
     },
     {
+      "id": "sunrey-prism-native-custody-settlement",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-native-custody-settlement",
+      "protected": true,
+      "notes": "SFF3-027 PRISM native asset custody and Exchange settlement integration. NativeAssetSettlementInstruction, authority map, DvP and ATLAS conditional settlement, per-fill financial settlement, custody reconciliation, chain verification, deposit/withdrawal controls, recovery, ASC evidence bridge, and Consumer BFF non-authoritative views. Extends packages/custody, packages/sunrey-exchange, and ATLAS. Does not mint, burn, post journals, or flip LIVE_* flags."
+    },
+    {
       "id": "sunrey-sff3-nexus",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",
