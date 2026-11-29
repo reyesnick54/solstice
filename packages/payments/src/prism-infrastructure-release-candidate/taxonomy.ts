@@ -1,0 +1,67 @@
+export const REFUND_REASON_KINDS = Object.freeze([
+  'CUSTOMER_REQUESTED_CANCELLATION',
+  'MERCHANT_REFUND',
+  'PROVIDER_PAYMENT_RETURN',
+  'CARD_CHARGEBACK',
+  'FAILED_SETTLEMENT_REVERSAL',
+  'AUTHORIZED_COMPENSATING_TRANSACTION',
+  'NATIVE_ASSET_CANCELLATION_PRE_FINALITY',
+] as const);
+
+export type RefundReasonKind = (typeof REFUND_REASON_KINDS)[number];
+
+export const WITHDRAWAL_CHANNEL_KINDS = Object.freeze([
+  'FIAT_ACCOUNT_WITHDRAWAL',
+  'NATIVE_SALE_PROCEEDS',
+  'DOMESTIC_BANK_PAYOUT',
+  'INTERNATIONAL_BANK_PAYOUT',
+  'MERCHANT_REFUND_PAYOUT',
+  'INSTITUTIONAL_SETTLEMENT_WITHDRAWAL',
+] as const);
+
+export type WithdrawalChannelKind = (typeof WITHDRAWAL_CHANNEL_KINDS)[number];
+
+export const PROVIDER_INCIDENT_KINDS = Object.freeze([
+  'PROVIDER_UNAVAILABLE',
+  'LOST_ACKNOWLEDGEMENT',
+  'UNKNOWN_EXECUTION_OUTCOME',
+  'DELAYED_SETTLEMENT',
+  'DUPLICATE_NOTIFICATION',
+  'CONFLICTING_EVIDENCE',
+  'INCORRECT_PAYOUT_AMOUNT',
+  'RETURNED_PAYMENT',
+  'PROVIDER_INSOLVENCY',
+  'EXTERNAL_STABLECOIN_DISRUPTION',
+] as const);
+
+export type ProviderIncidentKind = (typeof PROVIDER_INCIDENT_KINDS)[number];
+
+export const OPERATIONAL_RESTRICTION_SCOPES = Object.freeze([
+  'PROVIDER_SUSPENSION',
+  'CORRIDOR_SUSPENSION',
+  'FUNDING_METHOD_RESTRICTION',
+  'MERCHANT_SETTLEMENT_RESTRICTION',
+  'NATIVE_MARKET_SUSPENSION',
+  'TARGETED_ACCOUNT_REVIEW',
+] as const);
+
+export type OperationalRestrictionScope = (typeof OPERATIONAL_RESTRICTION_SCOPES)[number];
+
+export const RECOVERY_ACTION_STATES = Object.freeze([
+  'DRAFT',
+  'PENDING_APPROVAL',
+  'EXECUTING',
+  'COMPLETED',
+  'REFUSED',
+  'ABORTED',
+] as const);
+
+export type RecoveryActionState = (typeof RECOVERY_ACTION_STATES)[number];
+
+export function refundKindAssumesChainReversal(kind: RefundReasonKind): boolean {
+  return kind === 'NATIVE_ASSET_CANCELLATION_PRE_FINALITY';
+}
+
+export function refundKindRequiresCompensationAuthority(kind: RefundReasonKind): boolean {
+  return kind === 'AUTHORIZED_COMPENSATING_TRANSACTION' || kind === 'FAILED_SETTLEMENT_REVERSAL';
+}

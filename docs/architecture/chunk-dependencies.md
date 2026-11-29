@@ -158,6 +158,7 @@ Historical discussion remains below the table.
 | sunrey-prism-native-asset-fiat-off-ramp | IMPLEMENTED | packages/payments/src/prism-native-off-ramp |
 | sunrey-sff3-prism-sovereign-asset-firewall | IMPLEMENTED | packages/payments/src/prism |
 | sunrey-prism-treasury-liquidity-stress | IMPLEMENTED | packages/payments/src/prism/treasury-exposure |
+| sunrey-prism-infrastructure-release-candidate | IMPLEMENTED | packages/payments/src/prism-infrastructure-release-candidate |
 | sunrey-pqc-testnet | IMPLEMENTED | packages/security |
 | sunrey-ops-resilience | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-validator-operations | IMPLEMENTED | packages/sunrey-chain |
