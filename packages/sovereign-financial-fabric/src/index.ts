@@ -11,3 +11,4 @@ export * as doctrine from './doctrine/index.ts';
 export * as ecosystemIntegration from './ecosystem-integration/index.ts';
 export * as formalAssurance from './formal-assurance/index.ts';
 export * as gates from './gates/index.ts';
+export * as resilience from './resilience/index.ts';

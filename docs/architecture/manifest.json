@@ -8468,6 +8468,13 @@
       "owner": "packages/sovereign-financial-fabric/src/cryptographic-assurance",
       "protected": false,
       "notes": "SFF3-056 SFF 3.0 cryptographic assurance, key management integration, and post-quantum migration architecture. Cryptographic asset registry, key separation, NEXUS E2E audit, commitment audit, randomness audit, downgrade protection, PQC dependency graph, sandbox PQ experiment classification, benchmarks, narrow signing port, incident runbooks, migration safeguards, negative vectors, assurance report. Extends packages/security assurance key lifecycle only. Simulation only. Not quantum-proof."
+    },
+    {
+      "id": "sunrey-sff3-resilience-disaster-recovery",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/resilience",
+      "protected": false,
+      "notes": "SFF3-058 distributed systems resilience, chaos testing and disaster recovery. Infrastructure audit, service criticality registry, dependency graph, RTO/RPO objectives, durable workflow verification, persistence inventory, sandbox chaos framework, delegated ATLAS/PRISM/chain suites, integrated recovery exercises A–D, degraded modes, backup qualification, health readiness, operational metrics, runbooks, and qualification report. Simulation only. Does not flip LIVE_* flags or post journals."
     }
   ],
   "boundedContexts": [
