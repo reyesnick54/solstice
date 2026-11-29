@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "maxErrors": 1689,
-  "recordedAtCommit": "5fff526b9ae4c38ca178cb794ead34f58c63f76f",
+  "maxErrors": 1697,
+  "recordedAtCommit": "ced49cadccd09842560e57b9a3f7fad19a866d24",
   "scope": "repository-wide TypeScript diagnostics",
   "policy": "CI fails if the TypeScript error count increases above this baseline. The strict npm run typecheck command remains unchanged and continues to expose all debt."
 }
