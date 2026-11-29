@@ -1,0 +1,21 @@
+{
+  "chunk": "SFF3-047",
+  "title": "NEXUS Verified Delivery and Conditional Payment Orchestration",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "security",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-verified-delivery",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-evidence-vault",
+    "sunrey-kernel",
+    "sunrey-prism-economic-settlement-capsule",
+    "sunrey-sff3-atlas",
+    "sunrey-access-fabric"
+  ],
+  "notes": "Canonical verified delivery owner at packages/sovereign-financial-fabric/src/nexus/verified-delivery. ContractualDeliverySpecification, DeliveryAttestation, DeliveryEvidencePolicies, DeliveryVerificationEngine, VerifiedDeliveryCommitment, PaymentReleasePredicates, metered and milestone settlement accounting, ATLAS conditional payment slots, PRISM ESC bindings, Economic Performance Certificates, PEG observations, dispute workflows, disclosure profiles, enterprise verification APIs, and GPU-hour sandbox. Does not issue Execution Authority, post journals, mint MoonRey, or alter native supply. Simulation only."
+}

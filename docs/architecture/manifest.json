@@ -8379,6 +8379,13 @@
       "notes": "SFF3-050 NEXUS-PRISM economic messaging and payment integration. EconomicConversationTransactionContext, communication firewall, message-to-payment gateway, EconomicActionSubmission workflow, status bridge, privacy filter, idempotency, demonstrations A–E, adversarial scenarios, qualification report. Simulation only. Not Execution Authority."
     },
     {
+      "id": "sunrey-nexus-verified-delivery",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/verified-delivery",
+      "protected": false,
+      "notes": "SFF3-047 NEXUS Verified Delivery and Conditional Payment Orchestration. Contractual delivery specifications, delivery attestations, evidence policies, verification engine, verified delivery commitments, payment release predicates, metered settlement accounting, ATLAS conditional slots, PRISM ESC bindings, economic performance certificates, PEG observations, dispute handling, disclosure, APIs, and GPU-hour sandbox. Does not issue Execution Authority, post journals, or mint MoonRey. Simulation only."
+    },
+    {
       "id": "sunrey-sff3-nexus-e2e-encryption",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
