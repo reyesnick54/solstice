@@ -8322,6 +8322,13 @@
       "notes": "SFF3-039 NEXUS Economic Message Protocol. Versioned economic message schemas, type registry, validation engine, ActionIntent translation, Helios safety, sovereign asset guard, fixtures, and SDK foundations. Not Execution Authority."
     },
     {
+      "id": "sunrey-nexus-relay-fabric",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/relay-fabric",
+      "protected": false,
+      "notes": "SFF3-035 NEXUS Decentralized Relay Fabric and peer discovery. RelayOperatorRegistry, privacy-preserving discovery, relay node runtime, store-and-forward envelopes, multi-relay sandbox, failover, admission controls, metrics, and qualification tests. Simulation transport only; no libp2p live sockets. Does not post journals, issue Execution Authority, or operate a relay cryptocurrency."
+    },
+    {
       "id": "sunrey-nexus-proof-of-economic-intent",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/proof-of-economic-intent",

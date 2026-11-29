@@ -8,62 +8,62 @@
     {
       "name": "market_list",
       "iterations": 40,
-      "elapsedMs": 1.5326239999999984,
-      "perOpMs": 0.038315599999999964
+      "elapsedMs": 1.7383370000000014,
+      "perOpMs": 0.04345842500000004
     },
     {
       "name": "ticker",
       "iterations": 40,
-      "elapsedMs": 0.5714169999999967,
-      "perOpMs": 0.014285424999999918
+      "elapsedMs": 0.6316570000000183,
+      "perOpMs": 0.01579142500000046
     },
     {
       "name": "order_book",
       "iterations": 40,
-      "elapsedMs": 0.22707099999996672,
-      "perOpMs": 0.0056767749999991676
+      "elapsedMs": 0.341495000000009,
+      "perOpMs": 0.008537375000000225
     },
     {
       "name": "order_preview",
       "iterations": 20,
-      "elapsedMs": 0.6444430000000239,
-      "perOpMs": 0.03222215000000119
+      "elapsedMs": 0.7506369999999833,
+      "perOpMs": 0.037531849999999166
     },
     {
       "name": "order_submission_matching_settlement",
       "iterations": 1,
-      "elapsedMs": 2.3440709999999854,
-      "perOpMs": 2.3440709999999854
+      "elapsedMs": 4.213409000000013,
+      "perOpMs": 4.213409000000013
     },
     {
       "name": "wallet_read",
       "iterations": 40,
-      "elapsedMs": 0.27580199999999877,
-      "perOpMs": 0.006895049999999969
+      "elapsedMs": 0.30794700000001285,
+      "perOpMs": 0.007698675000000321
     },
     {
       "name": "chain_rpc_and_explorer",
       "iterations": 20,
-      "elapsedMs": 0.6336579999999685,
-      "perOpMs": 0.031682899999998425
+      "elapsedMs": 0.5555069999999773,
+      "perOpMs": 0.027775349999998866
     },
     {
       "name": "transaction_submission",
       "iterations": 1,
-      "elapsedMs": 0.14822299999997313,
-      "perOpMs": 0.14822299999997313
+      "elapsedMs": 0.14299700000003668,
+      "perOpMs": 0.14299700000003668
     },
     {
       "name": "market_stream_connections:8",
       "iterations": 8,
-      "elapsedMs": 0.021532000000036078,
-      "perOpMs": 0.0026915000000045097
+      "elapsedMs": 0.026241999999967902,
+      "perOpMs": 0.0032802499999959878
     },
     {
       "name": "rpc_reads:16",
       "iterations": 16,
-      "elapsedMs": 0.02537000000000944,
-      "perOpMs": 0.00158562500000059
+      "elapsedMs": 0.025610000000028776,
+      "perOpMs": 0.0016006250000017985
     }
   ]
 }

@@ -1,3 +1,6 @@
+export { NEXUS_RELAY_FABRIC_CAPABILITY } from './relay-fabric/index.ts';
+export * as relayFabric from './relay-fabric/index.ts';
+
 export const SFF3_NEXUS_CAPABILITY = Object.freeze({
   capabilityId: 'sunrey-sff3-nexus',
   family: 'NEXUS' as const,
