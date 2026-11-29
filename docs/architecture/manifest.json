@@ -645,12 +645,13 @@
         "packages/events",
         "packages/permissions",
         "packages/sff-shared-foundations",
+        "packages/identity",
         "packages/security"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Sovereign Financial Fabric 3.0 — ATLAS, PRISM, and NEXUS technology families (simulation integration foundations only). Typed ports and correlation vocabulary; orchestration wires through canonical owners (payments, ledger, kernel, custody, exchange, identity, information-market, sunrey-agent, platform/helios). Does not post journals, issue Execution Authority, mint, or flip LIVE_* flags. Do not create packages/atlas, packages/prism, packages/nexus, or packages/financial-fabric-v2."
+      "notes": "Sovereign Financial Fabric 3.0 — ATLAS, PRISM, and NEXUS technology families (simulation integration foundations only). Typed ports and correlation vocabulary; orchestration wires through canonical owners (payments, ledger, kernel, custody, exchange, identity, information-market, sunrey-agent, platform/helios). NEXUS E2E messaging (SFF3-036) may import packages/identity and packages/security for device credential binding and encrypted state persistence only. Does not post journals, issue Execution Authority, mint, or flip LIVE_* flags. Do not create packages/atlas, packages/prism, packages/nexus, or packages/financial-fabric-v2."
     },
     {
       "id": "packages/treasury",
@@ -8291,6 +8292,13 @@
       "owner": "packages/sovereign-financial-fabric/src/nexus/economic-message-protocol",
       "protected": false,
       "notes": "SFF3-039 NEXUS Economic Message Protocol. Versioned economic message schemas, type registry, validation engine, ActionIntent translation, Helios safety, sovereign asset guard, fixtures, and SDK foundations. Not Execution Authority."
+    },
+    {
+      "id": "sunrey-sff3-nexus-e2e-encryption",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
+      "protected": false,
+      "notes": "SFF3-036 NEXUS end-to-end encryption and messaging layer. MLS-shaped simulation profile SUNREY_NEXUS_MLS_SIMULATION_V1, relay-opaque delivery, KeyPackage validation, epoch commits, Helios plaintext gate, adversarial tests. Does not claim RFC 9420 interop or plaintext fallback. Messaging keys isolated from financial authority."
     }
   ],
   "boundedContexts": [
