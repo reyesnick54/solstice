@@ -8206,6 +8206,13 @@
       "notes": "SFF3-026 PRISM Executable Quotation and Liquidity Reservation Protocol. ExecutableEconomicQuote, LiquidityReservation lifecycle, order-book depth, market guards, capsule binding, concurrency-safe reservations, recovery, monitoring, and benchmarks. Extends sunrey-exchange order-book bridge. Simulation only; no PEVE/HIN executable pricing."
     },
     {
+      "id": "sunrey-prism-route-optimizer",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-route-optimizer",
+      "protected": false,
+      "notes": "SFF3-023 PRISM Intelligent Payment Route Optimization Engine. Payment route graph, deterministic eligibility, constrained multi-objective optimization, Helios advisory port, ESCP binding, failover, attribution, and sandbox corridors. Simulation only; no live providers. Do not create packages/route-optimizer or parallel routing engines."
+    },
+    {
       "id": "sunrey-prism-external-stablecoin-settlement",
       "status": "IMPLEMENTED",
       "owner": "packages/payments/src/prism-external-stablecoin-settlement",

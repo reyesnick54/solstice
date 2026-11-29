@@ -144,6 +144,7 @@ Historical discussion remains below the table.
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |
 | sunrey-prism-executable-quotations | IMPLEMENTED | packages/payments/src/prism-executable-quotes |
+| sunrey-prism-route-optimizer | IMPLEMENTED | packages/payments/src/prism-route-optimizer |
 | sunrey-prism-external-stablecoin-settlement | IMPLEMENTED | packages/payments/src/prism-external-stablecoin-settlement |
 | sunrey-prism-economic-settlement-capsule | IMPLEMENTED | packages/payments/src/prism-economic-settlement-capsule |
 | sunrey-prism-cross-rail-settlement | IMPLEMENTED | packages/payments/src/prism-cross-rail-settlement |
