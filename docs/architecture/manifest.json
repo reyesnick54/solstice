@@ -8199,6 +8199,13 @@
       "notes": "SFF3-020 PRISM Universal Financial Rail Adapter. Versioned registry, canonical adapter port, simulation providers, finality profiles, event ingestion, and metrics. Extends provider runtime and ATLAS reconciliation bridges. Simulation only; no live regulated connectivity."
     },
     {
+      "id": "sunrey-prism-route-optimizer",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-route-optimizer",
+      "protected": false,
+      "notes": "SFF3-023 PRISM Intelligent Payment Route Optimization Engine. Payment route graph, deterministic eligibility, constrained multi-objective optimization, Helios advisory port, ESCP binding, failover, attribution, and sandbox corridors. Simulation only; no live providers. Do not create packages/route-optimizer or parallel routing engines."
+    },
+    {
       "id": "sunrey-prism-external-stablecoin-settlement",
       "status": "IMPLEMENTED",
       "owner": "packages/payments/src/prism-external-stablecoin-settlement",
