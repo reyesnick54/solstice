@@ -8220,6 +8220,13 @@
       "notes": "SFF3-027 PRISM native asset custody and Exchange settlement integration. NativeAssetSettlementInstruction, authority map, DvP and ATLAS conditional settlement, per-fill financial settlement, custody reconciliation, chain verification, deposit/withdrawal controls, recovery, ASC evidence bridge, and Consumer BFF non-authoritative views. Extends packages/custody, packages/sunrey-exchange, and ATLAS. Does not mint, burn, post journals, or flip LIVE_* flags."
     },
     {
+      "id": "sunrey-prism-native-liquidity",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sunrey-exchange/src/prism-native-liquidity",
+      "protected": true,
+      "notes": "SFF3-029 PRISM native SR/MR liquidity and market-making engine. Extends canonical Exchange matching, ops market making, batch auction, market surveillance, PRISM ramp binding, and ATLAS settlement certificates. Simulation only. No second matching engine. Do not create packages/liquidity-engine or packages/market-making."
+    },
+    {
       "id": "sunrey-sff3-nexus",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",
