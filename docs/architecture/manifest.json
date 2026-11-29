@@ -8344,6 +8344,13 @@
       "notes": "SFF3-040 NEXUS Proof of Economic Intent. Domain-separated commitments, verification engine, consumption controls, PEI-to-ActionIntent translation, disclosure profiles, sandbox integration with Kernel, ATLAS, PRISM ESC, and ASC. Not Execution Authority. Simulation only."
     },
     {
+      "id": "sunrey-nexus-agent-negotiation",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/agent-negotiation",
+      "protected": false,
+      "notes": "SFF3-044 NEXUS agent capability discovery and structured economic negotiation. AgentCapabilityManifest, discovery, sessions, EMP-extended negotiation messages, RFQ quote verification, offer evaluation, strategy ports, ATLAS firewall integration, PEI offer bridge, Helios analysis, Agent Commerce SDK, GPU simulation, and adversarial tests. Not Execution Authority. Simulation only."
+    },
+    {
       "id": "sunrey-sff3-nexus-e2e-encryption",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
