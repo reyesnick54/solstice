@@ -11,7 +11,8 @@
     "./consumer-bff": "./src/consumer-bff/index.ts",
     "./atlas-institutional": "./src/atlas-institutional/index.ts",
     "./nexus-economic-message": "./src/nexus-economic-message/index.ts",
-    "./nexus-sovereign-inbox": "./src/nexus-sovereign-inbox/index.ts"
+    "./nexus-sovereign-inbox": "./src/nexus-sovereign-inbox/index.ts",
+    "./nexus-developer": "./src/nexus-developer/index.ts"
   },
   "dependencies": {
     "@solstice/sovereign-financial-fabric": "0.1.0"

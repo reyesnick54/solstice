@@ -1,0 +1,17 @@
+{
+  "chunk": "SFF3-044",
+  "title": "NEXUS Agent-to-Agent Economic Negotiation Engine",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sovereign-financial-fabric",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-economic-message-protocol",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-nexus-agent-negotiation"
+  ],
+  "notes": "Canonical NEXUS agent negotiation owner at packages/sovereign-financial-fabric/src/nexus/agent-negotiation. Versioned AgentCapabilityManifest, privacy-aware discovery, StructuredNegotiationSession, EMP-extended negotiation messages, multi-counterparty RFQ, offer evaluation, strategy interfaces, ATLAS firewall integration port, PEI-signed offer bridge, Helios analytical layer, Agent Commerce SDK, GPU simulation, adversarial tests, and audit replay. Does not issue Execution Authority, post journals, invent budgets, or bypass the Compliance Kernel."
+}
