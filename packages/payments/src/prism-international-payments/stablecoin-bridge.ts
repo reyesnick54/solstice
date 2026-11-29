@@ -1,5 +1,4 @@
 import type { ExternalFundingRecord } from '../prism-external-stablecoin-settlement/types.ts';
-import { EXTERNAL_STABLECOIN_SETTLEMENT_CAPABILITY } from '../prism-external-stablecoin-settlement/types.ts';
 
 export type StablecoinAssistedSettlementStage =
   | 'SOURCE_FIAT_FUNDED'
@@ -53,7 +52,7 @@ export function describeStablecoinAssistedWorkflow(
   return Object.freeze({
     stagesCompleted: Object.freeze(stages),
     externalToNativeLedger: false,
-    simulationOnly: EXTERNAL_STABLECOIN_SETTLEMENT_CAPABILITY.environment === 'simulation',
+    simulationOnly: true,
     providerId: fundingRecord.providerId,
     fundingRecord,
   });
