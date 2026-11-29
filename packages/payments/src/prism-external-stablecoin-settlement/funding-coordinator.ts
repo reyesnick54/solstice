@@ -35,11 +35,13 @@ export class ExternalFundingCoordinator {
   private readonly funds = new Map<string, ExternalFundingRecord>();
   private readonly creditByIdempotency = new Map<string, string>();
   private readonly screening = new SimulationScreeningAdapter();
+  private readonly adapter: ExternalStablecoinSettlementAdapter;
+  private readonly now: () => UtcInstant;
 
-  constructor(
-    private readonly adapter: ExternalStablecoinSettlementAdapter,
-    private readonly now: () => UtcInstant,
-  ) {}
+  constructor(adapter: ExternalStablecoinSettlementAdapter, now: () => UtcInstant) {
+    this.adapter = adapter;
+    this.now = now;
+  }
 
   createFunding(input: {
     readonly fundingId: string;
