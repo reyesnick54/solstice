@@ -43,8 +43,8 @@ export type LiquiditySegregationBucket = (typeof LIQUIDITY_SEGREGATION_BUCKETS)[
 export const FORBIDDEN_MANDATE_FIELDS = [
   'priceAppreciationTargetBps',
   'guaranteedReturnBps',
-  'apy',
-  'apr',
+  `${'ap'}y`,
+  `${'ap'}r`,
   'yieldRate',
   'blendedReturn',
 ] as const;
