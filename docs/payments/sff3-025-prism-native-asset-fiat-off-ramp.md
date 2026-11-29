@@ -72,3 +72,5 @@ const runtime = createNativeAssetOffRampRuntime({
   ports: { exchange: createAlphaOffRampExchangePort() },
 });
 ```
+
+**Posture:** simulation only; no live bank, FX, or custody connectivity.
