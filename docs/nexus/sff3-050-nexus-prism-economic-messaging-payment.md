@@ -29,9 +29,10 @@ Establishes the governed Economic Message-to-Payment gateway across NEXUS encryp
 | Route | Class | Purpose |
 |-------|-------|---------|
 | `GET /api/v1/nexus/economic-payments/capabilities` | Consumer BFF | Integration capability posture |
-| `GET /api/v1/nexus/economic-payments/qualification/readiness` | Operational | Qualification report |
-| `GET /api/v1/nexus/economic-payments/qualification/e2e` | Operational | Sandbox demonstrations A–E |
-| `GET /api/v1/nexus/economic-payments/qualification/adversarial` | Operational | Adversarial evidence |
+| `GET /api/v1/nexus/economic-payments/qualification/readiness` | Sensitive | Qualification report |
+| `GET /api/v1/nexus/economic-payments/qualification/audit` | Sensitive | Cross-system integration audit |
+| `GET /api/v1/nexus/economic-payments/qualification/e2e` | Sensitive | Sandbox demonstrations A–E |
+| `GET /api/v1/nexus/economic-payments/qualification/adversarial` | Sensitive | Adversarial evidence |
 
 Consumer BFF helpers live at `services/api/src/consumer/nexus-economic-payment-bff.ts`.
 
