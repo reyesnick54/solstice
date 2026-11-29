@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { FrozenClock } from '../packages/config/src/clock.ts';
 import { asJurisdiction } from '../packages/domain/src/jurisdiction.ts';
+import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { EvidenceVault } from '../packages/evidence/src/vault.ts';
 import { ComplianceKernel } from '../packages/kernel/src/kernel.ts';
 import { AuthorityIssuer } from '../packages/permissions/src/execution-authority.ts';
@@ -88,7 +89,7 @@ describe('SFF3-040 — NEXUS Proof of Economic Intent', () => {
   });
 
   it('integrated sandbox: invoice → PEI → ActionIntent → Kernel → ESC → ASC → receipt', () => {
-    const clock = new FrozenClock(PEI_FIXTURE_NOW);
+    const clock = new FrozenClock(asUtcInstant(PEI_FIXTURE_NOW));
     const evidence = new EvidenceVault(clock);
     const issuer = new AuthorityIssuer('pei-sandbox-kernel-secret');
     const kernel = new ComplianceKernel(issuer, evidence, clock);
