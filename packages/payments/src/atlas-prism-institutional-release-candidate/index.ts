@@ -51,7 +51,3 @@ export {
   restoreAtlasPrismIntegrationSnapshot,
   type AtlasPrismInstitutionalReleaseCandidateRuntime,
 } from './orchestrator.ts';
-export {
-  runIntegratedAtlasPrismDemonstrations,
-  type IntegratedE2eReport,
-} from './e2e-scenarios.ts';

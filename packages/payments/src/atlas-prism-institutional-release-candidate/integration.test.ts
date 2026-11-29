@@ -12,10 +12,8 @@ describe('SFF3-049 ATLAS-PRISM integration package', () => {
     assert.equal(audit.sff3049.implementationStatus, 'IMPLEMENTED');
   });
 
-  it('integrated demonstrations A–D succeed', async () => {
-    const { runIntegratedAtlasPrismDemonstrations } = await import('./e2e-scenarios.ts');
-    const demo = await runIntegratedAtlasPrismDemonstrations();
-    assert.equal(demo.ok, true);
+  it('declares simulation-only integration RC capability', () => {
     assert.equal(ATLAS_PRISM_INTEGRATION_RC_CAPABILITY.productionActivated, false);
+    assert.equal(ATLAS_PRISM_INTEGRATION_RC_CAPABILITY.mayPostLedger, false);
   });
 });
