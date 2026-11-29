@@ -1,0 +1,16 @@
+{
+  "chunk": "SFF3-023",
+  "title": "PRISM Intelligent Payment Route Optimization Engine",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-route-optimizer",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-prism-sovereign-asset-firewall"
+  ],
+  "notes": "Canonical route graph, deterministic eligibility filtering, constrained multi-objective optimization, Helios advisory port, ESCP binding, sandbox APIs, and USD→SAR simulation corridors at packages/payments/src/prism-route-optimizer. Extends PRISM and treasury routing; does not activate live providers or post journals. Do not create packages/route-optimizer, packages/prism-routing, or parallel optimization engines."
+}
