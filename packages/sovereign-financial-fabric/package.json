@@ -37,7 +37,8 @@
     "./lifecycle": "./src/lifecycle/index.ts",
     "./gates": "./src/gates/index.ts",
     "./doctrine": "./src/doctrine/index.ts",
-    "./formal-assurance": "./src/formal-assurance/index.ts"
+    "./formal-assurance": "./src/formal-assurance/index.ts",
+    "./sff3-performance-qualification": "./src/sff3-performance-qualification/index.ts"
   },
   "files": [
     "src"
