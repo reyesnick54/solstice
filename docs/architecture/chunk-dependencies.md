@@ -139,6 +139,7 @@ Historical discussion remains below the table.
 | sunrey-sovereign-wallets | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-sovereign-financial-fabric | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-sff3-atlas | IMPLEMENTED | packages/sovereign-financial-fabric |
+| sunrey-sff3-cryptographic-assurance | IMPLEMENTED | packages/sovereign-financial-fabric/src/cryptographic-assurance |
 | sunrey-atlas-programmable-deposit-gateway | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-sff3-nexus | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-nexus-sovereign-inbox | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/sovereign-inbox |
