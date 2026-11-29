@@ -8386,6 +8386,13 @@
       "notes": "SFF3-050 NEXUS-PRISM economic messaging and payment integration. EconomicConversationTransactionContext, communication firewall, message-to-payment gateway, EconomicActionSubmission workflow, status bridge, privacy filter, idempotency, demonstrations A–E, adversarial scenarios, qualification report. Simulation only. Not Execution Authority."
     },
     {
+      "id": "sunrey-sff3-formal-assurance",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/formal-assurance",
+      "protected": false,
+      "notes": "SFF3-055 formal assurance of monetary conservation and settlement invariants. Canonical SFF3 invariant registry, bounded executable state machines, property sequences, counterexample reporting, runtime monitor, ledger conformance, CI sff3-formal-assurance-check. Reuses sunrey-formal-assurance and sunrey-assurance. Model checked within stated bounds only; not whole-system verification. Simulation only. No packages/sff3-formal-assurance or parallel formal owners."
+    },
+    {
       "id": "sunrey-nexus-verified-delivery",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/verified-delivery",

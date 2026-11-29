@@ -1,0 +1,21 @@
+{
+  "chunk": "SFF3-055",
+  "title": "Formal Verification of Monetary Conservation and Settlement Invariants",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "kernel",
+    "ledger",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-atlas",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-nexus",
+    "sunrey-formal-assurance",
+    "sunrey-assurance",
+    "sunrey-sff3-formal-assurance"
+  ],
+  "notes": "Canonical owner at packages/sovereign-financial-fabric/src/formal-assurance. SFF3 invariant registry, executable bounded state machines (reservations, settlement, native supply, deposit claims, ESC, PEI, agent mandate), property sequences, counterexample reporting, runtime monitor, conformance to ledger invariants, CI sff3-formal-assurance-check. Reuses Chunk 61 sunrey-formal-assurance; does not claim whole-system proof. Simulation only. No packages/sff3-formal-assurance or parallel formal-verification owners."
+}
