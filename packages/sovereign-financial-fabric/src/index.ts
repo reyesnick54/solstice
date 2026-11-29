@@ -9,4 +9,5 @@ export * as correlation from './correlation/index.ts';
 export * as lifecycle from './lifecycle/index.ts';
 export * as doctrine from './doctrine/index.ts';
 export * as ecosystemIntegration from './ecosystem-integration/index.ts';
+export * as formalAssurance from './formal-assurance/index.ts';
 export * as gates from './gates/index.ts';
