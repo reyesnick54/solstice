@@ -8213,6 +8213,13 @@
       "notes": "SFF3-022 PRISM Economic Settlement Capsule. Signed versioned settlement workflow binding, verification engine, lifecycle, durable store, recovery integration with ATLAS resilience, selective disclosure, and cryptographic vectors. Not Execution Authority. No live connectivity."
     },
     {
+      "id": "sunrey-prism-cross-rail-settlement",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-cross-rail-settlement",
+      "protected": false,
+      "notes": "SFF3-028 PRISM cross-rail settlement and verified funding finality. RailFinalityProfile, FundingFinalityEvidence, action-specific funding eligibility, exposure limits, dependency graphs, Economic Settlement Capsule binding, ASC leg finality, durable outbox orchestration, exceptions, and operational dashboard. Simulation only. Not a second settlement ledger."
+    },
+    {
       "id": "sunrey-prism-native-custody-settlement",
       "status": "IMPLEMENTED",
       "owner": "packages/payments/src/prism-native-custody-settlement",
