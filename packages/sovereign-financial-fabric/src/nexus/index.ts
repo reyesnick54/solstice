@@ -45,6 +45,8 @@ export {
   runM2mSimulationScenarios,
   runGpuClusterCommercialSimulation,
 } from './machine-economic-communications/index.ts';
+export * as agentNegotiation from './agent-negotiation/index.ts';
+export { NEGOTIATION_CAPABILITY_ID, NexusAgentCommerceSdk } from './agent-negotiation/index.ts';
 export {
   SFF3_NEXUS_SOVEREIGN_INBOX_CAPABILITY,
   SovereignInboxService,
