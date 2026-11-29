@@ -126,10 +126,13 @@ export function createPrismInfrastructureRoutes(
       path: '/api/v1/prism/release-candidate/truth-audit',
       endpointClass: 'sensitive',
       requiresIdempotency: false,
-      handler: async () => ({
-        status: 200,
-        body: buildPrismWorkPackageTruthAudit(repoRoot),
-      }),
+      handler: async () => {
+        assertSimulation();
+        return {
+          status: 200,
+          body: buildPrismWorkPackageTruthAudit(repoRoot),
+        };
+      },
     },
   ]);
 }
