@@ -687,8 +687,8 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     productionActivation: 'NOT_ALLOWED',
     externalApprovalState: 'RESEARCH_REQUIRED',
   },
-  Object.freeze({
-    id: 'ADR-0047',
+  {
+    number: '0047',
     title: 'SFF3 NEXUS decentralized relay fabric',
     file: 'ADR-0047-sff3-nexus-relay-fabric.md',
     engineeringStatus: 'ACCEPTED_FOR_ENGINEERING',
@@ -700,7 +700,7 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     regulatoryApprovalRequired: true,
     productionActivation: 'NOT_ALLOWED',
     externalApprovalState: 'RESEARCH_REQUIRED',
-  }),
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {
