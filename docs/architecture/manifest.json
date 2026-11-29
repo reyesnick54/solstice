@@ -8351,11 +8351,32 @@
       "notes": "SFF3-049 ATLAS-PRISM unified institutional banking and settlement integration release candidate. InstitutionalSettlementContext, unified reservations and finality, truth audit through SFF3-048 baseline, recovery ownership, institutional API contracts, demonstrations A–D, readiness and technical integration reports. Simulation only. Does not post journals, mint, issue Execution Authority, or flip LIVE_* flags. Do not create packages/atlas-prism or packages/institutional-settlement-engine."
     },
     {
+      "id": "sunrey-nexus-economic-communication-firewall",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/economic-communication-firewall",
+      "protected": false,
+      "notes": "SFF3-041 NEXUS Economic Communication Firewall. Layered relay, endpoint, economic, and execution security; counterparty trust profiles; payment-request fraud controls; Helios prompt-injection gateway; abuse reporting; incidents; credential revocation; evidence-minimized audit. No relay plaintext inspection, Execution Authority, or journal posting. Simulation only."
+    },
+    {
+      "id": "sunrey-nexus-agent-negotiation",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/agent-negotiation",
+      "protected": false,
+      "notes": "SFF3-044 NEXUS agent capability discovery and structured economic negotiation. AgentCapabilityManifest, discovery, sessions, EMP-extended negotiation messages, RFQ quote verification, offer evaluation, strategy ports, ATLAS firewall integration, PEI offer bridge, Helios analysis, Agent Commerce SDK, GPU simulation, and adversarial tests. Not Execution Authority. Simulation only."
+    },
+    {
       "id": "sunrey-sff3-nexus-e2e-encryption",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/messaging",
       "protected": false,
       "notes": "SFF3-036 NEXUS end-to-end encryption and messaging layer. MLS-shaped simulation profile SUNREY_NEXUS_MLS_SIMULATION_V1, relay-opaque delivery, KeyPackage validation, epoch commits, Helios plaintext gate, adversarial tests. Does not claim RFC 9420 interop or plaintext fallback. Messaging keys isolated from financial authority."
+    },
+    {
+      "id": "sunrey-nexus-machine-economic-communications",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/machine-economic-communications",
+      "protected": false,
+      "notes": "SFF3-045 NEXUS Machine-to-Machine Economic Communications. MachineEconomicCommunicationProfile, typed machine economic messages, telemetry normalization, gateway adapters (MQTT/OPC UA/HTTPS simulation), operator mandates, deduplication, PEG/EAF integration references, operator dashboards, and GPU cluster simulator. Economic plane only; no Execution Authority, journal posting, native mint, or industrial control."
     }
   ],
   "boundedContexts": [

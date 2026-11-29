@@ -1,3 +1,4 @@
+import { NEGOTIATION_PAYLOAD_SCHEMA } from '../agent-negotiation/constants.ts';
 import { EMP_SCHEMA_VERSION } from './constants.ts';
 import {
   ECONOMIC_MESSAGE_TYPE_REGISTRY,
@@ -54,6 +55,23 @@ const PAYLOAD_SCHEMAS: readonly EmpPayloadSchemaEntry[] = Object.freeze([
   {
     payloadSchema: 'sunrey.sff3.emp.settlement-capsule-ref.v1',
     messageTypes: ['SETTLEMENT_CAPSULE_REFERENCE'],
+    schemaVersion: EMP_SCHEMA_VERSION,
+    compatibleWith: [],
+  },
+  {
+    payloadSchema: NEGOTIATION_PAYLOAD_SCHEMA,
+    messageTypes: [
+      'AGENT_CAPABILITY_REQUEST',
+      'AGENT_CAPABILITY_RESPONSE',
+      'SERVICE_REQUEST',
+      'SERVICE_QUOTE',
+      'CONTRACT_OFFER',
+      'CONTRACT_COUNTEROFFER',
+      'CONTRACT_ACCEPTANCE',
+      'CONTRACT_REJECTION',
+      'CONTRACT_CANCELLATION',
+      'ECONOMIC_INTENT_REFERENCE',
+    ],
     schemaVersion: EMP_SCHEMA_VERSION,
     compatibleWith: [],
   },
