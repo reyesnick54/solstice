@@ -26,7 +26,7 @@ import { createAtlasPrismIntegrationRoutes } from './atlas-prism-integration-rou
 import { createSff3ProductRoutes } from './sff3-product-routes.ts';
 import { createPrismEnterpriseRoutes } from './prism-enterprise-routes.ts';
 import { createNexusDeveloperRoutes } from './nexus-developer-routes.ts';
-import { createSff3AdministrativeRoutes } from './sff3-administrative-routes.ts';
+import { createSff3AdministrativeRoutes } from './operations/governance-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
