@@ -8351,6 +8351,13 @@
       "notes": "SFF3-041 NEXUS Economic Communication Firewall. Layered relay, endpoint, economic, and execution security; counterparty trust profiles; payment-request fraud controls; Helios prompt-injection gateway; abuse reporting; incidents; credential revocation; evidence-minimized audit. No relay plaintext inspection, Execution Authority, or journal posting. Simulation only."
     },
     {
+      "id": "sunrey-nexus-commercial-documents",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/commercial-documents",
+      "protected": false,
+      "notes": "SFF3-042 NEXUS Programmable Commercial Document Protocol. Signed invoices, programmable commercial agreements, payment requests, negotiation lifecycles, milestone schedules, duplicate prevention, PRISM/PEI integration, Helios advisory, disclosure exports. Not Execution Authority or legal enforceability. Simulation only."
+    },
+    {
       "id": "sunrey-nexus-agent-negotiation",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/agent-negotiation",
