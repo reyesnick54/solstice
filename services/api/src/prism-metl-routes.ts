@@ -114,13 +114,16 @@ export function createPrismMetlRoutes(options: PrismMetlRoutesOptions = {}): rea
       path: '/api/v1/prism/metl/scenarios',
       endpointClass: 'internal',
       requiresIdempotency: false,
-      handler: async () => ({
-        status: 200,
-        body: Object.freeze({
-          schema: 'sunrey.prism.metl.scenarios.v1',
-          results: runPrismMetlScenarioSuite(),
-        }),
-      }),
+      handler: async () => {
+        assertSimulation();
+        return {
+          status: 200,
+          body: Object.freeze({
+            schema: 'sunrey.prism.metl.scenarios.v1',
+            results: runPrismMetlScenarioSuite(),
+          }),
+        };
+      },
     },
   ]);
 }
