@@ -236,11 +236,27 @@ export function runEconomicActionSubmissionWorkflow(input: {
 
   const kernel = input.kernel.submit(intent);
   stages.push('EXECUTION_AUTHORIZATION');
-  if (kernel.status !== 'ALLOW' && kernel.status !== 'REQUIRE_MANUAL_REVIEW') {
+  if (kernel.status === 'REQUIRE_MANUAL_REVIEW') {
+    return {
+      ok: false,
+      failedStage: 'EXECUTION_AUTHORIZATION',
+      code: 'KERNEL_REQUIRE_MANUAL_REVIEW',
+      financialStatus: 'AUTHORIZATION_PENDING',
+    };
+  }
+  if (kernel.status !== 'ALLOW') {
     return {
       ok: false,
       failedStage: 'EXECUTION_AUTHORIZATION',
       code: `KERNEL_${kernel.status}`,
+      financialStatus: 'REJECTED',
+    };
+  }
+  if (!kernel.executionAuthorityDigest) {
+    return {
+      ok: false,
+      failedStage: 'EXECUTION_AUTHORIZATION',
+      code: 'EXECUTION_AUTHORITY_DIGEST_REQUIRED',
       financialStatus: 'REJECTED',
     };
   }
@@ -259,7 +275,7 @@ export function runEconomicActionSubmissionWorkflow(input: {
     financialStatus: 'FUNDS_RESERVED',
   });
 
-  const exec = input.esc.executeSimulated(capsule.capsuleRef, kernel.executionAuthorityDigest ?? 'ea:sim');
+  const exec = input.esc.executeSimulated(capsule.capsuleRef, kernel.executionAuthorityDigest);
   stages.push('SETTLEMENT_CAPSULE_EXECUTION');
   const cert = input.atlas.issueCertificate(capsule.capsuleRef);
   const reconciled = input.atlas.reconcile(cert.certificateRef);

@@ -18,7 +18,7 @@ Establishes the governed Economic Message-to-Payment gateway across NEXUS encryp
 | `status-bridge.ts` | Authenticated financial status back to NEXUS |
 | `authorization-view.ts` | Human authorization interface (non-AI-summary-only) |
 | `privacy-filter.ts` | Privacy-aware backend slices |
-| `store.ts` | Durable idempotency / exactly-once consumption |
+| `store.ts` | In-memory idempotency / exactly-once consumption (simulation; not PostgreSQL-backed) |
 | `integration-audit.ts` | Cross-system audit matrix |
 | `e2e-scenarios.ts` | Demonstrations A–E |
 | `adversarial-scenarios.ts` | Security regression scenarios |
