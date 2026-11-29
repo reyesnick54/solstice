@@ -1,0 +1,22 @@
+{
+  "chunk": "SFF3-027",
+  "title": "PRISM native asset custody and Exchange settlement integration",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-prism-sovereign-asset-firewall",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-exchange-native-settlement",
+    "sunrey-institutional-custody",
+    "sunrey-closed-native-economy",
+    "sunrey-native-assets",
+    "sunrey-sff3-atlas",
+    "sunrey-atlas-settlement-certificate",
+    "sunrey-prism-native-custody-settlement"
+  ],
+  "notes": "Canonical integration at packages/payments/src/prism-native-custody-settlement. NativeAssetSettlementInstruction, authority map, per-fill settlement, custody reconciliation, chain verification, withdrawal/deposit controls, ATLAS ASC bridge, recovery, and Consumer BFF read models. Extends packages/custody, packages/sunrey-exchange, packages/sunrey-chain ATLAS paths. Does not mint, burn, post ledger journals, or flip LIVE_* flags. No packages/prism-settlement or parallel custody exchange owners."
+}
