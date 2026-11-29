@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T11:36:18.280579+00:00",
+  "generatedAt": "2026-11-29T11:37:13.097543+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -505,13 +505,13 @@
     },
     "violationCounts": {
       "packageDeepImport": 5046,
-      "serviceDeepImport": 695,
+      "serviceDeepImport": 694,
       "undeclaredPackageExport": 0,
       "relativeCrossPackage": 5046,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5741
+      "total": 5740
     }
   },
   "violations": [
@@ -48430,15 +48430,6 @@
       "sourcePackage": "api",
       "targetPackage": "payments",
       "spec": "../../../packages/payments/src/prism-route-optimizer/taxonomy.ts"
-    },
-    {
-      "file": "services/api/src/atlas-prism-integration-routes.ts",
-      "line": 6,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/atlas-prism-integration-routes.ts' deep-imports 'config' internals via '../../../packages/config/src/flags.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "config",
-      "spec": "../../../packages/config/src/flags.ts"
     },
     {
       "file": "services/api/src/config.ts",
