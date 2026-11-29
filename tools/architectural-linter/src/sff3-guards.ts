@@ -20,6 +20,9 @@ const COMPETING_SFF3_PACKAGES = [
   'packages/atlas-prism',
   'packages/atlas-prism-integration',
   'packages/institutional-settlement-engine',
+  'packages/sovereign-ecosystem',
+  'packages/ecosystem-integration',
+  'packages/universal-ecosystem',
 ] as const;
 
 function walk(dir: string, out: string[] = []): string[] {

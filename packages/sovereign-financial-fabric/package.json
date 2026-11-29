@@ -36,7 +36,8 @@
     "./correlation": "./src/correlation/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./gates": "./src/gates/index.ts",
-    "./doctrine": "./src/doctrine/index.ts"
+    "./doctrine": "./src/doctrine/index.ts",
+    "./ecosystem-integration": "./src/ecosystem-integration/index.ts"
   },
   "files": [
     "src"
