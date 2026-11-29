@@ -17,6 +17,9 @@ const COMPETING_SFF3_PACKAGES = [
   'packages/financial-fabric-v2',
   'packages/universal-ledger-v2',
   'packages/settlement-engine-v2',
+  'packages/atlas-prism',
+  'packages/atlas-prism-integration',
+  'packages/institutional-settlement-engine',
 ] as const;
 
 function walk(dir: string, out: string[] = []): string[] {

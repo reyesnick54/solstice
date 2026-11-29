@@ -21,6 +21,7 @@ import { createNexusEconomicPaymentRoutes } from './nexus-economic-payment-route
 import { createNexusCommercialDocumentRoutes } from './nexus-commercial-documents-routes.ts';
 import { createPrismInfrastructureRoutes } from './prism-infrastructure-routes.ts';
 import { createPrismMetlRoutes } from './prism-metl-routes.ts';
+import { createAtlasPrismIntegrationRoutes } from './atlas-prism-integration-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -39,6 +40,7 @@ export const FUTURE_NAMESPACES = [
   '/api/v1/data',
   '/api/v1/hin',
   '/api/v1/atlas',
+  '/api/v1/institutional/integration',
   '/api/v1/nexus/inbox',
   '/api/v1/nexus/economic-payments',
 ] as const;
@@ -129,6 +131,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createNexusCommercialDocumentRoutes());
   routes.push(...createPrismInfrastructureRoutes({ environment: deps.config.environment }));
   routes.push(...createPrismMetlRoutes({ environment: deps.config.environment }));
+  routes.push(...createAtlasPrismIntegrationRoutes());
   routes.push(
     ...createInternalOperationsRoutes({
       config: deps.config,

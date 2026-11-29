@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T08:00:19.010653+00:00",
+  "generatedAt": "2026-11-29T11:37:13.097543+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -504,14 +504,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 5042,
-      "serviceDeepImport": 683,
+      "packageDeepImport": 5046,
+      "serviceDeepImport": 694,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 5042,
+      "relativeCrossPackage": 5046,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5725
+      "total": 5740
     }
   },
   "violations": [
@@ -17848,6 +17848,42 @@
       "sourcePackage": "payments",
       "targetPackage": "money",
       "spec": "../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas-prism-institutional-release-candidate/constants.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas-prism-institutional-release-candidate/constants.ts' deep-imports 'config' internals via '../../../config/src/flags.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/flags.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas-prism-institutional-release-candidate/orchestrator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas-prism-institutional-release-candidate/orchestrator.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas-prism-institutional-release-candidate/orchestrator.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas-prism-institutional-release-candidate/orchestrator.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/payments/src/atlas-prism-institutional-release-candidate/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/atlas-prism-institutional-release-candidate/types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
     },
     {
       "file": "packages/payments/src/atlas/atlas.test.ts",
@@ -48295,6 +48331,105 @@
       "sourcePackage": "api",
       "targetPackage": "treasury",
       "spec": "../../../packages/treasury/src/atlas/release-candidate/index.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 6,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "config",
+      "spec": "../../../packages/config/src/clock.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 7,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/time.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 8,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'evidence' internals via '../../../packages/evidence/src/vault.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "evidence",
+      "spec": "../../../packages/evidence/src/vault.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 16,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'payments' internals via '../../../packages/payments/src/atlas/settlement-resilience/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "payments",
+      "spec": "../../../packages/payments/src/atlas/settlement-resilience/index.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 20,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'payments' internals via '../../../packages/payments/src/prism-infrastructure-release-candidate/recovery-orchestration.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "payments",
+      "spec": "../../../packages/payments/src/prism-infrastructure-release-candidate/recovery-orchestration.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 39,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/simulator/fixtures.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/simulator/fixtures.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 42,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'sunrey-chain' internals via '../../../packages/sunrey-chain/src/atlas/release-candidate/programmable-deposit.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../packages/sunrey-chain/src/atlas/release-candidate/programmable-deposit.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 45,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'payments' internals via '../../../packages/payments/src/prism-native-asset-onramp/atlas.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "payments",
+      "spec": "../../../packages/payments/src/prism-native-asset-onramp/atlas.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 53,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'treasury' internals via '../../../packages/treasury/src/atlas/release-candidate/orchestrator.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "treasury",
+      "spec": "../../../packages/treasury/src/atlas/release-candidate/orchestrator.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 178,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'payments' internals via '../../../packages/payments/src/prism-route-optimizer/sandbox.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "payments",
+      "spec": "../../../packages/payments/src/prism-route-optimizer/sandbox.ts"
+    },
+    {
+      "file": "services/api/src/atlas-prism-integration-e2e.ts",
+      "line": 181,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-prism-integration-e2e.ts' deep-imports 'payments' internals via '../../../packages/payments/src/prism-route-optimizer/taxonomy.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "payments",
+      "spec": "../../../packages/payments/src/prism-route-optimizer/taxonomy.ts"
     },
     {
       "file": "services/api/src/config.ts",
