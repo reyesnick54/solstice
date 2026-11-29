@@ -17,5 +17,6 @@ export {
 export { validateKeyPackage, signKeyPackage, type NexusKeyPackage } from './key-package.ts';
 export { refuseFinancialKeyForMessaging, messagingKeyPurposeIsolated } from './key-separation.ts';
 export { NexusRelayFabric } from './relay-fabric.ts';
+export { generateMessagingKeyPair } from './crypto.ts';
 export type { HeliosProcessingGrant } from './helios-gate.ts';
 export * from './types.ts';

@@ -1,0 +1,23 @@
+{
+  "chunk": "SFF3-048",
+  "title": "NEXUS Economic Communication Network Release Candidate",
+  "requires": [
+    "architecture-linting",
+    "identity",
+    "permissions",
+    "evidence",
+    "kernel",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-sovereign-economic-identity",
+    "sunrey-nexus-relay-fabric",
+    "sunrey-sff3-nexus-e2e-encryption",
+    "sunrey-nexus-sovereign-inbox",
+    "sunrey-nexus-message-replication",
+    "sunrey-nexus-economic-message-protocol",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-nexus-infrastructure-release-candidate",
+    "sunrey-sdk",
+    "payments"
+  ],
+  "notes": "Canonical owner at packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate. Consolidates NEXUS SFF3-034..040 into a versioned protocol specification, Developer SDK surfaces, Relay Operator Toolkit, Network Governance Registry, protocol version governance, conformance and security test vectors, multi-relay sandbox qualification, measured benchmarks, supply-chain SBOM, integrated e2e demonstration, and readiness reporting. Does not issue Execution Authority, post journals, mint network cryptocurrency, or flip LIVE_* flags. No packages/nexus, packages/nexus-sdk, or packages/relay-network."
+}

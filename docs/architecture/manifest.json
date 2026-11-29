@@ -8384,6 +8384,13 @@
       "owner": "packages/sovereign-financial-fabric/src/nexus/machine-economic-communications",
       "protected": false,
       "notes": "SFF3-045 NEXUS Machine-to-Machine Economic Communications. MachineEconomicCommunicationProfile, typed machine economic messages, telemetry normalization, gateway adapters (MQTT/OPC UA/HTTPS simulation), operator mandates, deduplication, PEG/EAF integration references, operator dashboards, and GPU cluster simulator. Economic plane only; no Execution Authority, journal posting, native mint, or industrial control."
+    },
+    {
+      "id": "sunrey-nexus-infrastructure-release-candidate",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate",
+      "protected": false,
+      "notes": "SFF3-048 NEXUS Economic Communication Network Release Candidate. Truth audit for SFF3-034..040, protocol specification, Developer SDK consolidation, relay operator toolkit, network governance registry, protocol version governance, conformance suites, security test vectors, multi-relay sandbox, measured benchmarks, SBOM, integrated e2e with Kernel/PRISM/ATLAS simulation, and readiness report. Does not issue Execution Authority, mint relay cryptocurrency, or enable LIVE_* connectivity."
     }
   ],
   "boundedContexts": [
