@@ -12,14 +12,14 @@ export class RelayOperatorRegistry {
 
   updateStatus(relayId: string, status: NexusRelayOperationalStatus, revocationEvidenceRef?: string): void {
     const current = this.require(relayId);
-    this.byId.set(
-      relayId,
-      Object.freeze({
-        ...current,
-        operationalStatus: status,
-        revocationEvidenceRef: revocationEvidenceRef ?? current.revocationEvidenceRef,
-      }),
-    );
+    const { revocationEvidenceRef: _prior, ...base } = current;
+    const next =
+      revocationEvidenceRef !== undefined
+        ? { ...base, operationalStatus: status, revocationEvidenceRef }
+        : _prior !== undefined
+          ? { ...base, operationalStatus: status, revocationEvidenceRef: _prior }
+          : { ...base, operationalStatus: status };
+    this.byId.set(relayId, Object.freeze(next as RelayOperatorRecord));
   }
 
   recordAvailability(relayId: string, sample: RelayOperatorRecord['availabilityHistory'][number]): void {

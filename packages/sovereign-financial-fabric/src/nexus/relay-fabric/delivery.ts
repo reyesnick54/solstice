@@ -63,7 +63,11 @@ export class NexusRelayDeliveryEngine {
       ciphertextBytes: input.ciphertextBytes,
     });
     if (!this.store.put(pending)) {
-      return Object.freeze({ failure: { code: 'STORAGE_FULL', message: 'pending store quota exceeded' } });
+      const failure: NexusRelayFailure = Object.freeze({
+        code: 'STORAGE_FULL',
+        message: 'pending store quota exceeded',
+      });
+      return Object.freeze({ failure });
     }
     this.crossRelayTracker?.add(key);
     return Object.freeze({ kind: 'STORED_OFFLINE', pending });

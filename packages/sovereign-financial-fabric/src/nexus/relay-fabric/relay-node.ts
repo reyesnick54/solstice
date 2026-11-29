@@ -159,7 +159,7 @@ export class NexusRelayNode {
       nowIso: input.nowIso,
       recipientOnline: input.recipientOnline,
       ciphertextBytes,
-      priorEnvelopeId: input.priorEnvelopeId,
+      ...(input.priorEnvelopeId !== undefined ? { priorEnvelopeId: input.priorEnvelopeId } : {}),
     });
     if ('failure' in result) {
       return result;

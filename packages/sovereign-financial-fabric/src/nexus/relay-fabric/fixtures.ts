@@ -1,4 +1,4 @@
-import type { RelayOperatorRecord } from './types.ts';
+import type { NexusRelayProtocolVersion, RelayOperatorRecord } from './types.ts';
 import type { NexusRelayIdentityAttestation } from './identity-port.ts';
 import type { SimulationIdentityFixture } from './identity-port.ts';
 import { createSimulationIdentityPort } from './identity-port.ts';
@@ -35,7 +35,7 @@ function relayFixture(input: {
         tlsRequired: true as const,
       }),
     ]),
-    protocolVersions: Object.freeze(['nexus-relay/1.0.0']),
+    protocolVersions: Object.freeze(['nexus-relay/1.0.0'] as const satisfies readonly NexusRelayProtocolVersion[]),
     jurisdictions: Object.freeze([input.jurisdiction]),
     capabilities: defaultCapabilities,
     securityQualification: 'QUALIFIED' as const,
