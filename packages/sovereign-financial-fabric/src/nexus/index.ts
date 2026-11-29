@@ -22,5 +22,6 @@ export type {
   NexusIntentWorkflowPort,
 } from './ports.ts';
 
+export * as messageReplication from './message-replication/index.ts';
 export * as economicMessageProtocol from './economic-message-protocol/index.ts';
 export { EMP_CAPABILITY_ID, NexusEmpSdk } from './economic-message-protocol/index.ts';
