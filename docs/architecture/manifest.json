@@ -8199,6 +8199,13 @@
       "notes": "SFF3-020 PRISM Universal Financial Rail Adapter. Versioned registry, canonical adapter port, simulation providers, finality profiles, event ingestion, and metrics. Extends provider runtime and ATLAS reconciliation bridges. Simulation only; no live regulated connectivity."
     },
     {
+      "id": "sunrey-prism-executable-quotations",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-executable-quotes",
+      "protected": false,
+      "notes": "SFF3-026 PRISM Executable Quotation and Liquidity Reservation Protocol. ExecutableEconomicQuote, LiquidityReservation lifecycle, order-book depth, market guards, capsule binding, concurrency-safe reservations, recovery, monitoring, and benchmarks. Extends sunrey-exchange order-book bridge. Simulation only; no PEVE/HIN executable pricing."
+    },
+    {
       "id": "sunrey-prism-route-optimizer",
       "status": "IMPLEMENTED",
       "owner": "packages/payments/src/prism-route-optimizer",

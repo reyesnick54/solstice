@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T05:51:42.614219+00:00",
+  "generatedAt": "2026-11-29T06:02:31.401526+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -503,14 +503,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 4922,
+      "packageDeepImport": 4941,
       "serviceDeepImport": 672,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 4922,
+      "relativeCrossPackage": 4941,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5594
+      "total": 5613
     }
   },
   "violations": [
@@ -19755,6 +19755,177 @@
       "sourcePackage": "payments",
       "targetPackage": "domain",
       "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/capsule-binding.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/capsule-binding.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/executable-quotes.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/executable-quotes.test.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/executable-quotes.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/executable-quotes.test.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/liquidity-ports.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/liquidity-ports.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/liquidity-ports.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/liquidity-ports.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/market-guards.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/market-guards.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/monitoring.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/monitoring.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/quote-service.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/quote-service.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/quote-service.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/quote-service.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/recovery.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/recovery.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/reservation-service.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/reservation-service.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/reservation-service.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/reservation-service.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/reservation-store.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/reservation-store.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/runtime.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/runtime.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/runtime.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/runtime.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/simulated-liquidity-port.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/simulated-liquidity-port.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/simulated-liquidity-port.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/simulated-liquidity-port.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-executable-quotes/types.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-executable-quotes/types.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
     },
     {
       "file": "packages/payments/src/prism-external-stablecoin-settlement/adapter-port.ts",
