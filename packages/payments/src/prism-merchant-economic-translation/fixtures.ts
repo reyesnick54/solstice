@@ -1,4 +1,11 @@
+import type { MerchantPaymentMethod } from './taxonomy.ts';
 import type { MerchantEconomicOffer, MerchantPaymentIntent, MerchantRegistryEntry } from './types.ts';
+
+const LODGING_PAYMENT_METHODS = Object.freeze([
+  'CARD',
+  'BANK_TRANSFER',
+  'EXTERNAL_STABLECOIN_RAIL',
+] as const satisfies readonly MerchantPaymentMethod[]);
 
 export const METL_FIXTURE_NOW = '2026-11-29T06:45:00.000Z' as const;
 export const METL_FIXTURE_EXPIRES = '2026-12-01T00:00:00.000Z' as const;
@@ -12,7 +19,7 @@ export const METL_FIXTURE_MERCHANT_ACCOMMODATION: MerchantRegistryEntry = Object
   merchantCategory: 'ACCOMMODATION',
   supportedProductsAndServices: Object.freeze(['HOTEL_NIGHT', 'SERVICED_APARTMENT']),
   acceptedSettlementCurrencies: Object.freeze(['GBP']),
-  supportedPaymentMethods: Object.freeze(['CARD', 'BANK_TRANSFER', 'EXTERNAL_STABLECOIN_RAIL']),
+  supportedPaymentMethods: LODGING_PAYMENT_METHODS,
   verifiedPayoutDestinations: Object.freeze([
     Object.freeze({
       destinationId: 'payout:lodging-primary',
