@@ -29,10 +29,10 @@ export type PrismTreasuryExposureEngineInput = {
   readonly eligibleNativeLiquidityFiatMinor: bigint;
   readonly baselineNativeSaleDemandFiatMinor: bigint;
   readonly lossBudgetMinor: bigint;
-  readonly asOf: string;
+  readonly asOf: import('./types.ts').PrismUtcInstant;
   readonly evidenceFreshnessMs: number;
   readonly heliosForecastPort?: HeliosInstitutionalForecastPort;
-  readonly mitigationExpiresAt: string;
+  readonly mitigationExpiresAt: import('./types.ts').PrismUtcInstant;
 };
 
 export type PrismTreasuryExposureEngineRun = {

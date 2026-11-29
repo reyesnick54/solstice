@@ -85,9 +85,11 @@ export function runPrismStressScenario(input: {
   });
 }
 
-export function runPrismStressSuite(input: Parameters<typeof runPrismStressScenario>[0] & {
+export type PrismStressSuiteInput = Omit<Parameters<typeof runPrismStressScenario>[0], 'scenario'> & {
   readonly scenarios?: readonly StressScenarioDefinition[];
-}): readonly StressScenarioRun[] {
+};
+
+export function runPrismStressSuite(input: PrismStressSuiteInput): readonly StressScenarioRun[] {
   const scenarios = input.scenarios ?? DEFAULT_PRISM_STRESS_SCENARIOS;
   return Object.freeze(scenarios.map((scenario) => runPrismStressScenario({ ...input, scenario })));
 }

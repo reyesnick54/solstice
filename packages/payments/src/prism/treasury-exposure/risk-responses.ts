@@ -1,5 +1,10 @@
-import { RISK_RESPONSE_ACTIONS, TREASURY_RISK_STATES, type TreasuryRiskState } from './taxonomy.ts';
-import type { LimitBreach, RiskResponseAction } from './types.ts';
+import {
+  RISK_RESPONSE_ACTIONS,
+  TREASURY_RISK_STATES,
+  type RiskResponseAction,
+  type TreasuryRiskState,
+} from './taxonomy.ts';
+import type { LimitBreach } from './types.ts';
 
 export function deriveRiskResponses(
   state: TreasuryRiskState,

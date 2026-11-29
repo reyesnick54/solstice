@@ -38,7 +38,7 @@ export function createPrismTreasuryRiskRoutes(
       handler: async () => {
         if (environment !== 'simulation') {
           throw new PlatformApiError({
-            code: 'ENVIRONMENT_BLOCKED',
+            code: 'SANDBOX_ONLY',
             message: 'PRISM treasury risk dashboard is simulation-only',
             category: 'POLICY',
             retryable: false,

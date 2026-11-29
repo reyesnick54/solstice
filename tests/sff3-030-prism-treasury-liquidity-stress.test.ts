@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { join } from 'node:path';
 
 import { FrozenClock } from '../packages/config/src/clock.ts';
+import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { ENVIRONMENT } from '../packages/config/src/flags.ts';
 import { EvidenceVault } from '../packages/evidence/src/vault.ts';
 import {
@@ -70,7 +71,7 @@ describe('SFF3-030 — PRISM Liquidity Stress Testing and Treasury Exposure Cont
   });
 
   it('seals evidence and preserves historical stress snapshots', () => {
-    const clock = new FrozenClock(SFF3_030_FIXTURE_AS_OF);
+    const clock = new FrozenClock(asUtcInstant(SFF3_030_FIXTURE_AS_OF));
     const vault = new EvidenceVault(clock);
     const engine = new PrismTreasuryExposureEngine();
     const run = engine.run({
