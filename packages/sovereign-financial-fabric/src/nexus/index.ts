@@ -30,6 +30,13 @@ export type {
 export * as messageReplication from './message-replication/index.ts';
 export * as economicMessageProtocol from './economic-message-protocol/index.ts';
 export { EMP_CAPABILITY_ID, NexusEmpSdk } from './economic-message-protocol/index.ts';
+export * as machineEconomicCommunications from './machine-economic-communications/index.ts';
+export {
+  M2M_CAPABILITY_ID,
+  NEXUS_MACHINE_ECONOMIC_COMMUNICATIONS_CAPABILITY,
+  runM2mSimulationScenarios,
+  runGpuClusterCommercialSimulation,
+} from './machine-economic-communications/index.ts';
 export {
   SFF3_NEXUS_SOVEREIGN_INBOX_CAPABILITY,
   SovereignInboxService,

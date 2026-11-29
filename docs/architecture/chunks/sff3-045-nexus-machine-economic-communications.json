@@ -1,0 +1,19 @@
+{
+  "chunk": "SFF3-045",
+  "title": "NEXUS Machine-to-Machine Economic Communications",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "security",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sovereign-financial-fabric",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-economic-message-protocol",
+    "sunrey-nexus-relay-fabric",
+    "sunrey-nexus-sovereign-economic-identity",
+    "sunrey-nexus-machine-economic-communications"
+  ],
+  "notes": "Canonical NEXUS M2M owner at packages/sovereign-financial-fabric/src/nexus/machine-economic-communications. Machine profiles, typed economic messages, device authentication, telemetry normalization, gateway adapters, operator mandates, deduplication, PEG/EAF integration references, dashboards, and simulators. Machines cannot authorize payment, mint native assets, or control physical equipment. Simulation only."
+}

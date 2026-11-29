@@ -24,6 +24,7 @@
     "./nexus/message-replication": "./src/nexus/message-replication/index.ts",
     "./nexus/economic-message-protocol": "./src/nexus/economic-message-protocol/index.ts",
     "./nexus/relay-fabric": "./src/nexus/relay-fabric/index.ts",
+    "./nexus/machine-economic-communications": "./src/nexus/machine-economic-communications/index.ts",
     "./correlation": "./src/correlation/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./gates": "./src/gates/index.ts",
