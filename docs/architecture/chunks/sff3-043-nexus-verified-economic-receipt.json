@@ -1,0 +1,19 @@
+{
+  "chunk": "SFF3-043",
+  "title": "NEXUS Verified Economic Receipt and Economic Evidence Protocol",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "security",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-nexus-verified-economic-receipt",
+    "sunrey-evidence-vault",
+    "sunrey-kernel",
+    "sunrey-prism-economic-settlement-capsule"
+  ],
+  "notes": "Canonical VER owner at packages/sovereign-financial-fabric/src/nexus/verified-economic-receipt. Signed versioned receipts, Economic Evidence Correlation Graph, verification engine, selective disclosure, encrypted NEXUS delivery, lifecycle and anchoring (commitments only). Integrates with PEI, PRISM ESC, and ATLAS ASC by reference. Verification is read-only. Does not issue Execution Authority or post journals. Simulation only."
+}

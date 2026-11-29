@@ -19,6 +19,7 @@ import { createPrismTreasuryRiskRoutes } from './prism-treasury-risk-routes.ts';
 import { createNexusSovereignInboxRoutes } from './nexus-sovereign-inbox-routes.ts';
 import { createNexusEconomicPaymentRoutes } from './nexus-economic-payment-routes.ts';
 import { createNexusCommercialDocumentRoutes } from './nexus-commercial-documents-routes.ts';
+import { createNexusVerifiedReceiptRoutes } from './nexus-verified-receipt-routes.ts';
 import { createPrismInfrastructureRoutes } from './prism-infrastructure-routes.ts';
 import { createPrismMetlRoutes } from './prism-metl-routes.ts';
 import { createAtlasPrismIntegrationRoutes } from './atlas-prism-integration-routes.ts';
@@ -42,6 +43,7 @@ export const FUTURE_NAMESPACES = [
   '/api/v1/atlas',
   '/api/v1/institutional/integration',
   '/api/v1/nexus/inbox',
+  '/api/v1/nexus/receipts',
   '/api/v1/nexus/economic-payments',
 ] as const;
 
@@ -129,6 +131,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createNexusSovereignInboxRoutes());
   routes.push(...createNexusEconomicPaymentRoutes({ environment: 'simulation' }));
   routes.push(...createNexusCommercialDocumentRoutes());
+  routes.push(...createNexusVerifiedReceiptRoutes());
   routes.push(...createPrismInfrastructureRoutes({ environment: deps.config.environment }));
   routes.push(...createPrismMetlRoutes({ environment: deps.config.environment }));
   routes.push(...createAtlasPrismIntegrationRoutes());

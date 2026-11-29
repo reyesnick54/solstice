@@ -8365,6 +8365,13 @@
       "notes": "SFF3-042 NEXUS Programmable Commercial Document Protocol. Signed invoices, programmable commercial agreements, payment requests, negotiation lifecycles, milestone schedules, duplicate prevention, PRISM/PEI integration, Helios advisory, disclosure exports. Not Execution Authority or legal enforceability. Simulation only."
     },
     {
+      "id": "sunrey-nexus-verified-economic-receipt",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/nexus/verified-economic-receipt",
+      "protected": false,
+      "notes": "SFF3-043 NEXUS Verified Economic Receipt. Signed receipts, Economic Evidence Correlation Graph, read-only verification engine, selective disclosure, encrypted delivery idempotency, lifecycle and commitment-only chain anchoring. Integrates PEI, PRISM ESC, ATLAS ASC by reference. Not Execution Authority. Simulation only."
+    },
+    {
       "id": "sunrey-nexus-agent-negotiation",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/agent-negotiation",
