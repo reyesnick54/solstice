@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../domain/src/time.ts';
+import type { UtcInstant } from './time.ts';
 import type { SeiCommunicationPublicKeyRef } from './types.ts';
 
 export function rotateCommunicationKeys(input: {

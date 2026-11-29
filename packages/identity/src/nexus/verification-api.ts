@@ -1,6 +1,6 @@
-import type { UtcInstant } from '../../../domain/src/time.ts';
+import type { UtcInstant } from './time.ts';
 import { verifyPortableCommunicationCredential, type PortableCommunicationCredential } from './credential.ts';
-import type { SeiRevocationRegistry } from './revocation.ts';
+import { SeiRevocationRegistry } from './revocation.ts';
 import type { SovereignEconomicIdentity } from './types.ts';
 
 export type SeiVerificationRequest = {

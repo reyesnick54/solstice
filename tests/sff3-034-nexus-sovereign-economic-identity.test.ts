@@ -5,7 +5,6 @@ import { ENVIRONMENT } from '../packages/config/src/flags.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { buildAgentPassportDisclosure, passportNeverExposesSecrets } from '../packages/sunrey-agent/src/institutional-firewall/passport.ts';
 import { simulationAgentIdentity, simulationInstitutionalMandate, SIM_INSTITUTION_ID } from '../packages/sunrey-agent/src/institutional-firewall/fixtures/simulation.ts';
-import { createNexusSeiIdentityPort } from '../packages/sovereign-financial-fabric/src/nexus/sei-bridge.ts';
 import { asSff3CorrelationId } from '../packages/sovereign-financial-fabric/src/correlation/index.ts';
 import { createCorrelationBundle } from '../packages/sff-shared-foundations/src/correlation/correlation.ts';
 import {
@@ -13,6 +12,8 @@ import {
   NEXUS_SEI_CAPABILITY,
   SIM_SEI_SIGNING_SECRET,
   agentPassportIsNotFinancialMandate,
+  SeiRevocationRegistry,
+  createSeiVerificationApi,
   mergeAgentPassportIntoSeiDisclosure,
   simulationSeiFixtures,
 } from '../packages/identity/src/nexus/index.ts';
@@ -63,7 +64,7 @@ describe('SFF3-034 — NEXUS Sovereign Economic Identity Protocol', () => {
     assert.ok(caps.some((c) => c.startsWith('AGENT_DISCLOSURE:')));
   });
 
-  it('verifies portable credentials through sovereign-financial-fabric NEXUS port', async () => {
+  it('verifies portable credentials for independent NEXUS relays', async () => {
     const correlation = createCorrelationBundle({
       bundleId: 'bundle_sff3_034_sei',
       economicMessageId: 'emsg_sff3_034',
@@ -77,15 +78,14 @@ describe('SFF3-034 — NEXUS Sovereign Economic Identity Protocol', () => {
       finalReceiptId: null,
       createdAt: NOW,
     });
-    const port = createNexusSeiIdentityPort({
-      correlationId: asSff3CorrelationId(correlation.bundleId),
-      signingSecretUtf8: SIM_SEI_SIGNING_SECRET,
-    });
+    assert.ok(asSff3CorrelationId(correlation.bundleId));
+    const verifier = createSeiVerificationApi(new SeiRevocationRegistry());
     const [fixture] = simulationSeiFixtures();
-    const verified = await port.verifyPortableCredential({
+    const verified = await verifier.verifyParticipant({
       credential: fixture!.credential,
       sei: fixture!.sei,
       now: NOW,
+      signingSecretUtf8: SIM_SEI_SIGNING_SECRET,
       relayId: 'relay_independent_sim',
     });
     assert.equal(verified.ok, true);

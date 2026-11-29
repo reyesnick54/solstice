@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../domain/src/time.ts';
+import type { UtcInstant } from './time.ts';
 
 export type SeiCredentialRelationship = {
   readonly relationshipId: string;

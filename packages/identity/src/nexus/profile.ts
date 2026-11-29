@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../domain/src/time.ts';
+import type { UtcInstant } from './time.ts';
 import type { SolsticeIdentityId } from '../ids.ts';
 import { NEXUS_SEI_PROTOCOL_VERSION } from './capability.ts';
 import type {

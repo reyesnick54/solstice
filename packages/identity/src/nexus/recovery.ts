@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../domain/src/time.ts';
+import type { UtcInstant } from './time.ts';
 
 /**
  * Qualified recovery replaces communication credentials; does not unlock historical ciphertext for relays.

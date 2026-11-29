@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../domain/src/time.ts';
+import type { UtcInstant } from './time.ts';
 
 export const DEFAULT_REVOCATION_CACHE_TTL_MS = 60_000 as const;
 export const SENSITIVE_OPERATION_MAX_REVOCATION_STALENESS_MS = 30_000 as const;

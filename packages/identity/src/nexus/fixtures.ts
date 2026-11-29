@@ -1,4 +1,4 @@
-import { asUtcInstant } from '../../../domain/src/time.ts';
+import { asUtcInstant } from './time.ts';
 import type { SolsticeIdentityId } from '../ids.ts';
 import { issuePortableCommunicationCredential } from './credential.ts';
 import { buildSovereignEconomicIdentity } from './profile.ts';

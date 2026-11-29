@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../domain/src/time.ts';
+import type { UtcInstant } from './time.ts';
 import type { SeiAssuranceClassification } from './types.ts';
 
 export type MachineCommunicationCredential = {

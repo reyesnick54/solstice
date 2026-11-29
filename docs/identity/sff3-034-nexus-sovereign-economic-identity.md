@@ -16,7 +16,7 @@ Establish **SovereignEconomicIdentity (SEI)** — a portable, cryptographically 
 | Verifiable credentials | `packages/identity/src/verifiable-credentials` |
 | ATLAS Agent Passport | `packages/sunrey-agent/src/institutional-firewall/passport.ts` |
 | HIN economic identity | `packages/human-economic-contribution/src/identity` |
-| NEXUS family ports | `packages/sovereign-financial-fabric/src/nexus` |
+| NEXUS family ports | `packages/sovereign-financial-fabric/src/nexus` (types); SEI verification in `packages/identity/src/nexus` |
 | Key separation doctrine | `packages/sff-shared-foundations/src/keys/key-separation.ts` |
 
 ## Identity method
