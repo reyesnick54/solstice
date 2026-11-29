@@ -104,6 +104,15 @@ export type {
 } from './developer-platform/index.ts';
 export { verifyWebhookSignature as verifySunReyWebhook } from './webhook.ts';
 export {
+  createSeiVerificationApi,
+  NEXUS_SEI_CAPABILITY,
+  NEXUS_SEI_IDENTITY_METHOD,
+  type NexusSeiVerificationSdk,
+  type SeiVerificationRequest,
+  type SeiVerificationResult,
+  type SovereignEconomicIdentity,
+} from './nexus/sei-verification-sdk.ts';
+export {
   approveAgentProposal,
   createAgentMandate,
   getAgentActivity,

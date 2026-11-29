@@ -8301,6 +8301,13 @@
       "notes": "SFF3 NEXUS — encrypted economic intent and negotiation. Extends identity, permissions, information-market, sunrey-agent. Does not issue Execution Authority."
     },
     {
+      "id": "sunrey-nexus-sovereign-economic-identity",
+      "status": "IMPLEMENTED",
+      "owner": "packages/identity/src/nexus",
+      "protected": false,
+      "notes": "SFF3-034 NEXUS Sovereign Economic Identity (SEI). Communication credentials, device lifecycle, privacy-preserving discovery, key rotation and revocation, ATLAS passport integration, verification API, simulation fixtures. Extends canonical packages/identity. Does not issue Execution Authority or create a competing identity authority. Simulation only."
+    },
+    {
       "id": "sunrey-nexus-message-replication",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/nexus/message-replication",

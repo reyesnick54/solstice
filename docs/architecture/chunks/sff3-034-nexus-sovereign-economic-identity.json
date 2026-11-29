@@ -1,0 +1,17 @@
+{
+  "chunk": "SFF3-034",
+  "title": "NEXUS Sovereign Economic Identity Protocol",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "identity",
+    "permissions",
+    "evidence",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-sovereign-economic-identity",
+    "sunrey-developer-sdk",
+    "sunrey-atlas-agent-financial-firewall",
+    "information-market"
+  ],
+  "notes": "Canonical SEI profile at packages/identity/src/nexus. Extends Solstice identity, verifiable credentials, ATLAS Agent Passport disclosures, HIN economic identity, and sovereign-financial-fabric NEXUS ports. Portable communication credentials, device lifecycle, privacy-preserving discovery, key separation, rotation, revocation, recovery, machine credentials, verification API/SDK, simulation fixtures, and adversarial tests. Does not issue Execution Authority, post journals, or create a competing identity authority. Simulation only. Do not create packages/nexus-identity, packages/sei, or packages/sovereign-identity."
+}
