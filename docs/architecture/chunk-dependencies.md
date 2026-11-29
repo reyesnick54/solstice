@@ -162,6 +162,7 @@ Historical discussion remains below the table.
 | sunrey-sff3-product-apis | IMPLEMENTED | packages/sovereign-financial-fabric/src/product-apis |
 | sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
 | sunrey-nexus-machine-economic-communications | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/machine-economic-communications |
+| sunrey-sff3-resilience-disaster-recovery | IMPLEMENTED | packages/sovereign-financial-fabric/src/resilience |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |
 | sunrey-prism-executable-quotations | IMPLEMENTED | packages/payments/src/prism-executable-quotes |
@@ -217,6 +218,7 @@ Historical discussion remains below the table.
 | sunrey-atlas-agent-financial-firewall | IMPLEMENTED | packages/sunrey-agent |
 | sunrey-atlas-institutional-gateway | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-atlas-institutional-release-candidate | IMPLEMENTED | packages/treasury |
+| helios-atlas-institutional-financial-intelligence | IMPLEMENTED | packages/platform/src/helios/institutional-intelligence |
 | sunrey-atlas-prism-institutional-release-candidate | IMPLEMENTED | packages/payments/src/atlas-prism-institutional-release-candidate |
 | sunrey-mainnet-rc | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-production-genesis-ceremony | IMPLEMENTED | packages/sunrey-chain |
