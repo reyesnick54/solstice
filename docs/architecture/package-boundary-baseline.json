@@ -49774,7 +49774,7 @@
     },
     {
       "file": "services/api/src/consumer/handler.ts",
-      "line": 162,
+      "line": 163,
       "rule": "service-deep-import",
       "message": "'services/api/src/consumer/handler.ts' deep-imports 'human-access-economy' internals via '../../../../packages/human-access-economy/src/hin-access.ts'",
       "sourcePackage": "api",

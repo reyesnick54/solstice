@@ -96,6 +96,16 @@ export function createInternalProductionGateRoutes(options: InternalGateRouteOpt
   ]);
 }
 
+export function sff3AdminProductionGuardBody(): Readonly<Record<string, unknown>> {
+  const gates = currentRepositoryGateSnapshot();
+  return Object.freeze({
+    schema: 'sunrey.sff3.admin.production-guard.v1',
+    mayActivateProduction: false,
+    releaseDecision: gates.releaseDecision,
+    apiCannotBypass: true,
+  });
+}
+
 export function assertInternalOperator(
   headers: Readonly<Record<string, string>>,
   configuredToken: string | undefined,

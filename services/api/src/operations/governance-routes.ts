@@ -20,7 +20,8 @@ import type {
 } from '../../../../packages/sunrey-chain/src/governance-ops/types.ts';
 import { PlatformApiError } from '../errors.ts';
 import type { RouteDefinition } from '../http.ts';
-import { assertInternalOperator } from '../internal-production-gates.ts';
+import { assertInternalOperator, sff3AdminProductionGuardBody } from '../internal-production-gates.ts';
+import { SFF3_PRODUCT_API_CAPABILITY } from '@solstice/sovereign-financial-fabric/product-apis';
 
 export type GovernanceStore = {
   readonly get: (proposalId: string) => GovernanceOperationPackage | null;
@@ -227,6 +228,31 @@ export function createInternalGovernanceRoutes(options: GovernanceRouteOptions =
   ]);
 }
 
+const sff3SandboxCapabilitySuspend = buildOperationPackage({
+  packageId: 'gov.sff3.sandbox.capability-suspend.001',
+  operationType: 'FEE_POLICY',
+  activation: { height: 1, timeUtc: '2099-01-01T00:00:00.000Z' },
+  evidence: developmentEvidence('gov.sff3.sandbox.capability-suspend.001'),
+});
+const sff3SandboxCapabilitySuspendApprovals = fixtureHumanApprovals(sff3SandboxCapabilitySuspend);
+
+export function buildSff3CapabilitySuspensionProposalBody(
+  capabilityId: string,
+): Readonly<Record<string, unknown>> {
+  const required = requiredRolesFor(sff3SandboxCapabilitySuspend);
+  const evaluation = evaluateApprovals(sff3SandboxCapabilitySuspend, sff3SandboxCapabilitySuspendApprovals);
+  return Object.freeze({
+    schema: 'sunrey.sff3.admin.suspension-proposal.v1',
+    capabilityId,
+    packageId: sff3SandboxCapabilitySuspend.packageId,
+    requiredRoles: required,
+    approvalsSatisfied: evaluation.satisfied,
+    dualApprovalRequired: required.length > 1,
+    executed: false,
+    simulationOnly: true,
+  });
+}
+
 function notFound(message: string): PlatformApiError {
   return new PlatformApiError({
     code: 'NOT_FOUND',
@@ -250,13 +276,6 @@ function denied(message: string): PlatformApiError {
 /** SFF3-054 administrative control interfaces (simulation). */
 export function createSff3AdministrativeRoutes(options: { readonly operatorToken?: string } = {}): readonly RouteDefinition[] {
   const guard = (headers: Readonly<Record<string, string>>) => assertInternalOperator(headers, options.operatorToken);
-  const sandboxCapabilitySuspend = buildOperationPackage({
-    packageId: 'gov.sff3.sandbox.capability-suspend.001',
-    operationType: 'FEE_POLICY',
-    activation: { height: 1, timeUtc: '2099-01-01T00:00:00.000Z' },
-    evidence: developmentEvidence('gov.sff3.sandbox.capability-suspend.001'),
-  });
-  const approvals = fixtureHumanApprovals(sandboxCapabilitySuspend);
 
   return Object.freeze([
     {
@@ -280,7 +299,7 @@ export function createSff3AdministrativeRoutes(options: { readonly operatorToken
               'controlled.recovery',
             ]),
             productionActivationViaApi: false,
-            simulationOnly: true,
+            posture: SFF3_PRODUCT_API_CAPABILITY,
           }),
         };
       },
@@ -294,12 +313,7 @@ export function createSff3AdministrativeRoutes(options: { readonly operatorToken
         guard(headers);
         return {
           status: 200,
-          body: Object.freeze({
-            schema: 'sunrey.sff3.admin.production-guard.v1',
-            mayActivateProduction: false,
-            apiCannotBypass: true,
-            environment: 'simulation',
-          }),
+          body: sff3AdminProductionGuardBody(),
         };
       },
     },
@@ -311,20 +325,9 @@ export function createSff3AdministrativeRoutes(options: { readonly operatorToken
       handler: async ({ headers, body }) => {
         guard(headers);
         const record = body as { capabilityId?: string };
-        const required = requiredRolesFor(sandboxCapabilitySuspend);
-        const evaluation = evaluateApprovals(sandboxCapabilitySuspend, approvals);
         return {
           status: 200,
-          body: Object.freeze({
-            schema: 'sunrey.sff3.admin.suspension-proposal.v1',
-            capabilityId: record.capabilityId ?? 'unknown',
-            packageId: sandboxCapabilitySuspend.packageId,
-            requiredRoles: required,
-            approvalsSatisfied: evaluation.satisfied,
-            dualApprovalRequired: required.length > 1,
-            executed: false,
-            simulationOnly: true,
-          }),
+          body: buildSff3CapabilitySuspensionProposalBody(record.capabilityId ?? 'unknown'),
         };
       },
     },
