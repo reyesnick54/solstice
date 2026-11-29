@@ -150,6 +150,7 @@ Historical discussion remains below the table.
 | sunrey-nexus-economic-communication-firewall | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-communication-firewall |
 | sunrey-nexus-commercial-documents | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/commercial-documents |
 | sunrey-nexus-agent-negotiation | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/agent-negotiation |
+| sunrey-nexus-infrastructure-release-candidate | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate |
 | sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
 | sunrey-nexus-machine-economic-communications | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/machine-economic-communications |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
