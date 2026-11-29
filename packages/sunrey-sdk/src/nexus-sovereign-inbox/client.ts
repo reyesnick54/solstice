@@ -6,7 +6,7 @@ export type NexusSovereignInboxClientOptions = {
 
 export class NexusSovereignInboxClient {
   readonly #baseUrl: string;
-  readonly #bearerToken?: string;
+  readonly #bearerToken: string | undefined;
   readonly #fetch: typeof fetch;
 
   constructor(options: NexusSovereignInboxClientOptions) {
@@ -17,17 +17,17 @@ export class NexusSovereignInboxClient {
 
   async #request(method: string, path: string, body?: unknown): Promise<unknown> {
     const headers: Record<string, string> = { Accept: 'application/json' };
-    if (body) {
+    if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
     }
-    if (this.#bearerToken) {
+    if (this.#bearerToken !== undefined) {
       headers.Authorization = `Bearer ${this.#bearerToken}`;
     }
-    const response = await this.#fetch(`${this.#baseUrl}${path}`, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    const init: RequestInit = { method, headers };
+    if (body !== undefined) {
+      init.body = JSON.stringify(body);
+    }
+    const response = await this.#fetch(`${this.#baseUrl}${path}`, init);
     const text = await response.text();
     return text ? JSON.parse(text) : null;
   }

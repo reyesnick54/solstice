@@ -15,6 +15,7 @@ import {
   NEXUS_SOVEREIGN_INBOX_SCHEMA_VERSION,
   RETENTION_CLASS_MANDATORY,
   type ClientEnvironment,
+  type LocalMessageStatus,
   type RetentionClass,
 } from './taxonomy.ts';
 import type {
@@ -24,7 +25,6 @@ import type {
   EncryptedMessageBlob,
   EncryptedMessageRef,
   InboxResult,
-  LocalMessageStatus,
   SovereignInbox,
   SovereignInboxId,
 } from './types.ts';
@@ -587,7 +587,7 @@ export class SovereignInboxService {
       return inboxErr('ATTACHMENT_REJECTED', 'integrity check failed');
     }
     this.#relay.putAttachment(sealed.value);
-    return sealed;
+    return inboxOk({ attachment: sealed.value });
   }
 
   getInbox(inboxId: SovereignInboxId): SovereignInbox | null {
