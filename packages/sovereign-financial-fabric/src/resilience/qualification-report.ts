@@ -69,9 +69,9 @@ export async function buildSff3058ResilienceQualificationReport(
   const integratedExercises = await runIntegratedRecoveryExercises();
 
   const delegatedOk =
-    (delegatedChaos.atlasSettlementAllPassed ?? true) &&
-    (delegatedChaos.crossRailAllPassed ?? true) &&
-    (delegatedChaos.blockchainSyncOk ?? true);
+    (delegatedChaos.atlasSettlementAllPassed ?? false) &&
+    (delegatedChaos.crossRailAllPassed ?? false) &&
+    (delegatedChaos.blockchainSyncOk ?? false);
 
   const criticalFailures = [
     !infrastructure.requiredPresent,

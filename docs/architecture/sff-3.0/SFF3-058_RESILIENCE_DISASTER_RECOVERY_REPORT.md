@@ -13,7 +13,7 @@ Integrated qualification across Hetzner sandbox deployment, PostgreSQL persisten
 
 ## Measured results (CI)
 
-- In-package sandbox chaos suite: **22** deterministic scenarios (application, database, blockchain, PRISM, ATLAS, NEXUS, Helios).
+- In-package sandbox chaos suite: **20** deterministic scenarios (application, database, blockchain, PRISM, ATLAS, NEXUS, Helios), plus delegated ATLAS, PRISM, and chain suites in CI.
 - Delegated suites: ATLAS settlement resilience, PRISM cross-rail, SunRey Chain sync recovery.
 - Integrated exercises **A–D**: no duplicate financial effects; native conservation intact.
 - Backup qualification: encrypted backup module, persistence integrity gates, `qualify:backend-db` restoration pointer.

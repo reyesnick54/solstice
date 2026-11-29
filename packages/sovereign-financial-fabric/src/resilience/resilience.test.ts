@@ -30,8 +30,17 @@ describe('SFF3-058 resilience package', () => {
     assert.equal(runCallbackIdempotencySmoke(), true);
   });
 
-  it('qualification report is not release-blocked in default posture', async () => {
+  it('blocks release when delegated chaos results are omitted', async () => {
     const report = await buildSff3058ResilienceQualificationReport(REPO_ROOT);
+    assert.equal(report.releaseQualificationBlocked, true);
+  });
+
+  it('qualification report is not release-blocked when gates pass', async () => {
+    const report = await buildSff3058ResilienceQualificationReport(REPO_ROOT, {
+      atlasSettlementAllPassed: true,
+      crossRailAllPassed: true,
+      blockchainSyncOk: true,
+    });
     assert.equal(report.reference, 'SFF3-058');
     assert.equal(report.releaseQualificationBlocked, false);
     assert.equal(report.durableWorkflows.allVerified, true);
