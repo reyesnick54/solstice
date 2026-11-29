@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T07:19:18.052475+00:00",
+  "generatedAt": "2026-11-29T07:52:20.424213+00:00",
   "inventory": {
     "totalPackages": 51,
     "packageNames": [
@@ -504,14 +504,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 5015,
+      "packageDeepImport": 5040,
       "serviceDeepImport": 683,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 5015,
+      "relativeCrossPackage": 5040,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5698
+      "total": 5723
     }
   },
   "violations": [
@@ -20332,6 +20332,231 @@
       "sourcePackage": "payments",
       "targetPackage": "domain",
       "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/beneficiary-bridge.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/beneficiary-bridge.ts' deep-imports 'domain' internals via '../../../domain/src/result.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/result.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/beneficiary-bridge.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/beneficiary-bridge.ts' deep-imports 'domain' internals via '../../../domain/src/result.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/result.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/beneficiary-bridge.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/beneficiary-bridge.ts' deep-imports 'permissions' internals via '../../../permissions/src/action-types.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "permissions",
+      "spec": "../../../permissions/src/action-types.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/fx-plan.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/fx-plan.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/fx-plan.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/fx-plan.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/fx-plan.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/fx-plan.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/intent.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/intent.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/intent.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/intent.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/intent.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/intent.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/orchestrator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/orchestrator.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/orchestrator.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/orchestrator.ts' deep-imports 'sunrey-chain' internals via '../../../sunrey-chain/src/hash.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "sunrey-chain",
+      "spec": "../../../sunrey-chain/src/hash.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/pricing.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/pricing.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/prism-international-payments.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/prism-international-payments.test.ts' deep-imports 'config' internals via '../../../config/src/flags.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/flags.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/risk-controls.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/risk-controls.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/route-bridge.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/route-bridge.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/route-bridge.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/route-bridge.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/scenarios.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/scenarios.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/scenarios.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/scenarios.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/scenarios.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/scenarios.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/simulator.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/simulator.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/simulator.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/simulator.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/tracking.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/tracking.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/tracking.ts",
+      "line": 39,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/tracking.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/types.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/types.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/payments/src/prism-international-payments/types.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/payments/src/prism-international-payments/types.ts' deep-imports 'money' internals via '../../../money/src/money.ts'",
+      "sourcePackage": "payments",
+      "targetPackage": "money",
+      "spec": "../../../money/src/money.ts"
     },
     {
       "file": "packages/payments/src/prism-native-asset-onramp/atlas.ts",
