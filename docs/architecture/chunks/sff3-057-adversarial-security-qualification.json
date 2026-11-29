@@ -1,0 +1,24 @@
+{
+  "chunk": "SFF3-057",
+  "title": "SFF 3.0 Adversarial Security and Financial Agent Qualification",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "kernel",
+    "evidence",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-economic-communication-firewall",
+    "sunrey-nexus-prism-economic-messaging-payment",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-atlas",
+    "custody",
+    "treasury",
+    "ledger",
+    "sunrey-agent",
+    "sunrey-sff3-adversarial-security-qualification"
+  ],
+  "notes": "Canonical owner at packages/sovereign-financial-fabric/src/adversarial-security-qualification. SFF3 threat model, financial authorization bypass suite, NEXUS/PRISM/ATLAS/agent/custody/productive/HIN qualification orchestration, structured finding registry, release-blocking policy, supply-chain evidence hooks, and Adversarial Security Qualification Report. Cross-package suites run from tests/sff3-057-cross-package-suites.ts. Does not replace independent penetration testing or external audit. Does not issue Execution Authority, post journals, or flip LIVE_* flags. Simulation only."
+}

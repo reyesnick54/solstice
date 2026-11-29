@@ -420,4 +420,5 @@ export {
 export * from './strategy-evolution/evol08/index.ts';
 export * from './autonomous-shadow-lab/index.ts';
 export * as heliosInstitutionalTreasury from './institutional-treasury/index.ts';
+export * as heliosInstitutionalIntelligence from './institutional-intelligence/index.ts';
 export * as heliosPrismRouteOptimization from './prism-route-optimization/index.ts';

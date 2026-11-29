@@ -1,0 +1,24 @@
+{
+  "chunk": "SFF3-058",
+  "title": "SFF 3.0 Distributed Systems Resilience, Chaos Testing and Disaster Recovery",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "kernel",
+    "events",
+    "ledger",
+    "persistence",
+    "payments",
+    "sunrey-sff3-atlas",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-nexus",
+    "sunrey-chain",
+    "sunrey-exchange",
+    "custody",
+    "sunrey-sff3-resilience-disaster-recovery"
+  ],
+  "notes": "Canonical owner at packages/sovereign-financial-fabric/src/resilience. Infrastructure audit, service criticality registry, dependency graph, RTO/RPO objectives, durable workflow verification, persistence inventory, sandbox chaos framework, delegated ATLAS/PRISM/chain suites, integrated recovery exercises A–D, degraded modes, backup qualification, health readiness, operational metrics, runbooks, and qualification report. Simulation only. Does not flip LIVE_* flags, issue Execution Authority, or post journals. No packages/disaster-recovery, packages/chaos-v2, or parallel DR owners."
+}

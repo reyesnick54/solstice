@@ -82,6 +82,13 @@ describe('SFF3-003 closed native-asset economic constitution', () => {
       scaledAmount: 1_000_000n,
     });
     assert.equal(eth.credited, false);
+    const srSpoof = guardNativeWalletCredit({
+      ownerId: 'owner_1',
+      assetId: 'SR',
+      source: 'EXTERNAL_DEPOSIT',
+      scaledAmount: 1n,
+    });
+    assert.equal(srSpoof.credited, false);
     const bridge = guardNativeWalletCredit({
       ownerId: 'owner_1',
       assetId: 'SUNREY_COIN',
