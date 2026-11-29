@@ -8241,6 +8241,13 @@
       "notes": "SFF3-028 PRISM cross-rail settlement and verified funding finality. RailFinalityProfile, FundingFinalityEvidence, action-specific funding eligibility, exposure limits, dependency graphs, Economic Settlement Capsule binding, ASC leg finality, durable outbox orchestration, exceptions, and operational dashboard. Simulation only. Not a second settlement ledger."
     },
     {
+      "id": "sunrey-prism-native-liquidity",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sunrey-exchange/src/prism-native-liquidity",
+      "protected": true,
+      "notes": "SFF3-029 PRISM native SR/MR liquidity and market-making engine. Extends canonical Exchange matching, ops market making, batch auction, market surveillance, PRISM ramp binding, and ATLAS settlement certificates. Simulation only. No second matching engine. Do not create packages/liquidity-engine or packages/market-making."
+    },
+    {
       "id": "sunrey-prism-treasury-liquidity-stress",
       "status": "IMPLEMENTED",
       "owner": "packages/payments/src/prism/treasury-exposure",
