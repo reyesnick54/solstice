@@ -1,11 +1,11 @@
-import { ENVIRONMENT } from '../../../config/src/flags.ts';
+import { SFF3_DOCTRINE } from '../doctrine/index.ts';
 
 import { SFF3_059_REFERENCE, SFF3_PERFORMANCE_QUALIFICATION_CAPABILITY_ID } from './constants.ts';
 
 export const SFF3_PERFORMANCE_QUALIFICATION_CAPABILITY = Object.freeze({
   capabilityId: SFF3_PERFORMANCE_QUALIFICATION_CAPABILITY_ID,
   reference: SFF3_059_REFERENCE,
-  environment: ENVIRONMENT,
+  environment: SFF3_DOCTRINE.environment,
   mayPostJournal: false,
   mayIssueExecutionAuthority: false,
   mayMintSunRey: false,
