@@ -217,6 +217,7 @@ Historical discussion remains below the table.
 | sunrey-atlas-agent-financial-firewall | IMPLEMENTED | packages/sunrey-agent |
 | sunrey-atlas-institutional-gateway | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-atlas-institutional-release-candidate | IMPLEMENTED | packages/treasury |
+| helios-atlas-institutional-financial-intelligence | IMPLEMENTED | packages/platform/src/helios/institutional-intelligence |
 | sunrey-atlas-prism-institutional-release-candidate | IMPLEMENTED | packages/payments/src/atlas-prism-institutional-release-candidate |
 | sunrey-mainnet-rc | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-production-genesis-ceremony | IMPLEMENTED | packages/sunrey-chain |

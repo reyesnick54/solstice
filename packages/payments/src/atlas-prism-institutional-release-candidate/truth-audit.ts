@@ -24,6 +24,7 @@ const ATLAS_CHUNKS: readonly { chunk: string; title: string; owner: string; test
   Object.freeze({ chunk: 'SFF3-014', title: 'ATLAS settlement resilience', owner: 'packages/payments/src/atlas/settlement-resilience', testPrefix: 'sff3-014' }),
   Object.freeze({ chunk: 'SFF3-015', title: 'ATLAS agent financial firewall', owner: 'packages/sunrey-chain/src/atlas', testPrefix: 'sff3-015' }),
   Object.freeze({ chunk: 'SFF3-016', title: 'ATLAS Helios predictive treasury', owner: 'packages/platform/src/helios', testPrefix: 'sff3-016' }),
+  Object.freeze({ chunk: 'SFF3-051', title: 'ATLAS Helios institutional financial intelligence', owner: 'packages/platform/src/helios/institutional-intelligence', testPrefix: 'sff3-051' }),
   Object.freeze({ chunk: 'SFF3-017', title: 'ATLAS programmable deposit gateway', owner: 'packages/sunrey-chain/src/atlas', testPrefix: 'sff3-017' }),
   Object.freeze({ chunk: 'SFF3-018', title: 'ATLAS institutional release candidate', owner: 'packages/treasury/src/atlas/release-candidate', testPrefix: 'sff3-018' }),
 ]);
