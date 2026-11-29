@@ -15,6 +15,14 @@ export const SFF3_NEXUS_CAPABILITY = Object.freeze({
 });
 
 export * from './proof-of-economic-intent/index.ts';
+export {
+  ECF_CAPABILITY,
+  ECF_CAPABILITY_ID,
+  ECF_REFERENCE,
+  EconomicCommunicationFirewallService,
+  runEcfAdversarialScenarios,
+} from './economic-communication-firewall/index.ts';
+export * as economicCommunicationFirewall from './economic-communication-firewall/index.ts';
 
 export type {
   NexusActorAttestation,
