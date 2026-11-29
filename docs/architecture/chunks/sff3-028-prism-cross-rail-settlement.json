@@ -1,0 +1,18 @@
+{
+  "chunk": "SFF3-028",
+  "title": "PRISM Cross-Rail Settlement and Verified Funding Finality",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "events",
+    "payments",
+    "sunrey-sff3-prism",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-prism-cross-rail-settlement",
+    "sunrey-atlas-settlement-certificate"
+  ],
+  "notes": "Cross-rail orchestration at packages/payments/src/prism-cross-rail-settlement. Versioned RailFinalityProfile, FundingFinalityEvidence, funding eligibility by financial action, exposure limits, dependency graphs, Economic Settlement Capsule binding, ASC leg finality, exception handling, operational dashboard, and simulation scenarios A–J. Transactional outbox via packages/events. Provider acknowledgement is not ledger authority. No live rails. Do not create packages/cross-rail-settlement or parallel settlement ledgers."
+}

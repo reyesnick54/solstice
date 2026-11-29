@@ -1,0 +1,123 @@
+/** Distinct funding / settlement semantics — never collapse into a single success flag. */
+
+export const ACKNOWLEDGEMENT_SEMANTICS = Object.freeze([
+  'TECHNICAL_ACCEPTANCE',
+  'PROVIDER_SUBMISSION_ACK',
+  'PROVIDER_CONFIRMATION',
+  'INSTITUTIONAL_ACK',
+  'NONE',
+] as const);
+export type AcknowledgementSemantics = (typeof ACKNOWLEDGEMENT_SEMANTICS)[number];
+
+export const FUNDING_AVAILABILITY_SEMANTICS = Object.freeze([
+  'NOT_AVAILABLE',
+  'PROVISIONAL_CREDIT',
+  'OPERATIONAL_AVAILABILITY',
+  'SETTLED_AVAILABLE',
+  'INSTITUTION_PREFUNDED',
+  'GUARANTEED_WITH_CONTRACT',
+] as const);
+export type FundingAvailabilitySemantics = (typeof FUNDING_AVAILABILITY_SEMANTICS)[number];
+
+export const OBSERVED_FINALITY_CLASSIFICATIONS = Object.freeze([
+  'TECHNICAL_TRANSACTION_ACCEPTANCE',
+  'PROVIDER_CONFIRMATION',
+  'PROVISIONAL_CREDIT',
+  'OPERATIONAL_AVAILABILITY',
+  'BLOCKCHAIN_FINALITY',
+  'CONTRACTUAL_SETTLEMENT_FINALITY',
+  'LEGAL_FINALITY',
+  'ACCOUNTING_RECONCILIATION',
+  'UNKNOWN',
+] as const);
+export type ObservedFinalityClassification = (typeof OBSERVED_FINALITY_CLASSIFICATIONS)[number];
+
+export const REVERSAL_EXPOSURE_CLASSIFICATIONS = Object.freeze([
+  'NONE',
+  'CHARGEBACK_WINDOW',
+  'RETURN_WINDOW',
+  'BLOCKCHAIN_REORG_RISK',
+  'PROVIDER_REVERSAL',
+  'DISPUTE_PENDING',
+  'COLLATERAL_COVERED',
+] as const);
+export type ReversalExposureClassification = (typeof REVERSAL_EXPOSURE_CLASSIFICATIONS)[number];
+
+export const RECONCILIATION_STATUSES = Object.freeze([
+  'NOT_REQUIRED',
+  'PENDING',
+  'MATCHED',
+  'EXCEPTION',
+  'STALE',
+] as const);
+export type ReconciliationStatus = (typeof RECONCILIATION_STATUSES)[number];
+
+export const FUNDING_RELEASE_POLICIES = Object.freeze([
+  'FULLY_SETTLED',
+  'RESTRICTED_PROVISIONAL',
+  'INSTITUTION_APPROVED_PREFUNDED',
+  'EXPLICITLY_GUARANTEED_PROVIDER',
+  'COLLATERALIZED_COVERED',
+] as const);
+export type FundingReleasePolicy = (typeof FUNDING_RELEASE_POLICIES)[number];
+
+export const FINANCIAL_ACTIONS_REQUIRING_FUNDING = Object.freeze([
+  'FIAT_BALANCE_DISPLAY',
+  'FIAT_SPENDING',
+  'NATIVE_ASSET_PURCHASE',
+  'NATIVE_ASSET_DELIVERY',
+  'IRREVERSIBLE_EXTERNAL_WITHDRAWAL',
+  'MERCHANT_PAYOUT',
+  'INSTITUTIONAL_SETTLEMENT',
+] as const);
+export type FinancialActionRequiringFunding = (typeof FINANCIAL_ACTIONS_REQUIRING_FUNDING)[number];
+
+export const CROSS_RAIL_LEG_KINDS = Object.freeze([
+  'EXTERNAL_FUNDING',
+  'FIAT_ACCOUNTING',
+  'FX_CONVERSION',
+  'CUSTODY_NATIVE',
+  'CHAIN_SETTLEMENT',
+  'EXTERNAL_PAYOUT',
+  'RECONCILIATION',
+] as const);
+export type CrossRailLegKind = (typeof CROSS_RAIL_LEG_KINDS)[number];
+
+export const CROSS_RAIL_LEG_STATES = Object.freeze([
+  'PENDING',
+  'SUBMITTED',
+  'CONFIRMED_PROVISIONAL',
+  'FINALITY_OBSERVED',
+  'RECONCILED',
+  'BLOCKED',
+  'FAILED',
+  'COMPENSATING',
+] as const);
+export type CrossRailLegState = (typeof CROSS_RAIL_LEG_STATES)[number];
+
+export const CROSS_RAIL_EXCEPTION_KINDS = Object.freeze([
+  'STABLECOIN_FINALITY_CHANGED',
+  'FIAT_CONVERSION_PENDING',
+  'PROVIDER_FUNDING_REVERSED',
+  'CARD_CHARGEBACK',
+  'BANK_PAYMENT_RETURN',
+  'NATIVE_TX_UNCERTAIN',
+  'CONFLICTING_PROVIDER_STATE',
+  'INSTITUTION_UNAVAILABLE',
+  'DOWNSTREAM_EXECUTION_FAILED',
+  'UNKNOWN_EXTERNAL_OUTCOME',
+  'PARTIAL_SETTLEMENT',
+  'REORG_BEFORE_FINALITY',
+] as const);
+export type CrossRailExceptionKind = (typeof CROSS_RAIL_EXCEPTION_KINDS)[number];
+
+export const SUSPENSION_SCOPES = Object.freeze([
+  'GLOBAL_SIMULATION',
+  'PROVIDER',
+  'RAIL',
+  'INSTITUTION',
+  'CURRENCY',
+  'SETTLEMENT_ROUTE',
+  'ASSET',
+] as const);
+export type SuspensionScope = (typeof SUSPENSION_SCOPES)[number];
