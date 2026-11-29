@@ -1,14 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
-import type { UtcInstant } from '../../../../domain/src/time.ts';
 import { MITIGATION_KINDS, TREASURY_RISK_STATES, type TreasuryRiskState } from './taxonomy.ts';
-import type { HeliosMitigationRecommendation, LimitBreach, StressScenarioRun } from './types.ts';
+import type { HeliosMitigationRecommendation, LimitBreach, PrismUtcInstant, StressScenarioRun } from './types.ts';
 
 export function buildHeliosMitigations(input: {
   readonly runs: readonly StressScenarioRun[];
   readonly breaches: readonly LimitBreach[];
   readonly riskState: TreasuryRiskState;
-  readonly expiresAt: UtcInstant;
+  readonly expiresAt: PrismUtcInstant;
 }): readonly HeliosMitigationRecommendation[] {
   const recs: HeliosMitigationRecommendation[] = [];
   const worstShortfall = input.runs.reduce((m, r) => (r.fundingShortfallMinor > m ? r.fundingShortfallMinor : m), 0n);

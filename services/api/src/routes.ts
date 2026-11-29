@@ -112,7 +112,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createInternalAtlasSettlementResilienceRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalAtlasLedgerTwinRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createAtlasInstitutionalRoutes());
-  routes.push(...createPrismTreasuryRiskRoutes());
+  routes.push(...createPrismTreasuryRiskRoutes({ environment: deps.config.environment }));
   routes.push(
     ...createInternalOperationsRoutes({
       config: deps.config,

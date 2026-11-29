@@ -11,15 +11,24 @@ import {
   fixtureExposureLines,
   serializeTreasuryRiskDashboardForApi,
   SFF3_030_FIXTURE_AS_OF,
-} from '../../../packages/payments/src/prism/treasury-exposure/index.ts';
-import { ENVIRONMENT } from '../../../packages/config/src/flags.ts';
+} from '@solstice/payments/prism/treasury-exposure';
+import { join } from 'node:path';
 import { PlatformApiError } from './errors.ts';
 import type { RouteDefinition } from './http.ts';
-import { join } from 'node:path';
 
 const engine = new PrismTreasuryExposureEngine();
 
-export function createPrismTreasuryRiskRoutes(repoRoot = join(import.meta.dirname, '../../..')): readonly RouteDefinition[] {
+export type PrismTreasuryRiskRoutesOptions = {
+  readonly environment?: 'simulation';
+  readonly repoRoot?: string;
+};
+
+export function createPrismTreasuryRiskRoutes(
+  options: PrismTreasuryRiskRoutesOptions = {},
+): readonly RouteDefinition[] {
+  const environment = options.environment ?? 'simulation';
+  const repoRoot = options.repoRoot ?? join(import.meta.dirname, '../../..');
+
   return Object.freeze([
     {
       method: 'GET',
@@ -27,7 +36,7 @@ export function createPrismTreasuryRiskRoutes(repoRoot = join(import.meta.dirnam
       endpointClass: 'sensitive',
       requiresIdempotency: false,
       handler: async () => {
-        if (ENVIRONMENT !== 'simulation') {
+        if (environment !== 'simulation') {
           throw new PlatformApiError({
             code: 'ENVIRONMENT_BLOCKED',
             message: 'PRISM treasury risk dashboard is simulation-only',

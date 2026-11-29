@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 
-import type { UtcInstant } from '../../../../domain/src/time.ts';
-import type { TreasuryExposureSnapshot, TreasuryRiskDashboard } from './types.ts';
+import type { PrismUtcInstant, TreasuryExposureSnapshot, TreasuryRiskDashboard } from './types.ts';
 
 function stableDigest(dashboard: TreasuryRiskDashboard): string {
   const payload = JSON.stringify(dashboard, (_key, value) =>
@@ -14,7 +13,7 @@ export class TreasuryExposureSnapshotStore {
   private readonly rows = new Map<string, TreasuryExposureSnapshot>();
   private head: string | null = null;
 
-  seal(input: { readonly dashboard: TreasuryRiskDashboard; readonly sealedAt: UtcInstant }): TreasuryExposureSnapshot {
+  seal(input: { readonly dashboard: TreasuryRiskDashboard; readonly sealedAt: PrismUtcInstant }): TreasuryExposureSnapshot {
     const snapshotId = `tes:${randomUUID()}`;
     const digestSha256 = stableDigest(input.dashboard);
     const row = Object.freeze({

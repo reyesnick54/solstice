@@ -1,4 +1,4 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
+import type { PrismUtcInstant } from './types.ts';
 
 export type TreasuryStressSchedule = {
   readonly cronSandboxUtc: string;
@@ -19,8 +19,8 @@ export function shouldReassessOnExposureChange(input: {
   readonly priorExposureMinor: bigint;
   readonly currentExposureMinor: bigint;
   readonly materialityThresholdMinor: bigint;
-  readonly now: UtcInstant;
-  readonly lastRunAt: UtcInstant | null;
+  readonly now: PrismUtcInstant;
+  readonly lastRunAt: PrismUtcInstant | null;
   readonly minIntervalMs: number;
 }): boolean {
   const delta =

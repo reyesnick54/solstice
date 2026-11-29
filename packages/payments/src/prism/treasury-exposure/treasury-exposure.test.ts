@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ENVIRONMENT } from '../../../../config/src/flags.ts';
 import { STRESS_SCENARIO_KINDS, TREASURY_RISK_STATES } from './taxonomy.ts';
 import { aggregateTreasuryExposures } from './aggregation.ts';
 import { evaluatePreExecutionExposure } from './pre-execution.ts';
@@ -18,7 +17,7 @@ import { PRISM_TREASURY_LIQUIDITY_STRESS_CAPABILITY } from './capability.ts';
 
 describe('PRISM treasury exposure — SFF3-030', () => {
   it('keeps simulation posture and forbids autonomous fund movement', () => {
-    assert.equal(ENVIRONMENT, 'simulation');
+    assert.equal(PRISM_TREASURY_LIQUIDITY_STRESS_CAPABILITY.environment, 'simulation');
     assert.equal(PRISM_TREASURY_LIQUIDITY_STRESS_CAPABILITY.mayPostJournal, false);
     assert.equal(PRISM_TREASURY_LIQUIDITY_STRESS_CAPABILITY.mayMoveFunds, false);
     assert.equal(PRISM_TREASURY_LIQUIDITY_STRESS_CAPABILITY.heliosMayExecuteMitigations, false);

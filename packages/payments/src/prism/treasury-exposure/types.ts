@@ -1,4 +1,5 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
+/** UTC instant as ISO-8601 string (no domain package import — package boundary). */
+export type PrismUtcInstant = string;
 import type {
   ConcentrationDimension,
   ExposureCategory,
@@ -12,7 +13,7 @@ import type {
 export type TreasuryExposureState = {
   readonly legalEntityId: string;
   readonly currency: string;
-  readonly asOf: UtcInstant;
+  readonly asOf: PrismUtcInstant;
   readonly nativeAssetExposureMinor: bigint;
   readonly availableCorporateCashMinor: bigint;
   readonly reservedCorporateCashMinor: bigint;
@@ -38,7 +39,7 @@ export type SegregatedCustomerObligations = {
   readonly pendingPayoutsMinor: bigint;
   readonly unsettledExchangeMinor: bigint;
   readonly custodySegregatedMinor: bigint;
-  readonly asOf: UtcInstant;
+  readonly asOf: PrismUtcInstant;
 };
 
 export type RawExposureLine = {
@@ -110,8 +111,8 @@ export type ExposureLimitEntry = {
   readonly measurementHorizonMs: number;
   readonly policyRef: string;
   readonly governanceApprovalRef: string;
-  readonly effectiveAt: UtcInstant;
-  readonly expiresAt: UtcInstant | null;
+  readonly effectiveAt: PrismUtcInstant;
+  readonly expiresAt: PrismUtcInstant | null;
   readonly escalationRequired: boolean;
   readonly aggregateParentLimitId: string | null;
 };
@@ -120,7 +121,7 @@ export type LimitBreach = {
   readonly limitId: string;
   readonly measuredMinor: bigint;
   readonly thresholdKind: 'WARNING' | 'SUSPENSION' | 'MAXIMUM';
-  readonly at: UtcInstant;
+  readonly at: PrismUtcInstant;
 };
 
 export type PreExecutionExposureInput = {
@@ -178,7 +179,7 @@ export type StressScenarioRun = {
   readonly confidenceBps: number;
   readonly limitations: readonly string[];
   readonly evidenceRefs: readonly string[];
-  readonly generatedAt: UtcInstant;
+  readonly generatedAt: PrismUtcInstant;
 };
 
 export type TreasuryStressReport = {
@@ -206,14 +207,14 @@ export type HeliosMitigationRecommendation = {
   readonly grantsExecutionAuthority: false;
   readonly heliosMayNotExecute: true;
   readonly requiresHumanAuthorization: true;
-  readonly expiresAt: UtcInstant;
+  readonly expiresAt: PrismUtcInstant;
 };
 
 export type ScopedRiskState = {
   readonly state: TreasuryRiskState;
   readonly scopeKind: 'PLATFORM' | 'LEGAL_ENTITY' | 'CAPABILITY' | 'ROUTE';
   readonly scopeRef: string;
-  readonly effectiveAt: UtcInstant;
+  readonly effectiveAt: PrismUtcInstant;
   readonly responses: readonly RiskResponseAction[];
 };
 
@@ -235,7 +236,7 @@ export type CapitalAdequacySnapshot = {
 };
 
 export type TreasuryRiskDashboard = {
-  readonly asOf: UtcInstant;
+  readonly asOf: PrismUtcInstant;
   readonly corporateTreasury: TreasuryExposureState;
   readonly segregatedCustomerObligations: SegregatedCustomerObligations;
   readonly nativeLiquidityCoverage: NativeLiquidityCoverage;
@@ -252,7 +253,7 @@ export type TreasuryExposureSnapshot = {
   readonly snapshotId: string;
   readonly digestSha256: string;
   readonly dashboard: TreasuryRiskDashboard;
-  readonly sealedAt: UtcInstant;
+  readonly sealedAt: PrismUtcInstant;
   readonly priorSnapshotId: string | null;
 };
 

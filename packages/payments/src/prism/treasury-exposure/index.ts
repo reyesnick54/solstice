@@ -27,7 +27,12 @@ export { assessCapitalAdequacy } from './capital-monitor.ts';
 export { mergeHeliosForecasts } from './forecast-bridge.ts';
 export { buildTreasuryStressReport } from './stress-report.ts';
 export { TreasuryExposureSnapshotStore } from './snapshots.ts';
-export { sealTreasuryStressEvidence, sealTreasuryExposureSnapshotEvidence } from './evidence.ts';
+export {
+  sealTreasuryStressEvidence,
+  sealTreasuryExposureSnapshotEvidence,
+  type PrismEvidenceSealPort,
+} from './evidence.ts';
+export type { PrismUtcInstant } from './types.ts';
 export { DEFAULT_TREASURY_STRESS_SCHEDULE, shouldReassessOnExposureChange } from './scheduler.ts';
 export { buildTreasuryRiskDashboard, serializeTreasuryRiskDashboardForApi } from './dashboard.ts';
 export { PrismTreasuryExposureEngine, type PrismTreasuryExposureEngineInput, type PrismTreasuryExposureEngineRun } from './engine.ts';

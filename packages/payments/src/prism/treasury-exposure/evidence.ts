@@ -1,12 +1,15 @@
-import type { EvidenceVault } from '../../../../evidence/src/vault.ts';
 import type { TreasuryStressReport, TreasuryExposureSnapshot } from './types.ts';
 
-export function sealTreasuryStressEvidence(vault: EvidenceVault, report: TreasuryStressReport): string {
+export type PrismEvidenceSealPort = {
+  seal(kind: string, payload: unknown): { readonly evidenceId: string };
+};
+
+export function sealTreasuryStressEvidence(vault: PrismEvidenceSealPort, report: TreasuryStressReport): string {
   return vault.seal('PrismTreasuryStressReport', report).evidenceId;
 }
 
 export function sealTreasuryExposureSnapshotEvidence(
-  vault: EvidenceVault,
+  vault: PrismEvidenceSealPort,
   snapshot: TreasuryExposureSnapshot,
 ): string {
   return vault.seal('PrismTreasuryExposureSnapshot', {

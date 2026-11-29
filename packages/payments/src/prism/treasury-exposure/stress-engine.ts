@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { UtcInstant } from '../../../../domain/src/time.ts';
 import { evaluateExposureAgainstLimits, effectiveExposureLimit } from './limits.ts';
 import { computeFiatSettlementCoverage, computeNativeLiquidityCoverage } from './metrics.ts';
 import { modelScenarioObligations, type BaselineObligations } from './obligations.ts';
@@ -28,7 +27,7 @@ export function runPrismStressScenario(input: {
   readonly eligibleNativeLiquidityFiatMinor: bigint;
   readonly baselineNativeSaleDemandFiatMinor: bigint;
   readonly limits: readonly ExposureLimitEntry[];
-  readonly generatedAt: UtcInstant;
+  readonly generatedAt: import('./types.ts').PrismUtcInstant;
   readonly evidenceRefs?: readonly string[];
 }): StressScenarioRun {
   const priceShock = stressPriceShockBps(input.scenario.kind);

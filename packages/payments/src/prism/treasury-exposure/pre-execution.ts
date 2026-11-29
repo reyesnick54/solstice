@@ -1,10 +1,14 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
 import { evaluateExposureAgainstLimits } from './limits.ts';
-import type { ExposureLimitEntry, PreExecutionExposureDecision, PreExecutionExposureInput } from './types.ts';
+import type {
+  ExposureLimitEntry,
+  PreExecutionExposureDecision,
+  PreExecutionExposureInput,
+  PrismUtcInstant,
+} from './types.ts';
 
 export function evaluatePreExecutionExposure(
   input: PreExecutionExposureInput,
-  at: UtcInstant,
+  at: PrismUtcInstant,
 ): PreExecutionExposureDecision {
   const registry = new Map<string, ExposureLimitEntry>();
   for (const limit of input.limits) {

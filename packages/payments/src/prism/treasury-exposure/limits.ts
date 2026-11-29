@@ -1,5 +1,4 @@
-import type { UtcInstant } from '../../../../domain/src/time.ts';
-import type { ExposureLimitEntry, LimitBreach } from './types.ts';
+import type { ExposureLimitEntry, LimitBreach, PrismUtcInstant } from './types.ts';
 
 export function effectiveExposureLimit(
   limit: ExposureLimitEntry,
@@ -36,7 +35,7 @@ export function evaluateExposureAgainstLimits(input: {
   readonly measuredMinor: bigint;
   readonly limit: ExposureLimitEntry;
   readonly registry: ReadonlyMap<string, ExposureLimitEntry>;
-  readonly at: UtcInstant;
+  readonly at: PrismUtcInstant;
 }): readonly LimitBreach[] {
   const effective = effectiveExposureLimit(input.limit, input.registry);
   const breaches: LimitBreach[] = [];
