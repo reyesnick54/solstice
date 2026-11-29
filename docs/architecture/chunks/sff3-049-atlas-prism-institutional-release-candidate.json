@@ -1,0 +1,24 @@
+{
+  "chunk": "SFF3-049",
+  "title": "ATLAS-PRISM Unified Institutional Banking and Settlement Integration Release Candidate",
+  "requires": [
+    "architecture-linting",
+    "config",
+    "domain",
+    "evidence",
+    "kernel",
+    "payments",
+    "security",
+    "sunrey-chain",
+    "treasury",
+    "sunrey-atlas-institutional-gateway",
+    "sunrey-atlas-institutional-release-candidate",
+    "sunrey-prism-infrastructure-release-candidate",
+    "sunrey-prism-universal-financial-rail",
+    "sunrey-prism-economic-settlement-capsule",
+    "sunrey-prism-route-optimizer",
+    "sunrey-sff-shared-foundations",
+    "sunrey-atlas-prism-institutional-release-candidate"
+  ],
+  "notes": "IMPLEMENTED at packages/payments/src/atlas-prism-institutional-release-candidate. Unified InstitutionalSettlementContext, reservation coordination, cross-domain finality, ATLAS gateway and PRISM universal rail integration map, evidence-gated spendability with quotations, IMPC policy binding, conditional settlement with PRISM ESC, reconciliation mesh composition, unified recovery ownership, Helios advisory route bridge, institutional API contracts, multi-institution sandbox demonstrations A–D, truth audit through SFF3-048 baseline, and technical integration report. Simulation only. Does not post journals, issue Execution Authority, mint, flip LIVE_* flags, or create packages/atlas-prism or packages/institutional-settlement-engine."
+}
