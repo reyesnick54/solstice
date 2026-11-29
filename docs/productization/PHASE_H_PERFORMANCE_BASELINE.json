@@ -6,35 +6,35 @@
   "samples": [
     {
       "label": "vault_summary",
-      "ns": "1061725"
+      "ns": "1328732"
     },
     {
       "label": "permissions",
-      "ns": "885938"
+      "ns": "1093422"
     },
     {
       "label": "access_history",
-      "ns": "730259"
+      "ns": "895538"
     },
     {
       "label": "hin_contribution_summary",
-      "ns": "586486"
+      "ns": "715333"
     },
     {
       "label": "aggregate_hin_metrics",
-      "ns": "484235"
+      "ns": "589645"
     },
     {
       "label": "earnings",
-      "ns": "396380"
+      "ns": "482960"
     },
     {
       "label": "productive_overview",
-      "ns": "315799"
+      "ns": "374856"
     },
     {
       "label": "category_metric_history",
-      "ns": "98037"
+      "ns": "112389"
     }
   ]
 }

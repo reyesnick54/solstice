@@ -97,6 +97,19 @@ export {
   type KeyStatus,
 } from './lifecycle.ts';
 
+export {
+  ASSURANCE_KEY_LIFECYCLE_STATES,
+  ASSURANCE_TO_CANONICAL_STATUS,
+  allAssuranceStatesMapToCanonical,
+  assertAssuranceTransition,
+  assuranceSignAllowed,
+  assuranceVerifyAllowed,
+  canAssuranceTransition,
+  canonicalStatusFromAssurance,
+  isAssuranceKeyLifecycleState,
+  type AssuranceKeyLifecycleState,
+} from './assurance-key-lifecycle.ts';
+
 export { freezeKeyMetadata, type KeyMetadata, type KeyVersionRef } from './metadata.ts';
 
 export type {

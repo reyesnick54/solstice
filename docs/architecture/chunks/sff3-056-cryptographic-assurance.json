@@ -1,0 +1,24 @@
+{
+  "chunk": "SFF3-056",
+  "title": "SFF 3.0 Cryptographic Assurance, Key Management and Post-Quantum Migration",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "kernel",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-sff3-prism",
+    "sunrey-sff3-atlas",
+    "sunrey-sff3-cryptographic-assurance",
+    "sunrey-sff3-nexus-e2e-encryption",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-nexus-verified-economic-receipt",
+    "sunrey-prism-economic-settlement-capsule",
+    "treasury",
+    "ledger"
+  ],
+  "notes": "Canonical integration owner at packages/sovereign-financial-fabric/src/cryptographic-assurance. Cryptographic asset registry, key separation matrix, NEXUS E2E audit, commitment audit, randomness audit, downgrade protection, PQC migration dependency graph, sandbox PQ experiment classification, benchmarks, narrow signing port, incident runbooks, migration safeguards, negative vectors, and assurance report. Extends packages/security only. Does not issue Execution Authority, post journals, activate production, or claim quantum-proof security."
+}

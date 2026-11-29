@@ -39,7 +39,8 @@
     "./doctrine": "./src/doctrine/index.ts",
     "./ecosystem-integration": "./src/ecosystem-integration/index.ts",
     "./formal-assurance": "./src/formal-assurance/index.ts",
-    "./sff3-performance-qualification": "./src/sff3-performance-qualification/index.ts"
+    "./sff3-performance-qualification": "./src/sff3-performance-qualification/index.ts",
+    "./cryptographic-assurance": "./src/cryptographic-assurance/index.ts"
   },
   "files": [
     "src"
