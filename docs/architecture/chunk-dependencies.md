@@ -154,6 +154,7 @@ Historical discussion remains below the table.
 | sunrey-nexus-agent-negotiation | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/agent-negotiation |
 | sunrey-nexus-infrastructure-release-candidate | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate |
 | sunrey-nexus-prism-economic-messaging-payment | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-messaging-payment-integration |
+| sunrey-sff3-adversarial-security-qualification | IMPLEMENTED | packages/sovereign-financial-fabric/src/adversarial-security-qualification |
 | sunrey-sff3-formal-assurance | IMPLEMENTED | packages/sovereign-financial-fabric/src/formal-assurance |
 | sunrey-sff3-performance-security-qualification | IMPLEMENTED | packages/sovereign-financial-fabric/src/sff3-performance-qualification |
 | sunrey-helios-nexus-autonomous-commerce | IMPLEMENTED | packages/platform/src/helios/nexus-autonomous-commerce |

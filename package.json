@@ -44,6 +44,7 @@
     "qualify:backend-db": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-backend-db.mjs",
     "qualify:performance": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-performance.mjs",
     "qualify:sff3": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-sff3.mjs",
+    "qualify:sff3-057": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-sff3-057.mjs",
     "test:sff3-performance-regression": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/sff3-059-performance-regression.test.ts",
     "qualify:wave9": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-wave9.mjs",
     "qualify:wave9:fast": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-wave9.mjs --profile smoke",
