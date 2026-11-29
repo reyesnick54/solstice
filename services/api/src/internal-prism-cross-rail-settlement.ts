@@ -93,7 +93,13 @@ export function createInternalPrismCrossRailSettlementRoutes(
           readonly reason?: string;
         };
         if (!payload.suspensionId || !payload.scope || !payload.scopeKey || !payload.reason) {
-          throw new PlatformApiError('VALIDATION_FAILED', 'missing suspension fields');
+          throw new PlatformApiError({
+            code: 'VALIDATION_FAILED',
+            message: 'missing suspension fields',
+            category: 'VALIDATION',
+            retryable: false,
+            httpStatus: 400,
+          });
         }
         try {
           const record = svc.suspensions.suspend({
@@ -105,7 +111,13 @@ export function createInternalPrismCrossRailSettlementRoutes(
           });
           return { status: 200, body: { record } };
         } catch (err) {
-          throw new PlatformApiError(mapError('VALIDATION_FAILED'), String(err));
+          throw new PlatformApiError({
+            code: mapError('VALIDATION_FAILED'),
+            message: String(err),
+            category: 'VALIDATION',
+            retryable: false,
+            httpStatus: 400,
+          });
         }
       },
     },

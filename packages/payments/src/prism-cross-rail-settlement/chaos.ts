@@ -1,3 +1,4 @@
+import { asCurrencyCode } from '../../../domain/src/currency.ts';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import { FrozenClock } from '../../../config/src/clock.ts';
 import { EvidenceVault } from '../../../evidence/src/vault.ts';
@@ -24,9 +25,9 @@ export async function runCrossRailChaosSuite(): Promise<CrossRailChaosReport> {
       legId: 'fund',
       kind: 'EXTERNAL_FUNDING' as const,
       irreversible: false,
-      prerequisiteLegIds: [] as const,
+      prerequisiteLegIds: [] as readonly string[],
       amountMinor: 1_000n,
-      currency: 'USD' as const,
+      currency: asCurrencyCode('USD'),
     },
   ];
 
@@ -40,7 +41,7 @@ export async function runCrossRailChaosSuite(): Promise<CrossRailChaosReport> {
     sourceEvidenceRefs: [commitCanonical({ domain: 'chaos.src', id: '1' })],
     providerTransactionRef: 'prov-chaos',
     confirmedAmountMinor: 1_000n,
-    currency: 'USD',
+    currency: asCurrencyCode('USD'),
     observedFinalityClassification: 'CONTRACTUAL_SETTLEMENT_FINALITY',
     verificationTimestamp: NOW,
     reversalExposureClassification: 'NONE',
@@ -50,7 +51,9 @@ export async function runCrossRailChaosSuite(): Promise<CrossRailChaosReport> {
   });
   const afterDup = svc.store.get(first.orchestrationId);
   const duplicateRecoverySafe =
-    afterDup !== null && afterDup.fundingEvidence.length === 1 && afterDup.fundingEvidence[0].confirmedAmountMinor === 1_000n;
+    afterDup !== null &&
+    afterDup.fundingEvidence.length === 1 &&
+    afterDup.fundingEvidence[0]?.confirmedAmountMinor === 1_000n;
 
   return Object.freeze({
     allPassed: idempotencyStable && duplicateRecoverySafe,

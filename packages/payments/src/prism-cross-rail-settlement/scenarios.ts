@@ -1,3 +1,4 @@
+import { asCurrencyCode } from '../../../domain/src/currency.ts';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import { FrozenClock } from '../../../config/src/clock.ts';
 import { EvidenceVault } from '../../../evidence/src/vault.ts';
@@ -30,7 +31,7 @@ function baseEvidence(
     providerTransactionRef: `prov-${overrides.fundingTransactionId}`,
     externalBlockchainRef: null,
     confirmedAmountMinor: 10_000n,
-    currency: 'USD',
+    currency: asCurrencyCode('USD'),
     observedFinalityClassification: 'PROVIDER_CONFIRMATION',
     verificationTimestamp: NOW,
     reversalExposureClassification: 'NONE',
@@ -50,15 +51,17 @@ export async function runPrismCrossRailScenarioSuite(): Promise<CrossRailScenari
   const scenario = (id: string, title: string, run: () => Promise<void> | void): Promise<void> =>
     Promise.resolve()
       .then(run)
-      .then(() => scenarios.push({ id, title, passed: true, detail: 'ok' }))
-      .catch((err: unknown) =>
+      .then(() => {
+        scenarios.push({ id, title, passed: true, detail: 'ok' });
+      })
+      .catch((err: unknown) => {
         scenarios.push({
           id,
           title,
           passed: false,
           detail: err instanceof Error ? err.message : String(err),
-        }),
-      );
+        });
+      });
 
   await scenario('A', 'Bank-funded native purchase with verified fiat settlement', async () => {
     const orch = await svc.beginOrchestration({
@@ -71,7 +74,7 @@ export async function runPrismCrossRailScenarioSuite(): Promise<CrossRailScenari
           irreversible: false,
           prerequisiteLegIds: [],
           amountMinor: 50_000n,
-          currency: 'USD',
+          currency: asCurrencyCode('USD'),
         },
         {
           legId: 'native-buy',
@@ -79,7 +82,7 @@ export async function runPrismCrossRailScenarioSuite(): Promise<CrossRailScenari
           irreversible: true,
           prerequisiteLegIds: ['fund'],
           amountMinor: 50_000n,
-          currency: 'USD',
+          currency: asCurrencyCode('USD'),
         },
       ],
     });
@@ -148,7 +151,7 @@ export async function runPrismCrossRailScenarioSuite(): Promise<CrossRailScenari
           irreversible: true,
           prerequisiteLegIds: [],
           amountMinor: 20_000n,
-          currency: 'EUR',
+          currency: asCurrencyCode('EUR'),
         },
         {
           legId: 'payout',
@@ -156,7 +159,7 @@ export async function runPrismCrossRailScenarioSuite(): Promise<CrossRailScenari
           irreversible: true,
           prerequisiteLegIds: ['sell'],
           amountMinor: 20_000n,
-          currency: 'EUR',
+          currency: asCurrencyCode('EUR'),
         },
       ],
     });
@@ -201,7 +204,7 @@ export async function runPrismCrossRailScenarioSuite(): Promise<CrossRailScenari
           irreversible: false,
           prerequisiteLegIds: [],
           amountMinor: 30_000n,
-          currency: 'USD',
+          currency: asCurrencyCode('USD'),
         },
         {
           legId: 'leg2',
@@ -209,7 +212,7 @@ export async function runPrismCrossRailScenarioSuite(): Promise<CrossRailScenari
           irreversible: false,
           prerequisiteLegIds: ['leg1'],
           amountMinor: 15_000n,
-          currency: 'USD',
+          currency: asCurrencyCode('USD'),
         },
       ],
     });
@@ -262,7 +265,7 @@ export async function runPrismCrossRailScenarioSuite(): Promise<CrossRailScenari
           irreversible: true,
           prerequisiteLegIds: ['fund'],
           amountMinor: 99_000n,
-          currency: 'USD',
+          currency: asCurrencyCode('USD'),
         },
         {
           legId: 'fund',
@@ -270,7 +273,7 @@ export async function runPrismCrossRailScenarioSuite(): Promise<CrossRailScenari
           irreversible: false,
           prerequisiteLegIds: [],
           amountMinor: 99_000n,
-          currency: 'USD',
+          currency: asCurrencyCode('USD'),
         },
       ],
     });

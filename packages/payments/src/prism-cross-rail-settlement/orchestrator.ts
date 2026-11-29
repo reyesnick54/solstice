@@ -4,6 +4,7 @@ import { sealEnvelope, type DurableEventEnvelope } from '../../../events/src/env
 import { DurableLocalEventBus } from '../../../events/src/durable-bus.ts';
 import { InMemoryOutboxStore } from '../../../events/src/memory-outbox.ts';
 import { InProcessTransport } from '../../../events/src/transport.ts';
+import { asCurrencyCode } from '../../../domain/src/currency.ts';
 import { commitCanonical } from '../../../sunrey-chain/src/hash.ts';
 import { CROSS_RAIL_ORCHESTRATION_SCHEMA, PRISM_CROSS_RAIL_SETTLEMENT_POSTURE } from './constants.ts';
 import { buildOperationalExposureDashboard } from './dashboard.ts';
@@ -67,10 +68,14 @@ export function createPrismCrossRailSettlementService(input: {
   const store = input.store ?? new InMemoryCrossRailOrchestrationStore();
   const suspensions = new CrossRailSuspensionRegistry();
   const outbox = new InMemoryOutboxStore();
+  const dispatcherClock = {
+    now: () => input.clock.now(),
+    nowMs: () => Date.parse(input.clock.now()),
+  };
   const bus = new DurableLocalEventBus({
     outbox,
     transport: new InProcessTransport(),
-    clock: input.clock,
+    clock: dispatcherClock,
   });
   let aggregateSequence = 0;
 
@@ -231,7 +236,7 @@ export function createPrismCrossRailSettlementService(input: {
       if (!record) {
         throw new Error('orchestration_not_found');
       }
-      const currency = record.fundingEvidence[0]?.currency ?? 'USD';
+      const currency = record.fundingEvidence[0]?.currency ?? asCurrencyCode('USD');
       const ex = openCrossRailException({
         exceptionId: commitCanonical({ domain: 'prism.exception', orchestrationId, kind }),
         kind,

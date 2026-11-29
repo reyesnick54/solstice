@@ -10,7 +10,7 @@ function profileForRail(railId: string): RailFinalityProfile | null {
     return null;
   }
   const classification = rail.classification;
-  const base: Omit<RailFinalityProfile, 'chargebackExposure' | 'reversalEligible' | 'cancellationWindowSeconds'> = {
+  const base: Omit<RailFinalityProfile, 'chargebackExposure' | 'reversalEligible'> = {
     schemaVersion: RAIL_FINALITY_PROFILE_SCHEMA,
     profileVersion: PROFILE_VERSION,
     railId: rail.railId,
