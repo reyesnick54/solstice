@@ -52,6 +52,7 @@ export {
   applyIdempotentReplay,
   type IdempotencyScope,
   type IdempotencyRecord,
+  type IdempotencyRecordState,
   type ReplayProtectionFields,
 } from './idempotency/requirements.ts';
 

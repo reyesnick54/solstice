@@ -3,8 +3,8 @@ import {
   assertValidIdempotencyKey,
   idempotencyFingerprint,
   type IdempotencyRecord,
+  type IdempotencyRecordState,
 } from '@solstice/sff-shared-foundations';
-import type { IdempotencyRecordState } from '../../../../sff-shared-foundations/src/idempotency/requirements.ts';
 
 export type EconomicInstructionConsumptionRecord = IdempotencyRecord & {
   readonly economicMessageRef: string;
