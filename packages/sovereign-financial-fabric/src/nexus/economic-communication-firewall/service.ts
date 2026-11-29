@@ -258,15 +258,16 @@ export class EconomicCommunicationFirewallService {
     }
 
     if (securityClassification === 'REJECTED' || securityClassification === 'RESTRICTED') {
-      openEconomicIncident({
+      const incidentInput = {
         incidentId: `incident:${decision.decisionId}`,
-        severity: securityClassification === 'RESTRICTED' ? 'HIGH' : 'MEDIUM',
+        severity: securityClassification === 'RESTRICTED' ? ('HIGH' as const) : ('MEDIUM' as const),
         classification: securityClassification,
         reasonCodes: decision.decisionReasonCodes,
         messageRef: decision.messageRef,
         createdAt: input.nowUtc,
-        evidence: this.evidence,
-      });
+        ...(this.evidence !== undefined ? { evidence: this.evidence } : {}),
+      };
+      openEconomicIncident(incidentInput);
     }
 
     return decision;

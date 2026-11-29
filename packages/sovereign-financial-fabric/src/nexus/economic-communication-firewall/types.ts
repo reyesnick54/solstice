@@ -107,8 +107,8 @@ export type EcfEvaluationInput = {
 };
 
 export type EcfLayerResult =
-  | { readonly ok: true; readonly layer: EcfEvaluationLayer; readonly reasonCodes: readonly string[] }
-  | { readonly ok: false; readonly layer: EcfEvaluationLayer; readonly reasonCodes: readonly string[] };
+  | { readonly ok: true; readonly layer: EcfEvaluationLayer; readonly reasonCodes: readonly string[]; readonly suspicious?: boolean }
+  | { readonly ok: false; readonly layer: EcfEvaluationLayer; readonly reasonCodes: readonly string[]; readonly suspicious?: boolean };
 
 export type EcfEvidenceSealer = {
   seal(kind: string, payload: unknown): { readonly evidenceId: string };

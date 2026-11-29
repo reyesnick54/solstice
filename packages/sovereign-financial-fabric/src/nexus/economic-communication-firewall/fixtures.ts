@@ -4,6 +4,7 @@ import {
   EMP_FIXTURE_NOW,
   FIXTURE_INVOICE,
 } from '../economic-message-protocol/fixtures.ts';
+import { asSff3CorrelationId } from '../../correlation/index.ts';
 import { signRelayEnvelope } from '../relay-fabric/envelope.ts';
 import type { EcfAuthorizedContractRef, EcfCommunicationRestrictions, EcfEvaluationInput, EcfIdentityContext } from './types.ts';
 
@@ -38,15 +39,15 @@ export function baselineRestrictions(
   overrides: Partial<EcfCommunicationRestrictions> = {},
 ): EcfCommunicationRestrictions {
   return Object.freeze({
-    blockedParticipants: new Set(),
-    restrictedCounterparties: new Set(),
+    blockedParticipants: new Set<string>(),
+    restrictedCounterparties: new Set<string>(),
     institutionOnly: false,
     approvedMerchants: null,
     agentCapabilityRestricted: false,
     machineCommunicationRestricted: false,
     policyRef: ECF_FIXTURE_POLICY,
     ...overrides,
-  });
+  }) as EcfCommunicationRestrictions;
 }
 
 export function baselineEvaluationInput(
@@ -87,14 +88,14 @@ export function baselineEvaluationInput(
     historyDisclosureAuthorized: false,
     communicationPermissionGranted: true,
     ...overrides,
-  });
+  }) as EcfEvaluationInput;
 }
 
 export function fixtureRelayEnvelope(nonce: string, ciphertextRef = 'cipher:opaque:001') {
   return signRelayEnvelope(
     {
       envelopeId: `relay-env-${nonce}`,
-      correlationId: 'corr-relay-a',
+      correlationId: asSff3CorrelationId('corr-relay-a'),
       protocolVersion: 'nexus-relay/1.0.0',
       senderServiceRef: 'svc:alice',
       recipientServiceRef: 'svc:bob',
