@@ -144,6 +144,10 @@ Historical discussion remains below the table.
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |
 | sunrey-prism-route-optimizer | IMPLEMENTED | packages/payments/src/prism-route-optimizer |
+| sunrey-prism-external-stablecoin-settlement | IMPLEMENTED | packages/payments/src/prism-external-stablecoin-settlement |
+| sunrey-prism-economic-settlement-capsule | IMPLEMENTED | packages/payments/src/prism-economic-settlement-capsule |
+| sunrey-prism-cross-rail-settlement | IMPLEMENTED | packages/payments/src/prism-cross-rail-settlement |
+| sunrey-prism-native-custody-settlement | IMPLEMENTED | packages/payments/src/prism-native-custody-settlement |
 | sunrey-sff3-prism-sovereign-asset-firewall | IMPLEMENTED | packages/payments/src/prism |
 | sunrey-pqc-testnet | IMPLEMENTED | packages/security |
 | sunrey-ops-resilience | IMPLEMENTED | packages/sunrey-chain |
