@@ -8199,6 +8199,13 @@
       "notes": "SFF3-020 PRISM Universal Financial Rail Adapter. Versioned registry, canonical adapter port, simulation providers, finality profiles, event ingestion, and metrics. Extends provider runtime and ATLAS reconciliation bridges. Simulation only; no live regulated connectivity."
     },
     {
+      "id": "sunrey-prism-external-stablecoin-settlement",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism-external-stablecoin-settlement",
+      "protected": false,
+      "notes": "SFF3-021 PRISM External Stablecoin Settlement Provider Framework. Extends FinancialRailAdapter, sovereign asset firewall, compliance screening, authenticated webhook ingestion, instrument configuration, risk monitoring, funding lifecycle coordinator, and simulation providers (Circle/Bridge/BVNK evaluation profiles). Provider evidence required for fiat eligibility. No native stablecoin assets or live provider connectivity."
+    },
+    {
       "id": "sunrey-prism-economic-settlement-capsule",
       "status": "IMPLEMENTED",
       "owner": "packages/payments/src/prism-economic-settlement-capsule",

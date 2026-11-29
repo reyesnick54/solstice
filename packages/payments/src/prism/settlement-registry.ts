@@ -60,6 +60,18 @@ export function prismSimulationSettlementRegistry(): readonly PrismExternalSettl
     mintsNativeAsset: false as const,
     entersNativeCryptoTrading: false as const,
   });
+  const eurSim = Object.freeze({
+    ...active,
+    instrumentKey: prismSettlementInstrumentKey({
+      issuerIdentity: 'circle',
+      externalNetwork: 'ethereum-simulation',
+      contractIdentifier: '0xsim_eurc',
+      providerIdentity: 'prism-settlement-sim',
+    }),
+    contractIdentifier: '0xsim_eurc',
+    supportedJurisdictions: Object.freeze(['DE', 'FR', 'ES']),
+    permittedTransactionTypes: Object.freeze(['STABLECOIN_INBOUND_PROVIDER', 'PAYMENT_CONFIRMATION']),
+  });
   const revoked = Object.freeze({
     ...active,
     instrumentKey: prismSettlementInstrumentKey({
@@ -74,7 +86,7 @@ export function prismSimulationSettlementRegistry(): readonly PrismExternalSettl
     activationStatus: 'REVOKED' as const,
     riskClassification: 'PROHIBITED' as const,
   });
-  return Object.freeze([active, revoked]) as readonly PrismExternalSettlementRecord[];
+  return Object.freeze([active, eurSim, revoked]) as readonly PrismExternalSettlementRecord[];
 }
 
 export function findPrismSettlementInstrument(
