@@ -1,6 +1,4 @@
-import { asLegalEntityId } from '../../../domain/src/legal-entity.ts';
-import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
-import { asUtcInstant } from '../../../domain/src/time.ts';
+import { asJurisdiction, asLegalEntityId, asUtcInstant } from '@solstice/domain';
 import { SUNREY_MOONREY_MARKET_ID } from '../ids.ts';
 import type { LiquidityProviderRecord, MarketMakerMandate } from './types.ts';
 import type { NativeLiquidityExecutionMethod } from './taxonomy.ts';
