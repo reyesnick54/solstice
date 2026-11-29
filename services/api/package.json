@@ -20,6 +20,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@solstice/payments": "0.1.0"
+    "@solstice/payments": "0.1.0",
+    "@solstice/sovereign-financial-fabric": "0.1.0"
   }
 }

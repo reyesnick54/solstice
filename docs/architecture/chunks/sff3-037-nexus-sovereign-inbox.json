@@ -1,0 +1,15 @@
+{
+  "chunk": "SFF3-037",
+  "title": "NEXUS Sovereign Inbox and encrypted multi-device synchronization",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "permissions",
+    "events",
+    "identity",
+    "personal-data-vault",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-sovereign-inbox"
+  ],
+  "notes": "Sovereign Inbox at packages/sovereign-financial-fabric/src/nexus/sovereign-inbox. Encrypted local stores, relay ciphertext persistence, device enrollment and revocation, deterministic sync, privacy-preserving notifications, attachment safety, vault and Helios scoped ports, Consumer BFF routes, and SDK client. Financial authority remains outside the inbox. Simulation only. Do not create packages/nexus-inbox or a centralized plaintext message archive."
+}
