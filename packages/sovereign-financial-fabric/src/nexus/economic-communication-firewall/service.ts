@@ -132,7 +132,7 @@ export class EconomicCommunicationFirewallService {
       senderAuthenticated: input.identity.senderCredentialVerified,
       recipientScopeValid: input.identity.recipientBindingValid,
       consumedNonces: input.consumedNonces,
-      communicationPermissionGranted: true,
+      communicationPermissionGranted: input.communicationPermissionGranted,
     };
 
     const endpoint = evaluateEndpointLayer({

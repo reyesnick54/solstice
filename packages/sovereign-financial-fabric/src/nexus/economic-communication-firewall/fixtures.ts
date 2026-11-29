@@ -85,6 +85,7 @@ export function baselineEvaluationInput(
     settlementEvidenceRef: null,
     historyDisclosureRequested: false,
     historyDisclosureAuthorized: false,
+    communicationPermissionGranted: true,
     ...overrides,
   });
 }

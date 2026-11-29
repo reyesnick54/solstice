@@ -103,6 +103,7 @@ export type EcfEvaluationInput = {
   readonly settlementEvidenceRef: string | null;
   readonly historyDisclosureRequested: boolean;
   readonly historyDisclosureAuthorized: boolean;
+  readonly communicationPermissionGranted: boolean;
 };
 
 export type EcfLayerResult =
