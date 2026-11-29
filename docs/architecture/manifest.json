@@ -8199,6 +8199,13 @@
       "notes": "SFF3-020 PRISM Universal Financial Rail Adapter. Versioned registry, canonical adapter port, simulation providers, finality profiles, event ingestion, and metrics. Extends provider runtime and ATLAS reconciliation bridges. Simulation only; no live regulated connectivity."
     },
     {
+      "id": "sunrey-prism-treasury-liquidity-stress",
+      "status": "IMPLEMENTED",
+      "owner": "packages/payments/src/prism/treasury-exposure",
+      "protected": false,
+      "notes": "SFF3-030 PRISM Liquidity Stress Testing and Treasury Exposure Controls. TreasuryExposureState, stress and reverse-stress engines, hierarchical limits, pre-execution gates, Helios advisory mitigations, dashboard and snapshots. Does not mint, move funds, or impose guaranteed backing. Simulation only."
+    },
+    {
       "id": "sunrey-sff3-nexus",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric",

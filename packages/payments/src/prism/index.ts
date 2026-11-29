@@ -31,3 +31,10 @@ export {
   recordFirewallBypassSignal,
   resetFirewallMonitoringForTests,
 } from './monitoring.ts';
+export {
+  PRISM_SFF3_030_REFERENCE,
+  PRISM_TREASURY_LIQUIDITY_STRESS_CAPABILITY,
+  PrismTreasuryExposureEngine,
+  buildPrismSff3019To030QualificationReport,
+  serializeTreasuryRiskDashboardForApi,
+} from './treasury-exposure/index.ts';
