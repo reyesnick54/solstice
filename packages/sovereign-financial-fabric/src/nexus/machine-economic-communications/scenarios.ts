@@ -63,7 +63,7 @@ export function runM2mSimulationScenarios(): readonly M2mScenarioResult[] {
   results.push({
     scenarioId: 'D_REPLAY_PROTECTION',
     passed: !duplicate.ok && duplicate.code === 'REPLAY_DETECTED',
-    detail: duplicate.reason,
+    detail: duplicate.ok ? duplicate.claimKey : duplicate.reason,
   });
 
   const settlementWithoutApproval = buildSignedEnvelope({
@@ -89,7 +89,7 @@ export function runM2mSimulationScenarios(): readonly M2mScenarioResult[] {
   results.push({
     scenarioId: 'E_SETTLEMENT_REF_REQUIRES_OPERATOR_APPROVAL',
     passed: !mandateDenied.ok && mandateDenied.code === 'MANDATE_DENIED',
-    detail: mandateDenied.reason,
+    detail: mandateDenied.ok ? mandateDenied.claimKey : mandateDenied.reason,
   });
 
   const gpuSim = runGpuClusterCommercialSimulation();

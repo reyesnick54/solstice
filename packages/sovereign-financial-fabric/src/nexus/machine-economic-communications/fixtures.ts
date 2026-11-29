@@ -1,8 +1,14 @@
 import { M2M_SCHEMA_VERSION } from './constants.ts';
 import { buildMachineEconomicCommunicationProfile } from './profile.ts';
 import { payloadCommitmentMaterial, signMachineEconomicEnvelope, seedFromDeviceLabel } from './signing.ts';
-import type { MachineEconomicMessageEnvelope, OperatorCommercialMandate } from './types.ts';
+import type {
+  CapabilityAdvertisementPayload,
+  MachineEconomicMessageEnvelope,
+  OperatorCommercialMandate,
+} from './types.ts';
 import type { MachineEconomicCommunicationProfile } from './types.ts';
+import type { MachineEconomicMessageType } from './message-types.ts';
+import type { MachineMeasurementUnit } from './units.ts';
 import { ed25519FromSeed } from './signing.ts';
 
 export const FIXTURE_NOW = '2026-11-29T10:00:00.000Z' as const;
@@ -62,10 +68,10 @@ export function fixtureOperatorMandate(): OperatorCommercialMandate {
       Object.freeze({ notBefore: '2026-01-01T00:00:00.000Z', notAfter: '2027-01-01T00:00:00.000Z' }),
     ]),
     resourceAllocationRestrictions: Object.freeze(['no-spot-preempt-without-notice']),
-    requiresOperatorApproval: Object.freeze(['SETTLEMENT_RECEIPT_REFERENCE']),
+    requiresOperatorApproval: Object.freeze(['SETTLEMENT_RECEIPT_REFERENCE' as MachineEconomicMessageType]),
     issuedBy: 'operator:datacenter-west',
     expiresAt: '2027-01-01T00:00:00.000Z',
-  });
+  }) as OperatorCommercialMandate;
 }
 
 export function buildSignedEnvelope<T extends MachineEconomicMessageEnvelope['payload']>(
@@ -117,12 +123,12 @@ export const FIXTURE_CAPABILITY_AD = buildSignedEnvelope({
   payload: Object.freeze({
     kind: 'MACHINE_CAPABILITY_ADVERTISEMENT',
     capabilities: Object.freeze(['GPU_COMPUTE']),
-    capacityUnits: Object.freeze(['GPU_HOUR']),
+    capacityUnits: Object.freeze(['GPU_HOUR' as MachineMeasurementUnit]),
     availabilityWindows: Object.freeze([
       Object.freeze({ notBefore: FIXTURE_NOW, notAfter: FIXTURE_EXPIRES }),
     ]),
     approvedCommercialTermsRef: 'terms:gpu-standard-sim',
     expectedDeliveryCharacteristics: Object.freeze(['LOW_LATENCY_INTERCONNECT']),
     resourceConstraints: Object.freeze(['MAX_8_GPU_PER_JOB']),
-  }),
+  }) satisfies CapabilityAdvertisementPayload,
 });

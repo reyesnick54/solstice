@@ -29,7 +29,7 @@ export function buildMachineEconomicCommunicationProfile(
     return { ok: false, reason: 'device credential is revoked' };
   }
   const units = ASSET_CLASSIFICATION_DEFAULT_UNITS[input.resourceClassification];
-  return Object.freeze({
+  const profile = Object.freeze({
     schemaVersion: M2M_SCHEMA_VERSION,
     profileId: input.profileId,
     machineIdentity: input.machineIdentity,
@@ -41,8 +41,8 @@ export function buildMachineEconomicCommunicationProfile(
     supportedServiceCapabilities: Object.freeze([...input.supportedServiceCapabilities]),
     availabilityStatus: input.availabilityStatus ?? 'AVAILABLE',
     capacityMeasurementUnits: Object.freeze([...units]),
-    authorizedCommunicationTypes: MACHINE_COMMUNICATION_TYPES,
-    permittedCommercialOperations: PERMITTED_COMMERCIAL_OPERATIONS,
+    authorizedCommunicationTypes: Object.freeze([...MACHINE_COMMUNICATION_TYPES]),
+    permittedCommercialOperations: Object.freeze([...PERMITTED_COMMERCIAL_OPERATIONS]),
     jurisdictionCode: input.jurisdictionCode,
     securityQualification: input.securityQualification ?? 'SIMULATION_DEVICE',
     credentialExpiration: input.deviceCredential.expiresAt,
@@ -51,6 +51,7 @@ export function buildMachineEconomicCommunicationProfile(
     mandateVersion: input.mandateVersion,
     updatedAt: input.updatedAt,
   });
+  return profile as MachineEconomicCommunicationProfile;
 }
 
 export function profileIsActive(profile: MachineEconomicCommunicationProfile, nowUtc: string): boolean {
