@@ -31,4 +31,3 @@ export {
   recordFirewallBypassSignal,
   resetFirewallMonitoringForTests,
 } from './monitoring.ts';
-export * from '../prism-route-optimizer/index.ts';
