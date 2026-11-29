@@ -41,8 +41,18 @@ const CHUNK_EXPECTATIONS: readonly { chunk: string; title: string; owner: string
   Object.freeze({ chunk: 'SFF3-024', title: 'PRISM provider concentration monitoring', owner: '', testPrefix: 'sff3-024' }),
   Object.freeze({ chunk: 'SFF3-025', title: 'PRISM settlement capsule finality', owner: '', testPrefix: 'sff3-025' }),
   Object.freeze({ chunk: 'SFF3-026', title: 'PRISM cross-rail reconciliation bridge', owner: '', testPrefix: 'sff3-026' }),
-  Object.freeze({ chunk: 'SFF3-027', title: 'PRISM corridor stress harness', owner: '', testPrefix: 'sff3-027' }),
-  Object.freeze({ chunk: 'SFF3-028', title: 'PRISM institutional treasury read models', owner: '', testPrefix: 'sff3-028' }),
+  Object.freeze({
+    chunk: 'SFF3-027',
+    title: 'PRISM native asset custody and Exchange settlement integration',
+    owner: 'packages/payments/src/prism-native-custody-settlement',
+    testPrefix: 'sff3-027',
+  }),
+  Object.freeze({
+    chunk: 'SFF3-028',
+    title: 'PRISM cross-rail settlement and verified funding finality',
+    owner: 'packages/payments/src/prism-cross-rail-settlement',
+    testPrefix: 'sff3-028',
+  }),
   Object.freeze({ chunk: 'SFF3-029', title: 'PRISM pre-execution risk gate', owner: '', testPrefix: 'sff3-029' }),
   Object.freeze({
     chunk: 'SFF3-030',
