@@ -231,7 +231,7 @@ describe('PRISM route optimizer — benchmark', () => {
     const rec = response.result.recommendation!;
     const bench = benchmarkAgainstBaseline(
       response.result,
-      1.0,
+      1,
       rec.objectives.compositeScore,
     );
     assert.ok(bench.optimizedPathId);

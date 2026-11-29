@@ -2,15 +2,37 @@ import { ROUTE_OPTIMIZATION_PREFERENCES, type RouteOptimizationPreference } from
 import { QUOTE_CLASSIFICATIONS } from './taxonomy.ts';
 import type { NormalizedObjectiveVector, PaymentRouteEdge, RouteOptimizationWeights } from './types.ts';
 
-export const DEFAULT_ROUTE_OPTIMIZATION_WEIGHTS: RouteOptimizationWeights = Object.freeze({
-  totalCost: 0.25,
-  fxCost: 0.15,
-  settlementLatency: 0.15,
-  liquidityConsumption: 0.1,
-  counterpartyExposure: 0.15,
-  settlementUncertainty: 0.1,
-  operationalFailure: 0.1,
-});
+const PPM = 1_000_000n;
+
+function weights(
+  totalCostPpm: bigint,
+  fxCostPpm: bigint,
+  settlementLatencyPpm: bigint,
+  liquidityConsumptionPpm: bigint,
+  counterpartyExposurePpm: bigint,
+  settlementUncertaintyPpm: bigint,
+  operationalFailurePpm: bigint,
+): RouteOptimizationWeights {
+  return Object.freeze({
+    totalCostPpm,
+    fxCostPpm,
+    settlementLatencyPpm,
+    liquidityConsumptionPpm,
+    counterpartyExposurePpm,
+    settlementUncertaintyPpm,
+    operationalFailurePpm,
+  });
+}
+
+export const DEFAULT_ROUTE_OPTIMIZATION_WEIGHTS: RouteOptimizationWeights = weights(
+  250_000n,
+  150_000n,
+  150_000n,
+  100_000n,
+  150_000n,
+  100_000n,
+  100_000n,
+);
 
 export const OBJECTIVE_TERMS_DOC = Object.freeze({
   totalCostNorm: 'Fixed plus variable provider fees on source currency, normalized against the eligible path maximum.',
@@ -23,51 +45,51 @@ export const OBJECTIVE_TERMS_DOC = Object.freeze({
 });
 
 const PREFERENCE_WEIGHTS: Record<RouteOptimizationPreference, RouteOptimizationWeights> = {
-  [ROUTE_OPTIMIZATION_PREFERENCES.LOWEST_TOTAL_COST]: Object.freeze({
-    totalCost: 0.55,
-    fxCost: 0.2,
-    settlementLatency: 0.05,
-    liquidityConsumption: 0.05,
-    counterpartyExposure: 0.05,
-    settlementUncertainty: 0.05,
-    operationalFailure: 0.05,
-  }),
-  [ROUTE_OPTIMIZATION_PREFERENCES.FASTEST_ELIGIBLE_SETTLEMENT]: Object.freeze({
-    totalCost: 0.1,
-    fxCost: 0.05,
-    settlementLatency: 0.55,
-    liquidityConsumption: 0.05,
-    counterpartyExposure: 0.1,
-    settlementUncertainty: 0.1,
-    operationalFailure: 0.05,
-  }),
-  [ROUTE_OPTIMIZATION_PREFERENCES.HIGHEST_SETTLEMENT_RELIABILITY]: Object.freeze({
-    totalCost: 0.1,
-    fxCost: 0.05,
-    settlementLatency: 0.1,
-    liquidityConsumption: 0.05,
-    counterpartyExposure: 0.1,
-    settlementUncertainty: 0.1,
-    operationalFailure: 0.5,
-  }),
-  [ROUTE_OPTIMIZATION_PREFERENCES.MAXIMUM_DESTINATION_AMOUNT]: Object.freeze({
-    totalCost: 0.35,
-    fxCost: 0.35,
-    settlementLatency: 0.05,
-    liquidityConsumption: 0.05,
-    counterpartyExposure: 0.05,
-    settlementUncertainty: 0.05,
-    operationalFailure: 0.1,
-  }),
-  [ROUTE_OPTIMIZATION_PREFERENCES.LOWEST_COUNTERPARTY_CONCENTRATION]: Object.freeze({
-    totalCost: 0.15,
-    fxCost: 0.1,
-    settlementLatency: 0.1,
-    liquidityConsumption: 0.1,
-    counterpartyExposure: 0.45,
-    settlementUncertainty: 0.05,
-    operationalFailure: 0.05,
-  }),
+  [ROUTE_OPTIMIZATION_PREFERENCES.LOWEST_TOTAL_COST]: weights(
+    550_000n,
+    200_000n,
+    50_000n,
+    50_000n,
+    50_000n,
+    50_000n,
+    50_000n,
+  ),
+  [ROUTE_OPTIMIZATION_PREFERENCES.FASTEST_ELIGIBLE_SETTLEMENT]: weights(
+    100_000n,
+    50_000n,
+    550_000n,
+    50_000n,
+    100_000n,
+    100_000n,
+    50_000n,
+  ),
+  [ROUTE_OPTIMIZATION_PREFERENCES.HIGHEST_SETTLEMENT_RELIABILITY]: weights(
+    100_000n,
+    50_000n,
+    100_000n,
+    50_000n,
+    100_000n,
+    100_000n,
+    500_000n,
+  ),
+  [ROUTE_OPTIMIZATION_PREFERENCES.MAXIMUM_DESTINATION_AMOUNT]: weights(
+    350_000n,
+    350_000n,
+    50_000n,
+    50_000n,
+    50_000n,
+    50_000n,
+    100_000n,
+  ),
+  [ROUTE_OPTIMIZATION_PREFERENCES.LOWEST_COUNTERPARTY_CONCENTRATION]: weights(
+    150_000n,
+    100_000n,
+    100_000n,
+    100_000n,
+    450_000n,
+    50_000n,
+    50_000n,
+  ),
   [ROUTE_OPTIMIZATION_PREFERENCES.BALANCED]: DEFAULT_ROUTE_OPTIMIZATION_WEIGHTS,
 };
 
@@ -79,6 +101,40 @@ export function weightsForPreference(
     return override;
   }
   return PREFERENCE_WEIGHTS[preference];
+}
+
+function normToPpm(value: number): bigint {
+  const scaled = Math.trunc(value * Number(PPM));
+  if (scaled < 0) {
+    return 0n;
+  }
+  if (scaled > Number(PPM)) {
+    return PPM;
+  }
+  return BigInt(scaled);
+}
+
+function weightedCompositePpm(
+  norms: {
+    readonly feeNorm: number;
+    readonly fxNorm: number;
+    readonly latencyNorm: number;
+    readonly liquidityNorm: number;
+    readonly counterpartyNorm: number;
+    readonly uncertainty: number;
+    readonly operationalNorm: number;
+  },
+  w: RouteOptimizationWeights,
+): bigint {
+  return (
+    (normToPpm(norms.feeNorm) * w.totalCostPpm) / PPM +
+    (normToPpm(norms.fxNorm) * w.fxCostPpm) / PPM +
+    (normToPpm(norms.latencyNorm) * w.settlementLatencyPpm) / PPM +
+    (normToPpm(norms.liquidityNorm) * w.liquidityConsumptionPpm) / PPM +
+    (normToPpm(norms.counterpartyNorm) * w.counterpartyExposurePpm) / PPM +
+    (normToPpm(norms.uncertainty) * w.settlementUncertaintyPpm) / PPM +
+    (normToPpm(norms.operationalNorm) * w.operationalFailurePpm) / PPM
+  );
 }
 
 export function scoreEdgeObjectives(input: {
@@ -102,20 +158,24 @@ export function scoreEdgeObjectives(input: {
   const counterpartyNorm = input.edge.counterpartyRiskBps / 10_000;
   const uncertainty =
     input.edge.quoteClassification === QUOTE_CLASSIFICATIONS.INDICATIVE
-      ? 0.6
+      ? 6 / 10
       : input.edge.quoteClassification === QUOTE_CLASSIFICATIONS.EXECUTABLE
         ? 0
         : 1;
   const operationalNorm = (10_000 - input.edge.operationalReliabilityBps) / 10_000;
 
-  const composite =
-    feeNorm * input.weights.totalCost +
-    fxNorm * input.weights.fxCost +
-    latencyNorm * input.weights.settlementLatency +
-    liquidityNorm * input.weights.liquidityConsumption +
-    counterpartyNorm * input.weights.counterpartyExposure +
-    uncertainty * input.weights.settlementUncertainty +
-    operationalNorm * input.weights.operationalFailure;
+  const compositePpm = weightedCompositePpm(
+    {
+      feeNorm,
+      fxNorm,
+      latencyNorm,
+      liquidityNorm,
+      counterpartyNorm,
+      uncertainty,
+      operationalNorm,
+    },
+    input.weights,
+  );
 
   return Object.freeze({
     totalCostNorm: feeNorm,
@@ -125,6 +185,6 @@ export function scoreEdgeObjectives(input: {
     counterpartyExposureNorm: counterpartyNorm,
     settlementUncertaintyNorm: uncertainty,
     operationalFailureNorm: operationalNorm,
-    compositeScore: composite,
+    compositeScore: Number(compositePpm) / Number(PPM),
   });
 }

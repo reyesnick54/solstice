@@ -148,14 +148,15 @@ export type RouteLiquidityReservationPort = {
     | { readonly ok: false; readonly reason: string };
 };
 
+/** Component weights in parts per million; must sum to 1_000_000 for a full mixture. */
 export type RouteOptimizationWeights = {
-  readonly totalCost: number;
-  readonly fxCost: number;
-  readonly settlementLatency: number;
-  readonly liquidityConsumption: number;
-  readonly counterpartyExposure: number;
-  readonly settlementUncertainty: number;
-  readonly operationalFailure: number;
+  readonly totalCostPpm: bigint;
+  readonly fxCostPpm: bigint;
+  readonly settlementLatencyPpm: bigint;
+  readonly liquidityConsumptionPpm: bigint;
+  readonly counterpartyExposurePpm: bigint;
+  readonly settlementUncertaintyPpm: bigint;
+  readonly operationalFailurePpm: bigint;
 };
 
 export type RouteOptimizationRequest = {
