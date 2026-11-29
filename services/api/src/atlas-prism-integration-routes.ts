@@ -3,7 +3,6 @@
  */
 
 import { join } from 'node:path';
-import { ENVIRONMENT } from '../../../packages/config/src/flags.ts';
 import {
   ATLAS_PRISM_INTEGRATION_RC_CAPABILITY,
   buildAtlasPrismInstitutionalReleaseCandidateReadinessReport,
@@ -18,7 +17,10 @@ export function createAtlasPrismIntegrationRoutes(options: { readonly repoRoot?:
   const repoRoot = options.repoRoot ?? join(import.meta.dirname, '../../..');
 
   const assertSimulation = (): void => {
-    if (ENVIRONMENT !== 'simulation' || ATLAS_PRISM_INTEGRATION_RC_CAPABILITY.productionActivated) {
+    if (
+      ATLAS_PRISM_INTEGRATION_RC_CAPABILITY.environment !== 'simulation' ||
+      ATLAS_PRISM_INTEGRATION_RC_CAPABILITY.productionActivated
+    ) {
       throw new PlatformApiError({
         code: 'SANDBOX_ONLY',
         message: 'ATLAS-PRISM integration RC routes are simulation-only',
