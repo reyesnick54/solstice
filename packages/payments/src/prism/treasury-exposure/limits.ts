@@ -1,4 +1,15 @@
-import type { ExposureLimitEntry, LimitBreach, PrismUtcInstant } from './types.ts';
+import type { ExposureCategory } from './taxonomy.ts';
+import type { AggregatedExposure, ExposureLimitEntry, LimitBreach, PrismUtcInstant } from './types.ts';
+
+export function measuredExposureMinorForLimit(
+  aggregated: AggregatedExposure,
+  limit: ExposureLimitEntry,
+): bigint {
+  if (limit.exposureCategory === 'PLATFORM_AGGREGATE' || limit.exposureCategory === 'LEGAL_ENTITY_AGGREGATE') {
+    return aggregated.totalCorporateMinor;
+  }
+  return aggregated.byCategory[limit.exposureCategory as ExposureCategory] ?? 0n;
+}
 
 export function effectiveExposureLimit(
   limit: ExposureLimitEntry,

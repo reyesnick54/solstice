@@ -2,7 +2,7 @@ import { aggregateTreasuryExposures, buildTreasuryExposureStateFromLines } from 
 import { assessCapitalAdequacy } from './capital-monitor.ts';
 import { concentrationFromExposureLines } from './concentration.ts';
 import { buildTreasuryRiskDashboard } from './dashboard.ts';
-import { evaluateExposureAgainstLimits } from './limits.ts';
+import { evaluateExposureAgainstLimits, measuredExposureMinorForLimit } from './limits.ts';
 import { computeFiatSettlementCoverage, computeNativeLiquidityCoverage } from './metrics.ts';
 import { buildHeliosMitigations } from './helios-mitigations.ts';
 import { CONCENTRATION_DIMENSIONS, EXPOSURE_CATEGORIES } from './taxonomy.ts';
@@ -108,7 +108,7 @@ export class PrismTreasuryExposureEngine {
     const registry = new Map(input.limits.map((l) => [l.limitId, l] as const));
     const breached = input.limits.flatMap((limit) =>
       evaluateExposureAgainstLimits({
-        measuredMinor: aggregated.totalCorporateMinor,
+        measuredMinor: measuredExposureMinorForLimit(aggregated, limit),
         limit,
         registry,
         at: input.asOf,
