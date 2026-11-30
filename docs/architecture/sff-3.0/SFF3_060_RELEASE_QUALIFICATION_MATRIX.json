@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "sff3-060-release-qualification-matrix-v1",
+  "releaseCandidateDesignation": "SANDBOX_RC",
+  "rows": [
+    {
+      "domain": "canonical-architecture",
+      "status": "QUALIFIED",
+      "evidence": "docs/architecture/constitution.md + manifest.json",
+      "limitations": []
+    },
+    {
+      "domain": "atlas-prism-nexus-integration",
+      "status": "QUALIFIED",
+      "evidence": "SFF3-049, SFF3-050 acceptance tests",
+      "limitations": [
+        "Live institutional providers absent"
+      ]
+    },
+    {
+      "domain": "native-monetary-conservation",
+      "status": "QUALIFIED",
+      "evidence": "tests/sff3-003 + ledger invariants",
+      "limitations": [
+        "Production mainnet inactive"
+      ]
+    },
+    {
+      "domain": "financial-double-entry",
+      "status": "QUALIFIED",
+      "evidence": "packages/ledger tests + Kernel gating",
+      "limitations": []
+    },
+    {
+      "domain": "customer-asset-segregation",
+      "status": "QUALIFIED_WITH_LIMITATIONS",
+      "evidence": "accounts service simulation",
+      "limitations": [
+        "Institutional PostgreSQL DR not production-qualified"
+      ]
+    },
+    {
+      "domain": "security-assurance",
+      "status": "QUALIFIED_WITH_LIMITATIONS",
+      "evidence": "security test suite + SFF3 firewalls",
+      "limitations": [
+        "Independent external audit required"
+      ]
+    },
+    {
+      "domain": "sandbox-deployment",
+      "status": "QUALIFIED_WITH_LIMITATIONS",
+      "evidence": "docs/operations/sff3-060-sandbox-deployment.md",
+      "limitations": [
+        "Remote Hetzner sandbox credentials not available in CI"
+      ]
+    },
+    {
+      "domain": "production-activation",
+      "status": "BLOCKED",
+      "evidence": "production-activation-gates registry",
+      "limitations": [
+        "All regulated capabilities default disabled"
+      ]
+    }
+  ],
+  "releaseBlockingDefects": []
+}

@@ -24,6 +24,7 @@ import { createNexusVerifiedReceiptRoutes } from './nexus-verified-receipt-route
 import { createPrismInfrastructureRoutes } from './prism-infrastructure-routes.ts';
 import { createPrismMetlRoutes } from './prism-metl-routes.ts';
 import { createAtlasPrismIntegrationRoutes } from './atlas-prism-integration-routes.ts';
+import { createSff3FinalReleaseCandidateRoutes } from './sff3-final-release-candidate-routes.ts';
 import { createSff3ProductRoutes } from './sff3-product-routes.ts';
 import { createPrismEnterpriseRoutes } from './prism-enterprise-routes.ts';
 import { createNexusDeveloperRoutes } from './nexus-developer-routes.ts';
@@ -47,6 +48,7 @@ export const FUTURE_NAMESPACES = [
   '/api/v1/hin',
   '/api/v1/atlas',
   '/api/v1/institutional/integration',
+  '/api/v1/sff3/release-candidate',
   '/api/v1/nexus/inbox',
   '/api/v1/nexus/receipts',
   '/api/v1/nexus/economic-payments',
@@ -142,6 +144,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createPrismInfrastructureRoutes({ environment: deps.config.environment }));
   routes.push(...createPrismMetlRoutes({ environment: deps.config.environment }));
   routes.push(...createAtlasPrismIntegrationRoutes());
+  routes.push(...createSff3FinalReleaseCandidateRoutes());
   routes.push(...createSff3ProductRoutes({ operatorToken: deps.internalOperatorToken, repoRoot: process.cwd() }));
   routes.push(...createPrismEnterpriseRoutes());
   routes.push(...createNexusDeveloperRoutes());

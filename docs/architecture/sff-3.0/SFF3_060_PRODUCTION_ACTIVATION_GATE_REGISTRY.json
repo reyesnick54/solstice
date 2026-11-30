@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "sff3-production-activation-gates-v1",
+  "reference": "SFF3-060",
+  "environment": "simulation",
+  "defaultUnapprovedDisabled": true,
+  "gates": [
+    {
+      "capabilityId": "live-banking-connectivity",
+      "title": "Live banking connectivity",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "live-account-funding",
+      "title": "Live account funding",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "card-funding",
+      "title": "Card funding",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "international-payments",
+      "title": "International payments",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "stablecoin-settlement",
+      "title": "Stablecoin-enabled settlement",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "native-crypto-trading",
+      "title": "Native cryptocurrency trading",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "native-asset-withdrawals",
+      "title": "Native asset withdrawals",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "custody-operations",
+      "title": "Custody operations",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "institutional-deposit-claims",
+      "title": "Institutional deposit claims",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "merchant-settlement",
+      "title": "Merchant settlement",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "helios-financial-execution",
+      "title": "Helios financial execution",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "automated-commercial-payments",
+      "title": "Automated commercial payments",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "productive-machine-commerce",
+      "title": "Productive machine commerce",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    },
+    {
+      "capabilityId": "native-blockchain-mainnet",
+      "title": "Native blockchain mainnet",
+      "technicalReadiness": "SIMULATION_QUALIFIED",
+      "securityQualification": "BLOCKED",
+      "operationalReadiness": "BLOCKED",
+      "activationStatus": "DISABLED",
+      "blockingConditions": [
+        "Independent security audit not completed",
+        "Regulatory licenses or exemptions not recorded",
+        "Counsel-confirmed corridor activation absent",
+        "Multi-party governance ceremony not executed",
+        "ENVIRONMENT remains simulation; LIVE_* flags must stay false until gates authorize"
+      ],
+      "configurationBypassPossible": false
+    }
+  ],
+  "auditableHistoryRequired": true
+}

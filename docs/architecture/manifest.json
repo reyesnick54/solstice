@@ -8470,6 +8470,13 @@
       "notes": "SFF3-048 NEXUS Economic Communication Network Release Candidate. Truth audit for SFF3-034..040, protocol specification, Developer SDK consolidation, relay operator toolkit, network governance registry, protocol version governance, conformance suites, security test vectors, multi-relay sandbox, measured benchmarks, SBOM, integrated e2e with Kernel/PRISM/ATLAS simulation, and readiness report. Does not issue Execution Authority, mint relay cryptocurrency, or enable LIVE_* connectivity."
     },
     {
+      "id": "sunrey-sff3-final-release-candidate",
+      "status": "IMPLEMENTED",
+      "owner": "packages/sovereign-financial-fabric/src/sff3-final-release-candidate",
+      "protected": false,
+      "notes": "SFF3-060 Sovereign Financial Fabric 3.0 final sandbox release candidate. Repository truth audit SFF3-001..050, canonical authority matrix, release qualification matrix, production activation gate registry, sandbox deployment manifest, five executive demonstration workflows, unresolved issue register, invention disclosure drafts, and engineering closure reporting. Simulation only. Does not activate LIVE_* flags, mainnet, Execution Authority issuance, or journal posting. No packages/sff3-final or parallel release engine."
+    },
+    {
       "id": "sunrey-sff3-cryptographic-assurance",
       "status": "IMPLEMENTED",
       "owner": "packages/sovereign-financial-fabric/src/cryptographic-assurance",

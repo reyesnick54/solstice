@@ -1,0 +1,8 @@
+{
+  "reference": "SFF3-060",
+  "releaseSha": "7b0d70c6a3c69a0e968b99a907ac9e6c425e6432",
+  "designation": "SANDBOX_RELEASE_CANDIDATE",
+  "readyForSandbox": true,
+  "environment": "simulation",
+  "generatedAt": "2026-11-29T15:19:54.360Z"
+}

@@ -176,6 +176,7 @@ Historical discussion remains below the table.
 | sunrey-prism-native-liquidity | IMPLEMENTED | packages/sunrey-exchange/src/prism-native-liquidity |
 | sunrey-prism-native-asset-fiat-off-ramp | IMPLEMENTED | packages/payments/src/prism-native-off-ramp |
 | sunrey-sff3-prism-sovereign-asset-firewall | IMPLEMENTED | packages/payments/src/prism |
+| sunrey-sff3-final-release-candidate | IMPLEMENTED | packages/sovereign-financial-fabric/src/sff3-final-release-candidate |
 | sunrey-sff3-sovereign-economic-ecosystem-integration | IMPLEMENTED | packages/sovereign-financial-fabric/src/ecosystem-integration |
 | sunrey-prism-treasury-liquidity-stress | IMPLEMENTED | packages/payments/src/prism/treasury-exposure |
 | sunrey-prism-merchant-economic-translation | IMPLEMENTED | packages/payments/src/prism-merchant-economic-translation |

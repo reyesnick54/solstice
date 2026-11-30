@@ -1,0 +1,797 @@
+{
+  "schemaVersion": "sff3-060-truth-audit-v1",
+  "reference": "SFF3-060",
+  "workPackages": [
+    {
+      "chunk": "SFF3-001",
+      "title": "Repository baseline audit",
+      "family": "FOUNDATION",
+      "classification": "SPECIFICATION_ONLY",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": false,
+      "constitutionTestPresent": false,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-001"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-002",
+      "title": "Sovereign financial fabric constitution",
+      "family": "FOUNDATION",
+      "classification": "IMPLEMENTED_BUT_NOT_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": false,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-002",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-003",
+      "title": "Closed native-asset economic constitution",
+      "family": "FOUNDATION",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-003",
+        "tests/sff3-003*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-004",
+      "title": "Shared protocol foundations",
+      "family": "FOUNDATION",
+      "classification": "IMPLEMENTED_BUT_NOT_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": false,
+      "constitutionTestPresent": false,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-004"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-005",
+      "title": "ATLAS institutional integration gateway",
+      "family": "ATLAS",
+      "classification": "SIMULATION_ONLY",
+      "chunkDeclared": false,
+      "acceptanceTestPresent": false,
+      "constitutionTestPresent": false,
+      "packageTestPresent": true,
+      "evidence": [
+        "packages/treasury/src/atlas"
+      ],
+      "notes": "Engineering simulation; no LIVE_* connectivity."
+    },
+    {
+      "chunk": "SFF3-006",
+      "title": "ATLAS ISO 20022 messaging",
+      "family": "ATLAS",
+      "classification": "SIMULATION_ONLY",
+      "chunkDeclared": false,
+      "acceptanceTestPresent": false,
+      "constitutionTestPresent": false,
+      "packageTestPresent": false,
+      "evidence": [],
+      "notes": "Engineering simulation; no LIVE_* connectivity."
+    },
+    {
+      "chunk": "SFF3-007",
+      "title": "ATLAS cryptographic ledger twin",
+      "family": "ATLAS",
+      "classification": "PARTIALLY_IMPLEMENTED",
+      "chunkDeclared": false,
+      "acceptanceTestPresent": false,
+      "constitutionTestPresent": false,
+      "packageTestPresent": true,
+      "evidence": [
+        "packages/treasury/src/atlas"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-008",
+      "title": "ATLAS institutional state",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_BUT_NOT_RUNTIME_VERIFIED",
+      "chunkDeclared": false,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": false,
+      "packageTestPresent": false,
+      "evidence": [
+        "tests/sff3-008*.test.ts"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-009",
+      "title": "ATLAS evidence-gated spendability",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_BUT_NOT_RUNTIME_VERIFIED",
+      "chunkDeclared": false,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": false,
+      "packageTestPresent": false,
+      "evidence": [
+        "tests/sff3-009*.test.ts"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-010",
+      "title": "ATLAS institutional monetary policy compiler",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_BUT_NOT_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": false,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-010",
+        "tests/sff3-010*.test.ts"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-011",
+      "title": "ATLAS multi-domain settlement certificates",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-011",
+        "tests/sff3-011*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-012",
+      "title": "ATLAS settlement certificate",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_BUT_NOT_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": false,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-012",
+        "tests/sff3-012*.test.ts"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-013",
+      "title": "ATLAS reconciliation mesh",
+      "family": "ATLAS",
+      "classification": "SIMULATION_ONLY",
+      "chunkDeclared": false,
+      "acceptanceTestPresent": false,
+      "constitutionTestPresent": false,
+      "packageTestPresent": true,
+      "evidence": [
+        "packages/sunrey-chain/src/atlas/reconciliation-mesh"
+      ],
+      "notes": "Engineering simulation; no LIVE_* connectivity."
+    },
+    {
+      "chunk": "SFF3-014",
+      "title": "ATLAS settlement resilience",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-014",
+        "tests/sff3-014*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-015",
+      "title": "ATLAS agent financial firewall",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-015",
+        "tests/sff3-015*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-016",
+      "title": "ATLAS Helios predictive treasury",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_BUT_NOT_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": false,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-016",
+        "tests/sff3-016*.test.ts"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-017",
+      "title": "ATLAS programmable deposit gateway",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-017",
+        "tests/sff3-017*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-018",
+      "title": "ATLAS institutional release candidate",
+      "family": "ATLAS",
+      "classification": "IMPLEMENTED_AND_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-018",
+        "tests/sff3-018*.test.ts",
+        "tools/architectural-linter constitution",
+        "packages/treasury/src/atlas/release-candidate"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-019",
+      "title": "PRISM sovereign asset firewall",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-019",
+        "tests/sff3-019*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-020",
+      "title": "PRISM universal financial rail",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-020",
+        "tests/sff3-020*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-021",
+      "title": "PRISM external stablecoin settlement",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-021",
+        "tests/sff3-021*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-022",
+      "title": "PRISM economic settlement capsule",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-022",
+        "tests/sff3-022*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-023",
+      "title": "PRISM route optimizer",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-023",
+        "tests/sff3-023*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-024",
+      "title": "PRISM native asset fiat on-ramp",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-024",
+        "tests/sff3-024*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-025",
+      "title": "PRISM native asset fiat off-ramp",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-025",
+        "tests/sff3-025*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-026",
+      "title": "PRISM executable quotations",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-026",
+        "tests/sff3-026*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-027",
+      "title": "PRISM native custody settlement",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-027",
+        "tests/sff3-027*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-028",
+      "title": "PRISM cross-rail settlement",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-028",
+        "tests/sff3-028*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-029",
+      "title": "PRISM native liquidity",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-029",
+        "tests/sff3-029*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-030",
+      "title": "PRISM treasury liquidity stress",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-030",
+        "tests/sff3-030*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-031",
+      "title": "PRISM merchant economic translation",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-031",
+        "tests/sff3-031*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-032",
+      "title": "PRISM international payments",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-032",
+        "tests/sff3-032*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-033",
+      "title": "PRISM infrastructure release candidate",
+      "family": "PRISM",
+      "classification": "IMPLEMENTED_AND_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": true,
+      "evidence": [
+        "docs/architecture/chunks/sff3-033",
+        "tests/sff3-033*.test.ts",
+        "tools/architectural-linter constitution",
+        "packages/payments/src/prism-infrastructure-release-candidate"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-034",
+      "title": "NEXUS sovereign economic identity",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-034",
+        "tests/sff3-034*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-035",
+      "title": "NEXUS relay fabric",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-035",
+        "tests/sff3-035*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-036",
+      "title": "NEXUS E2E encryption",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-036",
+        "tests/sff3-036*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-037",
+      "title": "NEXUS sovereign inbox",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": false,
+      "constitutionTestPresent": true,
+      "packageTestPresent": true,
+      "evidence": [
+        "docs/architecture/chunks/sff3-037",
+        "tools/architectural-linter constitution",
+        "packages/sovereign-financial-fabric/src/nexus/sovereign-inbox"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-038",
+      "title": "NEXUS message replication",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-038",
+        "tests/sff3-038*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-039",
+      "title": "NEXUS economic message protocol",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-039",
+        "tests/sff3-039*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-040",
+      "title": "NEXUS proof of economic intent",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-040",
+        "tests/sff3-040*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-041",
+      "title": "NEXUS economic communication firewall",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-041",
+        "tests/sff3-041*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-042",
+      "title": "NEXUS commercial documents",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-042",
+        "tests/sff3-042*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-043",
+      "title": "NEXUS verified economic receipt",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-043",
+        "tests/sff3-043*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-044",
+      "title": "NEXUS agent negotiation",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-044",
+        "tests/sff3-044*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-045",
+      "title": "NEXUS machine economic communications",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-045",
+        "tests/sff3-045*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-046",
+      "title": "NEXUS productive capacity protocol",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-046",
+        "tests/sff3-046*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-047",
+      "title": "NEXUS verified delivery",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_TESTED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-047",
+        "tests/sff3-047*.test.ts",
+        "tools/architectural-linter constitution"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-048",
+      "title": "NEXUS infrastructure release candidate",
+      "family": "NEXUS",
+      "classification": "IMPLEMENTED_AND_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": false,
+      "evidence": [
+        "docs/architecture/chunks/sff3-048",
+        "tests/sff3-048*.test.ts",
+        "tools/architectural-linter constitution",
+        "packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-049",
+      "title": "ATLAS-PRISM institutional integration",
+      "family": "INTEGRATION",
+      "classification": "IMPLEMENTED_AND_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": true,
+      "evidence": [
+        "docs/architecture/chunks/sff3-049",
+        "tests/sff3-049*.test.ts",
+        "tools/architectural-linter constitution",
+        "packages/payments/src/atlas-prism-institutional-release-candidate"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    },
+    {
+      "chunk": "SFF3-050",
+      "title": "NEXUS-PRISM economic messaging payment",
+      "family": "INTEGRATION",
+      "classification": "IMPLEMENTED_AND_RUNTIME_VERIFIED",
+      "chunkDeclared": true,
+      "acceptanceTestPresent": true,
+      "constitutionTestPresent": true,
+      "packageTestPresent": true,
+      "evidence": [
+        "docs/architecture/chunks/sff3-050",
+        "tests/sff3-050*.test.ts",
+        "tools/architectural-linter constitution",
+        "packages/sovereign-financial-fabric/src/nexus/economic-messaging-payment-integration"
+      ],
+      "notes": "All activity remains simulation unless separately qualified sandbox evidence exists."
+    }
+  ],
+  "summary": {
+    "total": 50,
+    "implementedAndTested": 38,
+    "runtimeVerified": 5,
+    "simulationOnly": 3,
+    "partialOrSpec": 9,
+    "notImplemented": 0
+  }
+}
