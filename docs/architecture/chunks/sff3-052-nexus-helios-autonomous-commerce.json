@@ -1,0 +1,26 @@
+{
+  "chunk": "SFF3-052",
+  "title": "NEXUS-Helios Autonomous Economic Negotiation Integration",
+  "requires": [
+    "architecture-linting",
+    "domain",
+    "money",
+    "permissions",
+    "evidence",
+    "kernel",
+    "sunrey-sff-shared-foundations",
+    "sunrey-sff3-nexus",
+    "sunrey-nexus-economic-message-protocol",
+    "sunrey-nexus-economic-communication-firewall",
+    "sunrey-nexus-proof-of-economic-intent",
+    "sunrey-nexus-agent-negotiation",
+    "sunrey-nexus-productive-capacity-protocol",
+    "sunrey-nexus-verified-delivery",
+    "sunrey-nexus-verified-economic-receipt",
+    "sunrey-nexus-prism-economic-messaging-payment",
+    "sunrey-helios-nexus-autonomous-commerce",
+    "strategy-lab",
+    "agentic-capital-mesh"
+  ],
+  "notes": "Canonical Helios-NEXUS autonomous commerce owner at packages/platform/src/helios/nexus-autonomous-commerce. Permissioned NEXUS participation, EconomicOpportunityDiscoveryEngine, bounded negotiation, commercial mandates, negotiation-to-agreement workflow, task lifecycle, performance attribution, injection defenses, oversight surfaces, and integrated GPU procurement simulation. Wires canonical NEXUS owners through typed ports only. NEXUS port adapters may live at packages/sovereign-financial-fabric/src/nexus/helios-autonomous-commerce-integration. Does not issue Execution Authority, post journals, mint, or expose private customer conversations. Simulation only. Do not create packages/helios-nexus, packages/autonomous-commerce, or packages/nexus-agent-commerce."
+}

@@ -1,0 +1,19 @@
+{
+  "chunk": "SFF3-051",
+  "title": "ATLAS-Helios Institutional Financial Intelligence Integration",
+  "requires": [
+    "architecture-linting",
+    "config",
+    "domain",
+    "evidence",
+    "kernel",
+    "permissions",
+    "payments",
+    "treasury",
+    "sunrey-agent",
+    "helios-atlas-institutional-financial-intelligence",
+    "sunrey-atlas-prism-institutional-release-candidate",
+    "sunrey-sff-shared-foundations"
+  ],
+  "notes": "IMPLEMENTED at packages/platform/src/helios/institutional-intelligence. Composes SFF3-016 predictive treasury with ATLAS institutional state, PRISM route intelligence, agent financial firewall, Compliance Kernel ActionIntent bridging, model-risk governance, scenario optimization, anomaly signals, dashboard contracts, integrated demonstration, and adversarial qualification. Intelligence and proposal layer only. Simulation only. Does not post journals, issue Execution Authority, mint, flip LIVE_* flags, or create packages/helios-institutional-intelligence or packages/atlas-helios."
+}

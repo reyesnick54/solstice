@@ -1,0 +1,44 @@
+openapi: 3.1.0
+info:
+  title: SunRey SFF 3.0 Product APIs
+  version: v1
+  description: >
+    Product capability manifest, enterprise PRISM, NEXUS developer, administrative,
+    and sandbox demonstration interfaces. Simulation only. Production remains disabled.
+servers:
+  - url: http://127.0.0.1:3000
+paths:
+  /api/v1/product/capabilities:
+    get:
+      operationId: getProductCapabilities
+      summary: Canonical ProductCapabilityManifest
+      responses:
+        "200":
+          description: Capability manifest
+  /api/v1/product/financial-statuses:
+    get:
+      operationId: getFinancialStatuses
+      summary: User-facing financial status definitions
+      responses:
+        "200":
+          description: Status taxonomy
+  /api/v1/prism/enterprise/payments/quote:
+    post:
+      operationId: quoteEnterprisePayment
+      summary: Merchant payment quotation (indicative)
+      parameters:
+        - in: header
+          name: X-Prism-Merchant-Id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Quotation
+  /api/v1/nexus/developer/capacity/offers:
+    get:
+      operationId: listCapacityOffers
+      summary: Productive capacity offers for developers
+      responses:
+        "200":
+          description: Offer list

@@ -139,6 +139,7 @@ Historical discussion remains below the table.
 | sunrey-sovereign-wallets | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-sovereign-financial-fabric | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-sff3-atlas | IMPLEMENTED | packages/sovereign-financial-fabric |
+| sunrey-sff3-cryptographic-assurance | IMPLEMENTED | packages/sovereign-financial-fabric/src/cryptographic-assurance |
 | sunrey-atlas-programmable-deposit-gateway | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-sff3-nexus | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-nexus-sovereign-inbox | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/sovereign-inbox |
@@ -153,10 +154,16 @@ Historical discussion remains below the table.
 | sunrey-nexus-agent-negotiation | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/agent-negotiation |
 | sunrey-nexus-infrastructure-release-candidate | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/infrastructure-release-candidate |
 | sunrey-nexus-prism-economic-messaging-payment | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/economic-messaging-payment-integration |
+| sunrey-sff3-adversarial-security-qualification | IMPLEMENTED | packages/sovereign-financial-fabric/src/adversarial-security-qualification |
+| sunrey-sff3-formal-assurance | IMPLEMENTED | packages/sovereign-financial-fabric/src/formal-assurance |
+| sunrey-sff3-performance-security-qualification | IMPLEMENTED | packages/sovereign-financial-fabric/src/sff3-performance-qualification |
+| sunrey-helios-nexus-autonomous-commerce | IMPLEMENTED | packages/platform/src/helios/nexus-autonomous-commerce |
 | sunrey-nexus-verified-delivery | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/verified-delivery |
 | sunrey-nexus-productive-capacity-protocol | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/productive-capacity |
+| sunrey-sff3-product-apis | IMPLEMENTED | packages/sovereign-financial-fabric/src/product-apis |
 | sunrey-sff3-nexus-e2e-encryption | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/messaging |
 | sunrey-nexus-machine-economic-communications | IMPLEMENTED | packages/sovereign-financial-fabric/src/nexus/machine-economic-communications |
+| sunrey-sff3-resilience-disaster-recovery | IMPLEMENTED | packages/sovereign-financial-fabric/src/resilience |
 | sunrey-sff3-prism | IMPLEMENTED | packages/sovereign-financial-fabric |
 | sunrey-prism-universal-financial-rail | IMPLEMENTED | packages/payments/src/prism-universal-rail |
 | sunrey-prism-executable-quotations | IMPLEMENTED | packages/payments/src/prism-executable-quotes |
@@ -170,6 +177,7 @@ Historical discussion remains below the table.
 | sunrey-prism-native-asset-fiat-off-ramp | IMPLEMENTED | packages/payments/src/prism-native-off-ramp |
 | sunrey-sff3-prism-sovereign-asset-firewall | IMPLEMENTED | packages/payments/src/prism |
 | sunrey-sff3-final-release-candidate | IMPLEMENTED | packages/sovereign-financial-fabric/src/sff3-final-release-candidate |
+| sunrey-sff3-sovereign-economic-ecosystem-integration | IMPLEMENTED | packages/sovereign-financial-fabric/src/ecosystem-integration |
 | sunrey-prism-treasury-liquidity-stress | IMPLEMENTED | packages/payments/src/prism/treasury-exposure |
 | sunrey-prism-merchant-economic-translation | IMPLEMENTED | packages/payments/src/prism-merchant-economic-translation |
 | sunrey-prism-infrastructure-release-candidate | IMPLEMENTED | packages/payments/src/prism-infrastructure-release-candidate |
@@ -212,6 +220,7 @@ Historical discussion remains below the table.
 | sunrey-atlas-agent-financial-firewall | IMPLEMENTED | packages/sunrey-agent |
 | sunrey-atlas-institutional-gateway | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-atlas-institutional-release-candidate | IMPLEMENTED | packages/treasury |
+| helios-atlas-institutional-financial-intelligence | IMPLEMENTED | packages/platform/src/helios/institutional-intelligence |
 | sunrey-atlas-prism-institutional-release-candidate | IMPLEMENTED | packages/payments/src/atlas-prism-institutional-release-candidate |
 | sunrey-mainnet-rc | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-production-genesis-ceremony | IMPLEMENTED | packages/sunrey-chain |

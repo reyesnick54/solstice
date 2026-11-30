@@ -60,6 +60,7 @@ run(
     'packages/sunrey-agent/src/productization-security.test.ts',
     'tests/phase-b-security.test.ts',
     'tests/phase-c-security.test.ts',
+    'tests/sff3-057-adversarial-security-qualification.test.ts',
   ],
 );
 

@@ -126,6 +126,10 @@ export function evaluateClosedNativeAdmission(input: {
     reasons.push('DEPOSIT_MINT_FORBIDDEN');
   }
 
+  if (input.action === 'CREDIT_EXTERNAL_AS_NATIVE_WALLET') {
+    reasons.push('SETTLEMENT_OUTSIDE_PRISM_BOUNDARY');
+  }
+
   const unique = Object.freeze([...new Set(reasons)]);
   return Object.freeze({
     allowed: unique.length === 0,

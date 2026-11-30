@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "reference": "SFF3-053",
+  "capabilityId": "sunrey-sff3-sovereign-economic-ecosystem-integration",
+  "owner": "packages/sovereign-financial-fabric/src/ecosystem-integration",
+  "environment": "simulation",
+  "productionActivated": false,
+  "demonstrationsRequired": 5,
+  "adversarialScenariosRequired": 5,
+  "integratedSubsystemCount": 16,
+  "duplicateAuthorityCount": 0,
+  "purposeFirewallEnforced": true,
+  "nativeExchangeAssets": ["SR", "MR"],
+  "accessV1RulesPreserved": true,
+  "valuationDistinctFromExchangePrice": true
+}

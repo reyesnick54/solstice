@@ -54,6 +54,12 @@ environment metadata (commit, CPU, memory, Node version, database mode, crypto
 mode). Do not disable security controls or bypass Kernel gating for higher
 numbers.
 
+## SFF 3.0 integrated qualification (SFF3-059)
+
+| Path | Purpose |
+| --- | --- |
+| `sff3/` | ATLAS, PRISM, NEXUS, Helios, security matrix (`npm run qualify:sff3`) |
+
 ## Existing chain benchmarks
 
 Canonical blockchain performance remains owned by `packages/sunrey-chain/src/perf/`
