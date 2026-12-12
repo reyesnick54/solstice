@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { HumanAccessEconomyProduct } from './service.ts';
+import { createSandboxAccessEconomy, HumanAccessEconomyProduct } from './service.ts';
 import { FIXTURE_JAPAN_EXPERIENCE_USD, FIXTURE_MUSTANG_DAILY_USD } from './fixtures.ts';
 
 const verifiedActor = Object.freeze({
@@ -121,4 +121,15 @@ describe('Human Access Economy product', () => {
       assert.equal(overview.value.liveConnectivityEnabled, false);
     }
   });
+});
+
+it('seedCustomer is idempotent: repeated seeding does not duplicate entitlements', () => {
+  const product = createSandboxAccessEconomy('cust_idempotent_seed');
+  const before = product.overview({ actorId: 'a', customerId: 'cust_idempotent_seed', verified: true, restricted: false });
+  product.seedCustomer('cust_idempotent_seed');
+  product.seedCustomer('cust_idempotent_seed');
+  const after = product.overview({ actorId: 'a', customerId: 'cust_idempotent_seed', verified: true, restricted: false });
+  assert.ok(before.ok && after.ok);
+  const count = (o: typeof after) => (o.ok ? (o.value as { activeEntitlements: { items: unknown[] } }).activeEntitlements.items.length : -1);
+  assert.equal(count(after), count(before));
 });

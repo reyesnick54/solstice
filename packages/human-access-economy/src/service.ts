@@ -141,7 +141,16 @@ export class HumanAccessEconomyProduct {
     this.product = new AccessTransactionOrchestrator(store, () => NOW);
   }
 
+  private readonly seededCustomers = new Set<string>();
+
+  /**
+   * Seeds sandbox Access fixtures once per customer. Callers (e.g. the Consumer
+   * BFF home summary) may invoke this on every request; re-seeding would append
+   * duplicate entitlements and inflate remaining uses.
+   */
   seedCustomer(customerId: string): void {
+    if (this.seededCustomers.has(customerId)) return;
+    this.seededCustomers.add(customerId);
     seedSandboxAccessFixtures(this.store, customerId);
     for (const entitlement of this.store.listEntitlements(customerId)) {
       if (entitlement.remainingUses !== null) {
