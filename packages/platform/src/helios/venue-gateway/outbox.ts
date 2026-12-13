@@ -25,8 +25,8 @@ const TERMINAL = new Set(['FILL', 'CANCELLED', 'REJECTED']);
  */
 export class OutboxHeliosProviderPort implements HeliosProviderOrderPort {
   readonly providerId: string;
-  readonly environment = 'SIMULATION' as const;
-  readonly liveProviderConnected = false as const;
+  readonly environment: 'SIMULATION' | 'LIVE';
+  readonly liveProviderConnected: boolean;
 
   private readonly queuedSubmits = new Map<string, ProviderSubmitRequest>();
   private readonly attempted = new Set<string>();
@@ -35,8 +35,11 @@ export class OutboxHeliosProviderPort implements HeliosProviderOrderPort {
   private readonly ambiguousSince = new Map<string, UtcInstant>();
   private readonly notes = new Map<string, string>();
 
-  constructor(providerId: string) {
+  /** LIVE only when the gateway behind the pump uses a live transport. */
+  constructor(providerId: string, environment: 'SIMULATION' | 'LIVE' = 'SIMULATION') {
     this.providerId = providerId;
+    this.environment = environment;
+    this.liveProviderConnected = environment === 'LIVE';
   }
 
   submit(request: ProviderSubmitRequest): ProviderSubmitResult {

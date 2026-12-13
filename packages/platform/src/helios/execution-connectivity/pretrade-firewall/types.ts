@@ -70,7 +70,8 @@ export type PreTradeExecutionRequest = {
   readonly proposalId: string;
   readonly envelopeId: DecisionValidityEnvelopeId | null;
   readonly providerRoute: string;
-  readonly environment: 'SIMULATION' | 'SANDBOX' | 'PAPER';
+  /** LIVE reaches the firewall only after the lifecycle's live-capability gate passed (ADR-0048). */
+  readonly environment: 'SIMULATION' | 'SANDBOX' | 'PAPER' | 'LIVE';
   readonly jurisdiction: string;
   readonly marketAccess: {
     readonly allowed: boolean;

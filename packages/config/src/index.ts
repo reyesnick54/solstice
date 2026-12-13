@@ -65,6 +65,23 @@ export {
   type RegulatedFeatureFlag,
 } from './activation-gates.ts';
 
+export {
+  assertLiveCapabilityActive,
+  findLiveCapability,
+  isLiveCapabilityActive,
+  LIVE_AUTHORIZED_BY_ENV,
+  LIVE_CAPABILITIES_ENV,
+  LIVE_CAPABILITY_REGISTRY,
+  liveCapabilityBlocker,
+  resolveLiveCapabilities,
+  type LiveCapability,
+  type LiveCapabilityEnv,
+  type LiveCapabilityRefusalReason,
+  type LiveCapabilityResolution,
+  type LiveCapabilityStatus,
+  type LiveFundsClass,
+} from './live-capabilities.ts';
+
 export { DATA_MODE, DATA_MODES, resolveDataMode, type DataMode } from './data-mode.ts';
 
 export { addMs, FrozenClock, isExpired, systemClock, utcNowFromDate, type Clock } from './clock.ts';

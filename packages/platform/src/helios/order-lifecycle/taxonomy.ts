@@ -63,7 +63,8 @@ export type HeliosOrderType = (typeof HELIOS_ORDER_TYPES)[number];
 export const HELIOS_TIME_IN_FORCE = ['DAY', 'GTC', 'IOC', 'FOK'] as const;
 export type HeliosTimeInForce = (typeof HELIOS_TIME_IN_FORCE)[number];
 
-export const HELIOS_ORDER_ENVIRONMENTS = ['SIMULATION', 'SANDBOX', 'PAPER'] as const;
+/** LIVE requires an active live capability for the order's route (ADR-0048). */
+export const HELIOS_ORDER_ENVIRONMENTS = ['SIMULATION', 'SANDBOX', 'PAPER', 'LIVE'] as const;
 export type HeliosOrderEnvironment = (typeof HELIOS_ORDER_ENVIRONMENTS)[number];
 
 export const HELIOS_PROVIDER_OUTCOME_KINDS = [

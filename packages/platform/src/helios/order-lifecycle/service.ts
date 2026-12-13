@@ -1,5 +1,5 @@
 import type { Clock } from '@solstice/config';
-import { LIVE_INVESTMENT_EXECUTION, LIVE_TRADING_ENABLED } from '@solstice/config';
+import { isLiveCapabilityActive, LIVE_INVESTMENT_EXECUTION, LIVE_TRADING_ENABLED, type LiveCapabilityEnv } from '@solstice/config';
 import type { CustomerId } from '@solstice/domain';
 import { err, ok, type Result } from '@solstice/domain';
 import type { EvidenceVault } from '@solstice/evidence';
@@ -78,6 +78,8 @@ export class HeliosOrderLifecycleService {
   private readonly validation: HeliosOrderValidationPorts;
   private readonly capital: HeliosCapitalPort;
   private readonly preTrade?: HeliosPreTradeFirewallPort;
+  private readonly liveCapability: string | null;
+  private readonly liveEnv: LiveCapabilityEnv | undefined;
   readonly store: InMemoryHeliosOrderLifecycleStore;
 
   constructor(input: {
@@ -88,7 +90,12 @@ export class HeliosOrderLifecycleService {
     readonly capital: HeliosCapitalPort;
     readonly preTrade?: HeliosPreTradeFirewallPort;
     readonly store?: InMemoryHeliosOrderLifecycleStore;
+    /** Live capability (ADR-0048) that LIVE orders through this service require. */
+    readonly liveCapability?: string;
+    readonly liveEnv?: LiveCapabilityEnv;
   }) {
+    this.liveCapability = input.liveCapability ?? null;
+    this.liveEnv = input.liveEnv;
     this.clock = input.clock;
     if (input.evidence) {
       this.evidence = input.evidence;
@@ -106,8 +113,11 @@ export class HeliosOrderLifecycleService {
     if (LIVE_INVESTMENT_EXECUTION || LIVE_TRADING_ENABLED) {
       return fail('LIVE_GATE_BLOCKED', 'live execution gates must remain explicit and disabled');
     }
-    if (input.environment !== 'SIMULATION' && input.environment !== 'SANDBOX' && input.environment !== 'PAPER') {
-      return fail('NOT_SIMULATION', 'only simulation/sandbox/paper environments are permitted');
+    if (input.environment === 'LIVE') {
+      const live = this.liveGate();
+      if (!live.ok) return live;
+    } else if (input.environment !== 'SIMULATION' && input.environment !== 'SANDBOX' && input.environment !== 'PAPER') {
+      return fail('NOT_SIMULATION', 'unknown order environment');
     }
 
     const operationId = operationIdFor(input.workOrderId, input.proposalId, input.idempotencyKey);
@@ -151,9 +161,9 @@ export class HeliosOrderLifecycleService {
       settledAt: null,
       reconciledAt: null,
       availableAt: null,
-      liveExecution: false,
-      productionAuthorized: false,
-      grantsFinancialEffect: false,
+      liveExecution: input.environment === 'LIVE',
+      productionAuthorized: input.environment === 'LIVE',
+      grantsFinancialEffect: input.environment === 'LIVE',
     });
 
     this.store.putOrder(order);
@@ -205,6 +215,11 @@ export class HeliosOrderLifecycleService {
     }
     if (order.status !== 'AUTHORIZED' && order.status !== 'PROPOSED') {
       return fail('INVALID_TRANSITION', `cannot submit from status ${order.status}`);
+    }
+
+    if (order.environment === 'LIVE') {
+      const live = this.liveGate();
+      if (!live.ok) return live;
     }
 
     const gateBeforeReserve = this.evaluatePreTradeFirewall(order, now, 'PRE_RESERVE');
@@ -687,6 +702,22 @@ export class HeliosOrderLifecycleService {
       return ok(true);
     }
     return this.revalidateBeforeSubmit(order, now);
+  }
+
+  /**
+   * A LIVE order needs a live provider and an active live capability, checked
+   * at creation and again at submission so switching the capability off in
+   * the deployment stops new live orders immediately.
+   */
+  private liveGate(): Result<true, HeliosOrderFailure> {
+    if (!this.liveCapability || this.provider.environment !== 'LIVE' || !this.provider.liveProviderConnected) {
+      return fail('LIVE_CAPABILITY_INACTIVE', 'this service is not wired to a live provider');
+    }
+    const active = this.liveEnv ? isLiveCapabilityActive(this.liveCapability, this.liveEnv) : isLiveCapabilityActive(this.liveCapability);
+    if (!active) {
+      return fail('LIVE_CAPABILITY_INACTIVE', `live capability ${this.liveCapability} is not active`);
+    }
+    return ok(true);
   }
 
   private revalidateBeforeSubmit(order: HeliosOrder, now: ReturnType<Clock['now']>): Result<true, HeliosOrderFailure> {

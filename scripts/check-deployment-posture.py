@@ -7,6 +7,7 @@ must stay off. Simulation must stay on.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -59,6 +60,49 @@ def normalize(value: str) -> str:
     return value.strip().strip(",").split(" as ")[0].strip().strip("'").strip('"').lower()
 
 
+LIVE_REGISTRY = ROOT / "docs/architecture/live-capability-registry.json"
+LIVE_CAPS_RE = re.compile(r"""SUNREY_LIVE_CAPABILITIES['"]?\s*[:=]\s*['"]?([A-Za-z0-9_.,\- ]*)""")
+
+
+def check_live_capabilities() -> list[str]:
+    """ADR-0048: live connectivity only through declared, activatable capabilities."""
+    problems: list[str] = []
+    if not LIVE_REGISTRY.exists():
+        return [f"{LIVE_REGISTRY.relative_to(ROOT).as_posix()}: live capability registry missing"]
+    registry = {c["id"]: c for c in json.loads(LIVE_REGISTRY.read_text(encoding="utf-8"))["capabilities"]}
+
+    for cap in registry.values():
+        if cap["fundsClass"] == "CUSTOMER_FUNDS" and cap["status"] == "ACTIVATABLE" and not cap.get("licenseReference"):
+            problems.append(f"live capability {cap['id']}: customer-funds capability is ACTIVATABLE without a licenseReference")
+        if cap["status"] != "ACTIVATABLE":
+            continue
+        if not cap["adapterFiles"]:
+            problems.append(f"live capability {cap['id']}: ACTIVATABLE but declares no adapter file")
+        for rel in cap["adapterFiles"]:
+            adapter = ROOT / rel
+            if not adapter.exists():
+                problems.append(f"live capability {cap['id']}: adapter file {rel} does not exist")
+                continue
+            text = adapter.read_text(encoding="utf-8")
+            if f"assertLiveCapabilityActive('{cap['id']}'" not in text and f'assertLiveCapabilityActive("{cap["id"]}"' not in text:
+                problems.append(f"{rel}: live adapter must call assertLiveCapabilityActive('{cap['id']}') before connecting")
+
+    for path in iter_files():
+        rel = path.relative_to(ROOT).as_posix()
+        if rel.endswith(".test.ts") or rel.startswith("packages/config/src/live-capabilities"):
+            continue
+        text = path.read_text(encoding="utf-8")
+        for match in LIVE_CAPS_RE.finditer(text):
+            line = text.count("\n", 0, match.start()) + 1
+            for cid in [c.strip() for c in match.group(1).split(",") if c.strip()]:
+                cap = registry.get(cid)
+                if cap is None:
+                    problems.append(f"{rel}:{line}: SUNREY_LIVE_CAPABILITIES lists unregistered capability {cid}")
+                elif cap["status"] != "ACTIVATABLE":
+                    problems.append(f"{rel}:{line}: SUNREY_LIVE_CAPABILITIES lists {cid}, which is {cap['status']}")
+    return problems
+
+
 def main() -> int:
     failures: list[str] = []
     seen: dict[str, list[tuple[str, str, int]]] = {name: [] for name in ("SIMULATION_MODE", "ENVIRONMENT") + LIVE_FLAGS}
@@ -91,13 +135,15 @@ def main() -> int:
             "deployment posture: no SIMULATION_MODE or REAL_MONEY_ENABLED assignment found; flags must exist so they cannot be silently omitted"
         )
 
+    failures.extend(check_live_capabilities())
+
     if failures:
         print("Deployment posture check failed:", file=sys.stderr)
         for item in failures:
             print(item, file=sys.stderr)
         return 1
 
-    print("Deployment posture: ok (simulation-only, live flags off)")
+    print("Deployment posture: ok (global live flags off; live capabilities declared and activatable)")
     return 0
 
 

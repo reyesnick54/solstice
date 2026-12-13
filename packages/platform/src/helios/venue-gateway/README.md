@@ -59,15 +59,25 @@ the touch with unlimited depth, the error string for a duplicate open
 QueryTrades beyond those used here. The first live step must confirm them with
 a validate-only order and a read-only lookup.
 
-## What is still outside this repository
+## Going live (ADR-0048)
 
-`solstice` must stay in simulation with no real network calls, so going live
-needs, in the separate HELIOS Lab service:
+HELIOS trades a real venue from this repository through the live capability
+`helios.venue.kraken_spot`. The live connection is `kraken/live-transport.ts`,
+the only file allowed to reach api.kraken.com for trading. It refuses to start,
+and refuses every request, unless the deployment sets:
 
-1. A real HTTPS `KrakenTransport` (fetch to `https://api.kraken.com`).
-2. A credential source that reads the trade-only key from a secret store.
-3. A live-capable port type: this package's types deliberately cannot express
-   `liveProviderConnected: true`.
-4. Durable storage for the outbox, lifecycle store and event log, so a restart
-   cannot lose an in-flight order.
-5. A Kernel port wired to the experiment's approval record.
+```
+SUNREY_LIVE_CAPABILITIES=helios.venue.kraken_spot
+SUNREY_LIVE_AUTHORIZED_BY=<name and date of the person who authorized it>
+SUNREY_KRAKEN_API_KEY=<trade-only key>          # secret
+SUNREY_KRAKEN_API_SECRET=<its private key>      # secret
+```
+
+Build a live desk with `environment: 'LIVE'` and
+`liveCapability: KRAKEN_LIVE_CAPABILITY`. Orders are then `LIVE`, marked with
+`liveExecution: true`, and their fills `simulation: false`. Removing the
+capability from the deployment stops the next order before it reaches Kraken.
+
+Still to build before the first live order: the runner that hosts the desk
+and the helios.sunrey.xyz dashboard, and durable storage for the outbox,
+order store and event log so a restart cannot lose an in-flight order.

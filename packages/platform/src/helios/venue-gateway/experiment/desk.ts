@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { Clock } from '@solstice/config';
+import { assertLiveCapabilityActive, type Clock, type LiveCapabilityEnv } from '@solstice/config';
 import { asCustomerId, type CustomerId, type UtcInstant } from '@solstice/domain';
 import { asEconomicWorkOrderId, type EconomicWorkOrderId } from '../../ids.ts';
 import { HeliosOrderLifecycleService } from '../../order-lifecycle/service.ts';
@@ -56,6 +56,7 @@ export type DeskSnapshot = {
   readonly experimentId: string;
   readonly venueId: string;
   readonly asOf: UtcInstant;
+  readonly environment: 'SIMULATION' | 'LIVE';
   readonly mode: ExperimentMode;
   readonly killSwitchEngaged: boolean;
   readonly startingCashMinorUnits: string;
@@ -100,6 +101,7 @@ const OPEN_AT_VENUE = new Set<HeliosOrder['status']>([
  */
 export class HeliosExperimentDesk {
   readonly experimentId: string;
+  readonly environment: 'SIMULATION' | 'LIVE';
   readonly limits: ExperimentRiskLimits;
   readonly service: HeliosOrderLifecycleService;
   readonly port: OutboxHeliosProviderPort;
@@ -137,8 +139,20 @@ export class HeliosExperimentDesk {
     readonly absentGraceMs?: number;
     readonly lotDecimals?: (instrumentId: string) => number;
     readonly orderMinUnits?: (instrumentId: string) => bigint | null;
+    /**
+     * LIVE sends real orders. It requires the gateway to use a live transport
+     * and `liveCapability` to be active (ADR-0048). Default SIMULATION.
+     */
+    readonly environment?: 'SIMULATION' | 'LIVE';
+    readonly liveCapability?: string;
+    readonly liveEnv?: LiveCapabilityEnv;
   }) {
     this.experimentId = input.experimentId;
+    this.environment = input.environment ?? 'SIMULATION';
+    if (this.environment === 'LIVE') {
+      if (!input.liveCapability) throw new Error('a LIVE desk needs a liveCapability');
+      assertLiveCapabilityActive(input.liveCapability, input.liveEnv ?? process.env);
+    }
     this.gateway = input.gateway;
     this.clock = input.clock;
     this.limits = input.limits ?? DEFAULT_EXPERIMENT_LIMITS;
@@ -151,7 +165,7 @@ export class HeliosExperimentDesk {
     this.book = new ExperimentBook({ startingCashMinorUnits: input.startingCashMinorUnits, lotDecimals: this.lotDecimals });
     this.dayStart = { date: this.clock.now().slice(0, 10), equity: input.startingCashMinorUnits };
 
-    this.port = new OutboxHeliosProviderPort(input.gateway.venueId);
+    this.port = new OutboxHeliosProviderPort(input.gateway.venueId, this.environment);
     const pumpInput = { port: this.port, gateway: input.gateway, clock: input.clock };
     this.pump = new VenueOrderPump(
       input.absentGraceMs === undefined ? pumpInput : { ...pumpInput, absentGraceMs: input.absentGraceMs },
@@ -159,6 +173,8 @@ export class HeliosExperimentDesk {
     this.service = new HeliosOrderLifecycleService({
       clock: input.clock,
       provider: this.port,
+      ...(input.liveCapability ? { liveCapability: input.liveCapability } : {}),
+      ...(input.liveEnv ? { liveEnv: input.liveEnv } : {}),
       validation: {
         // Decision-Validity Envelopes do not apply here; the experiment policy
         // and the Kernel port below are the gates.
@@ -192,6 +208,7 @@ export class HeliosExperimentDesk {
     });
     this.log('DESK_STARTED', 'system', {
       venue: input.gateway.venueId,
+      environment: this.environment,
       mode: this.mode,
       startingCashMinorUnits: input.startingCashMinorUnits.toString(),
     });
@@ -265,7 +282,7 @@ export class HeliosExperimentDesk {
       timeInForce: proposal.orderType === 'LIMIT' ? 'GTC' : 'IOC',
       currency: 'USD',
       providerRoute: this.gateway.venueId,
-      environment: 'SIMULATION',
+      environment: this.environment,
       idempotencyKey: proposal.proposalId,
       now: this.clock.now(),
     });
@@ -378,6 +395,7 @@ export class HeliosExperimentDesk {
       experimentId: this.experimentId,
       venueId: this.gateway.venueId,
       asOf: this.clock.now(),
+      environment: this.environment,
       mode: this.mode,
       killSwitchEngaged: this.killSwitch,
       startingCashMinorUnits: this.book.startingCashMinorUnits().toString(),

@@ -365,12 +365,20 @@ through ADR-0033 are **ACCEPTED_FOR_ENGINEERING** architecture freezes
 for a future production node; they do not implement that node. None is
 `CONFIRMED_BY_COUNSEL`.
 
-### LIVE_* flags
+### Live capabilities and LIVE_* flags
 
-Canonical source: `packages/config/src/flags.ts`.
+SunRey is a live architecture. Real-world connectivity is switched on per
+capability at runtime, through the Live Capability Registry
+(`packages/config/src/live-capabilities.ts`, ADR-0048). A capability is live
+only when it is declared and activatable, the deployment lists it in
+`SUNREY_LIVE_CAPABILITIES`, and `SUNREY_LIVE_AUTHORIZED_BY` names who
+authorized it. Customer-funds capabilities are `LICENSE_REQUIRED` until a
+licence reference is recorded. First live capability:
+`helios.venue.kraken_spot` (HELIOS, company treasury funds).
 
-`ENVIRONMENT=simulation`. `SIMULATION_MODE=true`. Every `LIVE_*` and
-`REAL_MONEY_ENABLED` flag is `false`.
+The compile-time flags in `packages/config/src/flags.ts` remain the
+customer-platform defaults: `ENVIRONMENT=simulation`, `SIMULATION_MODE=true`,
+and every `LIVE_*` and `REAL_MONEY_ENABLED` flag `false`.
 
 ### External integration abstractions
 

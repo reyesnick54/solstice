@@ -81,8 +81,9 @@ export type ProviderWebhookVerificationResult =
  */
 export interface HeliosProviderOrderPort {
   readonly providerId: string;
-  readonly environment: 'SIMULATION' | 'SANDBOX' | 'PAPER';
-  readonly liveProviderConnected: false;
+  readonly environment: 'SIMULATION' | 'SANDBOX' | 'PAPER' | 'LIVE';
+  /** True only for a provider wired to a live venue through an active live capability. */
+  readonly liveProviderConnected: boolean;
   submit(request: ProviderSubmitRequest): ProviderSubmitResult;
   query(externalOperationId: string): ProviderQueryResult;
   cancel(providerOrderId: string, externalOperationId: string): ProviderCancelResult;
@@ -119,7 +120,7 @@ export function providerFillToHeliosFill(
     providerTimestamp: event.providerTimestamp,
     arrivedAt,
     evidenceRef,
-    simulation: true,
+    simulation: order.environment !== 'LIVE',
     liveSecuritiesExecution: false,
   });
 }

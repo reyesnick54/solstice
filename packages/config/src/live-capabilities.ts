@@ -1,0 +1,185 @@
+/**
+ * Live Capability Registry (ADR-0048).
+ *
+ * SunRey is a live architecture: real-world connectivity is switched on per
+ * capability, at runtime, by deployment configuration. Nothing is live by
+ * default and no capability goes live because of code alone.
+ *
+ * A capability is live only when all of these hold:
+ *   1. It is declared here, with its owner, funds class and network hosts.
+ *   2. Its status is ACTIVATABLE (customer-money capabilities need a licence
+ *      reference recorded here first).
+ *   3. The deployment lists it in SUNREY_LIVE_CAPABILITIES.
+ *   4. The deployment names the person who authorized it in
+ *      SUNREY_LIVE_AUTHORIZED_BY.
+ *
+ * The compile-time LIVE_* flags in flags.ts remain the customer-platform
+ * defaults; they are not how a capability goes live.
+ *
+ * `docs/architecture/live-capability-registry.json` mirrors this list for
+ * the deployment-posture check; a test keeps the two identical.
+ */
+
+export type LiveFundsClass = 'COMPANY_TREASURY' | 'CUSTOMER_FUNDS' | 'NO_FUNDS';
+
+export type LiveCapabilityStatus = 'ACTIVATABLE' | 'LICENSE_REQUIRED';
+
+export type LiveCapability = {
+  readonly id: string;
+  readonly owner: string;
+  readonly description: string;
+  readonly fundsClass: LiveFundsClass;
+  readonly status: LiveCapabilityStatus;
+  /** Licence or regulatory permission that makes a customer-money capability activatable. */
+  readonly licenseReference: string | null;
+  /** The only hosts the capability's live adapter may contact. */
+  readonly networkHosts: readonly string[];
+  /** The only source files allowed to make the capability's live network calls. */
+  readonly adapterFiles: readonly string[];
+  readonly adr: string;
+};
+
+export const LIVE_CAPABILITIES_ENV = 'SUNREY_LIVE_CAPABILITIES' as const;
+export const LIVE_AUTHORIZED_BY_ENV = 'SUNREY_LIVE_AUTHORIZED_BY' as const;
+
+export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze([
+  Object.freeze({
+    id: 'helios.venue.kraken_spot',
+    owner: 'packages/platform/src/helios',
+    description:
+      'HELIOS trades the SunRey Technology Inc. Kraken Spot account (company funds, trade-only key, no withdrawals).',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['api.kraken.com']),
+    adapterFiles: Object.freeze(['packages/platform/src/helios/venue-gateway/kraken/live-transport.ts']),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
+    id: 'customer.payments',
+    owner: 'packages/payments',
+    description: 'Live customer payments and money movement.',
+    fundsClass: 'CUSTOMER_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
+    id: 'customer.banking_rails',
+    owner: 'packages/payments',
+    description: 'Live bank rails and customer deposit accounts.',
+    fundsClass: 'CUSTOMER_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
+    id: 'customer.investment_execution',
+    owner: 'packages/investments',
+    description: 'Trading on behalf of customers.',
+    fundsClass: 'CUSTOMER_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
+    id: 'customer.custody',
+    owner: 'packages/custody',
+    description: 'Holding customer digital assets.',
+    fundsClass: 'CUSTOMER_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
+    id: 'customer.exchange',
+    owner: 'packages/sunrey-exchange',
+    description: 'Operating a live exchange for customers.',
+    fundsClass: 'CUSTOMER_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0048',
+  }),
+]);
+
+export type LiveCapabilityRefusalReason =
+  | 'UNREGISTERED'
+  | 'LICENSE_REQUIRED'
+  | 'AUTHORIZATION_MARKER_MISSING';
+
+export type LiveCapabilityResolution = {
+  readonly active: ReadonlySet<string>;
+  readonly refused: readonly { readonly id: string; readonly reason: LiveCapabilityRefusalReason }[];
+  readonly authorizedBy: string | null;
+};
+
+export type LiveCapabilityEnv = Readonly<Record<string, string | undefined>>;
+
+export function findLiveCapability(id: string): LiveCapability | null {
+  return LIVE_CAPABILITY_REGISTRY.find((c) => c.id === id) ?? null;
+}
+
+/** Why a declared capability cannot be activated by configuration, or null if it can. */
+export function liveCapabilityBlocker(capability: LiveCapability): LiveCapabilityRefusalReason | null {
+  if (capability.status === 'LICENSE_REQUIRED' || (capability.fundsClass === 'CUSTOMER_FUNDS' && !capability.licenseReference)) {
+    return 'LICENSE_REQUIRED';
+  }
+  return null;
+}
+
+export function resolveLiveCapabilities(env: LiveCapabilityEnv = process.env): LiveCapabilityResolution {
+  const requested = (env[LIVE_CAPABILITIES_ENV] ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  const authorizedBy = (env[LIVE_AUTHORIZED_BY_ENV] ?? '').trim();
+  const active = new Set<string>();
+  const refused: { id: string; reason: LiveCapabilityRefusalReason }[] = [];
+
+  for (const id of new Set(requested)) {
+    const capability = findLiveCapability(id);
+    if (!capability) {
+      refused.push({ id, reason: 'UNREGISTERED' });
+      continue;
+    }
+    const blocker = liveCapabilityBlocker(capability);
+    if (blocker) {
+      refused.push({ id, reason: blocker });
+      continue;
+    }
+    if (authorizedBy.length === 0) {
+      refused.push({ id, reason: 'AUTHORIZATION_MARKER_MISSING' });
+      continue;
+    }
+    active.add(id);
+  }
+
+  return Object.freeze({
+    active,
+    refused: Object.freeze(refused.map((r) => Object.freeze(r))),
+    authorizedBy: authorizedBy.length > 0 ? authorizedBy : null,
+  });
+}
+
+export function isLiveCapabilityActive(id: string, env: LiveCapabilityEnv = process.env): boolean {
+  return resolveLiveCapabilities(env).active.has(id);
+}
+
+export function assertLiveCapabilityActive(id: string, env: LiveCapabilityEnv = process.env): void {
+  const resolution = resolveLiveCapabilities(env);
+  if (resolution.active.has(id)) return;
+  const refusal = resolution.refused.find((r) => r.id === id);
+  throw new Error(
+    `live capability ${id} is not active${refusal ? ` (${refusal.reason})` : ` (not listed in ${LIVE_CAPABILITIES_ENV})`}`,
+  );
+}

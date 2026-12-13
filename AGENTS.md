@@ -12,7 +12,7 @@ Do not store a balance on an Account. Balances are read from the ledger. A custo
 
 Do not record a principal deposit, withdrawal, or transfer as growth. Growth is genuine economic improvement only.
 
-Do not change ENVIRONMENT away from simulation. Do not turn on any LIVE_* flag. Do not connect to an external bank or payment provider.
+SunRey is a live architecture (ADR-0048). Real-world connectivity is switched on per capability, only through the Live Capability Registry (`packages/config/src/live-capabilities.ts`). Do not connect anything live outside a declared capability and its declared adapter files. Do not make a customer-funds capability activatable without a licence reference recorded in a reviewed change. Do not change the compile-time ENVIRONMENT or LIVE_* flags in `flags.ts`; they are the customer-platform defaults, not the live switch.
 
 Do not catch a Kernel refusal and proceed anyway. Return the Kernel decision unchanged.
 
@@ -22,8 +22,11 @@ Human review is required for anything under services/accounts.
 
 ## Hard rules (from Phase 2–3 / CI-enforced agent notes)
 
-- Do not make real network calls. Do not contact real banks, FX sources, or payment providers.
-- Do not change any `LIVE_*` flag or `ENVIRONMENT`. They stay `false` / `simulation`.
+- Tests never make real network calls. Live adapters take an injectable transport or `fetch`; tests use simulators.
+- Live connections exist only in a registered capability's declared adapter files, which must call `assertLiveCapabilityActive(<id>)` on creation and on every request (checked by `scripts/check-deployment-posture.py`).
+- A capability is live only when the deployment sets `SUNREY_LIVE_CAPABILITIES` and `SUNREY_LIVE_AUTHORIZED_BY`. Never set these in committed code or tests outside fixtures.
+- Customer-funds capabilities (payments, banking rails, customer trading, custody, exchange) stay `LICENSE_REQUIRED`. Do not contact real banks, FX sources, or payment providers for customers.
+- Do not change the compile-time `LIVE_*` flags or `ENVIRONMENT` in `flags.ts`. They stay `false` / `simulation` as customer-platform defaults.
 - Do not mark any policy rule `CONFIRMED_BY_COUNSEL`. Unknown corridors are `RESEARCH_REQUIRED` and disabled.
 - Do not select a non-permitted payment route under any scoring weight. Regulatory compatibility is a filter, not a score.
 - Do not give agents a capability to add or modify a beneficiary.
@@ -179,7 +182,7 @@ JSON and merge-integrity preflight runs after Node setup and before `npm ci`.
 Do not skip it. The seven stages below stay in this order:
 
 1. Architectural invariants (Python linter + extraction dry-run + `lint:architecture`)
-2. Deployment posture (simulation flags)
+2. Deployment posture (global flags off; live capabilities declared, activatable, and asserted by their adapters)
 3. Kernel gating
 4. Tests, including the Phase 1 exit-criterion test
 5. The end-to-end demo
