@@ -1,0 +1,76 @@
+{
+  "adr": "ADR-0048",
+  "source": "packages/config/src/live-capabilities.ts",
+  "capabilities": [
+    {
+      "id": "helios.venue.kraken_spot",
+      "owner": "packages/platform/src/helios",
+      "description": "HELIOS trades the SunRey Technology Inc. Kraken Spot account (company funds, trade-only key, no withdrawals).",
+      "fundsClass": "COMPANY_TREASURY",
+      "status": "ACTIVATABLE",
+      "licenseReference": null,
+      "networkHosts": [
+        "api.kraken.com"
+      ],
+      "adapterFiles": [
+        "packages/platform/src/helios/venue-gateway/kraken/live-transport.ts"
+      ],
+      "adr": "ADR-0048"
+    },
+    {
+      "id": "customer.payments",
+      "owner": "packages/payments",
+      "description": "Live customer payments and money movement.",
+      "fundsClass": "CUSTOMER_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0048"
+    },
+    {
+      "id": "customer.banking_rails",
+      "owner": "packages/payments",
+      "description": "Live bank rails and customer deposit accounts.",
+      "fundsClass": "CUSTOMER_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0048"
+    },
+    {
+      "id": "customer.investment_execution",
+      "owner": "packages/investments",
+      "description": "Trading on behalf of customers.",
+      "fundsClass": "CUSTOMER_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0048"
+    },
+    {
+      "id": "customer.custody",
+      "owner": "packages/custody",
+      "description": "Holding customer digital assets.",
+      "fundsClass": "CUSTOMER_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0048"
+    },
+    {
+      "id": "customer.exchange",
+      "owner": "packages/sunrey-exchange",
+      "description": "Operating a live exchange for customers.",
+      "fundsClass": "CUSTOMER_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0048"
+    }
+  ]
+}

@@ -701,6 +701,20 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     productionActivation: 'NOT_ALLOWED',
     externalApprovalState: 'RESEARCH_REQUIRED',
   },
+  {
+    number: '0048',
+    title: 'Live capability architecture',
+    file: 'ADR-0048-live-capability-architecture.md',
+    engineeringStatus: 'ACCEPTED',
+    legalConfidence: 'RESEARCH_REQUIRED',
+    implementationStatus: 'IMPLEMENTED',
+    referencedByProductionCode: true,
+    legalApprovalRequired: false,
+    externalProviderApprovalRequired: true,
+    regulatoryApprovalRequired: false,
+    productionActivation: 'EXTERNAL_APPROVAL_REQUIRED',
+    externalApprovalState: 'EXTERNAL_APPROVAL_REQUIRED',
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {

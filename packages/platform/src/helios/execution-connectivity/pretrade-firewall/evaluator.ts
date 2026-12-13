@@ -55,7 +55,12 @@ export function evaluatePreTradeExecutionFirewall(
   if (LIVE_INVESTMENT_EXECUTION || LIVE_TRADING_ENABLED) {
     pushReason(blockReasons, 'LIVE_GATE_BLOCKED');
   }
-  if (request.environment !== 'SIMULATION' && request.environment !== 'SANDBOX' && request.environment !== 'PAPER') {
+  if (
+    request.environment !== 'SIMULATION' &&
+    request.environment !== 'SANDBOX' &&
+    request.environment !== 'PAPER' &&
+    request.environment !== 'LIVE'
+  ) {
     pushReason(blockReasons, 'SIMULATION_ONLY');
   }
 

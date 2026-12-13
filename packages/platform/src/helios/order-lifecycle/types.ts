@@ -57,9 +57,10 @@ export type HeliosOrder = {
   readonly settledAt: UtcInstant | null;
   readonly reconciledAt: UtcInstant | null;
   readonly availableAt: UtcInstant | null;
-  readonly liveExecution: false;
-  readonly productionAuthorized: false;
-  readonly grantsFinancialEffect: false;
+  /** True only for LIVE orders on an active live capability. */
+  readonly liveExecution: boolean;
+  readonly productionAuthorized: boolean;
+  readonly grantsFinancialEffect: boolean;
 };
 
 export type HeliosFill = {
@@ -77,7 +78,8 @@ export type HeliosFill = {
   readonly providerTimestamp: UtcInstant;
   readonly arrivedAt: UtcInstant;
   readonly evidenceRef: string | null;
-  readonly simulation: true;
+  /** False for fills from a live venue. */
+  readonly simulation: boolean;
   readonly liveSecuritiesExecution: false;
 };
 
@@ -157,6 +159,7 @@ export type HeliosOrderFailure = {
     | 'WEBHOOK_REPLAY'
     | 'NOT_SIMULATION'
     | 'LIVE_GATE_BLOCKED'
+    | 'LIVE_CAPABILITY_INACTIVE'
     | 'PRETRADE_BLOCKED'
     | 'PRETRADE_REVIEW_REQUIRED';
   readonly message: string;
