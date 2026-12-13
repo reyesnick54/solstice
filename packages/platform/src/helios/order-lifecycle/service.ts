@@ -57,6 +57,9 @@ function fail(code: HeliosOrderFailure['code'], message: string): Result<never, 
 }
 
 function transitionOrder(order: HeliosOrder, next: HeliosOrderStatus, extras: Partial<HeliosOrder> = {}): HeliosOrder {
+  if (order.status === next) {
+    return Object.freeze({ ...order, ...extras, status: next });
+  }
   if (!canTransitionHeliosOrder(order.status, next)) {
     throw new Error(`illegal order transition ${order.status} → ${next}`);
   }
@@ -412,6 +415,12 @@ export class HeliosOrderLifecycleService {
       return fail('PROVIDER_UNAVAILABLE', result.message);
     }
 
+    if (result.outcome === 'PENDING') {
+      // The venue has not confirmed yet. Do not invent a final state;
+      // reconciliation moves the order on once the venue answers.
+      return ok(pending);
+    }
+
     if (result.outcome === 'CANCEL_REJECTED') {
       const restored = transitionOrder(pending, order.status === 'PARTIALLY_FILLED' ? 'PARTIALLY_FILLED' : 'ACKNOWLEDGED', {
         cancelStatus: 'CANCEL_REJECTED',
@@ -529,23 +538,53 @@ export class HeliosOrderLifecycleService {
 
     let current = order;
     if (query.status === 'REJECTED') {
-      current = transitionOrder(current, 'REJECTED', { updatedAt: now });
-    } else if (query.status === 'CANCELLED') {
-      current = transitionOrder(current, 'CANCELLED', { updatedAt: now });
-    } else if (query.status === 'ACKNOWLEDGED' || query.status === 'PENDING') {
-      if (current.status === 'UNKNOWN' || current.status === 'SUBMITTED') {
+      if (current.status !== 'REJECTED') {
+        current = transitionOrder(current, 'REJECTED', { updatedAt: now });
+      }
+      this.store.updateOrder(current);
+      if (current.reservationId) {
+        this.capital.release({ reservationId: current.reservationId, reason: 'provider rejected (reconciled)' });
+      }
+    } else {
+      // The provider holds the order, so an order we only knew as submitted or
+      // unknown is acknowledged before any fill is applied to it.
+      if (current.status === 'SUBMITTED' || current.status === 'UNKNOWN' || current.status === 'RECONCILIATION_REQUIRED') {
         current = transitionOrder(current, 'ACKNOWLEDGED', {
           providerOrderId: query.providerOrderId,
           acknowledgedAt: now,
           updatedAt: now,
         });
+        this.store.updateOrder(current);
       }
     }
 
-    for (const fillEvent of query.fills) {
-      const fillResult = this.processFill(orderId, customerId, fillEvent, query.evidenceRef);
-      if (fillResult.ok) {
-        current = fillResult.value.order;
+    if (query.status !== 'REJECTED') {
+      for (const fillEvent of query.fills) {
+        const fillResult = this.processFill(orderId, customerId, fillEvent, query.evidenceRef);
+        if (fillResult.ok) {
+          current = fillResult.value.order;
+        }
+      }
+    }
+
+    if (query.status === 'CANCELLED') {
+      const aggregation = aggregateFills(this.store.getFills(orderId), order.quantityUnits, order.currency);
+      const filled = BigInt(aggregation.filledQuantityUnits);
+      const requested = BigInt(order.quantityUnits);
+      const target: HeliosOrderStatus | null =
+        filled === 0n ? 'CANCELLED' : filled < requested ? 'PARTIALLY_FILLED_THEN_CANCELLED' : null;
+      if (target && current.status !== target) {
+        if (!canTransitionHeliosOrder(current.status, target) && canTransitionHeliosOrder(current.status, 'CANCEL_PENDING')) {
+          current = transitionOrder(current, 'CANCEL_PENDING', { cancelStatus: 'CANCEL_ACKNOWLEDGED', updatedAt: now });
+        }
+        current = transitionOrder(current, target, {
+          cancelStatus: target === 'CANCELLED' ? 'CANCELLED' : 'PARTIALLY_FILLED_THEN_CANCELLED',
+          updatedAt: now,
+        });
+        this.store.updateOrder(current);
+        if (target === 'CANCELLED' && current.reservationId) {
+          this.capital.release({ reservationId: current.reservationId, reason: 'cancelled before fill (reconciled)' });
+        }
       }
     }
 
@@ -566,7 +605,7 @@ export class HeliosOrderLifecycleService {
     });
     this.store.putReconciliation(record);
 
-    if (current.status === 'FILLED') {
+    if (current.status === 'FILLED' || current.status === 'PARTIALLY_FILLED_THEN_CANCELLED') {
       current = transitionOrder(current, 'SETTLED', { settledAt: now, updatedAt: now });
       current = transitionOrder(current, 'RECONCILED', { reconciledAt: now, updatedAt: now });
       current = transitionOrder(current, 'AVAILABLE', { availableAt: now, updatedAt: now });

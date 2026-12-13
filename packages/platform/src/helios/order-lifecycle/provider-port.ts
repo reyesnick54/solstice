@@ -39,6 +39,11 @@ export type ProviderFillEvent = {
   readonly providerFillId: string;
   readonly instrumentId: string;
   readonly quantityUnits: string;
+  /**
+   * Decimal places of `quantityUnits` when quantity is fractional (crypto lots).
+   * Absent means whole units (shares). Notional = quantity x price / 10^quantityDecimals.
+   */
+  readonly quantityDecimals?: number;
   readonly priceMinorUnits: string;
   readonly feeMinorUnits: string;
   readonly currency: string;
@@ -90,7 +95,15 @@ export function providerFillToHeliosFill(
   arrivedAt: UtcInstant,
   evidenceRef: string | null,
 ): HeliosFill {
-  const notional = (BigInt(event.quantityUnits) * BigInt(event.priceMinorUnits)).toString();
+  const raw = BigInt(event.quantityUnits) * BigInt(event.priceMinorUnits);
+  const decimals = event.quantityDecimals ?? 0;
+  let notionalUnits = raw;
+  if (decimals > 0) {
+    // Round half-up to the minor unit; quantity x price is exact before scaling.
+    const scale = 10n ** BigInt(decimals);
+    notionalUnits = raw / scale + ((raw % scale) * 2n >= scale ? 1n : 0n);
+  }
+  const notional = notionalUnits.toString();
   return Object.freeze({
     fillId: fillIdFor(order.orderId, event.providerFillId),
     orderId: order.orderId,
