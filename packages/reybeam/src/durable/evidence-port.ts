@@ -1,7 +1,6 @@
 import type { UtcInstant } from '@solstice/domain';
 
 import type { ReyBeamEnvelopeDigest, ReyBeamObjectId, ReyBeamObjectKey } from '../ids.ts';
-import type { ReceiptScope } from '../receipt/scope.ts';
 import type { ReyBeamDurableEventKind } from './taxonomy.ts';
 
 export type ReyBeamDurableEvidenceRef = Readonly<{
