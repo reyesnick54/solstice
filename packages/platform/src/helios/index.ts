@@ -424,3 +424,4 @@ export * from './runner/index.ts';
 export * as heliosInstitutionalTreasury from './institutional-treasury/index.ts';
 export * as heliosInstitutionalIntelligence from './institutional-intelligence/index.ts';
 export * as heliosPrismRouteOptimization from './prism-route-optimization/index.ts';
+export * as heliosInvestmentEngine from './investment-engine/index.ts';
