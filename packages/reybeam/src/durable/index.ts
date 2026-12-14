@@ -62,6 +62,37 @@ export {
   type ReyBeamDurableResult,
 } from './store.ts';
 export {
+  acceptInboundReceipt,
+  acceptPayloadMismatchError,
+  resumeAcceptOperation,
+  type AcceptPorts,
+} from './accept.ts';
+export {
+  countReceiptIdsInAggregate,
+  recoverAcceptOperationsOnRestart,
+  type RecoverAcceptPorts,
+} from './recovery.ts';
+export {
+  InMemoryDurableAcceptStore,
+  ensureObjectAggregate,
+  isAcceptPayloadConflict,
+  type DurableAcceptStore,
+} from './accept-store.ts';
+export {
+  ACCEPT_PAYLOAD_MISMATCH,
+  ACCEPT_STATES,
+  SimulatedAcceptCrash,
+  isTerminalAcceptState,
+  type AcceptCrashPoint,
+  type AcceptDraft,
+  type AcceptFailure,
+  type AcceptOperationRecord,
+  type AcceptOutcome,
+  type AcceptState,
+  type RecoveryStats,
+} from './accept-types.ts';
+export { computeAcceptPayloadDigest } from './digest.ts';
+export {
   InMemoryDedupIndex,
   InMemoryInboxStore,
   InMemoryOutboxStore,

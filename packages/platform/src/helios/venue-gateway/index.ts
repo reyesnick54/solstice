@@ -20,6 +20,25 @@ export { SimulatedKrakenExchange, type SimFault, type SimPermission } from './kr
 export { KRAKEN_LIVE_CAPABILITY, krakenCredentialsFromEnv, LiveKrakenTransport } from './kraken/live-transport.ts';
 export { ALPACA_PAPER_CAPABILITY, AlpacaPaperTransport } from './alpaca/paper-transport.ts';
 export { runKrakenReadinessCheck, type ReadinessCheck, type ReadinessReport } from './kraken/readiness.ts';
+export { ALPACA_INSTRUMENTS, alpacaInstrument, type AlpacaInstrument } from './alpaca/instruments.ts';
+export { alpacaClientOrderId, AlpacaRestClient, type AlpacaErrorClass } from './alpaca/client.ts';
+export { AlpacaVenueGateway, alpacaPriceString } from './alpaca/gateway.ts';
+export { SimulatedAlpacaExchange, type SimFault as AlpacaSimFault } from './alpaca/simulator.ts';
+export {
+  ALPACA_LIVE_CAPABILITY,
+  ALPACA_PAPER_LIVE_CAPABILITY,
+  alpacaCredentialsFromEnv,
+  alpacaEnvironmentFromEnv,
+  LiveAlpacaTransport,
+  type AlpacaLiveCapabilityId,
+} from './alpaca/live-transport.ts';
+export { runAlpacaReadinessCheck } from './alpaca/readiness.ts';
+export {
+  alpacaVenueDeskBinding,
+  heliosVenueDeskBinding,
+  krakenVenueDeskBinding,
+  type HeliosVenueDeskBinding,
+} from './experiment/venue-binding.ts';
 export {
   DEFAULT_EXPERIMENT_LIMITS,
   evaluateExperimentOrder,
@@ -29,10 +48,6 @@ export {
   type ExperimentRiskLimits,
 } from './experiment/policy.ts';
 export { ExperimentBook, type BookFill, type BookPosition } from './experiment/book.ts';
-export { ALPACA_INSTRUMENTS, alpacaInstrument, type AlpacaInstrument } from './alpaca/instruments.ts';
-export { SimulatedAlpacaExchange } from './alpaca/simulator.ts';
-export { AlpacaVenueGateway } from './alpaca/gateway.ts';
-export { ALPACA_LIVE_CAPABILITY, LiveAlpacaTransport } from './alpaca/live-transport.ts';
 export {
   HeliosExperimentDesk,
   type DeskEvent,

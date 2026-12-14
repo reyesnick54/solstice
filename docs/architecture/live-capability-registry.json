@@ -81,7 +81,8 @@
       "status": "ACTIVATABLE",
       "licenseReference": null,
       "networkHosts": [
-        "paper-api.alpaca.markets"
+        "paper-api.alpaca.markets",
+        "data.alpaca.markets"
       ],
       "adapterFiles": [
         "packages/platform/src/helios/venue-gateway/alpaca/paper-transport.ts"
@@ -96,7 +97,8 @@
       "status": "ACTIVATABLE",
       "licenseReference": null,
       "networkHosts": [
-        "api.alpaca.markets"
+        "api.alpaca.markets",
+        "data.alpaca.markets"
       ],
       "adapterFiles": [
         "packages/platform/src/helios/venue-gateway/alpaca/live-transport.ts"
