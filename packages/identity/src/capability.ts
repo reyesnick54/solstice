@@ -81,6 +81,7 @@ export const IDENTITY_CAPABILITIES = [
   'ADMIN_AUDIT',
   'ADMIN_PLATFORM',
   'ADMIN_AGENT',
+  'ADMIN_HELIOS',
 ] as const;
 
 export type IdentityCapability = (typeof IDENTITY_CAPABILITIES)[number];
@@ -200,6 +201,7 @@ export const ACTION_TYPE_FOR_CAPABILITY: Readonly<Record<IdentityCapability, rea
   ADMIN_AUDIT: [],
   ADMIN_PLATFORM: [],
   ADMIN_AGENT: [],
+  ADMIN_HELIOS: [],
 };
 
 export const ACTION_TYPES_FOR_CAPABILITY = ACTION_TYPE_FOR_CAPABILITY;
@@ -342,7 +344,8 @@ export function requiredAssuranceFor(capability: IdentityCapability): Authentica
     capability === 'ADMIN_FRAUD' ||
     capability === 'ADMIN_SRE' ||
     capability === 'ADMIN_PLATFORM' ||
-    capability === 'ADMIN_AGENT'
+    capability === 'ADMIN_AGENT' ||
+    capability === 'ADMIN_HELIOS'
   ) {
     return 'STRONG';
   }
