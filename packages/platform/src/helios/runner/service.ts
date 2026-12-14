@@ -202,9 +202,14 @@ export class HeliosRunnerService {
     }
     if (commit === 'PERSISTENCE_UNAVAILABLE') {
       this.persistenceFailures += 1;
+      return null;
+    }
+    if (commit === 'LEASE_LOST') {
+      this.leaseCollisions += 1;
+      return null;
     }
 
-    return result.record;
+    return null;
   }
 }
 
