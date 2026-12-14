@@ -1,9 +1,9 @@
 {
   "purpose": "Informational structural baseline. manifest.json remains architecture authority.",
   "architectureSchemaVersion": 1,
-  "canonicalPackageCount": 62,
-  "canonicalCapabilityCount": 223,
-  "canonicalComponentCount": 150,
+  "canonicalPackageCount": 63,
+  "canonicalCapabilityCount": 224,
+  "canonicalComponentCount": 151,
   "chunkDeclarationCount": 224,
   "singleTestScriptInvariant": true
 }

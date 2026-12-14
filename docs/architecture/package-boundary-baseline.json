@@ -2,7 +2,7 @@
   "version": 1,
   "generatedAt": "2026-11-29T15:25:16.598380+00:00",
   "inventory": {
-    "totalPackages": 51,
+    "totalPackages": 52,
     "packageNames": [
       "access-economy",
       "access-fabric",
@@ -38,6 +38,7 @@
       "platform",
       "provider-sdk",
       "regulatory-twin",
+      "reybeam",
       "risk",
       "risk-evidence",
       "security",

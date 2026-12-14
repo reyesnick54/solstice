@@ -758,6 +758,25 @@
       "notes": "Regulatory Digital Twin. Simulation/counterfactual layer over the existing policy engine. Never issues Execution Authority or posts journals. Not a second Kernel or policy store."
     },
     {
+      "id": "packages/reybeam",
+      "npmName": "@solstice/reybeam",
+      "path": "packages/reybeam",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/security"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam offline messaging and money-transfer domain (Wave 0 contracts). Not a ledger, Compliance Kernel, mint, or Execution Authority issuer. Transport capabilities stay LICENSE_REQUIRED and inactive."
+    },
+    {
       "id": "services/investments",
       "npmName": "@solstice/investments-service",
       "path": "services/investments",
@@ -2645,6 +2664,34 @@
         "@reyesnick54"
       ],
       "notes": "Counterfactual simulation over the existing Kernel/policy engine. Never issues Execution Authority."
+    },
+    {
+      "id": "reybeam",
+      "name": "ReyBeam offline messaging",
+      "canonicalOwner": "packages/reybeam",
+      "canonicalPath": "packages/reybeam/src/object/envelope-identity.ts",
+      "publicInterface": "packages/reybeam/src/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "deriveEnvelopeIdentity",
+          "kind": "function"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/reybeam-v2",
+        "packages/rey-beam",
+        "packages/offline-messaging",
+        "packages/reybeam-ledger"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam object envelope deduplication identity. Wave 0 domain contracts only. Not a ledger, mint, Kernel, or Execution Authority."
     },
     {
       "id": "personal-data-vault",
@@ -6510,6 +6557,10 @@
     "packages/permissions-v2",
     "packages/purpose-firewall",
     "packages/consent-v2",
+    "packages/rey-beam",
+    "packages/reybeam-v2",
+    "packages/reybeam-ledger",
+    "packages/offline-messaging",
     "packages/reyn-ledger",
     "packages/token-ledger",
     "packages/crypto-ledger-v2",
@@ -7148,6 +7199,13 @@
       "owner": "packages/regulatory-twin",
       "protected": true,
       "notes": "Simulation/counterfactual regulatory decision testing. Reuses the canonical policy engine. Does not execute."
+    },
+    {
+      "id": "reybeam",
+      "status": "IMPLEMENTED",
+      "owner": "packages/reybeam",
+      "protected": true,
+      "notes": "ReyBeam offline messaging and transfer object envelopes. Wave 0 scaffolding. Transport and customer-funds capabilities stay LICENSE_REQUIRED and inactive."
     },
     {
       "id": "agentic-capital-mesh",
