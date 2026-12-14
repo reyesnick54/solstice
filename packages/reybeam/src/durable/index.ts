@@ -22,15 +22,29 @@ export {
   type IssueScopedReceiptOutcome,
   type ReceiptIssueFailure,
 } from './receipt-issue.ts';
+export type {
+  DedupIndex,
+  InboxStore,
+  OutboxStore,
+  PendingReceiptStore,
+  QuarantineStore,
+} from './ports.ts';
 export {
   EMPTY_REYBEAM_DURABLE_SNAPSHOT,
   type ReyBeamAdmitInboxInput,
+  type ReyBeamDedupRecord,
   type ReyBeamDurableCrashPhase,
   type ReyBeamDurableMutation,
   type ReyBeamDurableSnapshot,
+  type ReyBeamEnvelopeIdentity,
+  type ReyBeamInboxEntry,
   type ReyBeamInboxRecord,
+  type ReyBeamObject,
   type ReyBeamObjectDurableState,
   type ReyBeamObjectLifecycle,
+  type ReyBeamOutboxEntry,
+  type ReyBeamQuarantineEntry,
+  type ReyBeamQuarantineReasonCode,
 } from './types.ts';
 export {
   REYBEAM_WAVE1_INVARIANT_IDS,
@@ -78,6 +92,17 @@ export {
   type RecoveryStats,
 } from './accept-types.ts';
 export { computeAcceptPayloadDigest } from './digest.ts';
+export {
+  InMemoryDedupIndex,
+  InMemoryInboxStore,
+  InMemoryOutboxStore,
+  InMemoryPendingReceiptStore,
+  InMemoryQuarantineStore,
+  asReyBeamDurablePorts,
+  createInMemoryReyBeamDurableStores,
+  type InMemoryReyBeamDurableStores,
+  type ReyBeamDurablePorts,
+} from './in-memory.ts';
 export {
   EVIDENCE_KIND_REYBEAM,
   REYBEAM_DURABLE_EVENT_KINDS,

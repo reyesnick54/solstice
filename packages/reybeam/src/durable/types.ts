@@ -1,9 +1,59 @@
 import type { UtcInstant } from '@solstice/domain';
 
-import type { ApplicationObjectIdentity, ImmutableApplicationObject } from '../application/application-object.ts';
-import type { ReyBeamObjectId, ReyBeamObjectKey } from '../ids.ts';
+import type {
+  ApplicationObjectIdentity,
+  ImmutableApplicationObject,
+} from '../application/application-object.ts';
+import type { ReyBeamEnvelopeDigest, ReyBeamObjectId, ReyBeamObjectKey } from '../ids.ts';
 import type { ScopedReceipt } from '../receipt/scoped-receipt.ts';
 import type { TransportAttempt } from '../transport/transport-attempt.ts';
+
+/** Durable ReyBeam object record. Wave 0 immutable application object identity. */
+export type ReyBeamObject = ImmutableApplicationObject;
+
+export type ReyBeamEnvelopeIdentity = Readonly<{
+  readonly object_key: ReyBeamObjectKey;
+  readonly envelope_digest: ReyBeamEnvelopeDigest;
+}>;
+
+/** Port-layer inbox entry (object_key + envelope_digest keyed). */
+export type ReyBeamInboxEntry = Readonly<{
+  readonly object: ReyBeamObject;
+  readonly recorded_at: UtcInstant;
+}>;
+
+export type ReyBeamOutboxEntry = Readonly<{
+  readonly object: ReyBeamObject;
+  readonly transport_attempt: TransportAttempt | null;
+  readonly enqueued_at: UtcInstant;
+}>;
+
+export type ReyBeamDedupRecord = Readonly<{
+  readonly object_key: ReyBeamObjectKey;
+  readonly envelope_digest: ReyBeamEnvelopeDigest;
+  readonly first_seen_at: UtcInstant;
+}>;
+
+export type ReyBeamQuarantineReasonCode =
+  | 'STRUCTURE_INVALID'
+  | 'INTEGRITY_FAILURE'
+  | 'DUPLICATE_ENVELOPE'
+  | 'RECEIPT_INGEST_FAILURE'
+  | 'TRANSPORT_FAILURE'
+  | 'UNKNOWN';
+
+export type ReyBeamQuarantineEntry = Readonly<{
+  readonly quarantine_id: string;
+  readonly object_key: string;
+  readonly envelope_digest: string;
+  readonly reason_code: ReyBeamQuarantineReasonCode;
+  readonly detail: string;
+  readonly retryable: boolean;
+  readonly quarantined_at: UtcInstant;
+  readonly object: ReyBeamObject | null;
+  readonly receipt: ScopedReceipt | null;
+  readonly transport_attempt: TransportAttempt | null;
+}>;
 
 /** Durable inbox admission record (Wave 1). Not a ledger posting. */
 export type ReyBeamInboxRecord = Readonly<{
@@ -38,10 +88,7 @@ export type ReyBeamDurableSnapshot = Readonly<{
   readonly inbox_by_object_key: ReadonlyMap<ReyBeamObjectKey, ReyBeamInboxRecord>;
 }>;
 
-export type ReyBeamDurableCrashPhase =
-  | 'NONE'
-  | 'BEFORE_COMMIT'
-  | 'AFTER_COMMIT';
+export type ReyBeamDurableCrashPhase = 'NONE' | 'BEFORE_COMMIT' | 'AFTER_COMMIT';
 
 export type ReyBeamAdmitInboxInput = Readonly<{
   readonly object: ImmutableApplicationObject;
@@ -54,7 +101,11 @@ export type ReyBeamDurableMutation =
   | Readonly<{ readonly kind: 'APPLY_OBJECT'; readonly object_id: ReyBeamObjectId; readonly at: UtcInstant }>
   | Readonly<{ readonly kind: 'TOMBSTONE'; readonly object_id: ReyBeamObjectId; readonly at: UtcInstant }>
   | Readonly<{ readonly kind: 'BIND_TRANSPORT'; readonly attempt: TransportAttempt }>
-  | Readonly<{ readonly kind: 'OBSERVE_TRANSIT'; readonly object_id: ReyBeamObjectId; readonly attempt: TransportAttempt }>;
+  | Readonly<{
+      readonly kind: 'OBSERVE_TRANSIT';
+      readonly object_id: ReyBeamObjectId;
+      readonly attempt: TransportAttempt;
+    }>;
 
 export const EMPTY_REYBEAM_DURABLE_SNAPSHOT: ReyBeamDurableSnapshot = Object.freeze({
   sequence: 0,

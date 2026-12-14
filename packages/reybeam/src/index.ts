@@ -58,6 +58,7 @@ export type ReyBeamWave1Posture = {
   readonly wave: ReyBeamWave;
   readonly domainOnly: true;
   readonly durableEvidenceEnabled: true;
+  readonly durableCoreEnabled: true;
   readonly transportEnabled: false;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
@@ -68,11 +69,15 @@ export function reybeamWave1Posture(): ReyBeamWave1Posture {
     wave: REYBEAM_WAVE,
     domainOnly: true,
     durableEvidenceEnabled: true,
+    durableCoreEnabled: true,
     transportEnabled: false,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
 }
+
+/** Alias for {@link reybeamWave1Posture}. */
+export const reybeamWavePosture = reybeamWave1Posture;
 
 /** @deprecated Use {@link reybeamWave1Posture}. */
 export type ReyBeamWave0Posture = ReyBeamWave1Posture;
@@ -256,6 +261,30 @@ export {
   type DurableAcceptStore,
   type RecoverAcceptPorts,
   type RecoveryStats,
+} from './durable/index.ts';
+
+export {
+  InMemoryDedupIndex,
+  InMemoryInboxStore,
+  InMemoryOutboxStore,
+  InMemoryPendingReceiptStore,
+  InMemoryQuarantineStore,
+  asReyBeamDurablePorts,
+  createInMemoryReyBeamDurableStores,
+  type DedupIndex,
+  type InboxStore,
+  type InMemoryReyBeamDurableStores,
+  type OutboxStore,
+  type PendingReceiptStore,
+  type QuarantineStore,
+  type ReyBeamDedupRecord,
+  type ReyBeamDurablePorts,
+  type ReyBeamEnvelopeIdentity,
+  type ReyBeamInboxEntry,
+  type ReyBeamObject,
+  type ReyBeamOutboxEntry,
+  type ReyBeamQuarantineEntry,
+  type ReyBeamQuarantineReasonCode,
 } from './durable/index.ts';
 
 export {
