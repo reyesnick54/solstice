@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ReyBeam offline messaging and money-transfer contracts (Wave 0). Domain-only; not a ledger or Execution Authority.",
+  "description": "ReyBeam offline messaging and transfer-intent product — domain contracts only (Wave 0). Not Execution Authority, not a ledger, not live transport.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./object": "./src/object/index.ts"
   },
   "files": [
     "src"

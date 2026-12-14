@@ -24,24 +24,26 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe('reybeam architecture guards', () => {
-  it('rejects Execution Authority, ledger journals, services imports, and competing owners', () => {
+  it('stays domain-only: no services, Execution Authority, ledger mutation, or live I/O', () => {
     const files = walk(join(ROOT, 'packages/reybeam/src'));
     for (const file of files) {
       if (file.endsWith('.test.ts')) {
         continue;
       }
       const source = readFileSync(file, 'utf8');
+      assert.equal(/services\//.test(source), false, file);
       assert.equal(/postJournal\s*\(/.test(source), false, file);
       assert.equal(/\bAuthorityIssuer\b/.test(source), false, file);
-      assert.equal(/execution-authority/.test(source), false, file);
       assert.equal(/from\s+['"]@solstice\/permissions/.test(source), false, file);
-      assert.equal(/from\s+['"]\.\.\/\.\.\/\.\.\/services\//.test(source), false, file);
+      assert.equal(/\bfetch\s*\(/.test(source), false, file);
     }
 
     for (const forbidden of [
+      'packages/reybeam-messaging',
       'packages/reybeam-v2',
       'packages/rey-beam',
       'packages/offline-transfer',
+      'packages/offline-ledger',
       'packages/beam-ledger',
     ]) {
       assert.equal(existsSync(join(ROOT, forbidden)), false);

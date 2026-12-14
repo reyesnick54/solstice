@@ -607,6 +607,26 @@
       "notes": "Wave 4 canonical SunRey Risk Evidence layer — KYB, corporate identity, and digital-risk intelligence adapters. Evidence only. Not a second Kernel, ledger, or compliance engine."
     },
     {
+      "id": "packages/reybeam",
+      "npmName": "@solstice/reybeam",
+      "path": "packages/reybeam",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/money",
+        "packages/config"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object and mutable transport-attempt contracts. Domain library. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
+    },
+    {
       "id": "packages/sff-shared-foundations",
       "npmName": "@solstice/sff-shared-foundations",
       "path": "packages/sff-shared-foundations",
@@ -1459,25 +1479,6 @@
         "@reyesnick54"
       ],
       "notes": "Consumer BFF adapter for Human Access Economy simulation. Orchestrates canonical access engines for preview routes. Not a ledger, Kernel, Exchange, or live provider connector."
-    },
-    {
-      "id": "packages/reybeam",
-      "npmName": "@solstice/reybeam",
-      "path": "packages/reybeam",
-      "kind": "package",
-      "status": "IMPLEMENTED",
-      "protected": true,
-      "financialStateMutation": false,
-      "executionAuthorityRequired": false,
-      "kernelAuthorizationRequired": false,
-      "allowedDependencies": [
-        "packages/domain",
-        "packages/money"
-      ],
-      "codeowners": [
-        "@reyesnick54"
-      ],
-      "notes": "ReyBeam Wave 0 offline messaging and money-transfer contracts. Immutable application objects and mutable transport observations only. Domain library — not ledger, Kernel, Execution Authority, Evidence Vault, or live transport."
     },
     {
       "id": "services/api",

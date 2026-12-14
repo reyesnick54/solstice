@@ -1,3 +1,5 @@
+export * from './object/index.ts';
+
 export { REYBEAM_ISOLATION } from './isolation.ts';
 
 export type {
