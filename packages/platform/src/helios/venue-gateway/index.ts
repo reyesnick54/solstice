@@ -18,6 +18,8 @@ export { classifyKrakenErrors, KrakenNonceSource, KrakenRestClient, type KrakenE
 export { KrakenVenueGateway, krakenPriceString, type KrakenPermissionProbe } from './kraken/gateway.ts';
 export { SimulatedKrakenExchange, type SimFault, type SimPermission } from './kraken/simulator.ts';
 export { KRAKEN_LIVE_CAPABILITY, krakenCredentialsFromEnv, LiveKrakenTransport } from './kraken/live-transport.ts';
+export { ALPACA_LIVE_CAPABILITY, AlpacaLiveTransport } from './alpaca/live-transport.ts';
+export { ALPACA_PAPER_CAPABILITY, AlpacaPaperTransport } from './alpaca/paper-transport.ts';
 export { runKrakenReadinessCheck, type ReadinessCheck, type ReadinessReport } from './kraken/readiness.ts';
 export {
   DEFAULT_EXPERIMENT_LIMITS,

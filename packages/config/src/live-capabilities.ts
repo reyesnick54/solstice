@@ -88,6 +88,30 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     adr: 'ADR-0048',
   }),
   Object.freeze({
+    id: 'helios.venue.alpaca_paper',
+    owner: 'packages/platform/src/helios',
+    description:
+      'HELIOS company-treasury desk on Alpaca paper (company mandate, no customer funds).',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['paper-api.alpaca.markets']),
+    adapterFiles: Object.freeze(['packages/platform/src/helios/venue-gateway/alpaca/paper-transport.ts']),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
+    id: 'helios.venue.alpaca_live',
+    owner: 'packages/platform/src/helios',
+    description:
+      'HELIOS company-treasury desk on Alpaca live (SunRey Technology Inc. company funds; two-person mandate and paper record required).',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['api.alpaca.markets']),
+    adapterFiles: Object.freeze(['packages/platform/src/helios/venue-gateway/alpaca/live-transport.ts']),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
     id: 'treasury.payouts.nium',
     owner: 'packages/payments/src/providers/nium',
     description:
