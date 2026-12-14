@@ -1,5 +1,6 @@
 import type { Clock } from '@solstice/config';
 import { decimalToUnits, unitsToDecimal } from '../decimal.ts';
+import { ALPACA_DEFAULT_TAKER_FEE_BPS } from './fees.ts';
 import { ALPACA_INSTRUMENTS, type AlpacaInstrument } from './instruments.ts';
 import {
   AlpacaTransportError,
@@ -23,6 +24,7 @@ type SimOrder = {
   readonly limitPrice10: bigint | null;
   readonly qty10: bigint;
   qtyExec10: bigint;
+  feeCharged10: bigint;
   status: string;
   readonly createdAt: string;
   filledAvgPrice10: bigint;
@@ -66,7 +68,7 @@ export class SimulatedAlpacaExchange implements AlpacaTransport {
 
   constructor(input: { readonly clock: Clock; readonly takerFeeBps?: bigint; readonly startingCashUsd?: string }) {
     this.clock = input.clock;
-    this.takerFeeBps = input.takerFeeBps ?? 40n;
+    this.takerFeeBps = input.takerFeeBps ?? ALPACA_DEFAULT_TAKER_FEE_BPS;
     this.cashUsd10 = d10(input.startingCashUsd ?? '500');
   }
 
@@ -256,6 +258,7 @@ export class SimulatedAlpacaExchange implements AlpacaTransport {
       limitPrice10: limit10,
       qty10,
       qtyExec10: 0n,
+      feeCharged10: 0n,
       status: 'accepted',
       createdAt: this.clock.now(),
       filledAvgPrice10: 0n,
@@ -281,6 +284,7 @@ export class SimulatedAlpacaExchange implements AlpacaTransport {
     }
     const cost10 = (fillQty10 * price10) / SCALE;
     const fee10 = this.fee(cost10, this.takerFeeBps);
+    order.feeCharged10 += fee10;
     if (order.side === 'buy') {
       this.cashUsd10 -= cost10 + fee10;
       this.positions10.set(order.instrument.symbol, (this.positions10.get(order.instrument.symbol) ?? 0n) + fillQty10);
@@ -306,6 +310,7 @@ export class SimulatedAlpacaExchange implements AlpacaTransport {
       qty: out(order.qty10, order.instrument.lotDecimals),
       filled_qty: out(order.qtyExec10, order.instrument.lotDecimals),
       filled_avg_price: order.qtyExec10 > 0n ? out(order.filledAvgPrice10, 2) : null,
+      commission: order.feeCharged10 > 0n ? out(order.feeCharged10, 4) : '0',
       side: order.side,
       type: order.orderType,
       limit_price: order.limitPrice10 === null ? null : out(order.limitPrice10, 2),

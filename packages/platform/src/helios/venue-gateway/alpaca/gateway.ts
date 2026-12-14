@@ -9,6 +9,7 @@ import type { HeliosProviderOutcomeKind } from '../../order-lifecycle/taxonomy.t
 import { decimalToUnits, unitsToDecimal } from '../decimal.ts';
 import type { HeliosVenueOrderGateway, VenueBalance, VenueOrderSnapshot, VenueQuote } from '../types.ts';
 import { alpacaClientOrderId, type AlpacaRestClient } from './client.ts';
+import { alpacaCommissionMinorUnits, fillNotionalMinorUnits } from './fees.ts';
 import { alpacaInstrument, alpacaInstrumentBySymbol, QUOTE_MINOR_DECIMALS, type AlpacaInstrument } from './instruments.ts';
 
 export type AlpacaOrder = {
@@ -22,6 +23,8 @@ export type AlpacaOrder = {
   readonly side: string;
   readonly type: string;
   readonly limit_price: string | null;
+  /** Taker commission in account currency (dollars); present on simulator and some API responses. */
+  readonly commission?: string;
   readonly created_at?: string;
   readonly updated_at?: string | null;
 };
@@ -46,19 +49,6 @@ export type AlpacaLatestQuote = {
   readonly bp: number;
   readonly t: string;
 };
-
-/** Matches `SimulatedAlpacaExchange` default taker fee for cash reconciliation. */
-const ALPACA_SIM_TAKER_FEE_BPS = 40n;
-
-function alpacaTakerFeeMinorUnits(notionalMinorUnits: bigint): bigint {
-  const raw = notionalMinorUnits * ALPACA_SIM_TAKER_FEE_BPS;
-  return raw / 10_000n + (raw % 10_000n === 0n ? 0n : 1n);
-}
-
-function fillNotionalMinorUnits(filledUnits: bigint, priceMinorUnits: bigint, lotDecimals: number): bigint {
-  const lotScale = 10n ** BigInt(lotDecimals);
-  return (filledUnits * priceMinorUnits) / lotScale;
-}
 
 function mapStatus(order: AlpacaOrder): HeliosProviderOutcomeKind {
   const requested = order.qty ? decimalToUnits(order.qty, 12, 'DOWN') : 0n;
@@ -90,7 +80,7 @@ function fillsFromOrder(order: AlpacaOrder, instrument: AlpacaInstrument, now: U
   if (filled <= 0n || !order.filled_avg_price) return [];
   const priceMinor = decimalToUnits(order.filled_avg_price, QUOTE_MINOR_DECIMALS, 'HALF_UP');
   const notionalMinor = fillNotionalMinorUnits(filled, priceMinor, instrument.lotDecimals);
-  const feeMinor = alpacaTakerFeeMinorUnits(notionalMinor);
+  const feeMinor = alpacaCommissionMinorUnits(order.commission, notionalMinor);
   const ts = order.updated_at ?? order.created_at;
   return [
     {
