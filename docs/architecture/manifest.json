@@ -617,12 +617,14 @@
       "executionAuthorityRequired": false,
       "kernelAuthorizationRequired": false,
       "allowedDependencies": [
-        "packages/domain"
+        "packages/domain",
+        "packages/money",
+        "packages/config"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam offline messaging and transfer observation — Wave 0 domain contracts and scoped receipt evidence only. Not a ledger, Kernel, Execution Authority, mint, or live transport."
+      "notes": "ReyBeam offline messaging and transfer observation — Wave 0 domain contracts (immutable application objects and scoped receipt evidence). Domain library only. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
     },
     {
       "id": "packages/sff-shared-foundations",

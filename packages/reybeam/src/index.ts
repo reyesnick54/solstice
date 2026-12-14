@@ -1,3 +1,4 @@
+export * from './object/index.ts';
 export {
   RECEIPT_SCOPES,
   RECEIPT_ISSUER_KINDS,
