@@ -3,16 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ReyBeam offline messaging and transfer observation — Wave 0 domain contracts (application objects and scoped receipts). Not a ledger, Kernel, Execution Authority, or live transport.",
+  "description": "ReyBeam offline messaging and transfer observation — Wave 0 domain contracts (objects, wire encoding, scoped receipts). Not a ledger, Kernel, Execution Authority, or live transport.",
   "exports": {
     ".": "./src/index.ts",
-    "./object": "./src/object/index.ts"
+    "./object": "./src/object/index.ts",
+    "./wire": "./src/wire/index.ts"
   },
   "files": [
     "src"
   ],
   "scripts": {
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/*.test.ts src/**/*.test.ts"
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/**/*.test.ts tests/**/*.test.ts"
   },
   "engines": {
     "node": ">=22"
