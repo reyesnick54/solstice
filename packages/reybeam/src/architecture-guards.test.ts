@@ -37,13 +37,13 @@ describe('reybeam architecture guards', () => {
       assert.equal(/from\s+['"]@solstice\/permissions/.test(source), false, file);
       assert.equal(/\bfetch\s*\(/.test(source), false, file);
     }
-
     for (const forbidden of [
       'packages/reybeam-messaging',
       'packages/reybeam-v2',
       'packages/rey-beam',
       'packages/offline-transfer',
       'packages/offline-ledger',
+      'packages/offline-messaging',
       'packages/beam-ledger',
     ]) {
       assert.equal(existsSync(join(ROOT, forbidden)), false);
