@@ -6,7 +6,7 @@ import { HeliosOrderLifecycleService } from '../../order-lifecycle/service.ts';
 import { isTerminalHeliosOrderStatus } from '../../order-lifecycle/taxonomy.ts';
 import type { HeliosOrder, HeliosOrderFailure } from '../../order-lifecycle/types.ts';
 import { decimalToUnits, mulDivHalfUp } from '../decimal.ts';
-import { krakenInstrument } from '../kraken/instruments.ts';
+import { heliosVenueDeskBinding, type HeliosVenueDeskBinding } from './venue-binding.ts';
 import { OutboxHeliosProviderPort, VenueOrderPump, type PumpReport } from '../outbox.ts';
 import type { HeliosVenueOrderGateway, VenueQuote } from '../types.ts';
 import { ExperimentBook, type BookPosition } from './book.ts';
@@ -112,8 +112,11 @@ export class HeliosExperimentDesk {
   private readonly providerAccountId: string;
   private readonly workOrderId: EconomicWorkOrderId;
   private readonly book: ExperimentBook;
+  private readonly binding: HeliosVenueDeskBinding;
   private readonly lotDecimals: (instrumentId: string) => number;
   private readonly orderMinUnits: (instrumentId: string) => bigint | null;
+  private readonly benchmarkInstrumentId: string;
+  private readonly cashBalanceAssets: readonly string[];
 
   private mode: ExperimentMode;
   private killSwitch = false;
@@ -137,6 +140,8 @@ export class HeliosExperimentDesk {
     readonly limits?: ExperimentRiskLimits;
     readonly mode?: ExperimentMode;
     readonly absentGraceMs?: number;
+    /** Kraken or Alpaca defaults; override lot/order helpers when needed. */
+    readonly venueBinding?: HeliosVenueDeskBinding;
     readonly lotDecimals?: (instrumentId: string) => number;
     readonly orderMinUnits?: (instrumentId: string) => bigint | null;
     /**
@@ -153,12 +158,15 @@ export class HeliosExperimentDesk {
       if (!input.liveCapability) throw new Error('a LIVE desk needs a liveCapability');
       assertLiveCapabilityActive(input.liveCapability, input.liveEnv ?? process.env);
     }
-    this.gateway = input.gateway;
+    this.binding = input.venueBinding ?? heliosVenueDeskBinding(input.gateway);
+    this.gateway = this.binding.gateway;
     this.clock = input.clock;
     this.limits = input.limits ?? DEFAULT_EXPERIMENT_LIMITS;
     this.mode = input.mode ?? 'SHADOW';
-    this.lotDecimals = input.lotDecimals ?? ((id) => krakenInstrument(id)?.lotDecimals ?? 8);
-    this.orderMinUnits = input.orderMinUnits ?? ((id) => krakenInstrument(id)?.orderMinUnits ?? null);
+    this.lotDecimals = input.lotDecimals ?? this.binding.lotDecimals;
+    this.orderMinUnits = input.orderMinUnits ?? this.binding.orderMinUnits;
+    this.benchmarkInstrumentId = this.binding.benchmarkInstrumentId;
+    this.cashBalanceAssets = this.binding.cashBalanceAssets;
     this.customerId = asCustomerId(`helios_experiment_${input.experimentId}`);
     this.providerAccountId = `${input.gateway.venueId}:${input.experimentId}`;
     this.workOrderId = asEconomicWorkOrderId(`ewo_helios_experiment_${input.experimentId}`);
@@ -385,11 +393,11 @@ export class HeliosExperimentDesk {
 
   snapshot(): DeskSnapshot {
     const equity = this.equity();
-    const btcStart = this.benchmarkStart.get('BTC_USD');
-    const btcNow = this.quotes.get('BTC_USD')?.lastMinorUnits;
+    const benchStart = this.benchmarkStart.get(this.benchmarkInstrumentId);
+    const benchNow = this.quotes.get(this.benchmarkInstrumentId)?.lastMinorUnits;
     const benchmark =
-      btcStart !== undefined && btcNow !== undefined && btcStart > 0n
-        ? ((this.book.startingCashMinorUnits() * btcNow) / btcStart).toString()
+      benchStart !== undefined && benchNow !== undefined && benchStart > 0n
+        ? ((this.book.startingCashMinorUnits() * benchNow) / benchStart).toString()
         : null;
     return {
       experimentId: this.experimentId,
@@ -405,7 +413,7 @@ export class HeliosExperimentDesk {
       feesMinorUnits: this.book.feesMinorUnits().toString(),
       realizedMinorUnits: this.book.realizedMinorUnits().toString(),
       dayStartEquityMinorUnits: this.dayStart.equity.toString(),
-      benchmark: { instrumentId: 'BTC_USD', buyAndHoldValueMinorUnits: benchmark },
+      benchmark: { instrumentId: this.benchmarkInstrumentId, buyAndHoldValueMinorUnits: benchmark },
       positions: this.book.positionsView(this.marks()),
       openOrders: this.openOrders().map((o) => ({
         orderId: o.orderId,
@@ -584,7 +592,7 @@ export class HeliosExperimentDesk {
       this.log('BALANCE_UNAVAILABLE', 'system', { error: balances.error });
       return;
     }
-    const usd = balances.find((b) => b.asset === 'ZUSD' || b.asset === 'USD');
+    const usd = balances.find((b) => this.cashBalanceAssets.includes(b.asset));
     if (!usd) return;
     const venueCash = decimalToUnits(usd.amount, 2, 'DOWN');
     const drift = venueCash - this.book.cashMinorUnits();
