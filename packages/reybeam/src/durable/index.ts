@@ -122,3 +122,28 @@ export {
   type ReyBeamReceiptIssuedInput,
 } from './recorder.ts';
 export * from './relational/index.ts';
+export { acceptReyBeamObject, type AcceptReyBeamObjectInput } from './accept-atomic.ts';
+export type {
+  ReyBeamAcceptDedupEntry,
+  ReyBeamAcceptInboxCommit,
+  ReyBeamAcceptPendingReceipt,
+} from './accept-atomic-types.ts';
+export {
+  type ReyBeamAcceptWriteStep,
+  type ReyBeamAtomicAcceptStorePorts,
+  type ReyBeamAtomicAcceptTransaction,
+} from './accept-atomic-ports.ts';
+export type {
+  ReyBeamAtomicAcceptStorePorts as ReyBeamDurableStorePorts,
+  ReyBeamAtomicAcceptTransaction as ReyBeamStoreTransaction,
+} from './accept-atomic-ports.ts';
+export {
+  runReyBeamAtomicAcceptTransaction,
+  runReyBeamStoreTransaction,
+} from './accept-atomic-transaction.ts';
+export {
+  MemoryReyBeamAtomicAcceptStore,
+  ReyBeamAcceptWriteError,
+  type ReyBeamAcceptPortSnapshot,
+} from './accept-atomic-memory.ts';
+export { MemoryReyBeamAtomicAcceptStore as MemoryReyBeamDurableStore } from './accept-atomic-memory.ts';
