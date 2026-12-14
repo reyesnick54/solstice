@@ -22,6 +22,7 @@ export const AAF10_US_MACRO_SERIES = [
   'treasury_yield_2y',
   'treasury_yield_10y',
   'inflation_expectations',
+  'credit_spread_hy',
 ] as const;
 export type Aaf10UsMacroSeries = (typeof AAF10_US_MACRO_SERIES)[number];
 
