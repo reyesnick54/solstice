@@ -607,6 +607,27 @@
       "notes": "Wave 4 canonical SunRey Risk Evidence layer — KYB, corporate identity, and digital-risk intelligence adapters. Evidence only. Not a second Kernel, ledger, or compliance engine."
     },
     {
+      "id": "packages/reybeam",
+      "npmName": "@solstice/reybeam",
+      "path": "packages/reybeam",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/money",
+        "packages/config",
+        "packages/security"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts and envelope deduplication identity. Domain library. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
+    },
+    {
       "id": "packages/sff-shared-foundations",
       "npmName": "@solstice/sff-shared-foundations",
       "path": "packages/sff-shared-foundations",
@@ -756,25 +777,6 @@
         "@reyesnick54"
       ],
       "notes": "Regulatory Digital Twin. Simulation/counterfactual layer over the existing policy engine. Never issues Execution Authority or posts journals. Not a second Kernel or policy store."
-    },
-    {
-      "id": "packages/reybeam",
-      "npmName": "@solstice/reybeam",
-      "path": "packages/reybeam",
-      "kind": "package",
-      "status": "IMPLEMENTED",
-      "protected": true,
-      "financialStateMutation": false,
-      "executionAuthorityRequired": false,
-      "kernelAuthorizationRequired": false,
-      "allowedDependencies": [
-        "packages/domain",
-        "packages/security"
-      ],
-      "codeowners": [
-        "@reyesnick54"
-      ],
-      "notes": "ReyBeam offline messaging and money-transfer domain (Wave 0 contracts). Not a ledger, Compliance Kernel, mint, or Execution Authority issuer. Transport capabilities stay LICENSE_REQUIRED and inactive."
     },
     {
       "id": "services/investments",

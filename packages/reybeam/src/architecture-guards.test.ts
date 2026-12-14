@@ -24,20 +24,23 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe('reybeam architecture guards', () => {
-  it('stays domain-only: no services imports, journals, or Execution Authority', () => {
+  it('stays domain-only: no services, Execution Authority, or ledger mutation', () => {
     const files = walk(join(ROOT, 'packages/reybeam/src'));
     for (const file of files) {
       if (file.endsWith('.test.ts')) {
         continue;
       }
       const source = readFileSync(file, 'utf8');
-      assert.equal(/from\s+['"]\.\.\/\.\.\/\.\.\/services\//.test(source), false, file);
+      assert.equal(/services\//.test(source), false, file);
       assert.equal(/postJournal\s*\(/.test(source), false, file);
       assert.equal(/AuthorityIssuer/.test(source), false, file);
       assert.equal(/ExecutionAuthority/.test(source), false, file);
       assert.equal(/\bfetch\s*\(/.test(source), false, file);
     }
+    assert.equal(existsSync(join(ROOT, 'packages/reybeam-messaging')), false);
     assert.equal(existsSync(join(ROOT, 'packages/reybeam-v2')), false);
     assert.equal(existsSync(join(ROOT, 'packages/rey-beam')), false);
+    assert.equal(existsSync(join(ROOT, 'packages/offline-ledger')), false);
+    assert.equal(existsSync(join(ROOT, 'packages/offline-messaging')), false);
   });
 });
