@@ -72,3 +72,21 @@ export {
   type InMemoryReyBeamDurableStores,
   type ReyBeamDurablePorts,
 } from './in-memory.ts';
+export {
+  EVIDENCE_KIND_REYBEAM,
+  REYBEAM_DURABLE_EVENT_KINDS,
+  type ReyBeamDurableEventKind,
+} from './taxonomy.ts';
+export type {
+  ReyBeamDurableEvidencePort,
+  ReyBeamDurableEvidenceRef,
+  ReyBeamDurableEvidenceSealInput,
+} from './evidence-port.ts';
+export {
+  ReyBeamDurableEventRecorder,
+  type ReyBeamDurableEventOutcome,
+  type ReyBeamObjectAcceptedInput,
+  type ReyBeamObjectExpiredInput,
+  type ReyBeamObjectQuarantinedInput,
+  type ReyBeamReceiptIssuedInput,
+} from './recorder.ts';
