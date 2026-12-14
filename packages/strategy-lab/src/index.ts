@@ -520,6 +520,19 @@ export {
 } from './h14-capsule-bridge.ts';
 export type { H14CapsuleQualificationObservation } from './h14-capsule-bridge.ts';
 export {
+  HELIOS_H1_OPTION_INCOME_STRATEGY_CAPSULE_ID,
+  HELIOS_H1_OPTION_INCOME_STRATEGY_CAPSULE_VERSION,
+  HELIOS_H1_OPTION_INCOME_CAPSULE_ID,
+  observeH1OptionIncomeCapsuleQualification,
+  buildH1OptionIncomeReferenceCapsule,
+} from './h1-option-income-capsule-bridge.ts';
+export type { H1OptionIncomeCapsuleObservation } from './h1-option-income-capsule-bridge.ts';
+export {
+  HELIOS_H1_OPTION_INCOME_RULE_ID,
+  buildHeliosH1OptionIncomeMaterial,
+  buildHeliosH1OptionIncomeStrategyCapsule,
+} from './capsule/h1-option-income.ts';
+export {
   HELIOS_M10_STRATEGY_CAPSULE_ID,
   HELIOS_M10_STRATEGY_CAPSULE_VERSION,
   observeM10CapsuleQualification,
