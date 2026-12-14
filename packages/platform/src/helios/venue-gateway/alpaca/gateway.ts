@@ -9,6 +9,7 @@ import type { HeliosProviderOutcomeKind } from '../../order-lifecycle/taxonomy.t
 import { decimalToUnits, unitsToDecimal } from '../decimal.ts';
 import type { HeliosVenueOrderGateway, VenueBalance, VenueOrderSnapshot, VenueQuote } from '../types.ts';
 import { alpacaClientOrderId, type AlpacaRestClient } from './client.ts';
+import { alpacaCommissionMinorUnits, fillNotionalMinorUnits } from './fees.ts';
 import { alpacaInstrument, alpacaInstrumentBySymbol, QUOTE_MINOR_DECIMALS, type AlpacaInstrument } from './instruments.ts';
 
 export type AlpacaOrder = {
@@ -22,6 +23,8 @@ export type AlpacaOrder = {
   readonly side: string;
   readonly type: string;
   readonly limit_price: string | null;
+  /** Taker commission in account currency (dollars); present on simulator and some API responses. */
+  readonly commission?: string;
   readonly created_at?: string;
   readonly updated_at?: string | null;
 };
@@ -76,6 +79,8 @@ function fillsFromOrder(order: AlpacaOrder, instrument: AlpacaInstrument, now: U
   const filled = decimalToUnits(order.filled_qty ?? '0', instrument.lotDecimals, 'DOWN');
   if (filled <= 0n || !order.filled_avg_price) return [];
   const priceMinor = decimalToUnits(order.filled_avg_price, QUOTE_MINOR_DECIMALS, 'HALF_UP');
+  const notionalMinor = fillNotionalMinorUnits(filled, priceMinor, instrument.lotDecimals);
+  const feeMinor = alpacaCommissionMinorUnits(order.commission, notionalMinor);
   const ts = order.updated_at ?? order.created_at;
   return [
     {
@@ -84,7 +89,7 @@ function fillsFromOrder(order: AlpacaOrder, instrument: AlpacaInstrument, now: U
       quantityUnits: filled.toString(),
       quantityDecimals: instrument.lotDecimals,
       priceMinorUnits: priceMinor.toString(),
-      feeMinorUnits: '0',
+      feeMinorUnits: feeMinor.toString(),
       currency: instrument.quoteCurrency,
       venue: 'ALPACA',
       liquidityRole: null,
