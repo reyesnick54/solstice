@@ -288,3 +288,12 @@ export {
   PostgresWorkflowStore,
 } from './ledger/async-fabric.ts';
 export { createReyBeamEvidenceVaultPort } from './reybeam/evidence-vault-port.ts';
+export {
+  PostgresReyBeamDedupIndex,
+  PostgresReyBeamInboxStore,
+  PostgresReyBeamOutboxStore,
+  PostgresReyBeamPendingReceiptStore,
+  PostgresReyBeamQuarantineStore,
+  acceptReyBeamIngressAtomic,
+  createPostgresReyBeamDurableStores,
+} from './reybeam/pg-durable-stores.ts';
