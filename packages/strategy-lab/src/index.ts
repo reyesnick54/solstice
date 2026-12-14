@@ -222,6 +222,7 @@ export {
   buildHeliosM12Material,
   buildHeliosM12StrategyCapsule,
 } from './capsule/m12-relative-value.ts';
+export * from './production-rules/index.ts';
 export {
   HELIOS_M09_STRATEGY_CAPSULE_ID,
   HELIOS_M09_STRATEGY_CAPSULE_VERSION,
