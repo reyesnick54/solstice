@@ -1,5 +1,5 @@
 /**
- * ReyBeam — offline messaging and transfer-proposal contracts (Wave 0).
+ * ReyBeam — offline messaging and transfer-proposal contracts (Wave 1 durable core).
  * Does not move money, open accounts, post journals, or open network transports.
  */
 
@@ -46,27 +46,37 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 0 as const;
+export const REYBEAM_WAVE = 1 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
-/** Compile-time product posture for Wave 0 (contracts and scaffolding). */
-export type ReyBeamWave0Posture = {
+/** Compile-time product posture for Wave 1 (durable core; still no financial mutation). */
+export type ReyBeamWave1Posture = {
   readonly wave: ReyBeamWave;
   readonly domainOnly: true;
+  readonly durableEvidenceEnabled: true;
   readonly transportEnabled: false;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
 };
 
-export function reybeamWave0Posture(): ReyBeamWave0Posture {
+export function reybeamWave1Posture(): ReyBeamWave1Posture {
   return {
     wave: REYBEAM_WAVE,
     domainOnly: true,
+    durableEvidenceEnabled: true,
     transportEnabled: false,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
+}
+
+/** @deprecated Use {@link reybeamWave1Posture}. */
+export type ReyBeamWave0Posture = ReyBeamWave1Posture;
+
+/** @deprecated Use {@link reybeamWave1Posture}. */
+export function reybeamWave0Posture(): ReyBeamWave1Posture {
+  return reybeamWave1Posture();
 }
 
 export type ReyBeamPackageIdentity = {
@@ -110,6 +120,8 @@ export {
   asReyBeamBundleId,
   asReyBeamDomain,
   asReyBeamEnvelopeDigest,
+  asReyBeamObjectId,
+  asReyBeamObjectKey,
   asReyBeamObjectId as asReyBeamTransportObjectId,
   asReyBeamObjectKey as asReyBeamTransportObjectKey,
   asReyBeamTransportProfile,
@@ -132,6 +144,25 @@ export {
   createTransportAttempt,
   transitPatchDisjointFromImmutable,
 } from './transport/transport-attempt.ts';
+
+export {
+  EVIDENCE_KIND_REYBEAM,
+  REYBEAM_DURABLE_EVENT_KINDS,
+  type ReyBeamDurableEventKind,
+} from './durable/taxonomy.ts';
+export type {
+  ReyBeamDurableEvidencePort,
+  ReyBeamDurableEvidenceRef,
+  ReyBeamDurableEvidenceSealInput,
+} from './durable/evidence-port.ts';
+export {
+  ReyBeamDurableEventRecorder,
+  type ReyBeamDurableEventOutcome,
+  type ReyBeamObjectAcceptedInput,
+  type ReyBeamObjectExpiredInput,
+  type ReyBeamObjectQuarantinedInput,
+  type ReyBeamReceiptIssuedInput,
+} from './durable/recorder.ts';
 
 export {
   CborDecodeError,
