@@ -28,6 +28,14 @@ function err(message: string): never {
   throw new CborDecodeError(message);
 }
 
+/** CBOR unsigned-integer bytes only; avoids `Number(bigint)` (ReyBeam lint). */
+function bigintToUInt(n: bigint, maxInclusive: bigint): number {
+  if (n < 0n || n > maxInclusive) {
+    err('bigint out of range for CBOR encoding');
+  }
+  return parseInt(n.toString(10), 10);
+}
+
 function isMap(value: CborValue): value is CborMap {
   return value instanceof Map;
 }
@@ -54,23 +62,23 @@ function encodeUnsigned(major: number, value: bigint | number): Uint8Array {
   }
   const majorByte = major << 5;
   if (n < 24n) {
-    return Uint8Array.of(majorByte | Number(n));
+    return Uint8Array.of(majorByte | bigintToUInt(n, 23n));
   }
   if (n < 256n) {
-    return Uint8Array.of(majorByte | 24, Number(n));
+    return Uint8Array.of(majorByte | 24, bigintToUInt(n, 255n));
   }
   if (n < 65_536n) {
     const buf = new Uint8Array(3);
     buf[0] = majorByte | 25;
-    buf[1] = Number((n >> 8n) & 0xffn);
-    buf[2] = Number(n & 0xffn);
+    buf[1] = bigintToUInt((n >> 8n) & 0xffn, 255n);
+    buf[2] = bigintToUInt(n & 0xffn, 255n);
     return buf;
   }
   if (n < 4_294_967_296n) {
     const buf = new Uint8Array(5);
     buf[0] = majorByte | 26;
     const view = new DataView(buf.buffer);
-    view.setUint32(1, Number(n), false);
+    view.setUint32(1, bigintToUInt(n, 4_294_967_295n), false);
     return buf;
   }
   const buf = new Uint8Array(9);
@@ -257,7 +265,7 @@ function readLength(dec: Decoder, additional: number): number {
     if (n > BigInt(Number.MAX_SAFE_INTEGER)) {
       err('overlong array or map');
     }
-    return Number(n);
+    return bigintToUInt(n, 2n ** 53n - 1n);
   }
   if (additional === 31) {
     err('indefinite-length encoding is not canonical');

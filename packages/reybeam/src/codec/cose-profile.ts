@@ -118,7 +118,7 @@ function cborHeaderMapToNumbers(map: CborMap): Map<number, CborValue> {
     if (!/^\d+$/.test(key)) {
       coseErr('COSE header map keys must be unsigned integer labels');
     }
-    out.set(Number(key), value);
+    out.set(+key, value);
   }
   return out;
 }

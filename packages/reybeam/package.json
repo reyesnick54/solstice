@@ -3,16 +3,22 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "ReyBeam offline messaging and money-transfer intent — domain contracts only (Wave 0). Not Execution Authority, not a ledger, not live transport.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./object": "./src/object/index.ts"
   },
   "files": [
     "src"
   ],
   "scripts": {
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/**/*.test.ts"
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/*.test.ts src/**/*.test.ts"
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@solstice/domain": "0.1.0",
+    "@solstice/money": "0.1.0"
   }
 }

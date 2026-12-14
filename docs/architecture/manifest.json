@@ -612,15 +612,19 @@
       "path": "packages/reybeam",
       "kind": "package",
       "status": "IMPLEMENTED",
-      "protected": false,
+      "protected": true,
       "financialStateMutation": false,
       "executionAuthorityRequired": false,
       "kernelAuthorizationRequired": false,
-      "allowedDependencies": [],
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/money",
+        "packages/config"
+      ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam offline messaging and money-transfer domain (Wave 0+). Deterministic object codecs only on main until transfer orchestration lands. Domain library: no services imports, no I/O, no Execution Authority issuer. Live ReyBeam capabilities remain LICENSE_REQUIRED outside this package."
+      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts, canonical CBOR, and constrained COSE profile. Domain library. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
     },
     {
       "id": "packages/sff-shared-foundations",

@@ -1,3 +1,4 @@
+export * from './object/index.ts';
 export {
   CborDecodeError,
   type CborMap,
