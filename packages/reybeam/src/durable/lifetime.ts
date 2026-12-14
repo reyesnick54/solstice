@@ -10,7 +10,7 @@ import { applyTransitObservation } from '../transport/transport-attempt.ts';
  * Durable application-layer view of a ReyBeam object. Application lifetime is
  * fixed at authoring time; transport observations never mutate it.
  */
-export type ReyBeamObject = Readonly<{
+export type ReyBeamLifetimeObject = Readonly<{
   readonly object_id: ReyBeamObjectId;
   readonly application_deadline: UtcInstant;
   readonly parent_object_id: ReyBeamObjectId | null;
@@ -28,7 +28,7 @@ export type LifetimeDecision =
   | Readonly<{ readonly allowed: false; readonly code: LifetimeRejectionCode }>;
 
 export type RecordTransportObservationResult = Readonly<{
-  readonly object: ReyBeamObject;
+  readonly object: ReyBeamLifetimeObject;
   readonly attempt: TransportAttempt;
 }>;
 
@@ -44,10 +44,10 @@ export function earlierApplicationDeadline(left: UtcInstant, right: UtcInstant):
   return Date.parse(left) <= Date.parse(right) ? left : right;
 }
 
-export function createReyBeamObject(
+export function createReyBeamLifetimeObject(
   object: ImmutableApplicationObject,
   parent_object_id?: ReyBeamObjectId | null,
-): ReyBeamObject {
+): ReyBeamLifetimeObject {
   assertUtcInstant(object.lifetime_deadline, 'application lifetime_deadline');
   return Object.freeze({
     object_id: object.object_id,
@@ -56,7 +56,7 @@ export function createReyBeamObject(
   });
 }
 
-export function isApplicationLifetimeExpired(clock: Clock, object: ReyBeamObject): boolean {
+export function isApplicationLifetimeExpired(clock: Clock, object: ReyBeamLifetimeObject): boolean {
   assertUtcInstant(object.application_deadline, 'application_deadline');
   return isExpired(object.application_deadline, clock.now());
 }
@@ -67,8 +67,8 @@ export function isTransportLifetimeExpired(clock: Clock, attempt: TransportAttem
 }
 
 export function effectiveApplicationDeadline(
-  object: ReyBeamObject,
-  parent: ReyBeamObject | null,
+  object: ReyBeamLifetimeObject,
+  parent: ReyBeamLifetimeObject | null,
 ): UtcInstant {
   if (parent === null) {
     return object.application_deadline;
@@ -77,8 +77,8 @@ export function effectiveApplicationDeadline(
 }
 
 export function validateDependentApplicationLifetime(
-  dependent: ReyBeamObject,
-  parent: ReyBeamObject,
+  dependent: ReyBeamLifetimeObject,
+  parent: ReyBeamLifetimeObject,
 ): LifetimeDecision {
   if (Date.parse(dependent.application_deadline) > Date.parse(parent.application_deadline)) {
     return { allowed: false, code: 'DEPENDENT_EXPIRES_AFTER_PARENT' };
@@ -88,9 +88,9 @@ export function validateDependentApplicationLifetime(
 
 /** Lowers a dependent application deadline to the parent cap when propagation applies. */
 export function propagateApplicationExpiryToDependent(
-  dependent: ReyBeamObject,
-  parent: ReyBeamObject,
-): ReyBeamObject {
+  dependent: ReyBeamLifetimeObject,
+  parent: ReyBeamLifetimeObject,
+): ReyBeamLifetimeObject {
   const capped = effectiveApplicationDeadline(dependent, parent);
   if (capped === dependent.application_deadline) {
     return dependent;
@@ -103,7 +103,7 @@ export function propagateApplicationExpiryToDependent(
 
 export function evaluateLifetimeGate(
   clock: Clock,
-  object: ReyBeamObject,
+  object: ReyBeamLifetimeObject,
   context: Readonly<{ readonly attempt: TransportAttempt | null }>,
   operation: LifetimeOperation,
 ): LifetimeDecision {
@@ -117,7 +117,7 @@ export function evaluateLifetimeGate(
   }
 
   if (attempt.object_id !== object.object_id) {
-    throw new TypeError('Transport attempt object_id does not match ReyBeamObject');
+    throw new TypeError('Transport attempt object_id does not match ReyBeamLifetimeObject');
   }
 
   if (
@@ -135,7 +135,7 @@ export function evaluateLifetimeGate(
  * Transport records may change relay state only; they cannot renew application deadlines.
  */
 export function recordTransportObservation(
-  object: ReyBeamObject,
+  object: ReyBeamLifetimeObject,
   attempt: TransportAttempt,
   patch: TransitObservationPatch,
 ): RecordTransportObservationResult {

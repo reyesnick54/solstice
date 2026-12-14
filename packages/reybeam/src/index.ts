@@ -158,10 +158,10 @@ export type {
   LifetimeOperation,
   LifetimeRejectionCode,
   RecordTransportObservationResult,
-  ReyBeamObject,
+  ReyBeamLifetimeObject,
 } from './durable/lifetime.ts';
 export {
-  createReyBeamObject,
+  createReyBeamLifetimeObject,
   earlierApplicationDeadline,
   effectiveApplicationDeadline,
   evaluateLifetimeGate,

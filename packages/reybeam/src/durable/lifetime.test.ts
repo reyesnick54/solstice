@@ -16,7 +16,7 @@ import {
 } from '../ids.ts';
 import { createTransportAttempt } from '../transport/transport-attempt.ts';
 import {
-  createReyBeamObject,
+  createReyBeamLifetimeObject,
   evaluateLifetimeGate,
   isApplicationLifetimeExpired,
   propagateApplicationExpiryToDependent,
@@ -44,7 +44,7 @@ function fixtureObject(lifetime: string) {
 describe('ReyBeam durable lifetime clocks', () => {
   it('rejects accept when the application lifetime is expired', () => {
     const immutable = fixtureObject('2026-12-15T00:00:00Z');
-    const object = createReyBeamObject(immutable);
+    const object = createReyBeamLifetimeObject(immutable);
     const clock = new FrozenClock(asUtcInstant('2026-12-15T00:00:01Z'));
 
     assert.equal(isApplicationLifetimeExpired(clock, object), true);
@@ -54,7 +54,7 @@ describe('ReyBeam durable lifetime clocks', () => {
 
   it('never renews the application deadline from a transport observation', () => {
     const immutable = fixtureObject('2026-12-20T12:00:00Z');
-    const object = createReyBeamObject(immutable);
+    const object = createReyBeamLifetimeObject(immutable);
     const beforeDeadline = object.application_deadline;
 
     const attempt = createTransportAttempt(immutable, {
@@ -88,7 +88,7 @@ describe('ReyBeam durable lifetime clocks', () => {
 
   it('keeps lifetime timestamps as UTC instants', () => {
     const immutable = fixtureObject('2026-12-14T18:30:00.123Z');
-    const object = createReyBeamObject(immutable);
+    const object = createReyBeamLifetimeObject(immutable);
 
     assert.equal(isUtcInstant(object.application_deadline), true);
     assert.match(object.application_deadline, /Z$/);
@@ -108,7 +108,7 @@ describe('ReyBeam durable lifetime clocks', () => {
   });
 
   it('propagates parent expiry to dependents and rejects over-long child deadlines', () => {
-    const parent = createReyBeamObject(fixtureObject('2026-12-10T00:00:00Z'));
+    const parent = createReyBeamLifetimeObject(fixtureObject('2026-12-10T00:00:00Z'));
     const dependent = Object.freeze({
       object_id: asReyBeamObjectId('obj-child'),
       application_deadline: asUtcInstant('2026-12-20T00:00:00Z'),
@@ -126,7 +126,7 @@ describe('ReyBeam durable lifetime clocks', () => {
 
   it('blocks forward and receipt issue when transport lifetime elapsed while application is still valid', () => {
     const immutable = fixtureObject('2026-12-31T23:59:59Z');
-    const object = createReyBeamObject(immutable);
+    const object = createReyBeamLifetimeObject(immutable);
     const attempt = createTransportAttempt(immutable, {
       attempt_id: asReyBeamAttemptId('attempt-expired-transport'),
       ingress_domain: asReyBeamDomain('origin.mesh'),
