@@ -50,6 +50,8 @@ export type TransportAttempt = Readonly<{
   readonly object_id: ReyBeamObjectId;
   readonly immutable_binding: ApplicationObjectIdentity;
   readonly remaining_lifetime_bound: RemainingLifetimeBound;
+  /** Per-attempt transport clock; independent of application renewal in transit observations. */
+  readonly transport_lifetime_deadline: UtcInstant;
 }> &
   Readonly<{
     outer_bundle_id?: ReyBeamBundleId;
@@ -106,6 +108,8 @@ export type CreateTransportAttemptInput = Readonly<{
   retries: TransportRetries;
   next_contact_hint?: NextContactHint | null;
   outer_bundle_id?: ReyBeamBundleId;
+  /** Defaults to the application lifetime_deadline when omitted. Must not exceed it. */
+  transport_lifetime_deadline?: UtcInstant;
 }>;
 
 function freezeBinding(binding: ApplicationObjectIdentity): ApplicationObjectIdentity {
@@ -114,6 +118,18 @@ function freezeBinding(binding: ApplicationObjectIdentity): ApplicationObjectIde
 
 function freezeRemainingBound(bound: RemainingLifetimeBound): RemainingLifetimeBound {
   return Object.freeze({ ...bound });
+}
+
+function earlierUtcInstant(left: UtcInstant, right: UtcInstant): UtcInstant {
+  return Date.parse(left) <= Date.parse(right) ? left : right;
+}
+
+function resolveTransportLifetimeDeadline(
+  object: ImmutableApplicationObject,
+  requested: UtcInstant | undefined,
+): UtcInstant {
+  const candidate = requested ?? object.lifetime_deadline;
+  return earlierUtcInstant(candidate, object.lifetime_deadline);
 }
 
 /**
@@ -128,11 +144,16 @@ export function createTransportAttempt(
   const remaining_lifetime_bound = freezeRemainingBound(
     Object.freeze({ deadline: object.lifetime_deadline }),
   );
+  const transport_lifetime_deadline = resolveTransportLifetimeDeadline(
+    object,
+    input.transport_lifetime_deadline,
+  );
   return Object.freeze({
     attempt_id: input.attempt_id,
     object_id: object.object_id,
     immutable_binding: binding,
     remaining_lifetime_bound,
+    transport_lifetime_deadline,
     ...(input.outer_bundle_id !== undefined ? { outer_bundle_id: input.outer_bundle_id } : {}),
     ingress_domain: input.ingress_domain,
     egress_domain: input.egress_domain,
@@ -162,6 +183,7 @@ function mergeTransitPatch(
     object_id: attempt.object_id,
     immutable_binding: attempt.immutable_binding,
     remaining_lifetime_bound: attempt.remaining_lifetime_bound,
+    transport_lifetime_deadline: attempt.transport_lifetime_deadline,
     ...(outer_bundle_id !== undefined ? { outer_bundle_id } : {}),
     ingress_domain: patch.ingress_domain ?? attempt.ingress_domain,
     egress_domain: patch.egress_domain ?? attempt.egress_domain,

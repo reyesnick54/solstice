@@ -155,6 +155,24 @@ export {
 } from './transport/transport-attempt.ts';
 
 export type {
+  LifetimeDecision,
+  LifetimeOperation,
+  LifetimeRejectionCode,
+  RecordTransportObservationResult,
+  ReyBeamLifetimeObject,
+} from './durable/lifetime.ts';
+export {
+  createReyBeamLifetimeObject,
+  earlierApplicationDeadline,
+  effectiveApplicationDeadline,
+  evaluateLifetimeGate,
+  isApplicationLifetimeExpired,
+  isTransportLifetimeExpired,
+  propagateApplicationExpiryToDependent,
+  recordTransportObservation,
+  validateDependentApplicationLifetime,
+} from './durable/lifetime.ts';
+export type {
   DurableConflictQuarantine,
   DurableObjectArrival,
   DurableQuarantineIngestOutcome,
