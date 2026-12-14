@@ -19,7 +19,7 @@ those owners in later waves; they do not reimplement them.
 ## Architecture
 
 - Canonical owner: `packages/reybeam` (see `docs/architecture/manifest.json`)
-- Capability id: `sunrey-reybeam` (inactive / `LICENSE_REQUIRED` until licensed)
+- Component / protected capability id: `reybeam` (inactive; live adapters use `reybeam-offline-transfer` and `reybeam-offline-messaging`, both `LICENSE_REQUIRED`)
 - Imports must not reach `services/*`, `packages/ledger`, or Execution Authority issuers
 
 ## Development
