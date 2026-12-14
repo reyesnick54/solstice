@@ -625,7 +625,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam offline messaging and transfer observation — Wave 0 domain contracts (immutable application objects, envelope deduplication identity, canonical wire encoding, golden conformance vectors, scoped receipt evidence, mutable transport-attempt observations, canonical CBOR, and constrained COSE profile). Domain library only. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
+      "notes": "ReyBeam offline messaging and transfer observation — Wave 0 domain contracts (immutable application objects, envelope deduplication identity, canonical wire encoding, golden conformance vectors, scoped receipt evidence, mutable transport-attempt observations, canonical CBOR, constrained COSE profile, and pure posture helpers). Domain library only. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
     },
     {
       "id": "packages/sff-shared-foundations",
@@ -2685,10 +2685,12 @@
         }
       ],
       "forbiddenAliases": [
-        "packages/reybeam-v2",
         "packages/rey-beam",
+        "packages/reybeam-v2",
         "packages/offline-beam",
         "packages/offline-messaging",
+        "packages/offline-money-transfer",
+        "packages/reybeam-messaging",
         "packages/beam-ledger",
         "packages/reybeam-ledger"
       ],
@@ -6563,8 +6565,13 @@
     "packages/consent-v2",
     "packages/rey-beam",
     "packages/reybeam-v2",
-    "packages/reybeam-ledger",
+    "packages/offline-beam",
     "packages/offline-messaging",
+    "packages/offline-money-transfer",
+    "packages/reybeam-messaging",
+    "packages/reybeam-ledger",
+    "packages/beam-ledger",
+    "packages/beam-mint",
     "packages/reyn-ledger",
     "packages/token-ledger",
     "packages/crypto-ledger-v2",
