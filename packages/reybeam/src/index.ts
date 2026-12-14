@@ -5,6 +5,7 @@
 
 export * from './object/index.ts';
 export * from './wire/index.ts';
+export * from './durable/index.ts';
 export {
   RECEIPT_SCOPES,
   RECEIPT_ISSUER_KINDS,
@@ -53,7 +54,7 @@ export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
-/** Compile-time product posture for Wave 1 (durable core; still no financial mutation). */
+/** Compile-time product posture for Wave 1 (durable core + relational ports; still no financial mutation). */
 export type ReyBeamWave1Posture = {
   readonly wave: ReyBeamWave;
   readonly domainOnly: true;
