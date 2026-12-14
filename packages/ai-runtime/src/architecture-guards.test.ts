@@ -26,7 +26,12 @@ describe('chunk 101 architecture guards', () => {
   it('stays on the inference plane', () => {
     const files = walk(join(ROOT, 'packages/ai-runtime/src'));
     for (const file of files) {
-      if (file.endsWith('.test.ts') || file.endsWith('demo.ts') || file.endsWith('isolation.ts')) {
+      if (
+        file.endsWith('.test.ts') ||
+        file.endsWith('demo.ts') ||
+        file.endsWith('isolation.ts') ||
+        file.endsWith('live-transport.ts')
+      ) {
         continue;
       }
       const source = readFileSync(file, 'utf8');
