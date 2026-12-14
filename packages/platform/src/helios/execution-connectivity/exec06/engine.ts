@@ -268,7 +268,8 @@ export class BoundedExecutionAlgorithmEngine {
       if (state.remainingQuantityUnits <= 0n) {
         break;
       }
-      const qty = slice.quantityUnits > state.remainingQuantityUnits ? state.remainingQuantityUnits : slice.quantityUnits;
+      const qty: bigint =
+        slice.quantityUnits > state.remainingQuantityUnits ? state.remainingQuantityUnits : slice.quantityUnits;
       const identityViolation = childWithinParentIdentity(parent, {
         side: parent.side,
         instrumentId: parent.instrumentId,
