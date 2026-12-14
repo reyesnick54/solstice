@@ -625,7 +625,11 @@
       "codeowners": [
         "@reyesnick54"
       ],
+<<<<<<< HEAD
       "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts, envelope deduplication identity, canonical wire encoding, golden conformance vectors, and pure posture helpers. Domain library only. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
+=======
+      "notes": "ReyBeam offline messaging and transfer observation — Wave 0 domain contracts (immutable application objects, envelope deduplication identity, canonical wire encoding, golden conformance vectors, and scoped receipt evidence). Domain library only. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
+>>>>>>> origin/main
     },
     {
       "id": "packages/sff-shared-foundations",
