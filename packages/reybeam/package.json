@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ReyBeam offline messaging and transfer observation — Wave 0–1 domain contracts (objects, wire encoding, scoped receipts, durable core, fault simulation). Not a ledger, Kernel, Execution Authority, or live transport.",
+  "description": "ReyBeam offline messaging and transfer observation — Wave 0–1 domain contracts (objects, wire encoding, scoped receipts, durable core, evidence sealing ports, fault simulation). Not a ledger, Kernel, Execution Authority, or live transport.",
   "exports": {
     ".": "./src/index.ts",
     "./object": "./src/object/index.ts",
