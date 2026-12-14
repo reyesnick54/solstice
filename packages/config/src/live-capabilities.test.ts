@@ -47,6 +47,26 @@ describe('Live Capability Registry (ADR-0048)', () => {
     }
   });
 
+  it('ReyBeam offline capabilities are registered and cannot be activated (Wave 0)', () => {
+    const transfer = LIVE_CAPABILITY_REGISTRY.find((c) => c.id === 'reybeam-offline-transfer');
+    const messaging = LIVE_CAPABILITY_REGISTRY.find((c) => c.id === 'reybeam-offline-messaging');
+    assert.ok(transfer);
+    assert.ok(messaging);
+    assert.equal(transfer.status, 'LICENSE_REQUIRED');
+    assert.equal(messaging.status, 'LICENSE_REQUIRED');
+    assert.deepEqual(transfer.adapterFiles, []);
+    assert.deepEqual(messaging.adapterFiles, []);
+
+    const env = {
+      SUNREY_LIVE_CAPABILITIES: 'reybeam-offline-transfer,reybeam-offline-messaging',
+      SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+    };
+    const resolution = resolveLiveCapabilities(env);
+    assert.equal(resolution.active.size, 0);
+    assert.equal(isLiveCapabilityActive('reybeam-offline-transfer', env), false);
+    assert.equal(isLiveCapabilityActive('reybeam-offline-messaging', env), false);
+  });
+
   it('the JSON mirror used by the deployment check matches the registry', () => {
     const mirror = JSON.parse(
       readFileSync(new URL('../../../docs/architecture/live-capability-registry.json', import.meta.url), 'utf8'),

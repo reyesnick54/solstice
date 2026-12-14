@@ -7207,7 +7207,7 @@
       "status": "IMPLEMENTED",
       "owner": "packages/reybeam",
       "protected": true,
-      "notes": "ReyBeam offline messaging and transfer-proposal wire format (Wave 0). LICENSE_REQUIRED live capability reybeam.offline remains inactive. Not a second ledger or mint."
+      "notes": "ReyBeam offline messaging and transfer-proposal wire format (Wave 0). Live capabilities reybeam-offline-transfer and reybeam-offline-messaging remain LICENSE_REQUIRED and inactive. Not a second ledger or mint."
     },
     {
       "id": "agentic-capital-mesh",
