@@ -1,0 +1,22 @@
+{
+  "name": "@solstice/helios-runner-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/main.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "start": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/main.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@solstice/config": "0.1.0",
+    "@solstice/platform": "0.1.0"
+  }
+}

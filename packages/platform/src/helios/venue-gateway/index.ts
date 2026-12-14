@@ -28,6 +28,10 @@ export {
   type ExperimentRiskLimits,
 } from './experiment/policy.ts';
 export { ExperimentBook, type BookFill, type BookPosition } from './experiment/book.ts';
+export { ALPACA_INSTRUMENTS, alpacaInstrument, type AlpacaInstrument } from './alpaca/instruments.ts';
+export { SimulatedAlpacaExchange } from './alpaca/simulator.ts';
+export { AlpacaVenueGateway } from './alpaca/gateway.ts';
+export { ALPACA_LIVE_CAPABILITY, LiveAlpacaTransport } from './alpaca/live-transport.ts';
 export {
   HeliosExperimentDesk,
   type DeskEvent,
