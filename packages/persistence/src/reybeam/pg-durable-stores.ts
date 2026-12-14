@@ -467,7 +467,7 @@ export async function acceptReyBeamIngressAtomic(
     const stores = createPostgresReyBeamDurableStores(client);
     await client.query(`SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))`, [
       input.localNodeId,
-      `${input.originIdentity}\u0000${input.objectId}`,
+      `${input.originIdentity}|${input.objectId}`,
     ]);
     return acceptIngressAtomic(selectIngressAcceptStores(stores), input);
   });
