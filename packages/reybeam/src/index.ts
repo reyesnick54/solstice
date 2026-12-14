@@ -53,23 +53,33 @@ export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
-/** Compile-time product posture for Wave 0 (contracts and scaffolding). */
-export type ReyBeamWave0Posture = {
+/** Compile-time product posture for Wave 1 (durable core; still no financial mutation). */
+export type ReyBeamWave1Posture = {
   readonly wave: ReyBeamWave;
   readonly domainOnly: true;
+  readonly durableEvidenceEnabled: true;
   readonly transportEnabled: false;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
 };
 
-export function reybeamWave0Posture(): ReyBeamWave0Posture {
+export function reybeamWave1Posture(): ReyBeamWave1Posture {
   return {
     wave: REYBEAM_WAVE,
     domainOnly: true,
+    durableEvidenceEnabled: true,
     transportEnabled: false,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
+}
+
+/** @deprecated Use {@link reybeamWave1Posture}. */
+export type ReyBeamWave0Posture = ReyBeamWave1Posture;
+
+/** @deprecated Use {@link reybeamWave1Posture}. */
+export function reybeamWave0Posture(): ReyBeamWave1Posture {
+  return reybeamWave1Posture();
 }
 
 export type ReyBeamPackageIdentity = {
@@ -113,6 +123,8 @@ export {
   asReyBeamBundleId,
   asReyBeamDomain,
   asReyBeamEnvelopeDigest,
+  asReyBeamObjectId,
+  asReyBeamObjectKey,
   asReyBeamObjectId as asReyBeamTransportObjectId,
   asReyBeamObjectKey as asReyBeamTransportObjectKey,
   asReyBeamTransportProfile,
@@ -147,6 +159,28 @@ export {
   envelopeDigestConflict,
 } from './durable/quarantine.ts';
 
+export type {
+  InMemoryReyBeamDedupSnapshot,
+  InMemoryReyBeamDedupStore,
+  ReyBeamDedupAdmission,
+  ReyBeamDedupIdentity,
+  ReyBeamDedupStore,
+  ReyBeamIdempotentDeliveryDisposition,
+  ReyBeamObjectTombstone,
+  ReyBeamObjectTombstoneReason,
+  ReyBeamProcessedObjectRecord,
+  TombstoneObjectKeyInput,
+} from './durable/dedup.ts';
+export {
+  ReyBeamDedupDigestConflictError,
+  commitObjectProcessed,
+  createInMemoryReyBeamDedupStore,
+  dedupIdentityFromApplication,
+  evaluateObjectDelivery,
+  tombstoneObjectKey,
+  withIdempotentObjectDelivery,
+} from './durable/dedup.ts';
+
 export {
   createInMemoryDurableAcceptPort,
   emptyCommitGatedReceiptRegistry,
@@ -163,6 +197,9 @@ export {
   checkReyBeamWave1Invariants,
   observeTransportPatch,
   assertUtcNow,
+  EVIDENCE_KIND_REYBEAM,
+  REYBEAM_DURABLE_EVENT_KINDS,
+  ReyBeamDurableEventRecorder,
   type AtomicAcceptCommitOptions,
   type AtomicAcceptFailure,
   type CommitGatedReceiptRegistry,
@@ -181,9 +218,18 @@ export {
   type ReyBeamDurableRejectCode,
   type ReyBeamDurableResult,
   type ReyBeamDurableSnapshot,
+  type ReyBeamDurableEventKind,
+  type ReyBeamDurableEventOutcome,
+  type ReyBeamDurableEvidencePort,
+  type ReyBeamDurableEvidenceRef,
+  type ReyBeamDurableEvidenceSealInput,
   type ReyBeamInboxRecord,
+  type ReyBeamObjectAcceptedInput,
   type ReyBeamObjectDurableState,
+  type ReyBeamObjectExpiredInput,
   type ReyBeamObjectLifecycle,
+  type ReyBeamObjectQuarantinedInput,
+  type ReyBeamReceiptIssuedInput,
   type ReyBeamWave1InvariantId,
   type ReyBeamWave1InvariantResult,
   type UncommittedDurableAccept,
