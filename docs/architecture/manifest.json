@@ -607,6 +607,27 @@
       "notes": "Wave 4 canonical SunRey Risk Evidence layer — KYB, corporate identity, and digital-risk intelligence adapters. Evidence only. Not a second Kernel, ledger, or compliance engine."
     },
     {
+      "id": "packages/reybeam",
+      "npmName": "@solstice/reybeam",
+      "path": "packages/reybeam",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/money",
+        "packages/config",
+        "packages/security"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts, canonical wire encoding, and golden conformance vectors. Domain library. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
+    },
+    {
       "id": "packages/sff-shared-foundations",
       "npmName": "@solstice/sff-shared-foundations",
       "path": "packages/sff-shared-foundations",
@@ -756,27 +777,6 @@
         "@reyesnick54"
       ],
       "notes": "Regulatory Digital Twin. Simulation/counterfactual layer over the existing policy engine. Never issues Execution Authority or posts journals. Not a second Kernel or policy store."
-    },
-    {
-      "id": "packages/reybeam",
-      "npmName": "@solstice/reybeam",
-      "path": "packages/reybeam",
-      "kind": "package",
-      "status": "IMPLEMENTED",
-      "protected": true,
-      "financialStateMutation": false,
-      "executionAuthorityRequired": false,
-      "kernelAuthorizationRequired": false,
-      "allowedDependencies": [
-        "packages/domain",
-        "packages/money",
-        "packages/config",
-        "packages/security"
-      ],
-      "codeowners": [
-        "@reyesnick54"
-      ],
-      "notes": "ReyBeam offline messaging and transfer-proposal wire contracts (Wave 0). Domain-only library. Does not move money, open accounts, post journals, issue Execution Authority, or open live transports. Golden wire vectors live under packages/reybeam/tests/vectors."
     },
     {
       "id": "services/investments",
@@ -2697,7 +2697,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam Wave 0 canonical offline frame encoding, identity binding, and conformance vectors. Not a ledger, mint, Kernel, or transport implementation."
+      "notes": "ReyBeam Wave 0 application object contracts and canonical offline wire encoding with golden conformance vectors. Not a ledger, mint, Kernel, or transport implementation."
     },
     {
       "id": "personal-data-vault",
@@ -7207,7 +7207,7 @@
       "status": "IMPLEMENTED",
       "owner": "packages/reybeam",
       "protected": true,
-      "notes": "ReyBeam offline messaging and transfer-proposal wire format (Wave 0). Live capabilities reybeam-offline-transfer and reybeam-offline-messaging remain LICENSE_REQUIRED and inactive. Not a second ledger or mint."
+      "notes": "ReyBeam offline messaging, transfer intents, and wire format (Wave 0). Live capabilities reybeam-offline-transfer and reybeam-offline-messaging remain LICENSE_REQUIRED and inactive. Not a second ledger or mint."
     },
     {
       "id": "agentic-capital-mesh",

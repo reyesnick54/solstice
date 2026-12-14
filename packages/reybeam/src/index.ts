@@ -3,4 +3,5 @@
  * Does not move money, open accounts, post journals, or open network transports.
  */
 
+export * from './object/index.ts';
 export * from './wire/index.ts';
