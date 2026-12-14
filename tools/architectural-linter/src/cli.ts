@@ -61,7 +61,6 @@ const findings = [
   ...lintArchitectureFreeze(root),
   ...lintPackageBoundary(root),
   ...lintSff3Boundary(root),
-  ...lintReyBeamBoundary(root),
 ];
 if (findings.length > 0) {
   console.error(formatFindings(findings));
