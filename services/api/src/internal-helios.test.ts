@@ -9,12 +9,11 @@ import {
   createSandboxWorld,
   sandboxToken,
 } from './consumer/fixtures.ts';
-import { handleConsumerBff } from './consumer/handler.ts';
+import { handleConsumerBff, type BffResponse } from './consumer/handler.ts';
 
 function operatorRuntime() {
   const world = createSandboxWorld();
   const runtime = consumerBffRuntimeFromWorld(world);
-  const identity = world.runtime.identity.service;
   const provisioned = world.runtime.identity.provisionSimulatedActor({
     actorId: 'actor_helios_operator',
     identityId: 'idn_helios_operator',
@@ -27,13 +26,6 @@ function operatorRuntime() {
   if (!provisioned.ok) {
     throw new Error('provision failed');
   }
-  const granted = identity.grantCapability(
-    provisioned.value.identityId,
-    'ADMIN_HELIOS',
-    'IDENTITY_SERVICE',
-    'operator_1',
-  );
-  assert.equal(granted.ok, true);
   const principal = {
     ...world.personas.basic_verified,
     actorId: 'actor_helios_operator',
@@ -52,12 +44,12 @@ function operatorRuntime() {
   };
 }
 
-function call(
+async function call(
   runtime: ReturnType<typeof operatorRuntime>['runtime'],
   token: string,
   path: string,
   init: RequestInit & { readonly query?: Record<string, string> } = {},
-) {
+): Promise<BffResponse> {
   const method = init.method ?? 'GET';
   const url = new URL(path, 'http://local');
   const headers = {
@@ -68,7 +60,7 @@ function call(
   for (const [key, value] of url.searchParams.entries()) {
     query[key] = value;
   }
-  return handleConsumerBff(runtime, {
+  const result = await handleConsumerBff(runtime, {
     method,
     path: url.pathname,
     query,
@@ -81,32 +73,34 @@ function call(
     authorization: headers.authorization,
     requestId: 'req_helios_operator_test',
   });
+  return result;
 }
 
 describe('HELIOS internal operator API', () => {
-  it('denies unauthenticated callers', () => {
+  it('denies unauthenticated callers', async () => {
     const { runtime } = operatorRuntime();
-    const res = handleConsumerBff(runtime, {
+    const res = await handleConsumerBff(runtime, {
       method: 'GET',
       path: '/api/v1/internal/helios/status',
       query: {},
       body: {},
+      authorization: undefined,
       requestId: 'req_unauth',
     });
     assert.equal(res.status, 401);
   });
 
-  it('denies customer sessions without HELIOS_OPERATOR', () => {
+  it('denies customer sessions without HELIOS_OPERATOR', async () => {
     const { runtime, customerToken } = operatorRuntime();
-    const res = call(runtime, customerToken, '/api/v1/internal/helios/status');
+    const res = await call(runtime, customerToken, '/api/v1/internal/helios/status');
     assert.equal(res.status, 403);
     const body = res.body as { errorCode: string };
     assert.equal(body.errorCode, 'FORBIDDEN');
   });
 
-  it('returns status with paper labelling for HELIOS_OPERATOR', () => {
+  it('returns status with paper labelling for HELIOS_OPERATOR', async () => {
     const { runtime, operatorToken } = operatorRuntime();
-    const res = call(runtime, operatorToken, '/api/v1/internal/helios/status');
+    const res = await call(runtime, operatorToken, '/api/v1/internal/helios/status');
     assert.equal(res.status, 200);
     const body = res.body as {
       schema: string;
@@ -119,24 +113,24 @@ describe('HELIOS internal operator API', () => {
     assert.equal(body.aiSpendToday.executionLabel, 'PAPER');
   });
 
-  it('paginates orders and fills', () => {
+  it('paginates orders and fills', async () => {
     const { runtime, operatorToken } = operatorRuntime();
-    const orders = call(runtime, operatorToken, '/api/v1/internal/helios/orders?pageSize=1');
+    const orders = await call(runtime, operatorToken, '/api/v1/internal/helios/orders?pageSize=1');
     assert.equal(orders.status, 200);
     const page = orders.body as { items: unknown[]; hasMore: boolean; nextCursor: string | null };
     assert.equal(page.items.length, 1);
     assert.equal(page.hasMore, false);
   });
 
-  it('requires step-up on kill and records audit on success', () => {
+  it('requires step-up on kill and records audit on success', async () => {
     const { runtime, operatorToken } = operatorRuntime();
-    const denied = call(runtime, operatorToken, '/api/v1/internal/helios/kill', {
+    const denied = await call(runtime, operatorToken, '/api/v1/internal/helios/kill', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ scope: 'GLOBAL', target: 'GLOBAL', reasonCode: 'OPERATOR_MANUAL_HALT' }),
     });
     assert.equal(denied.status, 401);
-    const ok = call(runtime, operatorToken, '/api/v1/internal/helios/kill', {
+    const ok = await call(runtime, operatorToken, '/api/v1/internal/helios/kill', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -149,10 +143,10 @@ describe('HELIOS internal operator API', () => {
     assert.equal(ok.status, 200);
     const body = ok.body as { audit: { kind: string } };
     assert.equal(body.audit.kind, 'KILL_SWITCH_ENGAGED');
-    const status = call(runtime, operatorToken, '/api/v1/internal/helios/status');
+    const status = await call(runtime, operatorToken, '/api/v1/internal/helios/status');
     const statusBody = status.body as { killSwitches: readonly { killSwitchId: string }[] };
     assert.ok(statusBody.killSwitches.length > 0);
-    const rearm = call(runtime, operatorToken, '/api/v1/internal/helios/rearm', {
+    const rearm = await call(runtime, operatorToken, '/api/v1/internal/helios/rearm', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({

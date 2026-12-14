@@ -228,7 +228,7 @@ function validation(requestId: string, message: string): { readonly status: numb
   return {
     status: 422,
     body: bffError({
-      errorCode: 'VALIDATION_FAILED',
+      errorCode: 'VALIDATION',
       category: 'VALIDATION',
       message,
       retryable: false,

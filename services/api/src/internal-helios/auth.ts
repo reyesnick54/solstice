@@ -1,4 +1,4 @@
-import { assuranceAtLeast, staffRolesFromCapabilities } from '@solstice/identity';
+import { assuranceAtLeast, staffRolesFromCapabilities, type AuthenticationAssurance } from '@solstice/identity';
 import type { IdentityService } from '@solstice/identity';
 
 import { bffError, type BffErrorEnvelope } from '../consumer/errors.ts';
@@ -73,7 +73,7 @@ export function authorizeHeliosOperatorRoute(input: {
   });
 }
 
-function sessionStrength(identity: IdentityService | undefined, actorId: string): string | null {
+function sessionStrength(identity: IdentityService | undefined, actorId: string): AuthenticationAssurance | null {
   if (!identity) {
     return null;
   }

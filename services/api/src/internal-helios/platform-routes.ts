@@ -6,7 +6,8 @@
 import type { HeliosOperatorDashboardService } from '@solstice/platform/helios/operator-dashboard';
 import type { IdentityService } from '@solstice/identity';
 
-import { PlatformApiError } from '../errors.ts';
+import { PlatformApiError, type ApiErrorCode } from '../errors.ts';
+import type { BffErrorCode } from '../consumer/errors.ts';
 import type { RouteDefinition } from '../http.ts';
 import type { BffPrincipal } from '../consumer/ports.ts';
 import { dispatchInternalHelios } from './dispatch.ts';
@@ -32,7 +33,7 @@ export function createInternalHeliosPlatformRoutes(deps: InternalHeliosRouteDeps
   }): Promise<{ readonly status: number; readonly body: unknown }> => {
     if (!deps.operatorDashboard) {
       throw new PlatformApiError({
-        code: 'FEATURE_UNAVAILABLE',
+        code: 'TEMPORARY_UNAVAILABLE',
         message: 'HELIOS operator dashboard is not configured',
         category: 'TEMPORARY_UNAVAILABLE',
         retryable: true,
@@ -70,13 +71,13 @@ export function createInternalHeliosPlatformRoutes(deps: InternalHeliosRouteDeps
       body: input.body,
       mutation,
       ...(deps.identity ? { identity: deps.identity } : {}),
-      authorization: input.headers.authorization,
+      ...(input.headers.authorization ? { authorization: input.headers.authorization } : {}),
     });
     if (authFailure) {
       throw new PlatformApiError({
-        code: authFailure.errorCode,
+        code: bffErrorCodeToApiCode(authFailure.errorCode),
         message: authFailure.message,
-        category: authFailure.category as 'AUTHENTICATION' | 'AUTHORIZATION',
+        category: authFailure.category === 'AUTHENTICATION' ? 'AUTHENTICATION' : 'AUTHORIZATION',
         retryable: authFailure.retryable,
         httpStatus: authFailure.errorCode === 'STEP_UP_REQUIRED' ? 401 : 403,
       });
@@ -90,7 +91,7 @@ export function createInternalHeliosPlatformRoutes(deps: InternalHeliosRouteDeps
       requestId: input.requestId,
       surface: deps.operatorDashboard,
       ...(deps.identity ? { identity: deps.identity } : {}),
-      authorization: input.headers.authorization,
+      ...(input.headers.authorization ? { authorization: input.headers.authorization } : {}),
     });
     if ('notInternalHelios' in result) {
       throw new PlatformApiError({
@@ -139,4 +140,22 @@ export function createInternalHeliosPlatformRoutes(deps: InternalHeliosRouteDeps
     route('POST', '/api/v1/internal/helios/rearm', true),
     route('POST', '/api/v1/internal/helios/mandates/:mandateId/approve', true),
   ]);
+}
+
+function bffErrorCodeToApiCode(code: BffErrorCode): ApiErrorCode {
+  switch (code) {
+    case 'STEP_UP_REQUIRED':
+      return 'IDENTITY_ASSURANCE_INSUFFICIENT';
+    case 'FORBIDDEN':
+      return 'AUTHORIZATION_DENIED';
+    case 'AUTH_REQUIRED':
+    case 'SESSION_INVALID':
+      return 'AUTHENTICATION_REQUIRED';
+    case 'NOT_FOUND':
+      return 'NOT_FOUND';
+    case 'VALIDATION':
+      return 'VALIDATION_FAILED';
+    default:
+      return 'AUTHORIZATION_DENIED';
+  }
 }

@@ -155,7 +155,7 @@ export class HeliosOperatorDashboardService {
   portfolio(requestId: string): HeliosOperatorPortfolioView {
     const desk = this.bindings.desks[0];
     const snap = desk?.snapshotPortfolio?.();
-    if (!snap) {
+    if (!desk || !snap) {
       return Object.freeze({
         schema: HELIOS_OPERATOR_DASHBOARD_SCHEMA,
         requestId,
