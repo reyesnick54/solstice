@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "effective-expiry-equals-parent-cap",
+      "parentBeamIdHex": "ed503c075994059e152155b63c164d402d54dc5e037e4f1ab9c2ac464602f350",
+      "parentExpiresAtUnixSeconds": "1735238400",
+      "childExpiresAtUnixSeconds": "1735238400",
+      "expectedEffectiveExpiryUnixSeconds": "1735238400",
+      "expectedValidation": "ACCEPT"
+    },
+    {
+      "id": "child-expires-after-parent-rejected",
+      "parentBeamIdHex": "ed503c075994059e152155b63c164d402d54dc5e037e4f1ab9c2ac464602f350",
+      "parentExpiresAtUnixSeconds": "1735238400",
+      "childExpiresAtUnixSeconds": "1735242000",
+      "expectedValidation": "CHILD_EXPIRES_AFTER_PARENT"
+    },
+    {
+      "id": "propagation-lowers-child-expiry",
+      "parentExpiresAtUnixSeconds": "1735238400",
+      "childExpiresAtUnixSeconds": "1735242000",
+      "expectedPropagatedExpiryUnixSeconds": "1735238400"
+    }
+  ]
+}

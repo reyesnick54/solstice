@@ -625,7 +625,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts, envelope deduplication identity, and mutable transport-attempt observations. Domain library. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
+      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts, envelope deduplication identity, canonical wire encoding, golden conformance vectors, and mutable transport-attempt observations. Domain library. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
     },
     {
       "id": "packages/sff-shared-foundations",
@@ -2687,13 +2687,15 @@
       "forbiddenAliases": [
         "packages/reybeam-v2",
         "packages/rey-beam",
+        "packages/offline-beam",
         "packages/offline-messaging",
+        "packages/beam-ledger",
         "packages/reybeam-ledger"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam object envelope deduplication identity. Wave 0 domain contracts only. Not a ledger, mint, Kernel, or Execution Authority."
+      "notes": "ReyBeam object envelope deduplication identity and canonical offline wire golden vectors. Wave 0 domain contracts only. Not a ledger, mint, Kernel, or Execution Authority."
     },
     {
       "id": "personal-data-vault",
@@ -7207,7 +7209,7 @@
       "status": "IMPLEMENTED",
       "owner": "packages/reybeam",
       "protected": true,
-      "notes": "ReyBeam offline messaging and transfer object envelopes. Wave 0 scaffolding. Transport and customer-funds capabilities stay LICENSE_REQUIRED and inactive."
+      "notes": "ReyBeam offline messaging, transfer object envelopes, and wire format (Wave 0). Live capabilities reybeam-offline-transfer and reybeam-offline-messaging remain LICENSE_REQUIRED and inactive. Not a second ledger or mint."
     },
     {
       "id": "agentic-capital-mesh",

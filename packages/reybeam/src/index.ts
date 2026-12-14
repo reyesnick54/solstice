@@ -1,4 +1,10 @@
+/**
+ * ReyBeam — offline messaging and transfer-proposal contracts (Wave 0).
+ * Does not move money, open accounts, post journals, or open network transports.
+ */
+
 export * from './object/index.ts';
+export * from './wire/index.ts';
 
 export { REYBEAM_ISOLATION } from './isolation.ts';
 
@@ -20,8 +26,8 @@ export type {
   ReyBeamBundleId,
   ReyBeamDomain,
   ReyBeamEnvelopeDigest,
-  ReyBeamObjectId,
-  ReyBeamObjectKey,
+  ReyBeamObjectKey as ReyBeamTransportObjectKey,
+  ReyBeamObjectId as ReyBeamTransportObjectId,
   ReyBeamTransportProfile,
 } from './ids.ts';
 export {
@@ -29,8 +35,8 @@ export {
   asReyBeamBundleId,
   asReyBeamDomain,
   asReyBeamEnvelopeDigest,
-  asReyBeamObjectId,
-  asReyBeamObjectKey,
+  asReyBeamObjectId as asReyBeamTransportObjectId,
+  asReyBeamObjectKey as asReyBeamTransportObjectKey,
   asReyBeamTransportProfile,
 } from './ids.ts';
 
