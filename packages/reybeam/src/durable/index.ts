@@ -22,3 +22,28 @@ export {
   type IssueScopedReceiptOutcome,
   type ReceiptIssueFailure,
 } from './receipt-issue.ts';
+export {
+  EMPTY_REYBEAM_DURABLE_SNAPSHOT,
+  type ReyBeamAdmitInboxInput,
+  type ReyBeamDurableCrashPhase,
+  type ReyBeamDurableMutation,
+  type ReyBeamDurableSnapshot,
+  type ReyBeamInboxRecord,
+  type ReyBeamObjectDurableState,
+  type ReyBeamObjectLifecycle,
+} from './types.ts';
+export {
+  REYBEAM_WAVE1_INVARIANT_IDS,
+  allReyBeamWave1InvariantsHeld,
+  checkReyBeamWave1Invariants,
+  type ReyBeamWave1InvariantId,
+  type ReyBeamWave1InvariantResult,
+} from './invariants.ts';
+export {
+  ReyBeamDurableCrashError,
+  ReyBeamDurableStore,
+  assertUtcNow,
+  observeTransportPatch,
+  type ReyBeamDurableRejectCode,
+  type ReyBeamDurableResult,
+} from './store.ts';
