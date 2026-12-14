@@ -110,6 +110,28 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     adapterFiles: Object.freeze([]),
     adr: 'ADR-0048',
   }),
+  Object.freeze({
+    id: 'reybeam-offline-transfer',
+    owner: 'packages/reybeam',
+    description: 'ReyBeam offline peer money transfer (Wave 0: declared only; no live adapters).',
+    fundsClass: 'CUSTOMER_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
+    id: 'reybeam-offline-messaging',
+    owner: 'packages/reybeam',
+    description: 'ReyBeam offline peer messaging (Wave 0: declared only; no live adapters).',
+    fundsClass: 'NO_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0048',
+  }),
 ]);
 
 export type LiveCapabilityRefusalReason =
