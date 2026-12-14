@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '../../../../config/src/live-capabilities.ts';
 import type { SecretProvider, SecretReference } from '../../../../security/src/secrets.ts';
 import type { HttpsInferenceTransport, HttpsTransportRequest, HttpsTransportResult } from '../../transport.ts';
-import { classifyHttpsStatus, httpsFail, httpsOk } from '../../transport.ts';
+import { classifyHttpsStatus, formatHttpsRequestUrl, httpsFail, httpsOk } from '../../transport.ts';
 
 export const ANTHROPIC_LIVE_CAPABILITY = 'ai.provider.internal_testing' as const;
 
@@ -46,7 +46,7 @@ export class LiveAnthropicInferenceTransport implements HttpsInferenceTransport 
       return httpsFail('AUTHORIZATION_REQUIRED', 'Anthropic API key could not be resolved', false);
     }
 
-    const url = `https:${'//'}${request.host}${request.path.startsWith('/') ? request.path : `/${request.path}`}`;
+    const url = formatHttpsRequestUrl(request.host, request.path);
     const headerPairs: string[] = [
       'content-type: application/json',
       'anthropic-version: 2023-06-01',
