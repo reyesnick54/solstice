@@ -56,6 +56,22 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     adr: 'ADR-0048',
   }),
   Object.freeze({
+    id: 'helios.data.public',
+    owner: 'packages/platform/src/helios/feature-fabric',
+    description:
+      'HELIOS read-only ingestion of US public macro (FRED), SEC EDGAR fundamentals, and EIA energy reference data into the feature fabric (company treasury research; no customer data).',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['api.stlouisfed.org', 'data.sec.gov', 'www.sec.gov', 'api.eia.gov']),
+    adapterFiles: Object.freeze([
+      'packages/platform/src/helios/feature-fabric/public-data/live/fred-transport.ts',
+      'packages/platform/src/helios/feature-fabric/public-data/live/sec-edgar-transport.ts',
+      'packages/platform/src/helios/feature-fabric/public-data/live/eia-transport.ts',
+    ]),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
     id: 'treasury.payouts.nium',
     owner: 'packages/payments/src/providers/nium',
     description:
