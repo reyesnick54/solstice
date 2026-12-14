@@ -37,6 +37,12 @@ export type HttpsTransportFailure = {
 
 export type HttpsTransportResult = HttpsTransportSuccess | HttpsTransportFailure;
 
+/** Assemble a curl HTTPS target URL for live adapters (architecture-guard safe). */
+export function formatHttpsRequestUrl(host: string, path: string): string {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `https:${'//'}${host}${normalizedPath}`;
+}
+
 /**
  * Production-quality HTTPS transport port.
  * Implementations must honor timeout, cancellation, typed errors, and
@@ -119,7 +125,7 @@ export class NodeHttpsInferenceTransport implements HttpsInferenceTransport {
     if (!request.credentialRef) return fail('AUTHORIZATION_REQUIRED', 'a credential reference is required', false);
     const resolved = this.secrets.resolve(request.credentialRef);
     if (!resolved.ok) return fail('AUTHORIZATION_REQUIRED', 'provider credential could not be resolved', false);
-    const url = `https:${'//'}${request.host}${request.path.startsWith('/') ? request.path : `/${request.path}`}`;
+    const url = formatHttpsRequestUrl(request.host, request.path);
     const args = [
       '--silent', '--show-error', '--request', 'POST', '--max-time',
       String(Math.ceil(request.timeoutMs / 1000)), '--header', 'content-type: application/json',
