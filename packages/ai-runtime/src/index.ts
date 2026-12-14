@@ -41,8 +41,6 @@ export {
   researchScreeningPromptInstruction,
 } from './helios/research-memo.ts';
 export { HeliosAiDailyBudgetLedger, resolveHeliosAiDailyBudgetCapMicros } from './helios/daily-budget.ts';
-export type { AiInferenceProvider } from './provider.ts';
-export type { HttpsInferenceTransport } from './transport.ts';
 export type { XaiGrokAiProviderOptions } from './providers/xai-grok.ts';
 export {
   resolveXaiGrokProviderConfig,
