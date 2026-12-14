@@ -1,6 +1,6 @@
 import { sha256Hex } from '@solstice/security';
 
-import type { AcceptDraft } from './types.ts';
+import type { AcceptDraft } from './accept-types.ts';
 
 export function computeAcceptPayloadDigest(draft: AcceptDraft): string {
   const material = JSON.stringify({
