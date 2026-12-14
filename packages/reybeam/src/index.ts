@@ -238,6 +238,29 @@ export {
   type ReyBeamWave1InvariantId,
   type ReyBeamWave1InvariantResult,
   type UncommittedDurableAccept,
+  acceptInboundReceipt,
+  acceptPayloadMismatchError,
+  resumeAcceptOperation,
+  computeAcceptPayloadDigest,
+  countReceiptIdsInAggregate,
+  recoverAcceptOperationsOnRestart,
+  InMemoryDurableAcceptStore,
+  ensureObjectAggregate,
+  isAcceptPayloadConflict,
+  ACCEPT_PAYLOAD_MISMATCH,
+  ACCEPT_STATES,
+  SimulatedAcceptCrash,
+  isTerminalAcceptState,
+  type AcceptPorts,
+  type AcceptCrashPoint,
+  type AcceptDraft,
+  type AcceptFailure,
+  type AcceptOperationRecord,
+  type AcceptOutcome,
+  type AcceptState,
+  type DurableAcceptStore,
+  type RecoverAcceptPorts,
+  type RecoveryStats,
 } from './durable/index.ts';
 
 export {
@@ -310,3 +333,4 @@ export {
   encodeCoseSign1,
   selectCoseStructure,
 } from './codec/cose-profile.ts';
+
