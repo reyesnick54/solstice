@@ -235,13 +235,15 @@ export class PostgresReyBeamOutboxStore implements OutboxStore {
                  FROM reybeam.outbox
                 WHERE local_node_id = $5
                   AND (
-                        delivery_state = 'PENDING'
-                        AND next_attempt_at <= $1::timestamptz
-                      )
-                   OR (
-                        delivery_state = 'CLAIMED'
-                        AND locked_at IS NOT NULL
-                        AND locked_at <= $1::timestamptz - ($2::text || ' milliseconds')::interval
+                        (
+                          delivery_state = 'PENDING'
+                          AND next_attempt_at <= $1::timestamptz
+                        )
+                        OR (
+                          delivery_state = 'CLAIMED'
+                          AND locked_at IS NOT NULL
+                          AND locked_at <= $1::timestamptz - ($2::text || ' milliseconds')::interval
+                        )
                       )
                 ORDER BY next_attempt_at
                 LIMIT $3
