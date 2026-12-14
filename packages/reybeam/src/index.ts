@@ -133,6 +133,25 @@ export {
   transitPatchDisjointFromImmutable,
 } from './transport/transport-attempt.ts';
 
+export type {
+  LifetimeDecision,
+  LifetimeOperation,
+  LifetimeRejectionCode,
+  RecordTransportObservationResult,
+  ReyBeamObject,
+} from './durable/lifetime.ts';
+export {
+  createReyBeamObject,
+  earlierApplicationDeadline,
+  effectiveApplicationDeadline,
+  evaluateLifetimeGate,
+  isApplicationLifetimeExpired,
+  isTransportLifetimeExpired,
+  propagateApplicationExpiryToDependent,
+  recordTransportObservation,
+  validateDependentApplicationLifetime,
+} from './durable/lifetime.ts';
+
 export {
   CborDecodeError,
   type CborMap,
