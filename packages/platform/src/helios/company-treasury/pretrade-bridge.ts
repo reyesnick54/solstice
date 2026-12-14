@@ -2,8 +2,22 @@ import type { UtcInstant } from '@solstice/domain';
 
 import type { HeliosOrder } from '../order-lifecycle/types.ts';
 import type { PreTradeOrderLifecycleFacts } from '../execution-connectivity/pretrade-firewall/order-lifecycle-bridge.ts';
+import type { PreTradeStructuredProductPosture } from '../execution-connectivity/pretrade-firewall/types.ts';
 import type { HeliosCompanyTreasuryDeskService } from './service.ts';
 import type { CompanyTreasuryOrderProposal } from './types.ts';
+
+const DEFAULT_STRUCTURED_POSTURE: PreTradeStructuredProductPosture = Object.freeze({
+  shortSaleGoverned: false,
+  shortSaleExternallyEnabled: false,
+  marginLeverageGoverned: false,
+  marginLeverageExternallyEnabled: false,
+  derivativesGoverned: false,
+  derivativesExternallyEnabled: false,
+  nakedOptionsGoverned: false,
+  nakedOptionsExternallyEnabled: false,
+  uncoveredBorrowingGoverned: false,
+  uncoveredBorrowingExternallyEnabled: false,
+});
 
 /**
  * Maps company-treasury mandate evaluation into HELIOS pre-trade firewall facts.
@@ -37,14 +51,14 @@ export function preTradeFactsFromCompanyTreasuryDesk(input: {
       maxParticipationRateBps: 10_000n,
       availableBuyingPowerMinor: limits.totalCapitalCapMinor - state.deployedTotalMinor,
     }),
-    brokerLimits: undefined,
+    brokerLimits: null,
     sunreyRisk: Object.freeze({
       consulted: true,
       outcome: decision.permitted ? 'ALLOW_SIMULATION' : 'BLOCK',
       reasonCodes: Object.freeze([...decision.reasons]),
       triggeredLimitIds: Object.freeze([...decision.reasons]),
     }),
-    brokerPreTradeRejection: undefined,
+    brokerPreTradeRejection: null,
     capitalReserved: false,
     capitalReservationId: null,
     duplicateOrderDetected: false,
@@ -55,7 +69,7 @@ export function preTradeFactsFromCompanyTreasuryDesk(input: {
     liquidityConstraintViolated: false,
     priceCollarBps: 500n,
     fatFingerThresholdBps: 500n,
-    structuredProductPosture: undefined,
+    structuredProductPosture: DEFAULT_STRUCTURED_POSTURE,
     orderExtensions: Object.freeze({
       instrumentAssetClass: input.proposal.assetClass,
     }),
