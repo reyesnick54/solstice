@@ -1,5 +1,5 @@
 /**
- * ReyBeam — offline messaging and transfer-proposal contracts (Wave 0).
+ * ReyBeam — offline messaging and transfer-proposal contracts (Wave 1 durable core).
  * Does not move money, open accounts, post journals, or open network transports.
  */
 
@@ -46,7 +46,7 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 0 as const;
+export const REYBEAM_WAVE = 1 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
@@ -143,6 +143,29 @@ export {
   createDurableConflictQuarantine,
   envelopeDigestConflict,
 } from './durable/quarantine.ts';
+
+export {
+  createInMemoryDurableAcceptPort,
+  emptyCommitGatedReceiptRegistry,
+  finalizeDurableAccept,
+  isDurableAcceptCommitted,
+  issueScopedReceiptForCommittedAccept,
+  issueScopedReceiptOnScopeTransition,
+  stageDurableAccept,
+  type AtomicAcceptCommitOptions,
+  type AtomicAcceptFailure,
+  type CommitGatedReceiptRegistry,
+  type CommittedDurableAccept,
+  type DurableAcceptId,
+  type DurableAcceptPayload,
+  type DurableAcceptPort,
+  type DurableAcceptReadPort,
+  type DurableAcceptRecord,
+  type DurableAcceptWritePort,
+  type IssueScopedReceiptOutcome,
+  type ReceiptIssueFailure,
+  type UncommittedDurableAccept,
+} from './durable/index.ts';
 
 export {
   CborDecodeError,

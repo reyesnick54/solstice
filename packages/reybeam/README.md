@@ -3,12 +3,14 @@
 ReyBeam is an offline messaging and money-transfer product. This package is the
 canonical **domain-only** owner for ReyBeam contracts and pure logic.
 
-## Wave 0 scope
+## Wave 0–1 scope
 
-Wave 0 delivers scaffolding only:
+Wave 0 delivered scaffolding; Wave 1 adds durable accept and commit-gated receipt
+issuance under `src/durable/` (domain ports only — adapters live in
+`packages/persistence`).
 
 - Types and pure functions exported from `src/index.ts`
-- No transport, network, database, or filesystem access
+- No transport, network, database, or filesystem access from this package
 - No account opening, ledger journals, or money movement
 - No Execution Authority issuance or Kernel submission from this package
 
