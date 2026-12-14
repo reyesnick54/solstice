@@ -23,6 +23,7 @@ type SimOrder = {
   readonly limitPrice10: bigint | null;
   readonly qty10: bigint;
   qtyExec10: bigint;
+  commission10: bigint;
   status: string;
   readonly createdAt: string;
   filledAvgPrice10: bigint;
@@ -256,6 +257,7 @@ export class SimulatedAlpacaExchange implements AlpacaTransport {
       limitPrice10: limit10,
       qty10,
       qtyExec10: 0n,
+      commission10: 0n,
       status: 'accepted',
       createdAt: this.clock.now(),
       filledAvgPrice10: 0n,
@@ -281,6 +283,7 @@ export class SimulatedAlpacaExchange implements AlpacaTransport {
     }
     const cost10 = (fillQty10 * price10) / SCALE;
     const fee10 = this.fee(cost10, this.takerFeeBps);
+    order.commission10 += fee10;
     if (order.side === 'buy') {
       this.cashUsd10 -= cost10 + fee10;
       this.positions10.set(order.instrument.symbol, (this.positions10.get(order.instrument.symbol) ?? 0n) + fillQty10);
@@ -306,6 +309,7 @@ export class SimulatedAlpacaExchange implements AlpacaTransport {
       qty: out(order.qty10, order.instrument.lotDecimals),
       filled_qty: out(order.qtyExec10, order.instrument.lotDecimals),
       filled_avg_price: order.qtyExec10 > 0n ? out(order.filledAvgPrice10, 2) : null,
+      commission: order.commission10 > 0n ? out(order.commission10, 2) : '0',
       side: order.side,
       type: order.orderType,
       limit_price: order.limitPrice10 === null ? null : out(order.limitPrice10, 2),

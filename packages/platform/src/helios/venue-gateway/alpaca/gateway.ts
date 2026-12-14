@@ -19,6 +19,8 @@ export type AlpacaOrder = {
   readonly qty: string | null;
   readonly filled_qty: string;
   readonly filled_avg_price: string | null;
+  /** Simulator and some venues report cumulative commission on the order view. */
+  readonly commission?: string;
   readonly side: string;
   readonly type: string;
   readonly limit_price: string | null;
@@ -90,7 +92,10 @@ function fillsFromOrder(order: AlpacaOrder, instrument: AlpacaInstrument, now: U
   if (filled <= 0n || !order.filled_avg_price) return [];
   const priceMinor = decimalToUnits(order.filled_avg_price, QUOTE_MINOR_DECIMALS, 'HALF_UP');
   const notionalMinor = fillNotionalMinorUnits(filled, priceMinor, instrument.lotDecimals);
-  const feeMinor = alpacaTakerFeeMinorUnits(notionalMinor);
+  const feeMinor =
+    order.commission !== undefined && order.commission !== ''
+      ? decimalToUnits(order.commission, QUOTE_MINOR_DECIMALS, 'UP')
+      : alpacaTakerFeeMinorUnits(notionalMinor);
   const ts = order.updated_at ?? order.created_at;
   return [
     {
