@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "codecId": "reybeam.canonical.v1",
+  "hashAlgorithm": "SHA-256",
+  "notes": "Golden canonical bytes for ReyBeam Wave 0. JSON is a fixture projection only.",
+  "vectors": [
+    {
+      "id": "message-text-minimal",
+      "frame": {
+        "schemaVersion": 1,
+        "codecId": "reybeam.canonical.v1",
+        "deploymentScope": "reybeam.sim.v0",
+        "kind": "MESSAGE",
+        "senderRef": "hin:alice.offline.v0",
+        "recipientRef": "hin:bob.offline.v0",
+        "createdAtUnixSeconds": "1735152000",
+        "expiresAtUnixSeconds": "1735238400",
+        "parentBeamIdHex": null,
+        "payload": {
+          "kind": "TEXT",
+          "bodyUtf8": "coffee tomorrow?"
+        },
+        "beamIdHex": "cfd2e5a0d0a0060c8c8816f6f5710565e3ea16b84f61f996066cb52264a9106c"
+      },
+      "canonicalBytesHex": "00000001000000147265796265616d2e63616e6f6e6963616c2e76310000000e7265796265616d2e73696d2e7630000000001468696e3a616c6963652e6f66666c696e652e76300000001268696e3a626f622e6f66666c696e652e763000000000676c518000000000676da300000000000010636f6666656520746f6d6f72726f773f",
+      "beamIdHex": "cfd2e5a0d0a0060c8c8816f6f5710565e3ea16b84f61f996066cb52264a9106c"
+    },
+    {
+      "id": "transfer-proposal-usd",
+      "frame": {
+        "schemaVersion": 1,
+        "codecId": "reybeam.canonical.v1",
+        "deploymentScope": "reybeam.sim.v0",
+        "kind": "TRANSFER_PROPOSAL",
+        "senderRef": "hin:alice.offline.v0",
+        "recipientRef": "hin:bob.offline.v0",
+        "createdAtUnixSeconds": "1735152000",
+        "expiresAtUnixSeconds": "1735238400",
+        "parentBeamIdHex": null,
+        "payload": {
+          "kind": "TRANSFER_PROPOSAL",
+          "proposalRef": "reybeam.proposal.sim/transfer-001",
+          "amountMinor": "1250",
+          "currencyCode": "USD",
+          "memoUtf8": "lunch"
+        },
+        "beamIdHex": "853cca145a0fc9fc372adfc730b7fbb924f443494cafbea95c11f5b009bbb73f"
+      },
+      "canonicalBytesHex": "00000001000000147265796265616d2e63616e6f6e6963616c2e76310000000e7265796265616d2e73696d2e7630010000001468696e3a616c6963652e6f66666c696e652e76300000001268696e3a626f622e6f66666c696e652e763000000000676c518000000000676da3000001000000217265796265616d2e70726f706f73616c2e73696d2f7472616e736665722d30303100000000000004e200000003555344000000056c756e6368",
+      "beamIdHex": "853cca145a0fc9fc372adfc730b7fbb924f443494cafbea95c11f5b009bbb73f"
+    },
+    {
+      "id": "message-thread-reply",
+      "frame": {
+        "schemaVersion": 1,
+        "codecId": "reybeam.canonical.v1",
+        "deploymentScope": "reybeam.sim.v0",
+        "kind": "MESSAGE",
+        "senderRef": "hin:bob.offline.v0",
+        "recipientRef": "hin:alice.offline.v0",
+        "createdAtUnixSeconds": "1735152060",
+        "expiresAtUnixSeconds": "1735238400",
+        "parentBeamIdHex": "ed503c075994059e152155b63c164d402d54dc5e037e4f1ab9c2ac464602f350",
+        "payload": {
+          "kind": "TEXT",
+          "bodyUtf8": "sounds good"
+        },
+        "beamIdHex": "2c4d8aa8d798474dc9f9d24a6ff00c7947e260f3c3aa9fef7310e195e2fdd12a"
+      },
+      "canonicalBytesHex": "00000001000000147265796265616d2e63616e6f6e6963616c2e76310000000e7265796265616d2e73696d2e7630000000001268696e3a626f622e6f66666c696e652e76300000001468696e3a616c6963652e6f66666c696e652e763000000000676c51bc00000000676da30001ed503c075994059e152155b63c164d402d54dc5e037e4f1ab9c2ac464602f350000000000b736f756e647320676f6f64",
+      "beamIdHex": "2c4d8aa8d798474dc9f9d24a6ff00c7947e260f3c3aa9fef7310e195e2fdd12a"
+    }
+  ]
+}
