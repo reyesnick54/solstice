@@ -118,7 +118,7 @@ export function buildHeliosH1OptionIncomeMaterial(): StrategyCapsuleMaterial {
       capacityAssumptions: Object.freeze(['MANDATE_COLLATERAL_LOCK']),
     }),
     costModel: Object.freeze({
-      commissionMinorPerContract: '0',
+      commissionMinorPerShare: '0',
       spreadBps: 25,
       slippageBps: 15,
       exchangeFeesBps: 0,
@@ -141,11 +141,10 @@ export function buildHeliosH1OptionIncomeMaterial(): StrategyCapsuleMaterial {
       preferredRegimes: Object.freeze(['LOW_VOL']),
     }),
     fixedQualifiedParameters: Object.freeze({
-      minDaysToExpiry: MIN_DTE,
-      maxDaysToExpiry: MAX_DTE,
-      minShortCallDeltaMilli: MIN_CALL_DELTA_MILLI,
-      maxShortCallDeltaMilli: MAX_CALL_DELTA_MILLI,
-      maximumConcurrentShortLegs: 10,
+      maximumPortfolioAllocationPct: '5.00',
+      maximumPositionSizeUnits: '1',
+      maximumConcurrentPositions: 10,
+      horizonDays: MAX_DTE,
     }),
   });
 }

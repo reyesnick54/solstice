@@ -78,7 +78,9 @@ export function createAlpacaPaperAdapter(transport: AlpacaTransport): AlpacaPape
           lockedCashMinorUnits: activeLocks.lockedCashMinor,
           lockedShares,
         },
-        cspAllowedUnderlyings: input.cspAllowedUnderlyings,
+        ...(input.cspAllowedUnderlyings
+          ? { cspAllowedUnderlyings: input.cspAllowedUnderlyings }
+          : {}),
       });
       if (!check.ok) {
         input.collateralLedger.release(input.reservationId, 'covered_check_failed');
@@ -89,7 +91,9 @@ export function createAlpacaPaperAdapter(transport: AlpacaTransport): AlpacaPape
         const fullRequest: AlpacaOptionOrderRequest = {
           ...input.request,
           collateralReservationId: input.reservationId,
-          cspAllowedUnderlyings: input.cspAllowedUnderlyings,
+          ...(input.cspAllowedUnderlyings
+            ? { cspAllowedUnderlyings: input.cspAllowedUnderlyings }
+            : {}),
         };
         const record = await transport.submitOptionOrder(fullRequest);
         return record;

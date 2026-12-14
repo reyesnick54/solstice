@@ -1,4 +1,5 @@
 import type { Clock } from '@solstice/config';
+import type { UtcInstant } from '@solstice/domain';
 
 import { HELIOS_INVESTMENT_ENGINE_SCHEMA, optionInstrumentId } from '../taxonomy.ts';
 import { buildContractLookupId, parseOptionContract, validateCoveredOptionOrder } from './covered-only.ts';
@@ -102,7 +103,9 @@ export class SimulatedAlpacaBroker implements AlpacaTransport {
       request,
       contract,
       positions: view,
-      cspAllowedUnderlyings: request.cspAllowedUnderlyings,
+      ...(request.cspAllowedUnderlyings
+        ? { cspAllowedUnderlyings: request.cspAllowedUnderlyings }
+        : {}),
     });
     if (!check.ok) {
       throw new AlpacaTransportError('REJECTED', check.violation.message);
@@ -171,7 +174,7 @@ export class SimulatedAlpacaBroker implements AlpacaTransport {
   expireAndAssignAt(input: {
     readonly contractId: string;
     readonly spotMinorUnits: bigint;
-    readonly occurredAt: string;
+    readonly occurredAt: UtcInstant;
   }): AlpacaOptionLifecycleEvent {
     const open = this.shortOptions.get(input.contractId) ?? 0n;
     if (open <= 0n) {
@@ -240,7 +243,7 @@ export class SimulatedAlpacaBroker implements AlpacaTransport {
     contracts: bigint,
     cashDeltaMinorUnits: bigint,
     shareDeltaUnits: bigint,
-    occurredAt: string,
+    occurredAt: UtcInstant,
   ): AlpacaOptionLifecycleEvent {
     return Object.freeze({
       schema: HELIOS_INVESTMENT_ENGINE_SCHEMA,

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { interpretMandateLanguage } from '../packages/agent/src/interpretation.ts';
+import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { systemClock } from '../packages/config/src/clock.ts';
 import { LIVE_CAPABILITY_REGISTRY } from '../packages/config/src/live-capabilities.ts';
 import { asMandateVersion } from '../packages/platform/src/ids.ts';
@@ -34,7 +35,7 @@ import {
   HELIOS_H1_OPTION_INCOME_STRATEGY_CAPSULE_ID,
 } from '../packages/strategy-lab/src/h1-option-income-capsule-bridge.ts';
 
-const NOW = '2026-12-14T12:00:00.000Z';
+const NOW = asUtcInstant('2026-12-14T12:00:00.000Z');
 const EXPIRY = '2027-01-25';
 const TODAY = '2026-12-14';
 
@@ -263,12 +264,12 @@ describe('HELIOS H1 option income', () => {
     broker.expireAndAssignAt({
       contractId: contract.contractId,
       spotMinorUnits: 46000n,
-      occurredAt: '2027-01-25T21:00:00.000Z',
+      occurredAt: asUtcInstant('2027-01-25T21:00:00.000Z'),
     });
     const reconciled = await reconcileAlpacaOptionLifecycle({
       transport: broker,
-      since: '2027-01-01T00:00:00.000Z',
-      now: '2027-01-26T00:00:00.000Z',
+      since: asUtcInstant('2027-01-01T00:00:00.000Z'),
+      now: asUtcInstant('2027-01-26T00:00:00.000Z'),
     });
     assert.equal(reconciled.appliedEvents.length, 1);
     assert.equal(reconciled.appliedEvents[0]!.kind, 'ASSIGNED');

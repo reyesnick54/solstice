@@ -24,14 +24,14 @@ export function observeH1OptionIncomeCapsuleQualification(input: {
   const capsule = buildHeliosH1OptionIncomeStrategyCapsule({
     createdAt: input.observedAt,
     createdBy: 'helios-h1-option-income-qualification',
-    qualificationState: 'QUALIFIED',
+    qualificationState: 'PAPER_ELIGIBLE',
   });
   return Object.freeze({
     capsuleId: capsule.strategyCapsuleId,
     strategyId: HELIOS_H1_OPTION_INCOME_STRATEGY_CAPSULE_ID,
     version: HELIOS_H1_OPTION_INCOME_STRATEGY_CAPSULE_VERSION,
     frozen: capsule.frozen,
-    paperEligible: capsule.qualificationState === 'QUALIFIED',
+    paperEligible: capsule.qualificationState === 'PAPER_ELIGIBLE',
     liveEligible: false,
     observedAt: input.observedAt,
   });
@@ -41,7 +41,7 @@ export function buildH1OptionIncomeReferenceCapsule(observedAt: UtcInstant) {
   return buildHeliosH1OptionIncomeStrategyCapsule({
     createdAt: observedAt,
     createdBy: 'helios-h1-option-income',
-    qualificationState: 'QUALIFIED',
+    qualificationState: 'PAPER_ELIGIBLE',
   });
 }
 
