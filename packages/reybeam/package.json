@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./object": "./src/object/index.ts",
-    "./wire": "./src/wire/index.ts"
+    "./wire": "./src/wire/index.ts",
+    "./durable/relational": "./src/durable/relational/index.ts"
   },
   "files": [
     "src"
