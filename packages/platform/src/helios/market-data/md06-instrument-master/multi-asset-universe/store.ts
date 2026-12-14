@@ -1,5 +1,6 @@
 /**
- * Versioned multi-asset universe store — versions become immutable once referenced by a decision.
+ * In-memory multi-asset universe store (reference configuration only — not durable persistence).
+ * Versions become immutable once referenced by a decision.
  */
 
 import type { UtcInstant } from '@solstice/domain';
