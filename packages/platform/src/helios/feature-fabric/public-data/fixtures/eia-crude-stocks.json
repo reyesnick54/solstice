@@ -1,0 +1,11 @@
+{
+  "response": {
+    "name": "Weekly U.S. Ending Stocks of Crude Oil",
+    "data": [
+      {
+        "period": "2026-09-10",
+        "value": "425678"
+      }
+    ]
+  }
+}
