@@ -45,7 +45,7 @@ export class LiveXaiGrokInferenceTransport implements HttpsInferenceTransport {
       return httpsFail('AUTHORIZATION_REQUIRED', 'xAI API key could not be resolved', false);
     }
 
-    const url = `https://${request.host}${request.path.startsWith('/') ? request.path : `/${request.path}`}`;
+    const url = `https:${'//'}${request.host}${request.path.startsWith('/') ? request.path : `/${request.path}`}`;
     const args = [
       '--silent',
       '--show-error',
