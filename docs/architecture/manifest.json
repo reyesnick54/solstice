@@ -625,7 +625,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts, canonical wire encoding, and golden conformance vectors. Domain library. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
+      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts, envelope deduplication identity, canonical wire encoding, and golden conformance vectors. Domain library. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
     },
     {
       "id": "packages/sff-shared-foundations",
@@ -2669,9 +2669,9 @@
     },
     {
       "id": "reybeam",
-      "name": "ReyBeam offline wire format",
+      "name": "ReyBeam offline messaging",
       "canonicalOwner": "packages/reybeam",
-      "canonicalPath": "packages/reybeam/src/wire/types.ts",
+      "canonicalPath": "packages/reybeam/src/object/envelope-identity.ts",
       "publicInterface": "packages/reybeam/src/index.ts",
       "status": "IMPLEMENTED",
       "protected": true,
@@ -2680,24 +2680,22 @@
       "kernelAuthorizationRequired": false,
       "protectedSymbols": [
         {
-          "name": "ReyBeamWireFrame",
-          "kind": "type"
-        },
-        {
-          "name": "ReyBeamUnsignedWireFrame",
-          "kind": "type"
+          "name": "deriveEnvelopeIdentity",
+          "kind": "function"
         }
       ],
       "forbiddenAliases": [
         "packages/reybeam-v2",
-        "packages/offline-beam",
         "packages/rey-beam",
-        "packages/beam-ledger"
+        "packages/offline-beam",
+        "packages/offline-messaging",
+        "packages/beam-ledger",
+        "packages/reybeam-ledger"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam Wave 0 application object contracts and canonical offline wire encoding with golden conformance vectors. Not a ledger, mint, Kernel, or transport implementation."
+      "notes": "ReyBeam object envelope deduplication identity and canonical offline wire golden vectors. Wave 0 domain contracts only. Not a ledger, mint, Kernel, or Execution Authority."
     },
     {
       "id": "personal-data-vault",
@@ -6563,6 +6561,10 @@
     "packages/permissions-v2",
     "packages/purpose-firewall",
     "packages/consent-v2",
+    "packages/rey-beam",
+    "packages/reybeam-v2",
+    "packages/reybeam-ledger",
+    "packages/offline-messaging",
     "packages/reyn-ledger",
     "packages/token-ledger",
     "packages/crypto-ledger-v2",
@@ -7207,7 +7209,7 @@
       "status": "IMPLEMENTED",
       "owner": "packages/reybeam",
       "protected": true,
-      "notes": "ReyBeam offline messaging, transfer intents, and wire format (Wave 0). Live capabilities reybeam-offline-transfer and reybeam-offline-messaging remain LICENSE_REQUIRED and inactive. Not a second ledger or mint."
+      "notes": "ReyBeam offline messaging, transfer object envelopes, and wire format (Wave 0). Live capabilities reybeam-offline-transfer and reybeam-offline-messaging remain LICENSE_REQUIRED and inactive. Not a second ledger or mint."
     },
     {
       "id": "agentic-capital-mesh",
