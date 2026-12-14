@@ -110,6 +110,18 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     adapterFiles: Object.freeze([]),
     adr: 'ADR-0048',
   }),
+  Object.freeze({
+    id: 'reybeam.offline',
+    owner: 'packages/reybeam',
+    description:
+      'ReyBeam offline proximity relay for messaging and transfer proposals (customer-facing).',
+    fundsClass: 'CUSTOMER_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0048',
+  }),
 ]);
 
 export type LiveCapabilityRefusalReason =

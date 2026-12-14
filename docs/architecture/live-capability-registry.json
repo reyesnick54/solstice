@@ -71,6 +71,17 @@
       "networkHosts": [],
       "adapterFiles": [],
       "adr": "ADR-0048"
+    },
+    {
+      "id": "reybeam.offline",
+      "owner": "packages/reybeam",
+      "description": "ReyBeam offline proximity relay for messaging and transfer proposals (customer-facing).",
+      "fundsClass": "CUSTOMER_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0048"
     }
   ]
 }

@@ -758,6 +758,27 @@
       "notes": "Regulatory Digital Twin. Simulation/counterfactual layer over the existing policy engine. Never issues Execution Authority or posts journals. Not a second Kernel or policy store."
     },
     {
+      "id": "packages/reybeam",
+      "npmName": "@solstice/reybeam",
+      "path": "packages/reybeam",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/money",
+        "packages/config",
+        "packages/security"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam offline messaging and transfer-proposal wire contracts (Wave 0). Domain-only library. Does not move money, open accounts, post journals, issue Execution Authority, or open live transports. Golden wire vectors live under packages/reybeam/tests/vectors."
+    },
+    {
       "id": "services/investments",
       "npmName": "@solstice/investments-service",
       "path": "services/investments",
@@ -2645,6 +2666,38 @@
         "@reyesnick54"
       ],
       "notes": "Counterfactual simulation over the existing Kernel/policy engine. Never issues Execution Authority."
+    },
+    {
+      "id": "reybeam",
+      "name": "ReyBeam offline wire format",
+      "canonicalOwner": "packages/reybeam",
+      "canonicalPath": "packages/reybeam/src/wire/types.ts",
+      "publicInterface": "packages/reybeam/src/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "ReyBeamWireFrame",
+          "kind": "type"
+        },
+        {
+          "name": "ReyBeamUnsignedWireFrame",
+          "kind": "type"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/reybeam-v2",
+        "packages/offline-beam",
+        "packages/rey-beam",
+        "packages/beam-ledger"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam Wave 0 canonical offline frame encoding, identity binding, and conformance vectors. Not a ledger, mint, Kernel, or transport implementation."
     },
     {
       "id": "personal-data-vault",
@@ -7148,6 +7201,13 @@
       "owner": "packages/regulatory-twin",
       "protected": true,
       "notes": "Simulation/counterfactual regulatory decision testing. Reuses the canonical policy engine. Does not execute."
+    },
+    {
+      "id": "reybeam",
+      "status": "IMPLEMENTED",
+      "owner": "packages/reybeam",
+      "protected": true,
+      "notes": "ReyBeam offline messaging and transfer-proposal wire format (Wave 0). LICENSE_REQUIRED live capability reybeam.offline remains inactive. Not a second ledger or mint."
     },
     {
       "id": "agentic-capital-mesh",
