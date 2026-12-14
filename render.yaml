@@ -84,6 +84,47 @@ services:
       - key: SUNREY_PG_SECURITY_PASSWORD
         generateValue: true
 
+  - type: worker
+    name: sunrey-helios-runner
+    runtime: docker
+    region: frankfurt
+    plan: 1c-2g
+    repo: https://github.com/reyesnick54/solstice
+    branch: main
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    dockerCommand: node --experimental-strip-types --disable-warning=ExperimentalWarning services/helios-runner/src/main.ts
+    envVars:
+      - key: SUNREY_DATABASE_URL
+        fromDatabase:
+          name: sunrey-sandbox-db
+          property: connectionString
+      - key: HELIOS_RUNNER_HTTP_PORT
+        value: '8792'
+      - key: HELIOS_RUNNER_ID
+        value: ''
+      - key: HELIOS_RUNNER_TICK_MS
+        value: ''
+      - key: SUNREY_HELIOS_KILL
+        value: ''
+      - key: SUNREY_HELIOS_EQUITY_LIVE
+        value: ''
+      - key: SUNREY_HELIOS_CRYPTO_LIVE
+        value: ''
+      - key: SUNREY_LIVE_CAPABILITIES
+        value: ''
+      - key: SUNREY_LIVE_AUTHORIZED_BY
+        value: ''
+      - key: SUNREY_ALPACA_API_KEY
+        value: ''
+      - key: SUNREY_ALPACA_API_SECRET
+        value: ''
+      - key: SUNREY_KRAKEN_API_KEY
+        value: ''
+      - key: SUNREY_KRAKEN_API_SECRET
+        value: ''
+
   - type: web
     name: sunrey-dashboard
     runtime: static
