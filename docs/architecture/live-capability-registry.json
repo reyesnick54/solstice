@@ -71,6 +71,28 @@
       "networkHosts": [],
       "adapterFiles": [],
       "adr": "ADR-0048"
+    },
+    {
+      "id": "reybeam-offline-transfer",
+      "owner": "packages/reybeam",
+      "description": "ReyBeam offline peer money transfer (Wave 0: declared only; no live adapters).",
+      "fundsClass": "CUSTOMER_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0048"
+    },
+    {
+      "id": "reybeam-offline-messaging",
+      "owner": "packages/reybeam",
+      "description": "ReyBeam offline peer messaging (Wave 0: declared only; no live adapters).",
+      "fundsClass": "NO_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0048"
     }
   ]
 }
