@@ -7,6 +7,7 @@ import { Exec13KillSwitchRegistry } from '../execution-connectivity/exec13/kill-
 import type { Exec13KillSwitchMode, Exec13KillSwitchScope } from '../execution-connectivity/exec13/taxonomy.ts';
 import {
   HELIOS_OPERATOR_DASHBOARD_SCHEMA,
+  HELIOS_OPERATOR_KILL_REASON_CODES,
   type HeliosExecutionLabel,
   type HeliosOperatorKillReasonCode,
   type HeliosOperatorKillScope,
@@ -123,7 +124,7 @@ export class HeliosOperatorDashboardService {
             killSwitchId: row.killSwitchId,
             scope: exec13ScopeToOperator(row.scope),
             target: row.target,
-            reasonCode: 'OPERATOR_MANUAL_HALT' as HeliosOperatorKillReasonCode,
+            reasonCode: operatorKillReasonFromRegistry(row.reason),
             engagedAt: row.activatedAt,
             executionLabel: this.bindings.defaultExecutionLabel,
           }),
@@ -282,6 +283,13 @@ export class HeliosOperatorDashboardService {
     this.auditLog.push(row);
     return row;
   }
+}
+
+function operatorKillReasonFromRegistry(reason: string): HeliosOperatorKillReasonCode {
+  if ((HELIOS_OPERATOR_KILL_REASON_CODES as readonly string[]).includes(reason)) {
+    return reason as HeliosOperatorKillReasonCode;
+  }
+  return 'OPERATOR_MANUAL_HALT';
 }
 
 function exec13ScopeToOperator(scope: Exec13KillSwitchScope): HeliosOperatorKillScope {
