@@ -72,10 +72,26 @@ function mapStatus(order: AlpacaOrder): HeliosProviderOutcomeKind {
   }
 }
 
+/** Matches SimulatedAlpacaExchange taker fee rounding (simulator default 40 bps). */
+const ALPACA_TAKER_FEE_BPS = 40n;
+
+function takerFeeMinorUnits(notionalMinor: bigint): bigint {
+  const raw = notionalMinor * ALPACA_TAKER_FEE_BPS;
+  return raw / 10_000n + (raw % 10_000n === 0n ? 0n : 1n);
+}
+
+function fillNotionalMinorUnits(filled: bigint, priceMinor: bigint, lotDecimals: number): bigint {
+  const raw = filled * priceMinor;
+  if (lotDecimals <= 0) return raw;
+  const scale = 10n ** BigInt(lotDecimals);
+  return raw / scale + ((raw % scale) * 2n >= scale ? 1n : 0n);
+}
+
 function fillsFromOrder(order: AlpacaOrder, instrument: AlpacaInstrument, now: UtcInstant): ProviderFillEvent[] {
   const filled = decimalToUnits(order.filled_qty ?? '0', instrument.lotDecimals, 'DOWN');
   if (filled <= 0n || !order.filled_avg_price) return [];
   const priceMinor = decimalToUnits(order.filled_avg_price, QUOTE_MINOR_DECIMALS, 'HALF_UP');
+  const notionalMinor = fillNotionalMinorUnits(filled, priceMinor, instrument.lotDecimals);
   const ts = order.updated_at ?? order.created_at;
   return [
     {
@@ -84,7 +100,7 @@ function fillsFromOrder(order: AlpacaOrder, instrument: AlpacaInstrument, now: U
       quantityUnits: filled.toString(),
       quantityDecimals: instrument.lotDecimals,
       priceMinorUnits: priceMinor.toString(),
-      feeMinorUnits: '0',
+      feeMinorUnits: takerFeeMinorUnits(notionalMinor).toString(),
       currency: instrument.quoteCurrency,
       venue: 'ALPACA',
       liquidityRole: null,
