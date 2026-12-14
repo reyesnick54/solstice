@@ -167,3 +167,35 @@ export {
   encodeCoseSign1,
   selectCoseStructure,
 } from './codec/cose-profile.ts';
+
+export {
+  acceptInboundReceipt,
+  acceptPayloadMismatchError,
+  resumeAcceptOperation,
+  type AcceptPorts,
+} from './durable/accept.ts';
+export { computeAcceptPayloadDigest } from './durable/digest.ts';
+export {
+  countReceiptIdsInAggregate,
+  recoverAcceptOperationsOnRestart,
+  type RecoverAcceptPorts,
+} from './durable/recovery.ts';
+export {
+  InMemoryDurableAcceptStore,
+  ensureObjectAggregate,
+  isAcceptPayloadConflict,
+  type DurableAcceptStore,
+} from './durable/store.ts';
+export {
+  ACCEPT_PAYLOAD_MISMATCH,
+  ACCEPT_STATES,
+  SimulatedAcceptCrash,
+  isTerminalAcceptState,
+  type AcceptCrashPoint,
+  type AcceptDraft,
+  type AcceptFailure,
+  type AcceptOperationRecord,
+  type AcceptOutcome,
+  type AcceptState,
+  type RecoveryStats,
+} from './durable/types.ts';
