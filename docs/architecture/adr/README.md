@@ -87,6 +87,10 @@ not reused or silently changed.
 | 0044 | SFF3 post-quantum migration | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0044](./ADR-0044-sff3-post-quantum-migration.md) |
 | 0045 | SFF3 failure isolation | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0045](./ADR-0045-sff3-failure-isolation.md) |
 | 0046 | SFF3 jurisdictional activation | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0046](./ADR-0046-sff3-jurisdictional-activation.md) |
+| 0047 | SFF3 NEXUS decentralized relay fabric | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (simulation) | legal + regulatory | no | [ADR-0047](./ADR-0047-sff3-nexus-relay-fabric.md) |
+| 0048 | Live capability architecture | ACCEPTED | RESEARCH_REQUIRED | yes | provider | external approval required | [ADR-0048](./ADR-0048-live-capability-architecture.md) |
+| 0049 | ReyBeam offline messaging and money-transfer architecture | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | no | legal + provider + regulatory | no | [ADR-0049](./ADR-0049-reybeam-architecture.md) |
+| 0050 | ReyBeam signature and post-quantum profile | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | no | legal + regulatory | no | [ADR-0050](./ADR-0050-reybeam-signature-pq-profile.md) |
 
 ## Notes on ADR-0007
 
