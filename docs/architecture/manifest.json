@@ -607,6 +607,24 @@
       "notes": "Wave 4 canonical SunRey Risk Evidence layer — KYB, corporate identity, and digital-risk intelligence adapters. Evidence only. Not a second Kernel, ledger, or compliance engine."
     },
     {
+      "id": "packages/reybeam",
+      "npmName": "@solstice/reybeam",
+      "path": "packages/reybeam",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam offline messaging and transfer observation — Wave 0 domain contracts and scoped receipt evidence only. Not a ledger, Kernel, Execution Authority, mint, or live transport."
+    },
+    {
       "id": "packages/sff-shared-foundations",
       "npmName": "@solstice/sff-shared-foundations",
       "path": "packages/sff-shared-foundations",
