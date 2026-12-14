@@ -15,6 +15,14 @@ const COMPETING_LEDGER_OR_MINT_PATHS = [
   'packages/beam-mint',
 ] as const;
 
+const COMPETING_PRODUCT_PATHS = [
+  'packages/rey-beam',
+  'packages/reybeam-v2',
+  'packages/offline-messaging',
+  'packages/offline-money-transfer',
+  'packages/reybeam-messaging',
+] as const;
+
 const PERCENTAGE_RETURN_FIELD_RE =
   /\b(percentageReturn|returnPercentage|percentReturn|percent_return|returnPercentage|blendedReturn|blended_return)\s*[?!]?\s*:/;
 
@@ -258,6 +266,19 @@ export function lintReyBeamBoundary(root: string): Finding[] {
           rel,
           1,
           `competing ReyBeam ledger or mint path '${rel}' is forbidden; extend canonical ledger and monetary constitution owners`,
+        ),
+      );
+    }
+  }
+
+  for (const rel of COMPETING_PRODUCT_PATHS) {
+    if (existsSync(join(root, rel))) {
+      findings.push(
+        finding(
+          'duplicate-protected-system',
+          rel,
+          1,
+          'competing ReyBeam path is forbidden; use packages/reybeam',
         ),
       );
     }

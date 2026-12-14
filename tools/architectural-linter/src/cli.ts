@@ -13,6 +13,7 @@ import { lintRegulatoryTwinBoundary } from './regulatory-twin-guards.ts';
 import { lintPersonalDataVaultBoundary } from './personal-data-vault-guards.ts';
 import { lintConsentBoundary } from './consent-guards.ts';
 import { lintCleanRoomBoundary } from './clean-room-guards.ts';
+import { lintReyBeamBoundary } from './reybeam-guards.ts';
 import { lintInformationMarketBoundary } from './information-market-guards.ts';
 import { lintSunReyChainBoundary } from './sunrey-chain-guards.ts';
 import { lintSunReyBlockchainArchitecture } from './sunrey-blockchain-architecture-guards.ts';
@@ -26,7 +27,6 @@ import { lintProductizationFreeze } from './productization-guards.ts';
 import { lintArchitectureFreeze } from './architecture-freeze-guards.ts';
 import { lintPackageBoundary } from './package-boundary-guards.ts';
 import { lintSff3Boundary } from './sff3-guards.ts';
-import { lintReyBeamBoundary } from './reybeam-guards.ts';
 import { lintTree, formatFindings } from './linter.ts';
 
 const root = process.cwd();
@@ -47,6 +47,7 @@ const findings = [
   ...lintPersonalDataVaultBoundary(root),
   ...lintConsentBoundary(root),
   ...lintCleanRoomBoundary(root),
+  ...lintReyBeamBoundary(root),
   ...lintInformationMarketBoundary(root),
   ...lintSunReyChainBoundary(root),
   ...lintSunReyBlockchainArchitecture(root),

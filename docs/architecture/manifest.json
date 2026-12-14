@@ -624,7 +624,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts only. Domain library. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
+      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts and pure posture helpers. Domain library only. No live transport, no Execution Authority, no ledger mutation. Capability sunrey-reybeam remains LICENSE_REQUIRED and inactive."
     },
     {
       "id": "packages/sff-shared-foundations",
@@ -2665,6 +2665,36 @@
         "@reyesnick54"
       ],
       "notes": "Counterfactual simulation over the existing Kernel/policy engine. Never issues Execution Authority."
+    },
+    {
+      "id": "reybeam",
+      "name": "ReyBeam offline messaging and money transfer",
+      "canonicalOwner": "packages/reybeam",
+      "canonicalPath": "packages/reybeam/src/object/validate.ts",
+      "publicInterface": "packages/reybeam/src/object/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "parseReyBeamApplicationObject",
+          "kind": "function"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/rey-beam",
+        "packages/reybeam-v2",
+        "packages/offline-messaging",
+        "packages/offline-money-transfer",
+        "packages/reybeam-messaging",
+        "packages/reybeam-ledger"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam product domain library. Wave 0 scaffolding only. Does not post journals, open accounts, or issue Execution Authority. Transport and Kernel-gated money movement arrive in later waves."
     },
     {
       "id": "personal-data-vault",
@@ -6530,6 +6560,12 @@
     "packages/permissions-v2",
     "packages/purpose-firewall",
     "packages/consent-v2",
+    "packages/rey-beam",
+    "packages/reybeam-v2",
+    "packages/offline-messaging",
+    "packages/offline-money-transfer",
+    "packages/reybeam-messaging",
+    "packages/reybeam-ledger",
     "packages/reyn-ledger",
     "packages/token-ledger",
     "packages/crypto-ledger-v2",
@@ -7168,6 +7204,13 @@
       "owner": "packages/regulatory-twin",
       "protected": true,
       "notes": "Simulation/counterfactual regulatory decision testing. Reuses the canonical policy engine. Does not execute."
+    },
+    {
+      "id": "sunrey-reybeam",
+      "status": "IMPLEMENTED",
+      "owner": "packages/reybeam",
+      "protected": true,
+      "notes": "ReyBeam offline messaging and money-transfer product. Wave 0 domain contracts only. LICENSE_REQUIRED and inactive until licensed. Not a second ledger, Kernel, or Execution Authority issuer."
     },
     {
       "id": "agentic-capital-mesh",

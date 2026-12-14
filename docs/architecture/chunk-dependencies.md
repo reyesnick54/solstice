@@ -287,6 +287,7 @@ Historical discussion remains below the table.
 | sunrey-operational-persistence-recovery | IMPLEMENTED | packages/persistence |
 | sunrey-production-operating-scope | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-external-production-evidence | IMPLEMENTED | packages/sunrey-chain |
+| sunrey-reybeam | IMPLEMENTED | packages/reybeam |
 | sunrey-repository-integrity | IMPLEMENTED | tools/architectural-linter |
 | sunrey-consumer-platform | IMPLEMENTED | packages/sunrey-sdk |
 | sunrey-platform-api | IMPLEMENTED | services/api |
