@@ -100,6 +100,20 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     adr: 'ADR-0048',
   }),
   Object.freeze({
+    id: 'helios.broker.alpaca_paper',
+    owner: 'packages/platform/src/helios/investment-engine',
+    description:
+      'HELIOS Alpaca paper brokerage for mandated option-income and equity sleeves (simulator default in CI; live adapter capability-gated).',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['paper-api.alpaca.markets']),
+    adapterFiles: Object.freeze([
+      'packages/platform/src/helios/investment-engine/h1-1-alpaca/live-transport.ts',
+    ]),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
     id: 'treasury.payouts.nium',
     owner: 'packages/payments/src/providers/nium',
     description:
