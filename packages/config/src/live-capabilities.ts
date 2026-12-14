@@ -56,6 +56,30 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     adr: 'ADR-0048',
   }),
   Object.freeze({
+    id: 'treasury.payouts.nium',
+    owner: 'packages/payments/src/providers/nium',
+    description:
+      'SunRey Technology Inc. pays its own funds to registered team members through Nium (company treasury, second-person approval).',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['gateway.nium.com', 'api.spend.nium.com']),
+    adapterFiles: Object.freeze(['packages/payments/src/providers/nium/live-transport.ts']),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
+    id: 'treasury.payouts.airwallex',
+    owner: 'packages/payments/src/providers/airwallex',
+    description:
+      'SunRey Technology Inc. pays its own funds to registered team members through Airwallex (company treasury, second-person approval).',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['api.sandbox.airwallex.com', 'api.airwallex.com']),
+    adapterFiles: Object.freeze(['packages/payments/src/providers/airwallex/live-transport.ts']),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
     id: 'customer.payments',
     owner: 'packages/payments',
     description: 'Live customer payments and money movement.',

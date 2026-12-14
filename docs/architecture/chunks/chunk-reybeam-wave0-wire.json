@@ -1,0 +1,9 @@
+{
+  "chunk": "REYBEAM-WAVE0-WIRE",
+  "title": "ReyBeam Wave 0 offline wire golden vectors",
+  "requires": [
+    "money",
+    "security",
+    "reybeam"
+  ]
+}
