@@ -66,7 +66,8 @@ export function createAlpacaPaperAdapter(transport: AlpacaTransport): AlpacaPape
         throw new AlpacaTransportError('REJECTED', lock.message);
       }
 
-      const lockedShares = { ...input.lockedSharesForValidation, ...lock.lockedShares };
+      const activeLocks = input.collateralLedger.activeLocks();
+      const lockedShares = { ...activeLocks.lockedShares, ...input.lockedSharesForValidation };
       const check = validateCoveredOptionOrder({
         request: { ...input.request, collateralReservationId: input.reservationId },
         contract,
@@ -74,7 +75,7 @@ export function createAlpacaPaperAdapter(transport: AlpacaTransport): AlpacaPape
           cashMinorUnits: BigInt(snapshot.cashMinorUnits),
           equityShares,
           shortOptionContracts,
-          lockedCashMinorUnits: lock.lockedCashMinor,
+          lockedCashMinorUnits: activeLocks.lockedCashMinor,
           lockedShares,
         },
         cspAllowedUnderlyings: input.cspAllowedUnderlyings,
