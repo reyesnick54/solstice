@@ -63,7 +63,6 @@ export const REPOSITORY_TEST_GLOBS = [
   "packages/reybeam/src/*.test.ts",
   "packages/reybeam/src/**/*.test.ts",
   "packages/regulatory-twin/src/*.test.ts",
-  "packages/reybeam/src/**/*.test.ts",
   "packages/risk-evidence/src/**/*.test.ts",
   "packages/risk/src/*.test.ts",
   "packages/security/src/*.test.ts",
