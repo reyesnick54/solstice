@@ -21,6 +21,7 @@ import type { DurableWalletSurface } from './consumer/durable-wallets.ts';
 import type { DurableCustomerAuth } from './consumer/durable-customer-auth.ts';
 import type { PersonalDataVaultProduct } from '@solstice/personal-data-vault';
 import type { SimulationRuntime } from '../../accounts/src/runtime.ts';
+import { createSimulationHeliosOperatorDashboard } from '@solstice/platform/helios/operator-dashboard';
 
 export type SunReyPreviewOptions = {
   readonly host?: string;
@@ -135,6 +136,7 @@ export function createSunReyPreviewRuntime(
     travel: world.travel,
     agentExternalEvidence: world.agentExternalEvidence,
     providerDown: world.providerDown,
+    heliosOperator: createSimulationHeliosOperatorDashboard(),
   });
 }
 

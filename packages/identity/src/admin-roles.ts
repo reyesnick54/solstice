@@ -19,6 +19,7 @@ export const STAFF_ROLES = [
   'SRE_OPERATOR',
   'AUDITOR',
   'PLATFORM_ADMIN',
+  'HELIOS_OPERATOR',
 ] as const;
 
 export type StaffRole = (typeof STAFF_ROLES)[number];
@@ -53,6 +54,7 @@ export const STAFF_ROLE_PRIMARY: Readonly<Record<StaffRole, IdentityCapability>>
   SRE_OPERATOR: 'ADMIN_SRE',
   AUDITOR: 'ADMIN_AUDIT',
   PLATFORM_ADMIN: 'ADMIN_PLATFORM',
+  HELIOS_OPERATOR: 'ADMIN_HELIOS',
 };
 
 export const STAFF_ROLE_CAPABILITIES: Readonly<Record<StaffRole, readonly IdentityCapability[]>> = {
@@ -69,6 +71,7 @@ export const STAFF_ROLE_CAPABILITIES: Readonly<Record<StaffRole, readonly Identi
   SRE_OPERATOR: ['ADMIN_SRE'],
   AUDITOR: ['ADMIN_AUDIT'],
   PLATFORM_ADMIN: ['ADMIN_PLATFORM'],
+  HELIOS_OPERATOR: ['ADMIN_HELIOS'],
 };
 
 export const STAFF_ONLY_CAPABILITIES: readonly IdentityCapability[] = [
@@ -87,6 +90,7 @@ export const STAFF_ONLY_CAPABILITIES: readonly IdentityCapability[] = [
   'ADMIN_AUDIT',
   'ADMIN_PLATFORM',
   'ADMIN_AGENT',
+  'ADMIN_HELIOS',
 ];
 
 export function canonicalizeStaffRole(value: string): StaffRole | null {

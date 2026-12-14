@@ -29,6 +29,7 @@ import { createSff3ProductRoutes } from './sff3-product-routes.ts';
 import { createPrismEnterpriseRoutes } from './prism-enterprise-routes.ts';
 import { createNexusDeveloperRoutes } from './nexus-developer-routes.ts';
 import { createSff3AdministrativeRoutes } from './operations/governance-routes.ts';
+import { createInternalHeliosPlatformRoutes } from './internal-helios/platform-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -59,6 +60,9 @@ export type RouteDependencies = {
   readonly config: PlatformApiConfig;
   readonly readiness: () => Promise<ReadinessReport>;
   readonly internalOperatorToken?: string | undefined;
+  readonly heliosOperatorDashboard?: import('@solstice/platform/helios/operator-dashboard').HeliosOperatorDashboardService;
+  readonly resolveHeliosOperatorPrincipal?: import('./internal-helios/platform-routes.ts').InternalHeliosRouteDeps['resolveHeliosPrincipal'];
+  readonly heliosOperatorIdentity?: import('@solstice/identity').IdentityService;
 };
 
 export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[] {
@@ -149,6 +153,15 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createPrismEnterpriseRoutes());
   routes.push(...createNexusDeveloperRoutes());
   routes.push(...createSff3AdministrativeRoutes({ operatorToken: deps.internalOperatorToken }));
+  routes.push(
+    ...createInternalHeliosPlatformRoutes({
+      ...(deps.heliosOperatorDashboard ? { operatorDashboard: deps.heliosOperatorDashboard } : {}),
+      ...(deps.resolveHeliosOperatorPrincipal
+        ? { resolveHeliosPrincipal: deps.resolveHeliosOperatorPrincipal }
+        : {}),
+      ...(deps.heliosOperatorIdentity ? { identity: deps.heliosOperatorIdentity } : {}),
+    }),
+  );
   routes.push(
     ...createInternalOperationsRoutes({
       config: deps.config,
