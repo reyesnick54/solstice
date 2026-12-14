@@ -20,6 +20,29 @@ export type {
   S3mTransport,
 } from './providers/s3m/index.ts';
 export { XaiGrokAiProvider, XAI_GROK_PROVIDER_ID } from './providers/xai-grok.ts';
+export { AnthropicAiProvider, ANTHROPIC_PROVIDER_ID } from './providers/anthropic/provider.ts';
+export {
+  resolveAnthropicProviderConfig,
+  resolveHeliosAnthropicModel,
+  ANTHROPIC_LIVE_CAPABILITY,
+} from './providers/anthropic/index.ts';
+export { EnvVarSecretProvider, secretRefForEnvVar } from './env-secrets.ts';
+export {
+  resolveHeliosInferenceRoute,
+  resolveHeliosHostedFallbackPolicy,
+  resolveHeliosHostedProviderKind,
+  s3mBaseUrlConfigured,
+} from './helios/hosted-routing.ts';
+export {
+  HELIOS_RESEARCH_MEMO_SCHEMA,
+  parseHeliosResearchMemo,
+  parseHeliosResearchScreening,
+  researchMemoPromptInstruction,
+  researchScreeningPromptInstruction,
+} from './helios/research-memo.ts';
+export { HeliosAiDailyBudgetLedger, resolveHeliosAiDailyBudgetCapMicros } from './helios/daily-budget.ts';
+export type { AiInferenceProvider } from './provider.ts';
+export type { HttpsInferenceTransport } from './transport.ts';
 export type { XaiGrokAiProviderOptions } from './providers/xai-grok.ts';
 export {
   resolveXaiGrokProviderConfig,

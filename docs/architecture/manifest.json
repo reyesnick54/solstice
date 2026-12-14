@@ -512,7 +512,8 @@
         "packages/strategy-lab",
         "packages/risk",
         "packages/model-registry",
-        "packages/economic-asset-registry"
+        "packages/economic-asset-registry",
+        "packages/ai-runtime"
       ],
       "codeowners": [
         "@reyesnick54"

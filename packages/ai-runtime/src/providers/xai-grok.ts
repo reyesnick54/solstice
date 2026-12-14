@@ -7,7 +7,9 @@ import { resolveProviderCredential } from '../secrets.ts';
 import { streamEventsFromResponse, type AiStreamEvent } from '../streaming.ts';
 import { parseStructuredOutput } from '../structured.ts';
 import type { HttpsInferenceTransport } from '../transport.ts';
-import { FixtureHttpsTransport, NodeHttpsInferenceTransport, classifyHttpsStatus } from '../transport.ts';
+import { FixtureHttpsTransport, classifyHttpsStatus } from '../transport.ts';
+import { isLiveCapabilityActive } from '../../../config/src/live-capabilities.ts';
+import { LiveXaiGrokInferenceTransport } from './xai-grok/live-transport.ts';
 import type {
   AiInferenceResponse,
   AiProviderCapabilities,
@@ -19,6 +21,7 @@ import type {
 } from '../types.ts';
 import {
   resolveXaiGrokProviderConfig,
+  resolveHeliosXaiModel,
   type XaiGrokConfigInput,
   type XaiGrokProviderConfig,
 } from './xai-grok/configuration.ts';
@@ -51,6 +54,7 @@ export class XaiGrokAiProvider implements AiInferenceProvider {
   private readonly transport: HttpsInferenceTransport;
   private readonly secrets: SecretProvider | null;
   private readonly available: boolean;
+  private readonly env: NodeJS.ProcessEnv;
   private readonly cancelled = new Set<string>();
 
   constructor(clockOrOptions: Clock | XaiGrokAiProviderOptions) {
@@ -60,14 +64,18 @@ export class XaiGrokAiProvider implements AiInferenceProvider {
       this.transport = new FixtureHttpsTransport();
       this.secrets = null;
       this.available = false;
+      this.env = process.env;
     } else {
       this.clock = clockOrOptions.clock;
+      this.env = clockOrOptions.config?.env ?? process.env;
       this.config = resolveXaiGrokProviderConfig(clockOrOptions.config ?? {});
       this.secrets = clockOrOptions.secrets ?? null;
       this.available = clockOrOptions.available ?? true;
+      const env = this.env;
+      const capabilityActive = isLiveCapabilityActive('ai.provider.internal_testing', env);
       this.transport = clockOrOptions.transport ??
-        (this.config.externalPreviewEnabled && this.secrets
-          ? new NodeHttpsInferenceTransport({ enabled: true, secrets: this.secrets })
+        (capabilityActive && this.secrets
+          ? new LiveXaiGrokInferenceTransport({ env, secrets: this.secrets })
           : new FixtureHttpsTransport());
     }
   }
@@ -153,8 +161,10 @@ export class XaiGrokAiProvider implements AiInferenceProvider {
       return this.fail('MODEL_POLICY_BLOCKED', 'Grok provider requires HTTPS');
     }
 
+    const tier: 'SCREEN' | 'DECIDE' =
+      request.purpose === 'MARKET_OPPORTUNITY_RESEARCH' && (request.repairAttempt ?? 0) >= 1 ? 'DECIDE' : 'SCREEN';
     const body: Record<string, unknown> = {
-      model: this.config.model,
+      model: resolveHeliosXaiModel(this.env, tier),
       input: buildResponsesInput(request),
       prompt_cache_key: request.correlationId ?? request.requestId,
     };
@@ -203,16 +213,18 @@ export class XaiGrokAiProvider implements AiInferenceProvider {
 
     const text = extractOutputText(transported.body);
     const structuredCandidate = transported.body.structured ?? parseJsonObject(text);
-    const structured: Result<AiStructuredOutput, AiProviderFailure> = structuredCandidate
-      ? parseStructuredOutput(structuredCandidate)
-      : text
-        ? parseStructuredOutput({ kind: 'EXPLANATION', text, guaranteedReturn: false })
-        : err({
-            ok: false,
-            code: 'MODEL_OUTPUT_INVALID',
-            detail: 'Grok response did not contain output text or structured output',
-            providerKind: 'XAI_GROK',
-          });
+    const structured: Result<AiStructuredOutput, AiProviderFailure> = text || structuredCandidate
+      ? parseStructuredOutput(
+          isCanonicalStructuredPayload(structuredCandidate)
+            ? structuredCandidate
+            : { kind: 'EXPLANATION', text: text ?? JSON.stringify(structuredCandidate), guaranteedReturn: false },
+        )
+      : err({
+          ok: false,
+          code: 'MODEL_OUTPUT_INVALID',
+          detail: 'Grok response did not contain output text or structured output',
+          providerKind: 'XAI_GROK',
+        });
     if (!structured.ok) {
       return err({ ...structured.error, providerKind: 'XAI_GROK' });
     }
@@ -321,4 +333,15 @@ function extractUsage(body: Readonly<Record<string, unknown>>, latencyMs: number
 
 function integerOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function isCanonicalStructuredPayload(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+  const kind = (value as Record<string, unknown>).kind;
+  return kind === 'EXPLANATION' ||
+    kind === 'FINANCIAL_PROPOSAL' ||
+    kind === 'GROWTH_AGENT_PROPOSAL' ||
+    kind === 'MARKET_OPPORTUNITY_RESEARCH';
 }

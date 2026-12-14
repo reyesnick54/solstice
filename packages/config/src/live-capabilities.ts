@@ -44,6 +44,21 @@ export const LIVE_AUTHORIZED_BY_ENV = 'SUNREY_LIVE_AUTHORIZED_BY' as const;
 
 export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze([
   Object.freeze({
+    id: 'ai.provider.internal_testing',
+    owner: 'packages/ai-runtime',
+    description:
+      'HELIOS hosted AI providers (Anthropic / xAI) for company-treasury research inference. Advisory only.',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['api.anthropic.com', 'api.x.ai']),
+    adapterFiles: Object.freeze([
+      'packages/ai-runtime/src/providers/anthropic/live-transport.ts',
+      'packages/ai-runtime/src/providers/xai-grok/live-transport.ts',
+    ]),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
     id: 'helios.venue.kraken_spot',
     owner: 'packages/platform/src/helios',
     description:
