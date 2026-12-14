@@ -74,6 +74,14 @@ export const US_MACRO_SERIES_CATALOG: Readonly<Record<Aaf10UsMacroSeries, Catalo
     defaultReleaseType: 'official_release',
     valueScale: 'percent_bps',
   }),
+  credit_spread_hy: Object.freeze({
+    seriesKey: 'credit_spread_hy',
+    fredSeriesId: 'BAMLH0A0HYM2',
+    blsSeriesId: null,
+    worldBankIndicator: null,
+    defaultReleaseType: 'official_release',
+    valueScale: 'percent_bps',
+  }),
 });
 
 export function resolveSeriesKeyFromProviderId(input: {
