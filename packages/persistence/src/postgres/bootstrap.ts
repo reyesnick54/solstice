@@ -263,6 +263,11 @@ export async function resetPersistedData(env: PersistenceEnv): Promise<void> {
               model_registry.validation,
               model_registry.model_version,
               model_registry.artifact,
+              reybeam.quarantine,
+              reybeam.pending_receipt,
+              reybeam.dedup_index,
+              reybeam.outbox,
+              reybeam.inbox,
               customer.customer,
               customer.legal_entity
             RESTART IDENTITY CASCADE`,

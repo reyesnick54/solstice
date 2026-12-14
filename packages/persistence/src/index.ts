@@ -287,3 +287,12 @@ export {
   PostgresOutboundWebhookStore,
   PostgresWorkflowStore,
 } from './ledger/async-fabric.ts';
+export {
+  PostgresReyBeamDedupIndex,
+  PostgresReyBeamInboxStore,
+  PostgresReyBeamOutboxStore,
+  PostgresReyBeamPendingReceiptStore,
+  PostgresReyBeamQuarantineStore,
+  acceptReyBeamIngressAtomic,
+  createPostgresReyBeamDurableStores,
+} from './reybeam/pg-durable-stores.ts';

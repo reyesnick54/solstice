@@ -751,4 +751,19 @@ describe('versioned SQL migrations', () => {
     assert.match(v073.sql, /atlas_observation_not_financial_mutation/);
     assert.equal(/CREATE TABLE atlas\.journal/i.test(v073.sql), false);
   });
+
+  it('customer V076 persists ReyBeam durable ports without a ledger or mint', () => {
+    const files = listMigrationFiles(migrationsRoot(REPO_ROOT, 'customer'));
+    const v076 = files.find((file) => file.version === 76);
+    assert.ok(v076);
+    assert.equal(v076.filename, 'V076__reybeam_durable.sql');
+    assert.match(v076.sql, /CREATE SCHEMA IF NOT EXISTS reybeam/);
+    assert.match(v076.sql, /CREATE TABLE reybeam\.inbox/);
+    assert.match(v076.sql, /CREATE TABLE reybeam\.outbox/);
+    assert.match(v076.sql, /CREATE TABLE reybeam\.dedup_index/);
+    assert.match(v076.sql, /CREATE TABLE reybeam\.pending_receipt/);
+    assert.match(v076.sql, /CREATE TABLE reybeam\.quarantine/);
+    assert.equal(/CREATE TABLE reybeam\.journal/i.test(v076.sql), false);
+    assert.equal(/\bbalance\b/i.test(v076.sql), false);
+  });
 });

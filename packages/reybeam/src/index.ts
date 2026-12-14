@@ -1,10 +1,11 @@
 /**
- * ReyBeam — offline messaging and transfer-proposal contracts (Wave 0).
+ * ReyBeam — offline messaging and transfer-proposal contracts (Wave 1 durable core).
  * Does not move money, open accounts, post journals, or open network transports.
  */
 
 export * from './object/index.ts';
 export * from './wire/index.ts';
+export * from './durable/index.ts';
 export {
   RECEIPT_SCOPES,
   RECEIPT_ISSUER_KINDS,
@@ -46,13 +47,13 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 0 as const;
+export const REYBEAM_WAVE = 1 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
 /** Compile-time product posture for Wave 0 (contracts and scaffolding). */
 export type ReyBeamWave0Posture = {
-  readonly wave: ReyBeamWave;
+  readonly wave: 0;
   readonly domainOnly: true;
   readonly transportEnabled: false;
   readonly financialMutationEnabled: false;
@@ -61,8 +62,29 @@ export type ReyBeamWave0Posture = {
 
 export function reybeamWave0Posture(): ReyBeamWave0Posture {
   return {
+    wave: 0,
+    domainOnly: true,
+    transportEnabled: false,
+    financialMutationEnabled: false,
+    liveConnectivity: false,
+  };
+}
+
+/** Compile-time product posture for Wave 1 (durable ports; still no live transport or money movement). */
+export type ReyBeamWave1Posture = {
+  readonly wave: ReyBeamWave;
+  readonly domainOnly: true;
+  readonly durableCoreEnabled: true;
+  readonly transportEnabled: false;
+  readonly financialMutationEnabled: false;
+  readonly liveConnectivity: false;
+};
+
+export function reybeamWave1Posture(): ReyBeamWave1Posture {
+  return {
     wave: REYBEAM_WAVE,
     domainOnly: true,
+    durableCoreEnabled: true,
     transportEnabled: false,
     financialMutationEnabled: false,
     liveConnectivity: false,

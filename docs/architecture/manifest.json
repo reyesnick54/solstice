@@ -305,12 +305,13 @@
         "packages/sunrey-chain",
         "packages/config",
         "packages/sunrey-agent",
-        "packages/sunrey-exchange"
+        "packages/sunrey-exchange",
+        "packages/reybeam"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "PostgreSQL adapter behind existing Ledger, Evidence Vault, and store ports. Not a second ledger. Persists security key metadata only. Exchange-core snapshots reuse this adapter; not a second Exchange."
+      "notes": "PostgreSQL adapter behind existing Ledger, Evidence Vault, and store ports. Not a second ledger. Persists security key metadata only. Exchange-core snapshots reuse this adapter; not a second Exchange. ReyBeam Wave 1 durable adapters live at src/reybeam."
     },
     {
       "id": "services/compliance",
