@@ -66,6 +66,14 @@ export {
 } from './activation-gates.ts';
 
 export {
+  DEFAULT_HELIOS_COMPANY_TREASURY_MANDATE_LIMITS,
+  DEFAULT_HELIOS_PAPER_TO_LIVE_MIN_TRADING_DAYS,
+  type HeliosCompanyTreasuryMandateLimits,
+  type HeliosCompanyTreasuryOrderType,
+  type HeliosCompanyTreasuryTradingHoursWindow,
+} from './helios-company-treasury-mandate.ts';
+
+export {
   assertLiveCapabilityActive,
   findLiveCapability,
   isLiveCapabilityActive,

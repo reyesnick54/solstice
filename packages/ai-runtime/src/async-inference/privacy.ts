@@ -4,6 +4,7 @@ import type { InferenceExternalPrivacyClass } from './taxonomy.ts';
 const EXTERNAL_PROVIDER_ALLOWED = {
   S3M: ['PUBLIC', 'SUNREY_INTERNAL', 'CUSTOMER_PRIVATE'],
   XAI_GROK: ['PUBLIC'],
+  ANTHROPIC: ['PUBLIC'],
   LOCAL_TEST: ['PUBLIC', 'SUNREY_INTERNAL', 'CUSTOMER_PRIVATE', 'RESTRICTED_SENSITIVE'],
   HTTPS_GENERIC: ['PUBLIC'],
 } as const satisfies Readonly<Record<AiProviderKind, readonly InferenceExternalPrivacyClass[]>>;

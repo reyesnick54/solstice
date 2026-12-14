@@ -133,6 +133,17 @@ export {
   transitPatchDisjointFromImmutable,
 } from './transport/transport-attempt.ts';
 
+export type {
+  DurableConflictQuarantine,
+  DurableObjectArrival,
+  DurableQuarantineIngestOutcome,
+  EnvelopeDigestConflict,
+} from './durable/quarantine.ts';
+export {
+  createDurableConflictQuarantine,
+  envelopeDigestConflict,
+} from './durable/quarantine.ts';
+
 export {
   CborDecodeError,
   type CborMap,
