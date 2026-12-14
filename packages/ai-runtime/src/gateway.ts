@@ -20,6 +20,7 @@ import { HttpsGenericAiProvider } from './providers/https-generic.ts';
 import { LocalTestAiProvider } from './providers/local-test.ts';
 import { S3mAiProvider } from './providers/s3m.ts';
 import { XaiGrokAiProvider } from './providers/xai-grok.ts';
+import { AnthropicAiProvider } from './providers/anthropic/provider.ts';
 import { routeInferenceModel } from './routing-policy.ts';
 import { AiRuntime, type AiRuntimeResult } from './runtime.ts';
 import { encodeSse, streamErrorEvent, streamEventsFromResponse, type AiStreamEvent } from './streaming.ts';
@@ -130,6 +131,7 @@ export class AiModelGateway {
     this.providers = Object.freeze({
       S3M: options.providers?.S3M ?? new S3mAiProvider(this.clock),
       XAI_GROK: options.providers?.XAI_GROK ?? new XaiGrokAiProvider(this.clock),
+      ANTHROPIC: options.providers?.ANTHROPIC ?? new AnthropicAiProvider(this.clock),
       LOCAL_TEST: options.providers?.LOCAL_TEST ?? new LocalTestAiProvider(this.clock),
       HTTPS_GENERIC: options.providers?.HTTPS_GENERIC ?? new HttpsGenericAiProvider(this.clock),
     });

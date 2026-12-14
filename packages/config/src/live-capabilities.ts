@@ -44,6 +44,21 @@ export const LIVE_AUTHORIZED_BY_ENV = 'SUNREY_LIVE_AUTHORIZED_BY' as const;
 
 export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze([
   Object.freeze({
+    id: 'ai.provider.internal_testing',
+    owner: 'packages/ai-runtime',
+    description:
+      'HELIOS hosted AI providers (Anthropic / xAI) for company-treasury research inference. Advisory only.',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['api.anthropic.com', 'api.x.ai']),
+    adapterFiles: Object.freeze([
+      'packages/ai-runtime/src/providers/anthropic/live-transport.ts',
+      'packages/ai-runtime/src/providers/xai-grok/live-transport.ts',
+    ]),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
     id: 'helios.venue.kraken_spot',
     owner: 'packages/platform/src/helios',
     description:
@@ -88,14 +103,26 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     adr: 'ADR-0048',
   }),
   Object.freeze({
-    id: 'helios.venue.alpaca_live',
+    id: 'helios.venue.alpaca_paper',
     owner: 'packages/platform/src/helios',
     description:
-      'HELIOS trades the SunRey Technology Inc. Alpaca paper/live equities account (company treasury, trade-only key).',
+      'HELIOS company-treasury desk on Alpaca paper (company mandate, no customer funds).',
     fundsClass: 'COMPANY_TREASURY',
     status: 'ACTIVATABLE',
     licenseReference: null,
-    networkHosts: Object.freeze(['paper-api.alpaca.markets', 'api.alpaca.markets']),
+    networkHosts: Object.freeze(['paper-api.alpaca.markets']),
+    adapterFiles: Object.freeze(['packages/platform/src/helios/venue-gateway/alpaca/paper-transport.ts']),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
+    id: 'helios.venue.alpaca_live',
+    owner: 'packages/platform/src/helios',
+    description:
+      'HELIOS company-treasury desk on Alpaca live (SunRey Technology Inc. company funds; two-person mandate and paper record required).',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['api.alpaca.markets']),
     adapterFiles: Object.freeze(['packages/platform/src/helios/venue-gateway/alpaca/live-transport.ts']),
     adr: 'ADR-0048',
   }),

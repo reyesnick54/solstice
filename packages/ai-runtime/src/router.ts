@@ -19,12 +19,15 @@ import type {
   AiRoutingRejection,
   AiRuntimePolicy,
 } from './types.ts';
+import type { HeliosHostedFallbackPolicy } from './helios/hosted-routing.ts';
 
 export type AiRouterInput = {
   readonly request: AiInferenceRequest;
   readonly policy: AiRuntimePolicy;
   readonly health: Readonly<Partial<Record<AiProviderKind, AiProviderHealth>>>;
   readonly registry: ModelRegistry;
+  /** HELIOS-only hosted-provider fallback when S3M is not healthy. */
+  readonly heliosHostedFallback?: HeliosHostedFallbackPolicy;
 };
 
 export class AiRuntimeRouter {
@@ -85,7 +88,7 @@ export class AiRuntimeRouter {
       eligible.push(kind);
     }
 
-    const selected = selectPrimary(input.policy.mode, eligible, input, rejected);
+    const selected = selectPrimary(input.policy.mode, eligible, input, rejected, input.heliosHostedFallback);
     if (!selected.ok) {
       return selected;
     }
@@ -159,7 +162,7 @@ function candidatesForMode(mode: AiRuntimeMode): readonly AiProviderKind[] {
       return Object.freeze(['S3M']);
     case 'S3M_PRIMARY':
     case 'DUAL_SHADOW_COMPARE':
-      return Object.freeze(['S3M', 'LOCAL_TEST', 'XAI_GROK']);
+      return Object.freeze(['S3M', 'LOCAL_TEST', 'XAI_GROK', 'ANTHROPIC']);
     case 'GROK_BETA_PRIMARY':
       return Object.freeze(['XAI_GROK', 'S3M']);
     case 'GROK_DEMO_ONLY':
@@ -176,11 +179,19 @@ function selectPrimary(
   eligible: readonly AiProviderKind[],
   input: AiRouterInput,
   rejected: readonly AiRoutingRejection[],
+  heliosHostedFallback?: HeliosHostedFallbackPolicy,
 ): Result<AiProviderKind, AiProviderFailure> {
   const s3mRejected = rejected.find((item) => item.providerKind === 'S3M');
   if (mode === 'S3M_PRIMARY' || mode === 'S3M_ONLY' || mode === 'DUAL_SHADOW_COMPARE') {
     if (eligible.includes('S3M')) {
       return ok('S3M');
+    }
+    if (
+      heliosHostedFallback?.enabled === true &&
+      heliosHostedFallback.capabilityActive &&
+      eligible.includes(heliosHostedFallback.hostedProvider)
+    ) {
+      return ok(heliosHostedFallback.hostedProvider);
     }
     if (
       mode !== 'S3M_ONLY' &&

@@ -151,6 +151,16 @@ export {
   recordTransportObservation,
   validateDependentApplicationLifetime,
 } from './durable/lifetime.ts';
+export type {
+  DurableConflictQuarantine,
+  DurableObjectArrival,
+  DurableQuarantineIngestOutcome,
+  EnvelopeDigestConflict,
+} from './durable/quarantine.ts';
+export {
+  createDurableConflictQuarantine,
+  envelopeDigestConflict,
+} from './durable/quarantine.ts';
 
 export {
   CborDecodeError,
