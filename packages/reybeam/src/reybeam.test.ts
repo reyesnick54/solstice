@@ -16,6 +16,7 @@ describe('@solstice/reybeam Wave 1', () => {
     assert.equal(posture.wave, 1);
     assert.equal(posture.domainOnly, true);
     assert.equal(posture.durableEvidenceEnabled, true);
+    assert.equal(posture.durableCoreEnabled, true);
     assert.equal(posture.transportEnabled, false);
     assert.equal(posture.financialMutationEnabled, false);
     assert.equal(posture.liveConnectivity, false);
