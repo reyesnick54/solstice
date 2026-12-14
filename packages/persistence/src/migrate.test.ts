@@ -764,6 +764,7 @@ describe('versioned SQL migrations', () => {
     assert.match(v076.sql, /CREATE TABLE reybeam\.pending_receipt/);
     assert.match(v076.sql, /CREATE TABLE reybeam\.quarantine/);
     assert.equal(/CREATE TABLE reybeam\.journal/i.test(v076.sql), false);
+    assert.match(v076.sql, /GRANT DELETE ON TABLE reybeam\.pending_receipt TO customer_app/);
     assert.equal(/\bbalance\b/i.test(v076.sql), false);
   });
 });

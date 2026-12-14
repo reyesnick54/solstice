@@ -88,3 +88,5 @@ REVOKE ALL ON ALL TABLES IN SCHEMA reybeam FROM PUBLIC;
 GRANT USAGE ON SCHEMA reybeam TO customer_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA reybeam TO customer_app;
 REVOKE DELETE, TRUNCATE ON ALL TABLES IN SCHEMA reybeam FROM customer_app;
+-- Ephemeral transport-receipt staging may be cleared after observation binding; audit tables stay append-only.
+GRANT DELETE ON TABLE reybeam.pending_receipt TO customer_app;
