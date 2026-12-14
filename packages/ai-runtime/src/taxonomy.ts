@@ -1,4 +1,4 @@
-export const AI_PROVIDER_KINDS = ['S3M', 'XAI_GROK', 'LOCAL_TEST', 'HTTPS_GENERIC'] as const;
+export const AI_PROVIDER_KINDS = ['S3M', 'XAI_GROK', 'ANTHROPIC', 'LOCAL_TEST', 'HTTPS_GENERIC'] as const;
 export type AiProviderKind = (typeof AI_PROVIDER_KINDS)[number];
 
 export const AI_RUNTIME_MODES = [
@@ -192,7 +192,7 @@ export function isForbiddenAiTool(value: unknown): value is ForbiddenAiToolName 
 }
 
 export function isExternalProvider(kind: AiProviderKind): boolean {
-  return kind === 'XAI_GROK' || kind === 'HTTPS_GENERIC';
+  return kind === 'XAI_GROK' || kind === 'ANTHROPIC' || kind === 'HTTPS_GENERIC';
 }
 
 export function privacyClassToDataClass(privacy: AiPrivacyClass): AiDataClass {

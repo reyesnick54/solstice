@@ -5,7 +5,8 @@ import type { HeliosS3mSpendBridge, HeliosS3mSpendBridgeInput } from './types.ts
  * Bridge S3M inference usage into HELIOS H06/H10 research accounting.
  * No free hidden inference — every dispatch carries work-order attribution.
  */
-export const heliosS3mSpendBridge: HeliosS3mSpendBridge = {
+/** Generic HELIOS inference spend bridge (S3M, Anthropic, xAI, …). */
+export const heliosInferenceSpendBridge: HeliosS3mSpendBridge = {
   toResearchSpendRecord(input: HeliosS3mSpendBridgeInput) {
     const { attribution } = input;
     return createSpendRecord({
@@ -24,8 +25,11 @@ export const heliosS3mSpendBridge: HeliosS3mSpendBridge = {
       succeeded: input.succeeded,
       providerId: attribution.providerId,
       modelId: attribution.modelId,
-      toolId: 's3m_finance_inference',
+      toolId: input.attribution.providerId === 'S3M' ? 's3m_finance_inference' : 'helios_hosted_inference',
       now: input.now,
     });
   },
 };
+
+/** @deprecated Use heliosInferenceSpendBridge */
+export const heliosS3mSpendBridge = heliosInferenceSpendBridge;

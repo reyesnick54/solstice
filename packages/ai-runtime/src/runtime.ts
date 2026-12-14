@@ -9,6 +9,7 @@ import { HttpsGenericAiProvider } from './providers/https-generic.ts';
 import { LocalTestAiProvider } from './providers/local-test.ts';
 import { S3mAiProvider } from './providers/s3m.ts';
 import { XaiGrokAiProvider } from './providers/xai-grok.ts';
+import { AnthropicAiProvider } from './providers/anthropic/provider.ts';
 import { AiRuntimeRouter } from './router.ts';
 import { assertNoPlaintextCredential, redactSecrets, resolveProviderCredential } from './secrets.ts';
 import type { AiProviderKind } from './taxonomy.ts';
@@ -57,6 +58,7 @@ export class AiRuntime {
     this.providers = Object.freeze({
       S3M: providers?.S3M ?? new S3mAiProvider(clock),
       XAI_GROK: providers?.XAI_GROK ?? new XaiGrokAiProvider(clock),
+      ANTHROPIC: providers?.ANTHROPIC ?? new AnthropicAiProvider(clock),
       LOCAL_TEST: providers?.LOCAL_TEST ?? new LocalTestAiProvider(clock),
       HTTPS_GENERIC: providers?.HTTPS_GENERIC ?? new HttpsGenericAiProvider(clock),
     });
@@ -66,6 +68,7 @@ export class AiRuntime {
     return Object.freeze({
       S3M: this.providers.S3M.health(),
       XAI_GROK: this.providers.XAI_GROK.health(),
+      ANTHROPIC: this.providers.ANTHROPIC.health(),
       LOCAL_TEST: this.providers.LOCAL_TEST.health(),
       HTTPS_GENERIC: this.providers.HTTPS_GENERIC.health(),
     });
