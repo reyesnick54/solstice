@@ -1461,6 +1461,25 @@
       "notes": "Consumer BFF adapter for Human Access Economy simulation. Orchestrates canonical access engines for preview routes. Not a ledger, Kernel, Exchange, or live provider connector."
     },
     {
+      "id": "packages/reybeam",
+      "npmName": "@solstice/reybeam",
+      "path": "packages/reybeam",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/money"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam Wave 0 offline messaging and money-transfer contracts. Immutable application objects and mutable transport observations only. Domain library — not ledger, Kernel, Execution Authority, Evidence Vault, or live transport."
+    },
+    {
       "id": "services/api",
       "npmName": "@solstice/platform-api",
       "path": "services/api",
