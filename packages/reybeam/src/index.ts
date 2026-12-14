@@ -147,6 +147,28 @@ export {
   envelopeDigestConflict,
 } from './durable/quarantine.ts';
 
+export type {
+  InMemoryReyBeamDedupSnapshot,
+  InMemoryReyBeamDedupStore,
+  ReyBeamDedupAdmission,
+  ReyBeamDedupIdentity,
+  ReyBeamDedupStore,
+  ReyBeamIdempotentDeliveryDisposition,
+  ReyBeamObjectTombstone,
+  ReyBeamObjectTombstoneReason,
+  ReyBeamProcessedObjectRecord,
+  TombstoneObjectKeyInput,
+} from './durable/dedup.ts';
+export {
+  ReyBeamDedupDigestConflictError,
+  commitObjectProcessed,
+  createInMemoryReyBeamDedupStore,
+  dedupIdentityFromApplication,
+  evaluateObjectDelivery,
+  tombstoneObjectKey,
+  withIdempotentObjectDelivery,
+} from './durable/dedup.ts';
+
 export {
   createInMemoryDurableAcceptPort,
   emptyCommitGatedReceiptRegistry,
