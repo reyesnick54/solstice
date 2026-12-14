@@ -1,6 +1,17 @@
 import { createHash } from 'node:crypto';
 import type { CanonicalRailStatus } from '../../rail-types.ts';
-import { minorToDecimal, type NiumCorridor } from './corridors.ts';
+import {
+  jsonWithDecimals,
+  minorToDecimal,
+  type BeneficiaryInput,
+  type BeneficiaryResult,
+  type ProviderBalance,
+  type ProviderLookupResult,
+  type ProviderPayoutInput,
+  type ProviderPayoutResult,
+  type TreasuryPayoutProvider,
+} from '../treasury/types.ts';
+import { niumCorridor, type NiumCorridor } from './corridors.ts';
 import { NiumTransportError, type NiumCredentialSource, type NiumCredentials, type NiumTransport } from './transport.ts';
 
 /**
@@ -77,51 +88,13 @@ type CallResult =
   | { readonly kind: 'HTTP_ERROR'; readonly status: number; readonly json: unknown; readonly message: string }
   | { readonly kind: 'TIMEOUT' | 'NETWORK' | 'NO_CREDENTIALS'; readonly message: string };
 
-export type NiumBeneficiaryInput = {
-  readonly recipientId: string;
-  readonly name: string;
-  readonly email: string | null;
-  readonly corridor: NiumCorridor;
-  /** Account number or IBAN, per the corridor. */
-  readonly account: string;
-  readonly routingCode: string | null;
-  readonly accountType: 'Individual' | 'Corporate';
-};
-
-export type NiumBeneficiaryResult =
-  | { readonly ok: true; readonly beneficiaryHashId: string }
-  | { readonly ok: false; readonly retryable: boolean; readonly message: string };
-
-export type NiumPayoutInput = {
-  readonly payoutId: string;
-  readonly beneficiaryHashId: string;
-  readonly corridor: NiumCorridor;
-  readonly amountMinor: bigint;
-  readonly purposeCode: string;
-  readonly memo: string | null;
-};
-
-/**
- * ACCEPTED: Nium took it (reference returned). REJECTED: Nium refused it; nothing was sent.
- * NOT_SENT: refused before processing (auth, rate limit, no credentials).
- * AMBIGUOUS: we cannot know; look it up by externalId before doing anything else.
- */
-export type NiumPayoutResult =
-  | { readonly outcome: 'ACCEPTED'; readonly systemReferenceNumber: string }
-  | { readonly outcome: 'REJECTED' | 'NOT_SENT' | 'AMBIGUOUS'; readonly message: string };
-
-export type NiumLookupResult =
-  | {
-      readonly kind: 'FOUND';
-      readonly systemReferenceNumber: string | null;
-      readonly niumStatus: string;
-      readonly subStatus: string | null;
-      readonly status: CanonicalRailStatus;
-    }
-  | { readonly kind: 'ABSENT' }
-  | { readonly kind: 'UNREACHABLE'; readonly message: string };
-
-export type NiumBalance = { readonly currency: string; readonly amount: string };
+/** Kept for callers of the Nium module; identical to the shared treasury types. */
+export type NiumBeneficiaryInput = BeneficiaryInput;
+export type NiumBeneficiaryResult = BeneficiaryResult;
+export type NiumPayoutInput = ProviderPayoutInput;
+export type NiumPayoutResult = ProviderPayoutResult;
+export type NiumLookupResult = ProviderLookupResult;
+export type NiumBalance = ProviderBalance;
 
 function errorMessage(json: unknown, status: number): string {
   if (json && typeof json === 'object') {
@@ -146,7 +119,7 @@ function pickString(o: unknown, ...keys: string[]): string | null {
   return null;
 }
 
-export class NiumGateway {
+export class NiumGateway implements TreasuryPayoutProvider {
   readonly providerId = 'nium';
   private readonly transport: NiumTransport;
   private readonly credentials: NiumCredentialSource;
@@ -162,21 +135,26 @@ export class NiumGateway {
     return { ok: true, name: pickString(result.json, 'name') };
   }
 
-  async createBeneficiary(input: NiumBeneficiaryInput): Promise<NiumBeneficiaryResult> {
-    const { corridor } = input;
+  corridor(countryCode: string): NiumCorridor | null {
+    return niumCorridor(countryCode);
+  }
+
+  async createBeneficiary(input: BeneficiaryInput): Promise<BeneficiaryResult> {
+    const corridor = niumCorridor(input.corridor.countryCode);
+    if (!corridor) return { ok: false, retryable: false, message: `no Nium corridor for ${input.corridor.countryCode}` };
     const body: Record<string, string> = {
       beneficiaryName: input.name,
-      beneficiaryAccountType: input.accountType,
+      beneficiaryAccountType: 'Individual',
       beneficiaryCountryCode: corridor.countryCode,
       destinationCountry: corridor.countryCode,
       destinationCurrency: corridor.currency,
-      payoutMethod: corridor.payoutMethod,
+      payoutMethod: corridor.method,
       beneficiaryAccountNumber: input.account.replace(/\s+/g, '').toUpperCase(),
       beneficiaryAlias: `sunrey-${input.recipientId}`.slice(0, 50),
     };
     if (input.email) body.beneficiaryEmail = input.email;
-    if (corridor.routing && input.routingCode) {
-      body.routingCodeType1 = corridor.routing.type;
+    if (corridor.niumRoutingType && input.routingCode) {
+      body.routingCodeType1 = corridor.niumRoutingType;
       body.routingCodeValue1 = input.routingCode.replace(/\s+/g, '').toUpperCase();
     }
     const idempotencyKey = `ben_${createHash('sha256').update(`sunrey-beneficiary:${input.recipientId}`).digest('hex').slice(0, 32)}`;
@@ -184,7 +162,7 @@ export class NiumGateway {
     if (result.kind === 'OK') {
       const nested = result.json && typeof result.json === 'object' ? (result.json as Record<string, unknown>).data : undefined;
       const id = pickString(result.json, 'beneficiaryHashId', 'beneficiaryId', 'id') ?? pickString(nested, 'beneficiaryHashId', 'id');
-      return id ? { ok: true, beneficiaryHashId: id } : { ok: false, retryable: true, message: 'beneficiary created but no id in response' };
+      return id ? { ok: true, beneficiaryId: id } : { ok: false, retryable: true, message: 'beneficiary created but no id in response' };
     }
     if (result.kind === 'HTTP_ERROR') {
       return { ok: false, retryable: result.status >= 500 || result.status === 429, message: result.message };
@@ -192,18 +170,20 @@ export class NiumGateway {
     return { ok: false, retryable: result.kind !== 'NO_CREDENTIALS', message: result.message };
   }
 
-  async sendPayout(input: NiumPayoutInput): Promise<NiumPayoutResult> {
+  async sendPayout(input: ProviderPayoutInput): Promise<ProviderPayoutResult> {
     const externalId = niumExternalId(input.payoutId);
     const amount = minorToDecimal(input.amountMinor, input.corridor.minorDecimals);
     // The amount is spliced in as a JSON number literal from an exact decimal string; no float is ever formed.
-    const template = JSON.stringify({
-      beneficiary: { id: input.beneficiaryHashId },
-      payout: { destinationAmount: '__AMOUNT__' },
-      purposeCode: input.purposeCode,
-      externalId,
-      ...(input.memo ? { customerComments: input.memo.slice(0, 140) } : {}),
-    });
-    const body = template.replace('"__AMOUNT__"', amount);
+    const body = jsonWithDecimals(
+      {
+        beneficiary: { id: input.beneficiaryId },
+        payout: { destinationAmount: '__AMOUNT__' },
+        purposeCode: input.purposeCode,
+        externalId,
+        ...(input.memo ? { customerComments: input.memo.slice(0, 140) } : {}),
+      },
+      { __AMOUNT__: amount },
+    );
     const result = await this.call(
       'POST',
       (c) => `/v1/client/${c.clientHashId}/customer/${c.customerHashId}/wallet/${c.walletHashId}/remittance`,
@@ -213,7 +193,7 @@ export class NiumGateway {
     if (result.kind === 'OK') {
       const srn = pickString(result.json, 'system_reference_number', 'systemReferenceNumber');
       return srn
-        ? { outcome: 'ACCEPTED', systemReferenceNumber: srn }
+        ? { outcome: 'ACCEPTED', providerReference: srn }
         : { outcome: 'AMBIGUOUS', message: 'payout response carried no system reference number' };
     }
     if (result.kind === 'NO_CREDENTIALS') return { outcome: 'NOT_SENT', message: result.message };
@@ -229,7 +209,7 @@ export class NiumGateway {
     return { outcome: 'REJECTED', message: result.message };
   }
 
-  async lookup(payoutId: string): Promise<NiumLookupResult> {
+  async lookup(payoutId: string): Promise<ProviderLookupResult> {
     const externalId = niumExternalId(payoutId);
     const result = await this.call(
       'GET',
@@ -246,9 +226,8 @@ export class NiumGateway {
       if (!niumStatus) return { kind: 'UNREACHABLE', message: 'audit entry has no status' };
       return {
         kind: 'FOUND',
-        systemReferenceNumber: pickString(latest, 'systemReferenceNumber', 'system_reference_number'),
-        niumStatus,
-        subStatus: pickString(latest, 'subStatus'),
+        providerReference: pickString(latest, 'systemReferenceNumber', 'system_reference_number'),
+        providerStatus: niumStatus,
         status: niumStatusToCanonical(niumStatus),
       };
     }
@@ -256,13 +235,13 @@ export class NiumGateway {
     return { kind: 'UNREACHABLE', message: describe(result) };
   }
 
-  async balances(): Promise<readonly NiumBalance[] | { readonly error: string }> {
+  async balances(): Promise<readonly ProviderBalance[] | { readonly error: string }> {
     const result = await this.call('GET', (c) => `/v1/client/${c.clientHashId}/customer/${c.customerHashId}/wallet/${c.walletHashId}`);
     if (result.kind !== 'OK') return { error: describe(result) };
     const json = result.json as Record<string, unknown> | unknown[];
     const raw = Array.isArray(json) ? json : (json.balances ?? json.content ?? json.data);
     if (!Array.isArray(raw)) return { error: 'wallet response has no balances list' };
-    const out: NiumBalance[] = [];
+    const out: ProviderBalance[] = [];
     for (const entry of raw) {
       const currency = pickString(entry, 'curSymbol', 'currency', 'currencyCode');
       const value = entry && typeof entry === 'object' ? (entry as Record<string, unknown>).balance ?? (entry as Record<string, unknown>).amount : undefined;

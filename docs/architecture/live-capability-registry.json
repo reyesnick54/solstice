@@ -34,6 +34,22 @@
       "adr": "ADR-0048"
     },
     {
+      "id": "treasury.payouts.airwallex",
+      "owner": "packages/payments/src/providers/airwallex",
+      "description": "SunRey Technology Inc. pays its own funds to registered team members through Airwallex (company treasury, second-person approval).",
+      "fundsClass": "COMPANY_TREASURY",
+      "status": "ACTIVATABLE",
+      "licenseReference": null,
+      "networkHosts": [
+        "api.sandbox.airwallex.com",
+        "api.airwallex.com"
+      ],
+      "adapterFiles": [
+        "packages/payments/src/providers/airwallex/live-transport.ts"
+      ],
+      "adr": "ADR-0048"
+    },
+    {
       "id": "customer.payments",
       "owner": "packages/payments",
       "description": "Live customer payments and money movement.",

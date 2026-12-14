@@ -18,6 +18,10 @@ not this capability; those are customer funds and stay `LICENSE_REQUIRED`.
 
 IBANs are checked (prefix, length, mod-97) before anything reaches Nium.
 
+The payout service is provider-neutral and lives in `../treasury`; Airwallex
+(`../airwallex`) plugs into the same service. By default Saudi Arabia and
+Antigua route through Nium, whose coverage there is confirmed.
+
 ## How a payout runs
 
 1. A team member's bank details are registered once as a Nium beneficiary.

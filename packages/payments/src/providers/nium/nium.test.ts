@@ -3,6 +3,11 @@ import { describe, it } from 'node:test';
 
 import {
   DEFAULT_TREASURY_PAYOUT_LIMITS,
+  TreasuryPayoutService,
+  type PayoutKernelPort,
+  type TeamRecipientInput,
+} from '../treasury/index.ts';
+import {
   isValidIban,
   LiveNiumTransport,
   minorToDecimal,
@@ -13,9 +18,6 @@ import {
   niumStatusToCanonical,
   runNiumReadinessCheck,
   SimulatedNium,
-  TreasuryPayoutService,
-  type PayoutKernelPort,
-  type TeamRecipientInput,
 } from './index.ts';
 
 const kernelAllows: PayoutKernelPort = (i) => ({ allowed: true, authorityId: `ea_${i.payoutId}`, reason: 'ALLOW' });
@@ -36,7 +38,7 @@ function setup(options: { kernel?: PayoutKernelPort; usdCents?: bigint; requireS
     },
   });
   const service = new TreasuryPayoutService({
-    gateway,
+    providers: [gateway],
     kernel: options.kernel ?? kernelAllows,
     now,
     limits: { ...DEFAULT_TREASURY_PAYOUT_LIMITS, requireSecondApprover: options.requireSecondApprover ?? true },
@@ -86,9 +88,9 @@ describe('Nium wire format and helpers', () => {
     const { nium, gateway } = setup();
     const spy = { send: async (r: Parameters<SimulatedNium['send']>[0]) => (seen.push({ headers: { ...r.headers }, body: r.body }), nium.send(r)) };
     const g = new NiumGateway({ transport: spy, credentials: { read: () => ({ apiKey: nium.apiKey, clientHashId: nium.clientHashId, customerHashId: nium.customerHashId, walletHashId: nium.walletHashId }) } });
-    const ben = await g.createBeneficiary({ recipientId: 'x', name: 'X', email: null, corridor: (await import('./corridors.ts')).NIUM_CORRIDORS.BH, account: 'BH67BMAG00001299123456', routingCode: 'BMAGBHBM', accountType: 'Individual' });
+    const ben = await g.createBeneficiary({ recipientId: 'x', name: 'X', email: null, corridor: (await import('./corridors.ts')).NIUM_CORRIDORS.BH, account: 'BH67BMAG00001299123456', routingCode: 'BMAGBHBM' });
     assert.ok(ben.ok);
-    await g.sendPayout({ payoutId: 'pp', beneficiaryHashId: ben.ok ? ben.beneficiaryHashId : '', corridor: (await import('./corridors.ts')).NIUM_CORRIDORS.BH, amountMinor: 12_345n, purposeCode: 'IR002', memo: null });
+    await g.sendPayout({ payoutId: 'pp', beneficiaryId: ben.ok ? ben.beneficiaryId : '', corridor: (await import('./corridors.ts')).NIUM_CORRIDORS.BH, amountMinor: 12_345n, purposeCode: 'IR002', memo: null });
     const payout = seen.at(-1)!;
     assert.match(payout.body, /"destinationAmount":12\.345[,}]/);
     assert.equal(payout.headers['x-request-id'], niumExternalId('pp'));
@@ -128,7 +130,7 @@ describe('Team payouts to all six countries', () => {
     const noSort = await service.registerRecipient({ ...TEAM.GB!, recipientId: 'bad2', routingCode: null }, 'nick');
     assert.match(noSort.problem ?? '', /sort code/);
     const wrongCountry = await service.registerRecipient({ ...TEAM.US!, recipientId: 'bad3', countryCode: 'FR' }, 'nick');
-    assert.match(wrongCountry.problem ?? '', /no Nium corridor/);
+    assert.match(wrongCountry.problem ?? '', /no payout corridor/);
     assert.equal(nium.requests.get('BENEFICIARY'), undefined);
   });
 });
@@ -190,8 +192,8 @@ describe('Payout controls', () => {
 
     const ok = await service.requestPayout({ payoutId: 'p2', recipientId: 'tm_us', amountMinor: 1_000n, purposeCode: 'IR002' }, 'nick');
     assert.equal(ok.state, 'PENDING');
-    nium.advance(ok.systemReferenceNumber!, 'SENT_TO_BANK');
-    nium.advance(ok.systemReferenceNumber!, 'RETURN');
+    nium.advance(ok.providerReference!, 'SENT_TO_BANK');
+    nium.advance(ok.providerReference!, 'RETURN');
     await service.sync();
     assert.equal(service.payout('p2')?.state, 'RETURNED');
   });
@@ -204,7 +206,7 @@ describe('Ambiguous Nium answers', () => {
     nium.injectFault('REMITTANCE', 'TIMEOUT_AFTER_PROCESSING');
     const result = await service.requestPayout({ payoutId: 'p1', recipientId: 'tm_sa', amountMinor: 37_500n, purposeCode: 'IR002' }, 'nick');
     assert.equal(result.state, 'PENDING');
-    assert.ok(result.systemReferenceNumber);
+    assert.ok(result.providerReference);
     assert.equal(nium.remittances.size, 1);
     assert.equal(nium.requests.get('REMITTANCE'), 1);
   });

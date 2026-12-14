@@ -1,15 +1,22 @@
 import { createHash } from 'node:crypto';
 import type { CanonicalRailStatus } from '../../rail-types.ts';
-import { isValidIban, minorToDecimal, niumCorridor, type NiumCorridor } from './corridors.ts';
-import { TERMINAL_CANONICAL, type NiumBalance, type NiumGateway } from './gateway.ts';
+import {
+  isValidIban,
+  minorToDecimal,
+  type PayoutCorridor,
+  type ProviderBalance,
+  type TreasuryPayoutProvider,
+} from './types.ts';
 
 /**
- * Company treasury payouts through Nium: SunRey Technology Inc. sending its
- * own money to registered team members (live capability treasury.payouts.nium).
+ * Company treasury payouts: SunRey Technology Inc. sending its own money to
+ * registered team members through Nium or Airwallex (live capabilities
+ * treasury.payouts.nium and treasury.payouts.airwallex, ADR-0048).
+ * Each recipient is bound to one provider at registration.
  *
  * Order of control for every payout:
  *   request -> deterministic limits -> second-person approval -> Kernel port
- *   -> one send with a deterministic externalId -> status from Nium only.
+ *   -> one send with a deterministic idempotency id -> status only from the provider.
  * Ambiguous sends are looked up, never re-sent. Every decision is hash-chained.
  */
 
@@ -46,15 +53,18 @@ export type TeamRecipientInput = {
   /** Account number, or IBAN for IBAN corridors. */
   readonly account: string;
   readonly routingCode: string | null;
+  /** Provider to pay this recipient through; defaults to the first provider with confirmed coverage for the country. */
+  readonly provider?: string;
 };
 
 export type TeamRecipient = {
   readonly recipientId: string;
+  readonly provider: string;
   readonly name: string;
   readonly countryCode: string;
   readonly currency: string;
   readonly accountMasked: string;
-  readonly beneficiaryHashId: string | null;
+  readonly beneficiaryId: string | null;
   readonly state: 'REGISTERED' | 'FAILED';
   readonly problem: string | null;
 };
@@ -74,6 +84,7 @@ export type PayoutState =
 
 export type Payout = {
   readonly payoutId: string;
+  readonly provider: string;
   readonly recipientId: string;
   readonly countryCode: string;
   readonly currency: string;
@@ -85,8 +96,8 @@ export type Payout = {
   readonly approvedBy: string | null;
   readonly authorityId: string | null;
   readonly state: PayoutState;
-  readonly niumStatus: string | null;
-  readonly systemReferenceNumber: string | null;
+  readonly providerStatus: string | null;
+  readonly providerReference: string | null;
   readonly problem: string | null;
   readonly requestedAt: string;
   readonly updatedAt: string;
@@ -102,7 +113,9 @@ export type TreasuryEvent = {
   readonly hash: string;
 };
 
-const TERMINAL_STATES = new Set<PayoutState>(['REFUSED', 'PAID', 'RETURNED', 'REJECTED', 'CANCELLED', 'NOT_PLACED']);
+const TERMINAL_STATES = new Set<PayoutState>(['REFUSED', 'RETURNED', 'REJECTED', 'CANCELLED', 'NOT_PLACED']);
+/** PAID can still be reversed by the receiving bank (both providers document this), so it is re-checked for a while. */
+const PAID_RECHECK_MS = 7 * 24 * 60 * 60 * 1000;
 
 function canonicalToState(status: CanonicalRailStatus): PayoutState {
   switch (status) {
@@ -130,7 +143,7 @@ function mask(account: string): string {
 }
 
 export class TreasuryPayoutService {
-  private readonly gateway: NiumGateway;
+  private readonly providers: ReadonlyMap<string, TreasuryPayoutProvider>;
   private readonly kernel: PayoutKernelPort;
   private readonly now: () => string;
   private readonly limits: TreasuryPayoutLimits;
@@ -140,16 +153,18 @@ export class TreasuryPayoutService {
   private readonly unknownSince = new Map<string, string>();
   private readonly events: TreasuryEvent[] = [];
   private killSwitch = false;
-  private lastBalances: readonly NiumBalance[] | null = null;
+  private readonly lastBalances = new Map<string, readonly ProviderBalance[]>();
 
   constructor(input: {
-    readonly gateway: NiumGateway;
+    /** In order of preference: a recipient defaults to the first provider with confirmed coverage for their country. */
+    readonly providers: readonly TreasuryPayoutProvider[];
     readonly kernel: PayoutKernelPort;
     readonly now: () => string;
     readonly limits?: TreasuryPayoutLimits;
     readonly absentGraceMs?: number;
   }) {
-    this.gateway = input.gateway;
+    if (input.providers.length === 0) throw new Error('at least one payout provider is required');
+    this.providers = new Map(input.providers.map((p) => [p.providerId, p]));
     this.kernel = input.kernel;
     this.now = input.now;
     this.limits = input.limits ?? DEFAULT_TREASURY_PAYOUT_LIMITS;
@@ -159,15 +174,17 @@ export class TreasuryPayoutService {
   // ---------- recipients ----------
 
   async registerRecipient(input: TeamRecipientInput, actor: string): Promise<TeamRecipient> {
-    const corridor = niumCorridor(input.countryCode);
+    const chosen = this.pickProvider(input.countryCode, input.provider);
+    const corridor = chosen?.corridor(input.countryCode) ?? null;
     const fail = (problem: string): TeamRecipient => {
       const r: TeamRecipient = {
         recipientId: input.recipientId,
+        provider: chosen?.providerId ?? input.provider ?? '',
         name: input.name,
         countryCode: input.countryCode,
         currency: corridor?.currency ?? '',
         accountMasked: mask(input.account),
-        beneficiaryHashId: null,
+        beneficiaryId: null,
         state: 'FAILED',
         problem,
       };
@@ -175,36 +192,41 @@ export class TreasuryPayoutService {
       this.log('RECIPIENT_REFUSED', actor, { recipientId: input.recipientId, problem });
       return r;
     };
-    if (!corridor) return fail(`no Nium corridor for ${input.countryCode}`);
+    if (input.provider && !this.providers.has(input.provider)) return fail(`unknown provider ${input.provider}`);
+    if (!chosen || !corridor) {
+      return fail(`no payout corridor for ${input.countryCode}${input.provider ? ` with ${input.provider}` : ''}`);
+    }
     const problem = this.validateAccount(corridor, input);
     if (problem) return fail(problem);
 
-    const created = await this.gateway.createBeneficiary({
+    const created = await chosen.createBeneficiary({
       recipientId: input.recipientId,
       name: input.name,
       email: input.email,
       corridor,
       account: input.account,
       routingCode: input.routingCode,
-      accountType: 'Individual',
     });
-    if (!created.ok) return fail(`Nium: ${created.message}`);
+    if (!created.ok) return fail(`${chosen.providerId}: ${created.message}`);
     const recipient: TeamRecipient = {
       recipientId: input.recipientId,
+      provider: chosen.providerId,
       name: input.name,
       countryCode: corridor.countryCode,
       currency: corridor.currency,
       accountMasked: mask(input.account),
-      beneficiaryHashId: created.beneficiaryHashId,
+      beneficiaryId: created.beneficiaryId,
       state: 'REGISTERED',
       problem: null,
     };
     this.recipients.set(input.recipientId, recipient);
     this.log('RECIPIENT_REGISTERED', actor, {
       recipientId: input.recipientId,
+      provider: chosen.providerId,
       country: corridor.countryCode,
       currency: corridor.currency,
       account: recipient.accountMasked,
+      coverageConfirmed: String(corridor.coverageConfirmed),
     });
     return recipient;
   }
@@ -225,9 +247,10 @@ export class TreasuryPayoutService {
     if (existing) return existing; // same payout id: never a second payout
 
     const recipient = this.recipients.get(input.recipientId);
-    const corridor = recipient ? niumCorridor(recipient.countryCode) : null;
+    const corridor = recipient ? (this.providers.get(recipient.provider)?.corridor(recipient.countryCode) ?? null) : null;
     const base: Payout = {
       payoutId: input.payoutId,
+      provider: recipient?.provider ?? '',
       recipientId: input.recipientId,
       countryCode: recipient?.countryCode ?? '',
       currency: recipient?.currency ?? '',
@@ -239,8 +262,8 @@ export class TreasuryPayoutService {
       approvedBy: null,
       authorityId: null,
       state: 'PENDING_APPROVAL',
-      niumStatus: null,
-      systemReferenceNumber: null,
+      providerStatus: null,
+      providerReference: null,
       problem: null,
       requestedAt: this.now(),
       updatedAt: this.now(),
@@ -293,33 +316,47 @@ export class TreasuryPayoutService {
     this.log('KILL_SWITCH_RELEASED', actor, { reason });
   }
 
-  /** Refreshes every open payout from Nium and the company wallet balance. */
+  /** Refreshes every open payout from its provider, and each provider's balances. */
   async sync(): Promise<{ readonly refreshed: number; readonly problems: readonly string[] }> {
     const problems: string[] = [];
     let refreshed = 0;
     for (const payout of [...this.payouts.values()]) {
       if (TERMINAL_STATES.has(payout.state) || payout.state === 'PENDING_APPROVAL') continue;
-      const found = await this.gateway.lookup(payout.payoutId);
+      if (payout.state === 'PAID' && Date.parse(this.now()) - Date.parse(payout.requestedAt) > PAID_RECHECK_MS) continue;
+      const provider = this.providers.get(payout.provider);
+      if (!provider) {
+        problems.push(`${payout.payoutId}: provider ${payout.provider} is not configured`);
+        continue;
+      }
+      const found = await provider.lookup(payout.payoutId);
       if (found.kind === 'FOUND') {
-        const state = canonicalToState(found.status);
+        let state = canonicalToState(found.status);
+        // A failure after PAID is a return by the receiving bank.
+        if (payout.state === 'PAID' && state === 'REJECTED') state = 'RETURNED';
         this.unknownSince.delete(payout.payoutId);
-        if (state !== payout.state || found.niumStatus !== payout.niumStatus) {
+        if (state !== payout.state || found.providerStatus !== payout.providerStatus) {
           this.put({
             ...payout,
             state,
-            niumStatus: found.niumStatus,
-            systemReferenceNumber: found.systemReferenceNumber ?? payout.systemReferenceNumber,
+            providerStatus: found.providerStatus,
+            providerReference: found.providerReference ?? payout.providerReference,
           });
-          this.log('PAYOUT_STATUS', 'system', { payoutId: payout.payoutId, from: payout.state, to: state, nium: found.niumStatus });
+          this.log('PAYOUT_STATUS', 'system', {
+            payoutId: payout.payoutId,
+            provider: payout.provider,
+            from: payout.state,
+            to: state,
+            providerStatus: found.providerStatus,
+          });
         }
         refreshed += 1;
       } else if (found.kind === 'ABSENT') {
         const since = this.unknownSince.get(payout.payoutId);
         if (!since) {
-          problems.push(`${payout.payoutId}: Nium no longer lists a payout it accepted; needs a person to check`);
+          problems.push(`${payout.payoutId}: ${payout.provider} no longer lists a payout it accepted; needs a person to check`);
         } else if (Date.parse(this.now()) - Date.parse(since) >= this.absentGraceMs) {
           this.unknownSince.delete(payout.payoutId);
-          this.put({ ...payout, state: 'NOT_PLACED', problem: 'Nium confirmed no such payout after the grace period' });
+          this.put({ ...payout, state: 'NOT_PLACED', problem: `${payout.provider} confirmed no such payout after the grace period` });
           this.log('PAYOUT_NOT_PLACED', 'system', { payoutId: payout.payoutId });
           refreshed += 1;
         }
@@ -327,10 +364,12 @@ export class TreasuryPayoutService {
         problems.push(`${payout.payoutId}: ${found.message}`);
       }
     }
-    const balances = await this.gateway.balances();
-    if ('error' in balances) problems.push(`wallet: ${balances.error}`);
-    else this.lastBalances = balances;
-    for (const problem of problems) this.log('NIUM_PROBLEM', 'system', { detail: problem });
+    for (const provider of this.providers.values()) {
+      const balances = await provider.balances();
+      if ('error' in balances) problems.push(`${provider.providerId} balance: ${balances.error}`);
+      else this.lastBalances.set(provider.providerId, balances);
+    }
+    for (const problem of problems) this.log('PROVIDER_PROBLEM', 'system', { detail: problem });
     return { refreshed, problems };
   }
 
@@ -338,7 +377,7 @@ export class TreasuryPayoutService {
     return {
       asOf: this.now(),
       killSwitchEngaged: this.killSwitch,
-      walletBalances: this.lastBalances,
+      balances: Object.fromEntries(this.lastBalances),
       recipients: [...this.recipients.values()],
       payouts: [...this.payouts.values()].sort((a, b) => b.requestedAt.localeCompare(a.requestedAt)),
       pendingApprovals: [...this.payouts.values()].filter((p) => p.state === 'PENDING_APPROVAL'),
@@ -385,10 +424,11 @@ export class TreasuryPayoutService {
     }
     payout = this.put({ ...payout, state: 'SENDING', approvedBy: approver, authorityId: decision.authorityId });
 
-    const corridor = niumCorridor(payout.countryCode)!;
-    const result = await this.gateway.sendPayout({
+    const provider = this.providers.get(payout.provider)!;
+    const corridor = provider.corridor(payout.countryCode)!;
+    const result = await provider.sendPayout({
       payoutId,
-      beneficiaryHashId: recipient!.beneficiaryHashId!,
+      beneficiaryId: recipient!.beneficiaryId!,
       corridor,
       amountMinor: BigInt(payout.amountMinor),
       purposeCode: payout.purposeCode,
@@ -396,11 +436,11 @@ export class TreasuryPayoutService {
     });
     switch (result.outcome) {
       case 'ACCEPTED':
-        this.log('PAYOUT_SENT', 'system', { payoutId, systemReferenceNumber: result.systemReferenceNumber });
-        payout = this.put({ ...payout, state: 'PENDING', systemReferenceNumber: result.systemReferenceNumber });
+        this.log('PAYOUT_SENT', 'system', { payoutId, provider: payout.provider, reference: result.providerReference });
+        payout = this.put({ ...payout, state: 'PENDING', providerReference: result.providerReference });
         break;
       case 'REJECTED':
-        this.log('PAYOUT_REJECTED_BY_NIUM', 'system', { payoutId, message: result.message });
+        this.log('PAYOUT_REJECTED_BY_PROVIDER', 'system', { payoutId, provider: payout.provider, message: result.message });
         payout = this.put({ ...payout, state: 'REJECTED', problem: result.message });
         break;
       case 'NOT_SENT':
@@ -421,13 +461,15 @@ export class TreasuryPayoutService {
     const reasons: string[] = [];
     if (this.killSwitch) reasons.push('KILL_SWITCH_ENGAGED');
     if (!recipient) reasons.push('RECIPIENT_NOT_REGISTERED');
-    else if (recipient.state !== 'REGISTERED' || !recipient.beneficiaryHashId) reasons.push('RECIPIENT_NOT_REGISTERED');
+    else if (recipient.state !== 'REGISTERED' || !recipient.beneficiaryId) reasons.push('RECIPIENT_NOT_REGISTERED');
+    else if (!this.providers.has(recipient.provider)) reasons.push('PROVIDER_NOT_CONFIGURED');
     const amount = BigInt(payout.amountMinor);
     if (amount <= 0n) reasons.push('AMOUNT_NOT_POSITIVE');
     const cap = this.limits.maxPerPayoutMinor[payout.currency];
     if (recipient && cap === undefined) reasons.push('CURRENCY_NOT_ENABLED');
     else if (cap !== undefined && amount > cap) reasons.push('ABOVE_PER_PAYOUT_LIMIT');
-    if (!/^[A-Z0-9]{3,12}$/.test(payout.purposeCode)) reasons.push('PURPOSE_CODE_REQUIRED');
+    // Purpose codes are provider-specific (e.g. Nium IR codes, Airwallex reason values).
+    if (!/^[A-Za-z0-9_]{2,40}$/.test(payout.purposeCode)) reasons.push('PURPOSE_CODE_REQUIRED');
     const day = this.now().slice(0, 10);
     const sentToday = [...this.payouts.values()].filter(
       (p) => p.payoutId !== selfId && p.requestedAt.startsWith(day) && !['PENDING_APPROVAL', 'REFUSED'].includes(p.state),
@@ -436,7 +478,18 @@ export class TreasuryPayoutService {
     return reasons;
   }
 
-  private validateAccount(corridor: NiumCorridor, input: TeamRecipientInput): string | null {
+  private pickProvider(countryCode: string, requested: string | undefined): TreasuryPayoutProvider | null {
+    if (requested) {
+      const provider = this.providers.get(requested);
+      return provider && provider.corridor(countryCode) ? provider : null;
+    }
+    // By default only a provider whose coverage for this route is confirmed;
+    // an unconfirmed route must be chosen explicitly.
+    for (const provider of this.providers.values()) if (provider.corridor(countryCode)?.coverageConfirmed) return provider;
+    return null;
+  }
+
+  private validateAccount(corridor: PayoutCorridor, input: TeamRecipientInput): string | null {
     const account = input.account.replace(/\s+/g, '').toUpperCase();
     if (corridor.account === 'IBAN') {
       if (!corridor.iban || !account.startsWith(corridor.iban.prefix) || account.length !== corridor.iban.length) {
@@ -471,4 +524,3 @@ export class TreasuryPayoutService {
   }
 }
 
-export { TERMINAL_CANONICAL };
