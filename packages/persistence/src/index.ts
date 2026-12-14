@@ -287,3 +287,4 @@ export {
   PostgresOutboundWebhookStore,
   PostgresWorkflowStore,
 } from './ledger/async-fabric.ts';
+export { createReyBeamEvidenceVaultPort } from './reybeam/evidence-vault-port.ts';
