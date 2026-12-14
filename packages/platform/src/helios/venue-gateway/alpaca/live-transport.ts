@@ -6,7 +6,7 @@ export const ALPACA_LIVE_CAPABILITY = 'helios.venue.alpaca_live' as const;
 
 /**
  * Live Alpaca connection wrapper (ADR-0048). The only file allowed to reach
- * Alpaca trading hosts when wired for production paper/live.
+ * Alpaca trading hosts when wired for production live.
  */
 export class LiveAlpacaTransport implements HeliosVenueOrderGateway {
   readonly venueId = 'alpaca_live' as const;

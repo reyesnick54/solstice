@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T15:25:16.598380+00:00",
+  "generatedAt": "2026-12-14T15:22:33.237404+00:00",
   "inventory": {
     "totalPackages": 52,
     "packageNames": [
@@ -505,14 +505,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 5046,
-      "serviceDeepImport": 694,
+      "packageDeepImport": 5072,
+      "serviceDeepImport": 701,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 5046,
+      "relativeCrossPackage": 5072,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5740
+      "total": 5773
     }
   },
   "violations": [
@@ -2200,6 +2200,33 @@
       "spec": "../../sunrey-agent/src/sandbox.ts"
     },
     {
+      "file": "packages/ai-runtime/src/env-secrets.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/env-secrets.ts' deep-imports 'security' internals via '../../security/src/errors.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../security/src/errors.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/env-secrets.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/env-secrets.ts' deep-imports 'security' internals via '../../security/src/secrets.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/env-secrets.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/env-secrets.ts' deep-imports 'security' internals via '../../security/src/redaction.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../security/src/redaction.ts"
+    },
+    {
       "file": "packages/ai-runtime/src/fixtures.ts",
       "line": 1,
       "rule": "package-deep-import",
@@ -2315,6 +2342,114 @@
       "sourcePackage": "ai-runtime",
       "targetPackage": "domain",
       "spec": "../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/daily-budget.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/daily-budget.ts' deep-imports 'domain' internals via '../../../domain/src/result.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/result.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.test.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.test.ts' deep-imports 'domain' internals via '../../../domain/src/customer.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/customer.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.test.ts' deep-imports 'domain' internals via '../../../domain/src/jurisdiction.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/jurisdiction.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.test.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.test.ts' deep-imports 'events' internals via '../../../events/src/events.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "events",
+      "spec": "../../../events/src/events.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.test.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.test.ts' deep-imports 'identity' internals via '../../../identity/src/simulation.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "identity",
+      "spec": "../../../identity/src/simulation.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.test.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.test.ts' deep-imports 'model-registry' internals via '../../../model-registry/src/registry.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "model-registry",
+      "spec": "../../../model-registry/src/registry.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.test.ts",
+      "line": 10,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.test.ts' deep-imports 'security' internals via '../../../security/src/simulation.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../../security/src/simulation.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.test.ts",
+      "line": 23,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.test.ts' deep-imports 'security' internals via '../../../security/src/secrets.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.ts' deep-imports 'config' internals via '../../../config/src/live-capabilities.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "config",
+      "spec": "../../../config/src/live-capabilities.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/hosted-routing.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/hosted-routing.ts' deep-imports 'domain' internals via '../../../domain/src/result.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/result.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/helios/research-memo.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/helios/research-memo.ts' deep-imports 'domain' internals via '../../../domain/src/result.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/result.ts"
     },
     {
       "file": "packages/ai-runtime/src/ids.ts",
@@ -2495,6 +2630,78 @@
       "sourcePackage": "ai-runtime",
       "targetPackage": "domain",
       "spec": "../../domain/src/result.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/anthropic/configuration.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/anthropic/configuration.ts' deep-imports 'security' internals via '../../../../security/src/secrets.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/anthropic/configuration.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/anthropic/configuration.ts' deep-imports 'security' internals via '../../../../security/src/secrets.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/anthropic/live-transport.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/anthropic/live-transport.ts' deep-imports 'config' internals via '../../../../config/src/live-capabilities.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/live-capabilities.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/anthropic/live-transport.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/anthropic/live-transport.ts' deep-imports 'security' internals via '../../../../security/src/secrets.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/anthropic/provider.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/anthropic/provider.ts' deep-imports 'config' internals via '../../../../config/src/clock.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/anthropic/provider.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/anthropic/provider.ts' deep-imports 'domain' internals via '../../../../domain/src/result.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "domain",
+      "spec": "../../../../domain/src/result.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/anthropic/provider.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/anthropic/provider.ts' deep-imports 'config' internals via '../../../../config/src/live-capabilities.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/live-capabilities.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/anthropic/provider.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/anthropic/provider.ts' deep-imports 'security' internals via '../../../../security/src/secrets.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/secrets.ts"
     },
     {
       "file": "packages/ai-runtime/src/providers/https-generic.ts",
@@ -2803,6 +3010,15 @@
       "spec": "../../../security/src/secrets.ts"
     },
     {
+      "file": "packages/ai-runtime/src/providers/xai-grok.ts",
+      "line": 11,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/xai-grok.ts' deep-imports 'config' internals via '../../../config/src/live-capabilities.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "config",
+      "spec": "../../../config/src/live-capabilities.ts"
+    },
+    {
       "file": "packages/ai-runtime/src/providers/xai-grok/configuration.ts",
       "line": 1,
       "rule": "package-deep-import",
@@ -2816,6 +3032,24 @@
       "line": 2,
       "rule": "package-deep-import",
       "message": "'packages/ai-runtime/src/providers/xai-grok/configuration.ts' deep-imports 'security' internals via '../../../../security/src/secrets.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "security",
+      "spec": "../../../../security/src/secrets.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/xai-grok/live-transport.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/xai-grok/live-transport.ts' deep-imports 'config' internals via '../../../../config/src/live-capabilities.ts'",
+      "sourcePackage": "ai-runtime",
+      "targetPackage": "config",
+      "spec": "../../../../config/src/live-capabilities.ts"
+    },
+    {
+      "file": "packages/ai-runtime/src/providers/xai-grok/live-transport.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/ai-runtime/src/providers/xai-grok/live-transport.ts' deep-imports 'security' internals via '../../../../security/src/secrets.ts'",
       "sourcePackage": "ai-runtime",
       "targetPackage": "security",
       "spec": "../../../../security/src/secrets.ts"
@@ -48289,6 +48523,69 @@
       "spec": "../../../packages/config/src/clock.ts"
     },
     {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 5,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "config",
+      "spec": "../../../packages/config/src/clock.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 6,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/time.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 7,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'evidence' internals via '../../../packages/evidence/src/vault.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "evidence",
+      "spec": "../../../packages/evidence/src/vault.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 8,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'kernel' internals via '../../../packages/kernel/src/kernel.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "kernel",
+      "spec": "../../../packages/kernel/src/kernel.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 9,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'permissions' internals via '../../../packages/permissions/src/execution-authority.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "permissions",
+      "spec": "../../../packages/permissions/src/execution-authority.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 15,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'platform' internals via '../../../packages/platform/src/helios/institutional-intelligence/index.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "platform",
+      "spec": "../../../packages/platform/src/helios/institutional-intelligence/index.ts"
+    },
+    {
+      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
+      "line": 16,
+      "rule": "service-deep-import",
+      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'platform' internals via '../../../packages/platform/src/helios/institutional-treasury/simulation.ts'",
+      "sourcePackage": "api",
+      "targetPackage": "platform",
+      "spec": "../../../packages/platform/src/helios/institutional-treasury/simulation.ts"
+    },
+    {
       "file": "services/api/src/atlas-institutional-routes.ts",
       "line": 5,
       "rule": "service-deep-import",
@@ -52175,69 +52472,6 @@
       "sourcePackage": "treasury",
       "targetPackage": "treasury",
       "spec": "../../../packages/treasury/src/index.ts"
-    },
-    {
-      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
-      "line": 5,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "config",
-      "spec": "../../../packages/config/src/clock.ts"
-    },
-    {
-      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
-      "line": 6,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "domain",
-      "spec": "../../../packages/domain/src/time.ts"
-    },
-    {
-      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
-      "line": 7,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'evidence' internals via '../../../packages/evidence/src/vault.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "evidence",
-      "spec": "../../../packages/evidence/src/vault.ts"
-    },
-    {
-      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
-      "line": 8,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'kernel' internals via '../../../packages/kernel/src/kernel.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "kernel",
-      "spec": "../../../packages/kernel/src/kernel.ts"
-    },
-    {
-      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
-      "line": 9,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'permissions' internals via '../../../packages/permissions/src/execution-authority.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "permissions",
-      "spec": "../../../packages/permissions/src/execution-authority.ts"
-    },
-    {
-      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
-      "line": 15,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'platform' internals via '../../../packages/platform/src/helios/institutional-intelligence/index.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "platform",
-      "spec": "../../../packages/platform/src/helios/institutional-intelligence/index.ts"
-    },
-    {
-      "file": "services/api/src/atlas-helios-institutional-intelligence-e2e.ts",
-      "line": 16,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/atlas-helios-institutional-intelligence-e2e.ts' deep-imports 'platform' internals via '../../../packages/platform/src/helios/institutional-treasury/simulation.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "platform",
-      "spec": "../../../packages/platform/src/helios/institutional-treasury/simulation.ts"
     }
   ]
 }

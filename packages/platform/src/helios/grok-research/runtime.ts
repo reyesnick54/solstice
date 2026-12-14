@@ -7,7 +7,8 @@ import { runBoundedResearchToolLoop } from './tool-loop.ts';
 import type { ResearchReasoningEngine } from './reasoning.ts';
 import type { HeliosResearchToolRegistry } from './tool-registry.ts';
 import { createDefaultResearchToolRegistry } from './tool-registry.ts';
-import { SimulationResearchReasoningEngine, UnavailableGrokReasoningEngine } from './reasoning.ts';
+import { createResearchReasoningEngineFromEnv } from './ai-reasoning-engine.ts';
+import { UnavailableGrokReasoningEngine } from './reasoning.ts';
 import { PublicResearchCache } from './cache.ts';
 import { InMemoryGrokResearchStore } from './store.ts';
 import type {
@@ -40,7 +41,7 @@ export class GrokResearchRuntime {
   constructor(ports: GrokResearchRuntimePorts) {
     this.clock = ports.clock;
     this.registry = ports.registry ?? createDefaultResearchToolRegistry();
-    this.reasoning = ports.reasoning ?? new SimulationResearchReasoningEngine();
+    this.reasoning = ports.reasoning ?? createResearchReasoningEngineFromEnv({ clock: ports.clock });
     this.store = ports.store ?? new InMemoryGrokResearchStore();
     this.cache = ports.cache ?? new PublicResearchCache();
     if (ports.limits !== undefined) {
