@@ -179,6 +179,39 @@ describe('HELIOS production rule strategies', () => {
       },
     });
     assert.ok(BigInt(adjusted.adjustedNotionalMinor) <= 10_000n);
+    assert.equal(adjusted.proposal.notionalMinor, adjusted.adjustedNotionalMinor);
+  });
+
+  it('overlay veto blocked zeros proposal notional for runtime consumers', () => {
+    const proposal = buildProductionRuleProposal({
+      decision: {
+        strategyId: HELIOS_PR_MULTI_ASSET_TREND_V1,
+        action: 'BUY',
+        instrumentId: 'SECURITY:US:SPY:ARCX',
+        quantityUnits: '1000000000',
+        rationale: 'test',
+        ruleVersion: HELIOS_PR_RULE_VERSION,
+        decidedAt: NOW,
+      },
+      notionalMinor: '1',
+      currency: 'USD',
+      capsuleVersion: '1',
+      evidenceRefs: [],
+      now: NOW,
+    });
+    const adjusted = applyOverlayToProposal({
+      proposal,
+      flag: {
+        flagId: 'f2',
+        kind: 'VETO_CANDIDATE',
+        evidenceRefs: ['filing:material_weakness'],
+        rationale: 'veto',
+        recordedAt: NOW,
+        screeningModelId: 'helios.h14.screening-model.v1',
+      },
+    });
+    assert.equal(adjusted.blocked, true);
+    assert.equal(adjusted.proposal.notionalMinor, '0');
   });
 
   it('meta-allocator caps narrow deployment', () => {

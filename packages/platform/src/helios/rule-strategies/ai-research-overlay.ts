@@ -93,7 +93,10 @@ export function applyOverlayToProposal(input: {
   const shrunk = (original * BigInt(params.vetoShrinkFactorBps)) / 10_000n;
   if (shrunk <= 0n) {
     return Object.freeze({
-      proposal: input.proposal,
+      proposal: Object.freeze({
+        ...input.proposal,
+        notionalMinor: '0',
+      }),
       flag: input.flag,
       adjustedNotionalMinor: '0',
       blocked: true,
