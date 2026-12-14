@@ -50,23 +50,33 @@ export const REYBEAM_WAVE = 1 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
-/** Compile-time product posture for Wave 0 (contracts and scaffolding). */
-export type ReyBeamWave0Posture = {
+/** Compile-time product posture for Wave 1 (durable domain ports; still no live I/O). */
+export type ReyBeamWavePosture = {
   readonly wave: ReyBeamWave;
   readonly domainOnly: true;
+  readonly durableCoreEnabled: true;
   readonly transportEnabled: false;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
 };
 
-export function reybeamWave0Posture(): ReyBeamWave0Posture {
+export function reybeamWavePosture(): ReyBeamWavePosture {
   return {
     wave: REYBEAM_WAVE,
     domainOnly: true,
+    durableCoreEnabled: true,
     transportEnabled: false,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
+}
+
+/** @deprecated Use {@link reybeamWavePosture} — Wave 0 posture name retained for importers. */
+export type ReyBeamWave0Posture = ReyBeamWavePosture;
+
+/** @deprecated Use {@link reybeamWavePosture}. */
+export function reybeamWave0Posture(): ReyBeamWave0Posture {
+  return reybeamWavePosture();
 }
 
 export type ReyBeamPackageIdentity = {
@@ -165,6 +175,30 @@ export {
   type IssueScopedReceiptOutcome,
   type ReceiptIssueFailure,
   type UncommittedDurableAccept,
+} from './durable/index.ts';
+
+export {
+  InMemoryDedupIndex,
+  InMemoryInboxStore,
+  InMemoryOutboxStore,
+  InMemoryPendingReceiptStore,
+  InMemoryQuarantineStore,
+  asReyBeamDurablePorts,
+  createInMemoryReyBeamDurableStores,
+  type DedupIndex,
+  type InboxStore,
+  type InMemoryReyBeamDurableStores,
+  type OutboxStore,
+  type PendingReceiptStore,
+  type QuarantineStore,
+  type ReyBeamDedupRecord,
+  type ReyBeamDurablePorts,
+  type ReyBeamEnvelopeIdentity,
+  type ReyBeamInboxEntry,
+  type ReyBeamObject,
+  type ReyBeamOutboxEntry,
+  type ReyBeamQuarantineEntry,
+  type ReyBeamQuarantineReasonCode,
 } from './durable/index.ts';
 
 export {
