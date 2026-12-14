@@ -1,90 +1,64 @@
-import type { ReceiptIssuerKind } from '../receipt/scope.ts';
+import type { UtcInstant } from '@solstice/domain';
+
+import type { ApplicationObjectIdentity, ImmutableApplicationObject } from '../application/application-object.ts';
+import type { ReyBeamObjectId, ReyBeamObjectKey } from '../ids.ts';
 import type { ScopedReceipt } from '../receipt/scoped-receipt.ts';
+import type { TransportAttempt } from '../transport/transport-attempt.ts';
 
-/** Wave 1 durable accept lifecycle (local evidence only; no money movement). */
-export const ACCEPT_STATES = ['STAGED', 'APPLYING', 'APPLIED', 'ROLLED_BACK'] as const;
+/** Durable inbox admission record (Wave 1). Not a ledger posting. */
+export type ReyBeamInboxRecord = Readonly<{
+  readonly object_id: ReyBeamObjectId;
+  readonly identity: ApplicationObjectIdentity;
+  readonly admitted_at: UtcInstant;
+  readonly lifetime_deadline: UtcInstant;
+}>;
 
-export type AcceptState = (typeof ACCEPT_STATES)[number];
+export type ReyBeamObjectLifecycle =
+  | 'admitted'
+  | 'applied'
+  | 'tombstoned'
+  | 'conflict'
+  | 'expired';
 
-export const TERMINAL_ACCEPT_STATES = ['APPLIED', 'ROLLED_BACK'] as const;
+export type ReyBeamObjectDurableState = Readonly<{
+  readonly object_id: ReyBeamObjectId;
+  readonly object_key: ReyBeamObjectKey;
+  readonly lifecycle: ReyBeamObjectLifecycle;
+  readonly apply_count: number;
+  readonly inbox: ReyBeamInboxRecord | null;
+  readonly receipt_ids: readonly string[];
+  readonly conflict_digest: string | null;
+  readonly latest_transport: TransportAttempt | null;
+}>;
 
-export type TerminalAcceptState = (typeof TERMINAL_ACCEPT_STATES)[number];
+export type ReyBeamDurableSnapshot = Readonly<{
+  readonly sequence: number;
+  readonly objects_by_id: ReadonlyMap<ReyBeamObjectId, ReyBeamObjectDurableState>;
+  readonly receipts_by_id: ReadonlyMap<string, ScopedReceipt>;
+  readonly inbox_by_object_key: ReadonlyMap<ReyBeamObjectKey, ReyBeamInboxRecord>;
+}>;
 
-export const ACCEPT_PAYLOAD_MISMATCH = 'ACCEPT_PAYLOAD_MISMATCH' as const;
+export type ReyBeamDurableCrashPhase =
+  | 'NONE'
+  | 'BEFORE_COMMIT'
+  | 'AFTER_COMMIT';
 
-export type AcceptCrashPoint =
-  | 'BEFORE_STAGED_COMMIT'
-  | 'AFTER_STAGED_COMMIT'
-  | 'BEFORE_OBJECT_APPLY'
-  | 'AFTER_OBJECT_APPLY_BEFORE_RECEIPT_RECORD'
-  | 'AFTER_RECEIPT_RECORD_BEFORE_APPLIED_COMMIT'
-  | 'AFTER_APPLIED_COMMIT';
+export type ReyBeamAdmitInboxInput = Readonly<{
+  readonly object: ImmutableApplicationObject;
+  readonly admitted_at: UtcInstant;
+}>;
 
-export class SimulatedAcceptCrash extends Error {
-  readonly point: AcceptCrashPoint;
+export type ReyBeamDurableMutation =
+  | Readonly<{ readonly kind: 'ADMIT_INBOX'; readonly input: ReyBeamAdmitInboxInput }>
+  | Readonly<{ readonly kind: 'STORE_RECEIPT'; readonly receipt: ScopedReceipt }>
+  | Readonly<{ readonly kind: 'APPLY_OBJECT'; readonly object_id: ReyBeamObjectId; readonly at: UtcInstant }>
+  | Readonly<{ readonly kind: 'TOMBSTONE'; readonly object_id: ReyBeamObjectId; readonly at: UtcInstant }>
+  | Readonly<{ readonly kind: 'BIND_TRANSPORT'; readonly attempt: TransportAttempt }>
+  | Readonly<{ readonly kind: 'OBSERVE_TRANSIT'; readonly object_id: ReyBeamObjectId; readonly attempt: TransportAttempt }>;
 
-  constructor(point: AcceptCrashPoint) {
-    super(`SIMULATED_ACCEPT_CRASH:${point}`);
-    this.name = 'SimulatedAcceptCrash';
-    this.point = point;
-  }
-}
-
-export type AcceptDraft = {
-  readonly acceptId: string;
-  readonly objectKey: string;
-  readonly envelopeDigest: string;
-  readonly receipt: ScopedReceipt;
-  readonly issuerKind: ReceiptIssuerKind;
-  readonly stagedAt: string;
-};
-
-export type AcceptOperationRecord = {
-  readonly acceptId: string;
-  readonly objectKey: string;
-  readonly envelopeDigest: string;
-  readonly receiptId: string;
-  readonly payloadDigest: string;
-  readonly issuerKind: ReceiptIssuerKind;
-  readonly state: AcceptState;
-  readonly objectApplied: boolean;
-  readonly receiptRecorded: boolean;
-  readonly stagedAt: string;
-  readonly lastUpdatedAt: string;
-  readonly rollbackReason: string | null;
-  readonly revision: number;
-};
-
-export type AcceptPayloadConflict = {
-  readonly code: typeof ACCEPT_PAYLOAD_MISMATCH;
-  readonly existing: AcceptOperationRecord;
-  readonly requestedPayloadDigest: string;
-};
-
-export type AcceptFailure =
-  | AcceptPayloadConflict
-  | { readonly code: 'ACCEPT_INGEST_FAILED'; readonly reason: string }
-  | { readonly code: 'DUPLICATE_RECEIPT_ID'; readonly receiptId: string };
-
-export type AcceptSuccess = {
-  readonly ok: true;
-  readonly record: AcceptOperationRecord;
-  readonly replay: boolean;
-};
-
-export type AcceptOutcome = AcceptSuccess | { readonly ok: false; readonly failure: AcceptFailure };
-
-export type RecoveryStats = {
-  readonly resumed: number;
-  readonly completed: number;
-  readonly rolledBack: number;
-  readonly alreadyTerminal: number;
-};
-
-export function isTerminalAcceptState(state: AcceptState): state is TerminalAcceptState {
-  return (TERMINAL_ACCEPT_STATES as readonly string[]).includes(state);
-}
-
-export function freezeAcceptRecord(record: AcceptOperationRecord): AcceptOperationRecord {
-  return Object.freeze({ ...record });
-}
+export const EMPTY_REYBEAM_DURABLE_SNAPSHOT: ReyBeamDurableSnapshot = Object.freeze({
+  sequence: 0,
+  objects_by_id: new Map(),
+  receipts_by_id: new Map(),
+  inbox_by_object_key: new Map(),
+});

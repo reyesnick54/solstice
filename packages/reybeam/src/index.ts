@@ -48,6 +48,9 @@ export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
 export const REYBEAM_WAVE = 1 as const;
 
+/** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
+export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
+
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
 /** Compile-time product posture for Wave 0 (contracts and scaffolding). */
@@ -152,6 +155,14 @@ export {
   issueScopedReceiptForCommittedAccept,
   issueScopedReceiptOnScopeTransition,
   stageDurableAccept,
+  EMPTY_REYBEAM_DURABLE_SNAPSHOT,
+  ReyBeamDurableCrashError,
+  ReyBeamDurableStore,
+  REYBEAM_WAVE1_INVARIANT_IDS,
+  allReyBeamWave1InvariantsHeld,
+  checkReyBeamWave1Invariants,
+  observeTransportPatch,
+  assertUtcNow,
   type AtomicAcceptCommitOptions,
   type AtomicAcceptFailure,
   type CommitGatedReceiptRegistry,
@@ -164,8 +175,54 @@ export {
   type DurableAcceptWritePort,
   type IssueScopedReceiptOutcome,
   type ReceiptIssueFailure,
+  type ReyBeamAdmitInboxInput,
+  type ReyBeamDurableCrashPhase,
+  type ReyBeamDurableMutation,
+  type ReyBeamDurableRejectCode,
+  type ReyBeamDurableResult,
+  type ReyBeamDurableSnapshot,
+  type ReyBeamInboxRecord,
+  type ReyBeamObjectDurableState,
+  type ReyBeamObjectLifecycle,
+  type ReyBeamWave1InvariantId,
+  type ReyBeamWave1InvariantResult,
   type UncommittedDurableAccept,
+  acceptInboundReceipt,
+  acceptPayloadMismatchError,
+  resumeAcceptOperation,
+  computeAcceptPayloadDigest,
+  countReceiptIdsInAggregate,
+  recoverAcceptOperationsOnRestart,
+  InMemoryDurableAcceptStore,
+  ensureObjectAggregate,
+  isAcceptPayloadConflict,
+  ACCEPT_PAYLOAD_MISMATCH,
+  ACCEPT_STATES,
+  SimulatedAcceptCrash,
+  isTerminalAcceptState,
+  type AcceptPorts,
+  type AcceptCrashPoint,
+  type AcceptDraft,
+  type AcceptFailure,
+  type AcceptOperationRecord,
+  type AcceptOutcome,
+  type AcceptState,
+  type DurableAcceptStore,
+  type RecoverAcceptPorts,
+  type RecoveryStats,
 } from './durable/index.ts';
+
+export {
+  ReyBeamFaultSimulator,
+  createSeededRng,
+  simulateMessageBatch,
+  DEFAULT_FAULT_SIM_CONFIG,
+  REYBEAM_FAULT_PROBABILITY_SCALE,
+  type ReyBeamFaultKind,
+  type ReyBeamFaultSimulatorConfig,
+  type ReyBeamFaultSimulatorRun,
+  type ReyBeamSimulatedMessage,
+} from './testing/fault-sim.ts';
 
 export {
   CborDecodeError,
@@ -202,34 +259,3 @@ export {
   selectCoseStructure,
 } from './codec/cose-profile.ts';
 
-export {
-  acceptInboundReceipt,
-  acceptPayloadMismatchError,
-  resumeAcceptOperation,
-  type AcceptPorts,
-} from './durable/accept.ts';
-export { computeAcceptPayloadDigest } from './durable/digest.ts';
-export {
-  countReceiptIdsInAggregate,
-  recoverAcceptOperationsOnRestart,
-  type RecoverAcceptPorts,
-} from './durable/recovery.ts';
-export {
-  InMemoryDurableAcceptStore,
-  ensureObjectAggregate,
-  isAcceptPayloadConflict,
-  type DurableAcceptStore,
-} from './durable/store.ts';
-export {
-  ACCEPT_PAYLOAD_MISMATCH,
-  ACCEPT_STATES,
-  SimulatedAcceptCrash,
-  isTerminalAcceptState,
-  type AcceptCrashPoint,
-  type AcceptDraft,
-  type AcceptFailure,
-  type AcceptOperationRecord,
-  type AcceptOutcome,
-  type AcceptState,
-  type RecoveryStats,
-} from './durable/types.ts';

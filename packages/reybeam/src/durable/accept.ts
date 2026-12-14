@@ -8,7 +8,7 @@ import {
   ensureObjectAggregate,
   isAcceptPayloadConflict,
   type DurableAcceptStore,
-} from './store.ts';
+} from './accept-store.ts';
 import {
   ACCEPT_PAYLOAD_MISMATCH,
   SimulatedAcceptCrash,
@@ -18,7 +18,7 @@ import {
   type AcceptDraft,
   type AcceptOperationRecord,
   type AcceptOutcome,
-} from './types.ts';
+} from './accept-types.ts';
 
 export type AcceptPorts = {
   readonly store: DurableAcceptStore;

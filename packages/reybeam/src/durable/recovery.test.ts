@@ -5,8 +5,8 @@ import { asUtcInstant } from '@solstice/domain';
 
 import { acceptInboundReceipt, type AcceptPorts } from './accept.ts';
 import { recoverAcceptOperationsOnRestart, countReceiptIdsInAggregate } from './recovery.ts';
-import { InMemoryDurableAcceptStore } from './store.ts';
-import { SimulatedAcceptCrash, type AcceptCrashPoint, type AcceptDraft } from './types.ts';
+import { InMemoryDurableAcceptStore } from './accept-store.ts';
+import { SimulatedAcceptCrash, type AcceptCrashPoint, type AcceptDraft } from './accept-types.ts';
 import type { ScopedReceipt } from '../receipt/scoped-receipt.ts';
 
 const NOW = asUtcInstant('2026-12-14T16:00:00.000Z');

@@ -1,6 +1,6 @@
 import { resumeAcceptOperation, type AcceptPorts } from './accept.ts';
-import type { DurableAcceptStore } from './store.ts';
-import { isTerminalAcceptState, type AcceptOperationRecord, type RecoveryStats } from './types.ts';
+import type { DurableAcceptStore } from './accept-store.ts';
+import { isTerminalAcceptState, type AcceptOperationRecord, type RecoveryStats } from './accept-types.ts';
 
 export type RecoverAcceptPorts = Omit<AcceptPorts, 'crashAt'>;
 
