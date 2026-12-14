@@ -116,7 +116,11 @@ function mapQuarantine(row: QueryResultRow): ReyBeamQuarantineRecord {
 }
 
 export class PostgresReyBeamInboxStore implements InboxStore {
-  constructor(private readonly db: Db) {}
+  private readonly db: Db;
+
+  constructor(db: Db) {
+    this.db = db;
+  }
 
   async get(localNodeId: ReyBeamLocalNodeId, ingressId: ReyBeamIngressId): Promise<ReyBeamRelationalInboxRecord | undefined> {
     const result = await this.db.query(
@@ -182,7 +186,11 @@ export class PostgresReyBeamInboxStore implements InboxStore {
 }
 
 export class PostgresReyBeamOutboxStore implements OutboxStore {
-  constructor(private readonly db: Db) {}
+  private readonly db: Db;
+
+  constructor(db: Db) {
+    this.db = db;
+  }
 
   async enqueue(record: ReyBeamOutboxRecord): Promise<void> {
     assertDurableContentHash(record.frameCanonical, record.contentHash);
@@ -295,7 +303,11 @@ export class PostgresReyBeamOutboxStore implements OutboxStore {
 }
 
 export class PostgresReyBeamDedupIndex implements DedupIndex {
-  constructor(private readonly db: Db) {}
+  private readonly db: Db;
+
+  constructor(db: Db) {
+    this.db = db;
+  }
 
   async getByObjectKey(
     localNodeId: ReyBeamLocalNodeId,
@@ -329,7 +341,11 @@ export class PostgresReyBeamDedupIndex implements DedupIndex {
 }
 
 export class PostgresReyBeamPendingReceiptStore implements PendingReceiptStore {
-  constructor(private readonly db: Db) {}
+  private readonly db: Db;
+
+  constructor(db: Db) {
+    this.db = db;
+  }
 
   async get(
     localNodeId: ReyBeamLocalNodeId,
@@ -384,7 +400,11 @@ export class PostgresReyBeamPendingReceiptStore implements PendingReceiptStore {
 }
 
 export class PostgresReyBeamQuarantineStore implements QuarantineStore {
-  constructor(private readonly db: Db) {}
+  private readonly db: Db;
+
+  constructor(db: Db) {
+    this.db = db;
+  }
 
   async record(entry: ReyBeamQuarantineRecord): Promise<void> {
     await this.db.query(
