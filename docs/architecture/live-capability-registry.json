@@ -18,6 +18,26 @@
       "adr": "ADR-0048"
     },
     {
+      "id": "helios.data.public",
+      "owner": "packages/platform/src/helios/feature-fabric",
+      "description": "HELIOS read-only ingestion of US public macro (FRED), SEC EDGAR fundamentals, and EIA energy reference data into the feature fabric (company treasury research; no customer data).",
+      "fundsClass": "COMPANY_TREASURY",
+      "status": "ACTIVATABLE",
+      "licenseReference": null,
+      "networkHosts": [
+        "api.stlouisfed.org",
+        "data.sec.gov",
+        "www.sec.gov",
+        "api.eia.gov"
+      ],
+      "adapterFiles": [
+        "packages/platform/src/helios/feature-fabric/public-data/live/fred-transport.ts",
+        "packages/platform/src/helios/feature-fabric/public-data/live/sec-edgar-transport.ts",
+        "packages/platform/src/helios/feature-fabric/public-data/live/eia-transport.ts"
+      ],
+      "adr": "ADR-0048"
+    },
+    {
       "id": "treasury.payouts.nium",
       "owner": "packages/payments/src/providers/nium",
       "description": "SunRey Technology Inc. pays its own funds to registered team members through Nium (company treasury, second-person approval).",
