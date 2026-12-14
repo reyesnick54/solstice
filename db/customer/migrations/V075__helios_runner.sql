@@ -36,3 +36,18 @@ CREATE TABLE growth.helios_runner_cycle_operation (
   external_operation_id TEXT NOT NULL,
   PRIMARY KEY (cycle_id, external_operation_id)
 );
+
+REVOKE ALL ON TABLE growth.helios_runner_lease FROM PUBLIC;
+REVOKE ALL ON TABLE growth.helios_runner_cycle FROM PUBLIC;
+REVOKE ALL ON TABLE growth.helios_runner_checkpoint FROM PUBLIC;
+REVOKE ALL ON TABLE growth.helios_runner_cycle_operation FROM PUBLIC;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE growth.helios_runner_lease TO customer_app;
+GRANT SELECT, INSERT, UPDATE ON TABLE growth.helios_runner_cycle TO customer_app;
+GRANT SELECT, INSERT, UPDATE ON TABLE growth.helios_runner_checkpoint TO customer_app;
+GRANT SELECT, INSERT ON TABLE growth.helios_runner_cycle_operation TO customer_app;
+
+REVOKE TRUNCATE ON TABLE growth.helios_runner_lease FROM customer_app;
+REVOKE DELETE, TRUNCATE ON TABLE growth.helios_runner_cycle FROM customer_app;
+REVOKE DELETE, TRUNCATE ON TABLE growth.helios_runner_checkpoint FROM customer_app;
+REVOKE UPDATE, DELETE, TRUNCATE ON TABLE growth.helios_runner_cycle_operation FROM customer_app;
