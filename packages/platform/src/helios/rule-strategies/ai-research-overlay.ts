@@ -81,7 +81,7 @@ export function applyOverlayToProposal(input: {
   const original = BigInt(input.proposal.notionalMinor);
   const params = PR_AI_OVERLAY_PARAMS;
 
-  if (input.flag.kind === 'SUPPORT' || params.supportBoostForbidden) {
+  if (input.flag.kind === 'SUPPORT') {
     return Object.freeze({
       proposal: input.proposal,
       flag: input.flag,
