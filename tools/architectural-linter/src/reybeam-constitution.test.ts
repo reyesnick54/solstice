@@ -23,8 +23,8 @@ describe('ReyBeam Wave 0 constitution', () => {
     assert.equal(componentOwners.length, 1);
     assert.equal(componentOwners[0]!.canonicalOwner, 'packages/reybeam');
 
-    assert.equal(evaluateCapability(manifest, 'sunrey-reybeam').owner, 'packages/reybeam');
-    assert.equal(evaluateCapability(manifest, 'sunrey-reybeam').protected, true);
+    assert.equal(evaluateCapability(manifest, 'reybeam').owner, 'packages/reybeam');
+    assert.equal(evaluateCapability(manifest, 'reybeam').protected, true);
 
     assert.equal(existsSync(join(REPO_ROOT, 'packages/reybeam/src/index.ts')), true);
     assert.equal(existsSync(join(REPO_ROOT, 'packages/rey-beam')), false);

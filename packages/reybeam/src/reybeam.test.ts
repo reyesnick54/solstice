@@ -17,7 +17,7 @@ const REPO_ROOT = join(PACKAGE_ROOT, '../..');
 describe('@solstice/reybeam Wave 0', () => {
   it('exports Wave 0 posture constants and pure helpers', () => {
     assert.equal(REYBEAM_WAVE, 0);
-    assert.equal(REYBEAM_CAPABILITY_ID, 'sunrey-reybeam');
+    assert.equal(REYBEAM_CAPABILITY_ID, 'reybeam');
     const posture = reybeamWave0Posture();
     assert.equal(posture.wave, 0);
     assert.equal(posture.domainOnly, true);

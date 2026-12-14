@@ -100,6 +100,7 @@ Historical discussion remains below the table.
 | risk | IMPLEMENTED | packages/risk |
 | model-registry | IMPLEMENTED | packages/model-registry |
 | regulatory-digital-twin | IMPLEMENTED | packages/regulatory-twin |
+| reybeam | IMPLEMENTED | packages/reybeam |
 | agentic-capital-mesh | IMPLEMENTED | packages/agentic-capital-mesh |
 | strategy-lab | IMPLEMENTED | packages/strategy-lab |
 | personal-data-vault | IMPLEMENTED | packages/personal-data-vault |
@@ -287,7 +288,6 @@ Historical discussion remains below the table.
 | sunrey-operational-persistence-recovery | IMPLEMENTED | packages/persistence |
 | sunrey-production-operating-scope | IMPLEMENTED | packages/sunrey-chain |
 | sunrey-external-production-evidence | IMPLEMENTED | packages/sunrey-chain |
-| sunrey-reybeam | IMPLEMENTED | packages/reybeam |
 | sunrey-repository-integrity | IMPLEMENTED | tools/architectural-linter |
 | sunrey-consumer-platform | IMPLEMENTED | packages/sunrey-sdk |
 | sunrey-platform-api | IMPLEMENTED | services/api |

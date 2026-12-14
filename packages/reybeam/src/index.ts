@@ -1,13 +1,12 @@
 /**
- * ReyBeam product contracts — Wave 0 scaffolding only.
- *
- * Domain-only library: types and pure functions. No transport, no ledger
- * access, and no Execution Authority issuance in this package.
+ * ReyBeam — offline messaging and transfer-proposal contracts (Wave 0).
+ * Does not move money, open accounts, post journals, or open network transports.
  */
 
 export * from './object/index.ts';
+export * from './wire/index.ts';
 
-export const REYBEAM_CAPABILITY_ID = 'sunrey-reybeam' as const;
+export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
 export const REYBEAM_WAVE = 0 as const;
 

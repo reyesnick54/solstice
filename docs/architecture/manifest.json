@@ -619,12 +619,13 @@
       "allowedDependencies": [
         "packages/domain",
         "packages/money",
-        "packages/config"
+        "packages/config",
+        "packages/security"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts and pure posture helpers. Domain library only. No live transport, no Execution Authority, no ledger mutation. Capability sunrey-reybeam remains LICENSE_REQUIRED and inactive."
+      "notes": "ReyBeam offline messaging and transfer-intent product — Wave 0 immutable application object contracts, envelope deduplication identity, canonical wire encoding, golden conformance vectors, and pure posture helpers. Domain library only. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
     },
     {
       "id": "packages/sff-shared-foundations",
@@ -2668,10 +2669,10 @@
     },
     {
       "id": "reybeam",
-      "name": "ReyBeam offline messaging and money transfer",
+      "name": "ReyBeam offline messaging",
       "canonicalOwner": "packages/reybeam",
-      "canonicalPath": "packages/reybeam/src/object/validate.ts",
-      "publicInterface": "packages/reybeam/src/object/index.ts",
+      "canonicalPath": "packages/reybeam/src/object/envelope-identity.ts",
+      "publicInterface": "packages/reybeam/src/index.ts",
       "status": "IMPLEMENTED",
       "protected": true,
       "financialStateMutation": false,
@@ -2679,22 +2680,24 @@
       "kernelAuthorizationRequired": false,
       "protectedSymbols": [
         {
-          "name": "parseReyBeamApplicationObject",
+          "name": "deriveEnvelopeIdentity",
           "kind": "function"
         }
       ],
       "forbiddenAliases": [
         "packages/rey-beam",
         "packages/reybeam-v2",
+        "packages/offline-beam",
         "packages/offline-messaging",
         "packages/offline-money-transfer",
         "packages/reybeam-messaging",
+        "packages/beam-ledger",
         "packages/reybeam-ledger"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam product domain library. Wave 0 scaffolding only. Does not post journals, open accounts, or issue Execution Authority. Transport and Kernel-gated money movement arrive in later waves."
+      "notes": "ReyBeam object envelope deduplication identity and canonical offline wire golden vectors. Wave 0 domain contracts only. Not a ledger, mint, Kernel, or Execution Authority."
     },
     {
       "id": "personal-data-vault",
@@ -6562,10 +6565,13 @@
     "packages/consent-v2",
     "packages/rey-beam",
     "packages/reybeam-v2",
+    "packages/offline-beam",
     "packages/offline-messaging",
     "packages/offline-money-transfer",
     "packages/reybeam-messaging",
     "packages/reybeam-ledger",
+    "packages/beam-ledger",
+    "packages/beam-mint",
     "packages/reyn-ledger",
     "packages/token-ledger",
     "packages/crypto-ledger-v2",
@@ -7206,11 +7212,11 @@
       "notes": "Simulation/counterfactual regulatory decision testing. Reuses the canonical policy engine. Does not execute."
     },
     {
-      "id": "sunrey-reybeam",
+      "id": "reybeam",
       "status": "IMPLEMENTED",
       "owner": "packages/reybeam",
       "protected": true,
-      "notes": "ReyBeam offline messaging and money-transfer product. Wave 0 domain contracts only. LICENSE_REQUIRED and inactive until licensed. Not a second ledger, Kernel, or Execution Authority issuer."
+      "notes": "ReyBeam offline messaging, transfer object envelopes, and wire format (Wave 0). Live capabilities reybeam-offline-transfer and reybeam-offline-messaging remain LICENSE_REQUIRED and inactive. Not a second ledger or mint."
     },
     {
       "id": "agentic-capital-mesh",
