@@ -177,7 +177,7 @@ export class HeliosCompanyTreasuryDeskService {
       toVenueId: HELIOS_VENUE_ALPACA_LIVE,
       mandate: this.mandate,
       paperRecord: this.paperRecord,
-      liveEnv,
+      ...(liveEnv !== undefined ? { liveEnv } : {}),
     });
     if (!decision.permitted) return { ok: false, reasons: decision.reasons };
     this.state = Object.freeze({ ...this.state, venueId: HELIOS_VENUE_ALPACA_LIVE });

@@ -16,7 +16,11 @@ import {
 } from './mandate.ts';
 import { HeliosCompanyTreasuryDeskService } from './service.ts';
 import { HELIOS_VENUE_ALPACA_PAPER } from './taxonomy.ts';
-import type { CompanyTreasuryDeskState, CompanyTreasuryOrderProposal } from './types.ts';
+import type {
+  CompanyTreasuryDeskState,
+  CompanyTreasuryMandateVersion,
+  CompanyTreasuryOrderProposal,
+} from './types.ts';
 
 const NOW = asUtcInstant('2026-12-15T15:00:00.000Z');
 const OFF_HOURS = asUtcInstant('2026-12-15T02:00:00.000Z');
@@ -57,14 +61,24 @@ function proposal(overrides: Partial<CompanyTreasuryOrderProposal> = {}): Compan
   });
 }
 
+function expectSigned(
+  result:
+    | { readonly ok: true; readonly version: CompanyTreasuryMandateVersion }
+    | { readonly ok: false; readonly reason: string },
+): CompanyTreasuryMandateVersion {
+  assert.equal(result.ok, true);
+  if (!result.ok) throw new Error('unreachable');
+  return result.version;
+}
+
 function dualSignedMandate() {
   let version = createCompanyTreasuryMandateVersion({
     mandateId: 'mandate_1',
     version: 1,
     limits: DEFAULT_HELIOS_COMPANY_TREASURY_MANDATE_LIMITS,
   });
-  version = signCompanyTreasuryMandateLimits(version, 'Alice', NOW).version!;
-  version = signCompanyTreasuryMandateLimits(version, 'Bob', NOW).version!;
+  version = expectSigned(signCompanyTreasuryMandateLimits(version, 'Alice', NOW));
+  version = expectSigned(signCompanyTreasuryMandateLimits(version, 'Bob', NOW));
   return version;
 }
 
@@ -83,13 +97,13 @@ describe('HELIOS company-treasury mandate', () => {
     });
     const first = signCompanyTreasuryMandateLimits(version, 'Alice', NOW);
     assert.equal(first.ok, true);
-    version = first.version!;
+    version = expectSigned(first);
     const dup = signCompanyTreasuryMandateLimits(version, 'Alice', NOW);
     assert.equal(dup.ok, false);
-    version = signCompanyTreasuryMandateLimits(version, 'Bob', NOW).version!;
+    version = expectSigned(signCompanyTreasuryMandateLimits(version, 'Bob', NOW));
     const liveOnce = approveCompanyTreasuryMandateLive(version, 'Alice', NOW);
     assert.equal(liveOnce.ok, true);
-    version = liveOnce.version!;
+    version = expectSigned(liveOnce);
     const liveDup = approveCompanyTreasuryMandateLive(version, 'Alice', NOW);
     assert.equal(liveDup.ok, false);
   });
