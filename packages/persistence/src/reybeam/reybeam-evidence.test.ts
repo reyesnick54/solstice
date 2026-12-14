@@ -10,6 +10,7 @@ import {
   asReyBeamObjectKey,
   ReyBeamDurableEventRecorder,
   REYBEAM_DURABLE_EVENT_KINDS,
+  type ScopedReceipt,
 } from '@solstice/reybeam';
 
 import { createReyBeamEvidenceVaultPort } from './evidence-vault-port.ts';
@@ -59,7 +60,7 @@ describe('ReyBeam Evidence Vault binding', () => {
         object_key: objectKey,
         envelope_digest: digest,
         issuer_identity: 'relay.edge',
-        authorized_scope: 'TRANSPORT_INTEGRITY',
+        authorized_scope: 'CLOUD_STORED',
         issuer_sequence: '2',
         observation_time: NOW,
         time_quality: 'NTP_SYNCED',

@@ -8,6 +8,7 @@ import {
   asReyBeamObjectId,
   asReyBeamObjectKey,
 } from '../ids.ts';
+import type { ScopedReceipt } from '../receipt/scoped-receipt.ts';
 import type { ReyBeamDurableEvidencePort, ReyBeamDurableEvidenceRef, ReyBeamDurableEvidenceSealInput } from './evidence-port.ts';
 import { ReyBeamDurableEventRecorder } from './recorder.ts';
 import { REYBEAM_DURABLE_EVENT_KINDS } from './taxonomy.ts';
@@ -80,7 +81,7 @@ describe('ReyBeam durable evidence recorder', () => {
         object_key: objectKey,
         envelope_digest: digest,
         issuer_identity: 'issuer.mesh',
-        authorized_scope: 'TRANSPORT_DELIVERY',
+        authorized_scope: 'RELAY_STORED',
         issuer_sequence: '1',
         observation_time: NOW,
         time_quality: 'DEVICE_CLOCK',
