@@ -1,5 +1,6 @@
 import type { SecretReference } from '../../../../security/src/secrets.ts';
 import { parseSecretReference } from '../../../../security/src/secrets.ts';
+import { secretRefForEnvVar } from '../../env-secrets.ts';
 
 export const XAI_GROK_DEFAULT_BASE_URL = 'https:' + '//api.x.ai';
 export const XAI_GROK_DEFAULT_RESPONSES_PATH = '/v1/responses';
@@ -54,28 +55,50 @@ function optionalReasoningEffort(value: string | undefined): XaiGrokReasoningEff
 
 function resolveCredentialRef(
   input: XaiGrokConfigInput['credentialRef'],
-  envValue: string | undefined,
+  env: NodeJS.ProcessEnv,
 ): SecretReference | null {
-  const raw = typeof input === 'string' ? input : input?.href ?? envValue;
-  if (!raw) {
-    return input && typeof input === 'object' ? input : null;
+  if (typeof input === 'object' && input) {
+    return input;
   }
-  const parsed = parseSecretReference(raw);
-  return parsed.ok ? parsed.value : null;
+  if (typeof input === 'string') {
+    const parsed = parseSecretReference(input);
+    return parsed.ok ? parsed.value : null;
+  }
+  if (env.SUNREY_XAI_API_KEY?.trim()) {
+    return secretRefForEnvVar('SUNREY_XAI_API_KEY');
+  }
+  const raw = env.XAI_CREDENTIAL_REF;
+  if (raw) {
+    const parsed = parseSecretReference(raw);
+    return parsed.ok ? parsed.value : null;
+  }
+  return null;
 }
 
 export function resolveXaiGrokProviderConfig(input: XaiGrokConfigInput = {}): XaiGrokProviderConfig {
   const env = input.env ?? {};
+  const model = input.model ?? resolveHeliosXaiModel(env, 'SCREEN');
   return Object.freeze({
     baseUrl: input.baseUrl ?? env.XAI_BASE_URL ?? XAI_GROK_DEFAULT_BASE_URL,
     responsesPath: input.responsesPath ?? env.XAI_RESPONSES_PATH ?? XAI_GROK_DEFAULT_RESPONSES_PATH,
-    model: input.model ?? env.XAI_MODEL ?? XAI_GROK_DEFAULT_MODEL,
+    model,
     timeoutMs: input.timeoutMs ?? positiveInteger(env.XAI_TIMEOUT_MS, XAI_GROK_DEFAULT_TIMEOUT_MS),
     maxOutputTokens: input.maxOutputTokens ?? optionalPositiveInteger(env.XAI_MAX_OUTPUT_TOKENS),
     reasoningEffort: input.reasoningEffort ?? optionalReasoningEffort(env.XAI_REASONING_EFFORT),
-    credentialRef: resolveCredentialRef(input.credentialRef, env.XAI_CREDENTIAL_REF),
-    externalPreviewEnabled: env.SUNREY_EXTERNAL_AI_PREVIEW_ENABLED === 'true',
+    credentialRef: resolveCredentialRef(input.credentialRef, env),
+    externalPreviewEnabled:
+      env.SUNREY_EXTERNAL_AI_PREVIEW_ENABLED === 'true' || env.SUNREY_AI_PROVIDER === 'xai',
     webSearchEnabled: env.XAI_WEB_SEARCH_ENABLED === 'true',
     xSearchEnabled: env.XAI_X_SEARCH_ENABLED === 'true',
   });
 }
+
+export function resolveHeliosXaiModel(
+  env: NodeJS.ProcessEnv,
+  tier: 'SCREEN' | 'DECIDE',
+): string {
+  const screen = env.SUNREY_AI_SCREEN_MODEL?.trim() ?? env.XAI_MODEL?.trim() ?? XAI_GROK_DEFAULT_MODEL;
+  const decide = env.SUNREY_AI_DECIDE_MODEL?.trim() ?? screen;
+  return tier === 'DECIDE' ? decide : screen;
+}
+

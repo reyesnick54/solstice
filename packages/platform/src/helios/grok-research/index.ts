@@ -67,6 +67,11 @@ export {
   type ReasoningEngineInput,
   type ReasoningEngineOutput,
 } from './reasoning.ts';
+export {
+  AiRuntimeResearchReasoningEngine,
+  createResearchReasoningEngineFromEnv,
+  type AiResearchReasoningEnginePorts,
+} from './ai-reasoning-engine.ts';
 export { buildGrokResearchResult, parseGrokResearchResult } from './parse.ts';
 export { runBoundedResearchToolLoop, createToolRequest, type ToolLoopOutcome } from './tool-loop.ts';
 export { GrokResearchRuntime, type GrokResearchRuntimePorts } from './runtime.ts';
