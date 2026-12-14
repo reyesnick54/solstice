@@ -23,12 +23,12 @@ export class LiveAnthropicInferenceTransport implements HttpsInferenceTransport 
 
   constructor(options: LiveAnthropicInferenceTransportOptions) {
     this.env = options.env ?? process.env;
-    assertLiveCapabilityActive(ANTHROPIC_LIVE_CAPABILITY, this.env);
+    assertLiveCapabilityActive('ai.provider.internal_testing', this.env);
     this.secrets = options.secrets;
   }
 
   exchange(request: HttpsTransportRequest): HttpsTransportResult {
-    assertLiveCapabilityActive(ANTHROPIC_LIVE_CAPABILITY, this.env);
+    assertLiveCapabilityActive('ai.provider.internal_testing', this.env);
     if (request.scheme !== 'HTTPS' || request.method !== 'POST') {
       return httpsFail('MODEL_POLICY_BLOCKED', 'only HTTPS POST is permitted', false);
     }
