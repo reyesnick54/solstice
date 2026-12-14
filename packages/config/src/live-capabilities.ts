@@ -111,7 +111,10 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     status: 'ACTIVATABLE',
     licenseReference: null,
     networkHosts: Object.freeze(['paper-api.alpaca.markets', 'data.alpaca.markets']),
-    adapterFiles: Object.freeze(['packages/platform/src/helios/venue-gateway/alpaca/paper-transport.ts']),
+    adapterFiles: Object.freeze([
+      'packages/platform/src/helios/venue-gateway/alpaca/paper-transport.ts',
+      'packages/platform/src/helios/venue-gateway/alpaca/live-transport.ts',
+    ]),
     adr: 'ADR-0048',
   }),
   Object.freeze({

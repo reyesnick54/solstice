@@ -85,7 +85,8 @@
         "data.alpaca.markets"
       ],
       "adapterFiles": [
-        "packages/platform/src/helios/venue-gateway/alpaca/paper-transport.ts"
+        "packages/platform/src/helios/venue-gateway/alpaca/paper-transport.ts",
+        "packages/platform/src/helios/venue-gateway/alpaca/live-transport.ts"
       ],
       "adr": "ADR-0048"
     },
