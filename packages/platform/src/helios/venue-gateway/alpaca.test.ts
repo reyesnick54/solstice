@@ -102,6 +102,17 @@ describe('Alpaca adapter (simulator)', () => {
     assert.equal(desk.snapshot().positions[0]!.units, '2000');
   });
 
+  it('attributes simulator taker fees on fills so venue cash reconciles', async () => {
+    const { desk, exchange } = setup();
+    await desk.refreshQuotes();
+    await desk.propose(buySpy('fee-sync', '2000'));
+    await desk.sync();
+    const snap = desk.snapshot();
+    assert.ok(BigInt(snap.feesMinorUnits) > 0n);
+    assert.equal(snap.venueCashDriftMinorUnits, '0');
+    assert.equal(exchange.acceptedOrders, 1);
+  });
+
   it('reports a partial fill from the venue', async () => {
     const { gateway, exchange } = setup();
     exchange.markPartialFillNext(alpacaClientOrderId('partial-op'));
