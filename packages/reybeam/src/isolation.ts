@@ -8,7 +8,7 @@
 export const REYBEAM_ISOLATION = Object.freeze({
   owner: 'packages/reybeam',
   boundedContextId: 'REYBEAM',
-  capability: 'sunrey-reybeam-offline-transfer',
+  capability: 'reybeam-offline-transfer',
   financialStateMutation: false,
   executionAuthorityRequired: false,
   kernelAuthorizationRequired: false,
