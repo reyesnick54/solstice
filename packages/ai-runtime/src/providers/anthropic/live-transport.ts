@@ -46,7 +46,7 @@ export class LiveAnthropicInferenceTransport implements HttpsInferenceTransport 
       return httpsFail('AUTHORIZATION_REQUIRED', 'Anthropic API key could not be resolved', false);
     }
 
-    const url = `https://${request.host}${request.path.startsWith('/') ? request.path : `/${request.path}`}`;
+    const url = `https:${'//'}${request.host}${request.path.startsWith('/') ? request.path : `/${request.path}`}`;
     const headerPairs: string[] = [
       'content-type: application/json',
       'anthropic-version: 2023-06-01',
