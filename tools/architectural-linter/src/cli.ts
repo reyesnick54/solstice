@@ -26,6 +26,7 @@ import { lintProductizationFreeze } from './productization-guards.ts';
 import { lintArchitectureFreeze } from './architecture-freeze-guards.ts';
 import { lintPackageBoundary } from './package-boundary-guards.ts';
 import { lintSff3Boundary } from './sff3-guards.ts';
+import { lintReyBeamBoundary } from './reybeam-guards.ts';
 import { lintTree, formatFindings } from './linter.ts';
 
 const root = process.cwd();
@@ -59,6 +60,7 @@ const findings = [
   ...lintArchitectureFreeze(root),
   ...lintPackageBoundary(root),
   ...lintSff3Boundary(root),
+  ...lintReyBeamBoundary(root),
 ];
 if (findings.length > 0) {
   console.error(formatFindings(findings));
