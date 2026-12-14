@@ -29,15 +29,38 @@ export type {
   PendingReceiptStore,
   QuarantineStore,
 } from './ports.ts';
-export type {
-  ReyBeamDedupRecord,
-  ReyBeamEnvelopeIdentity,
-  ReyBeamInboxEntry,
-  ReyBeamObject,
-  ReyBeamOutboxEntry,
-  ReyBeamQuarantineEntry,
-  ReyBeamQuarantineReasonCode,
+export {
+  EMPTY_REYBEAM_DURABLE_SNAPSHOT,
+  type ReyBeamAdmitInboxInput,
+  type ReyBeamDedupRecord,
+  type ReyBeamDurableCrashPhase,
+  type ReyBeamDurableMutation,
+  type ReyBeamDurableSnapshot,
+  type ReyBeamEnvelopeIdentity,
+  type ReyBeamInboxEntry,
+  type ReyBeamInboxRecord,
+  type ReyBeamObject,
+  type ReyBeamObjectDurableState,
+  type ReyBeamObjectLifecycle,
+  type ReyBeamOutboxEntry,
+  type ReyBeamQuarantineEntry,
+  type ReyBeamQuarantineReasonCode,
 } from './types.ts';
+export {
+  REYBEAM_WAVE1_INVARIANT_IDS,
+  allReyBeamWave1InvariantsHeld,
+  checkReyBeamWave1Invariants,
+  type ReyBeamWave1InvariantId,
+  type ReyBeamWave1InvariantResult,
+} from './invariants.ts';
+export {
+  ReyBeamDurableCrashError,
+  ReyBeamDurableStore,
+  assertUtcNow,
+  observeTransportPatch,
+  type ReyBeamDurableRejectCode,
+  type ReyBeamDurableResult,
+} from './store.ts';
 export {
   InMemoryDedupIndex,
   InMemoryInboxStore,
