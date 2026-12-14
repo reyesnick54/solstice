@@ -33,7 +33,6 @@ export function preTradeFactsFromCompanyTreasuryDesk(input: {
   const limits = input.desk.getMandate().limits;
   const state = input.desk.getState();
   const decision = input.desk.evaluateOrder(input.proposal, input.now);
-  const notional = BigInt(input.order.notionalMinorUnits);
 
   return Object.freeze({
     requestId: input.requestId,

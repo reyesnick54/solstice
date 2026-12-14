@@ -5,6 +5,10 @@ import { FrozenClock } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import {
+  ALPACA_LIVE_CAPABILITY,
+  ALPACA_PAPER_CAPABILITY,
+  AlpacaLiveTransport,
+  AlpacaPaperTransport,
   HeliosExperimentDesk,
   KRAKEN_LIVE_CAPABILITY,
   krakenCredentialsFromEnv,
@@ -19,7 +23,51 @@ const LIVE_ENV = {
   SUNREY_LIVE_CAPABILITIES: KRAKEN_LIVE_CAPABILITY,
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
 };
+const ALPACA_PAPER_ENV = {
+  SUNREY_LIVE_CAPABILITIES: ALPACA_PAPER_CAPABILITY,
+  SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
+};
+const ALPACA_LIVE_ENV = {
+  SUNREY_LIVE_CAPABILITIES: ALPACA_LIVE_CAPABILITY,
+  SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
+};
 const SECRET = Buffer.from('helios-live-test-secret').toString('base64');
+
+describe('Alpaca paper/live transports (no network: fetch is injected)', () => {
+  it('refuses construction when the capability is off', () => {
+    assert.throws(() => new AlpacaPaperTransport({ env: {} }), /not active/);
+    assert.throws(() => new AlpacaLiveTransport({ env: {} }), /not active/);
+    assert.throws(
+      () => new AlpacaPaperTransport({ env: { SUNREY_LIVE_CAPABILITIES: ALPACA_PAPER_CAPABILITY } }),
+      /AUTHORIZATION_MARKER_MISSING/,
+    );
+  });
+
+  it('calls only the declared Alpaca hosts and re-checks capability on send', async () => {
+    const paperCalls: string[] = [];
+    const paper = new AlpacaPaperTransport({
+      env: { ...ALPACA_PAPER_ENV },
+      fetchFn: async (url) => {
+        paperCalls.push(url);
+        return { status: 200, text: async () => '{}' };
+      },
+    });
+    await paper.send({ method: 'GET', path: '/v2/account' });
+    assert.deepEqual(paperCalls, ['https://paper-api.alpaca.markets/v2/account']);
+    await assert.rejects(paper.send({ method: 'GET', path: '/v1/account' }), /unexpected Alpaca paper path/);
+
+    const liveCalls: string[] = [];
+    const live = new AlpacaLiveTransport({
+      env: { ...ALPACA_LIVE_ENV },
+      fetchFn: async (url) => {
+        liveCalls.push(url);
+        return { status: 200, text: async () => '{}' };
+      },
+    });
+    await live.send({ method: 'GET', path: '/v2/clock' });
+    assert.deepEqual(liveCalls, ['https://api.alpaca.markets/v2/clock']);
+  });
+});
 
 describe('Live Kraken transport (no network: fetch is injected)', () => {
   it('refuses to exist while the capability is off', () => {
