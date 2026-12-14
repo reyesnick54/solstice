@@ -121,6 +121,7 @@ export {
   type ReyBeamObjectQuarantinedInput,
   type ReyBeamReceiptIssuedInput,
 } from './recorder.ts';
+export * from './relational/index.ts';
 export { acceptReyBeamObject, type AcceptReyBeamObjectInput } from './accept-atomic.ts';
 export type {
   ReyBeamAcceptDedupEntry,

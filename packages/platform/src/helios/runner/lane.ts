@@ -47,7 +47,7 @@ export function createRunnerVenueLane(input: {
     environment: input.environment ?? 'SIMULATION',
     limits: input.limits ?? DEFAULT_EXPERIMENT_LIMITS,
     lotDecimals: (instrumentId) =>
-      alpacaInstrument(instrumentId)?.qtyDecimals ?? krakenInstrument(instrumentId)?.lotDecimals ?? 8,
+      alpacaInstrument(instrumentId)?.lotDecimals ?? krakenInstrument(instrumentId)?.lotDecimals ?? 8,
     orderMinUnits: (instrumentId) =>
       alpacaInstrument(instrumentId)?.orderMinUnits ?? krakenInstrument(instrumentId)?.orderMinUnits ?? null,
     ...(input.liveCapability ? { liveCapability: input.liveCapability } : {}),

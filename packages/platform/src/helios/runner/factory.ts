@@ -3,13 +3,15 @@ import { FrozenClock } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import {
+  AlpacaRestClient,
+  AlpacaVenueGateway,
   DEFAULT_EXPERIMENT_LIMITS,
   KrakenNonceSource,
   KrakenRestClient,
   KrakenVenueGateway,
+  SimulatedAlpacaExchange,
   SimulatedKrakenExchange,
 } from '../venue-gateway/index.ts';
-import { SimulatedAlpacaExchange } from '../venue-gateway/index.ts';
 import { createRunnerVenueLane } from './lane.ts';
 import { createSimulationRunnerCyclePorts } from './simulation.ts';
 import { HeliosRunnerService } from './service.ts';
@@ -31,10 +33,21 @@ export function buildSimulationHeliosRunner(input?: {
   const clock = input?.clock ?? new FrozenClock(asUtcInstant('2026-12-14T14:30:00.000Z'));
   const store = input?.store ?? new InMemoryHeliosRunnerDurableStore();
 
-  const alpacaSim = new SimulatedAlpacaExchange({ clock });
-  alpacaSim.setBalanceUsd('50000.00');
+  const alpacaSim = new SimulatedAlpacaExchange({ clock, startingCashUsd: '50000' });
+  alpacaSim.addKey('sim-alpaca-key');
   alpacaSim.setQuote('SPY_USD', '450.00', '450.02');
-  const alpacaGateway = alpacaSim;
+  const alpacaClient = new AlpacaRestClient({
+    transport: alpacaSim,
+    credentials: {
+      keyLabel: 'sim',
+      read: () => ({ apiKeyId: 'sim-alpaca-key', apiSecret: 'sim-secret' }),
+    },
+  });
+  const alpacaGateway = new AlpacaVenueGateway({
+    client: alpacaClient,
+    now: () => clock.now(),
+    venueId: 'alpaca_paper',
+  });
 
   const krakenSim = new SimulatedKrakenExchange({ clock });
   krakenSim.addKey('sim-key', SECRET, ['query_funds', 'create_orders', 'cancel_orders', 'query_orders']);
@@ -52,7 +65,7 @@ export function buildSimulationHeliosRunner(input?: {
 
   const equityLimits = Object.freeze({
     ...DEFAULT_EXPERIMENT_LIMITS,
-    allowedInstruments: Object.freeze(['SPY_USD', 'QQQ_USD']),
+    allowedInstruments: Object.freeze(['SPY_USD']),
     capitalCapMinorUnits: 50_000_00n,
   });
   const equityLane = createRunnerVenueLane({
