@@ -58,6 +58,7 @@
     "test:phase-f": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec packages/sunrey-agent/src/productization*.test.ts packages/sunrey-sdk/src/agent-productization.test.ts services/api/src/consumer-agent.test.ts",
     "provider:test": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/provider-test.ts",
     "provider:certify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/provider-certify.ts",
+    "helios:runner": "node --experimental-strip-types --disable-warning=ExperimentalWarning services/helios-runner/src/main.ts",
     "helios:market-data:qualify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/helios-market-data-qualify.ts",
     "helios:aaf07:market-data:certify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/helios-aaf07-market-data-certify.ts",
     "helios:m05:equity-index:qualify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/helios-m05-equity-index-qualify.ts",

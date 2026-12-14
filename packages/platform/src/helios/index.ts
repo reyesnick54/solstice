@@ -385,6 +385,7 @@ export * from './multi-asset/grow-product-contract/index.ts';
 export * from './grow-intelligence/index.ts';
 export * from './continuous-runtime/index.ts';
 export * from './execution-twin/index.ts';
+export * from './rule-strategies/index.ts';
 export * from './feature-fabric/index.ts';
 export * from './alternative-data/index.ts';
 export * from './earnings-intelligence/index.ts';
@@ -419,6 +420,7 @@ export {
 
 export * from './strategy-evolution/evol08/index.ts';
 export * from './autonomous-shadow-lab/index.ts';
+export * from './runner/index.ts';
 export * as heliosInstitutionalTreasury from './institutional-treasury/index.ts';
 export * as heliosInstitutionalIntelligence from './institutional-intelligence/index.ts';
 export * as heliosPrismRouteOptimization from './prism-route-optimization/index.ts';

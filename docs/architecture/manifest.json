@@ -798,6 +798,25 @@
       "notes": "Application facade for packages/investments. Not a second portfolio, brokerage, or trading model."
     },
     {
+      "id": "services/helios-runner",
+      "npmName": "@solstice/helios-runner-service",
+      "path": "services/helios-runner",
+      "kind": "service",
+      "status": "IMPLEMENTED",
+      "protected": false,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/config",
+        "packages/platform"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "Long-running HELIOS investment engine worker (ADR-0048 venue gates, OPS01 durability). Orchestration only; Execution Authority flows through the canonical HELIOS order lifecycle in packages/platform."
+    },
+    {
       "id": "packages/risk",
       "npmName": "@solstice/risk",
       "path": "packages/risk",

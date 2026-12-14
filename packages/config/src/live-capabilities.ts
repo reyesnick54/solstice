@@ -103,6 +103,18 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     adr: 'ADR-0048',
   }),
   Object.freeze({
+    id: 'helios.venue.alpaca_live',
+    owner: 'packages/platform/src/helios',
+    description:
+      'HELIOS trades the SunRey Technology Inc. Alpaca paper/live equities account (company treasury, trade-only key).',
+    fundsClass: 'COMPANY_TREASURY',
+    status: 'ACTIVATABLE',
+    licenseReference: null,
+    networkHosts: Object.freeze(['paper-api.alpaca.markets', 'api.alpaca.markets']),
+    adapterFiles: Object.freeze(['packages/platform/src/helios/venue-gateway/alpaca/live-transport.ts']),
+    adr: 'ADR-0048',
+  }),
+  Object.freeze({
     id: 'treasury.payouts.nium',
     owner: 'packages/payments/src/providers/nium',
     description:
