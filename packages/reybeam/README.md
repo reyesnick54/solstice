@@ -5,9 +5,10 @@ canonical **domain-only** owner for ReyBeam contracts and pure logic.
 
 ## Wave 0–1 scope
 
-Wave 0 delivered scaffolding; Wave 1 adds durable accept and commit-gated receipt
-issuance under `src/durable/` (domain ports only — adapters live in
-`packages/persistence`).
+Wave 0 delivered scaffolding; Wave 1 adds durable accept, commit-gated receipt
+issuance, inbox/receipt state, crash-injection hooks, and a seeded fault simulator
+with property tests under `src/durable/` and `src/testing/fault-sim.ts`
+(domain ports only — persistence adapters live in `packages/persistence`).
 
 - Types and pure functions exported from `src/index.ts`
 - No transport, network, database, or filesystem access from this package
