@@ -118,6 +118,7 @@ import { dispatchVaultOpportunities } from './vault-opportunities.ts';
 import { dispatchWave8, WAVE8_BFF_ROUTES } from './wave8-dispatch.ts';
 import { dispatchSff3Product, SFF3_PRODUCT_BFF_ROUTES } from './sff3-product-dispatch.ts';
 import { authorizeConsumerRoute } from './authorization.ts';
+import { dispatchInternalHelios } from '../internal-helios/dispatch.ts';
 import { CONTRACT_RESPONSE_HEADERS } from './api-contract.ts';
 import { BLOCKCHAIN_TX_STATUSES, ECONOMIC_CLAIM_STATUSES } from './status-semantics.ts';
 
@@ -177,6 +178,8 @@ export type ConsumerBffRuntime = {
   readonly providerDown?: Readonly<Record<string, boolean>>;
   /** Durable self-registered customers (hosted sandbox); see durable-customer-auth.ts. */
   readonly customerAuth?: import('./durable-customer-auth.ts').DurableCustomerAuth;
+  /** Team-only HELIOS operator dashboard (simulation / lab). */
+  readonly heliosOperator?: import('@solstice/platform/helios/operator-dashboard').HeliosOperatorDashboardService;
 };
 
 const STUB_GROUPS = [
@@ -325,7 +328,7 @@ export function handleConsumerBff(runtime: ConsumerBffRuntime, request: BffReque
   }
 
   try {
-    return dispatchAuthenticated(runtime, request, principal, requestId, headers);
+    return dispatchAuthenticated(runtime, request, principal, requestId, headers, request.authorization);
   } catch {
     return json(500, bffFailClosedInternal(requestId), headers);
   }
@@ -337,9 +340,40 @@ function dispatchAuthenticated(
   principal: import('./ports.ts').BffPrincipal,
   requestId: string,
   headers: Record<string, string>,
+  authorization: string | undefined,
 ): BffResponse | Promise<BffResponse> {
   const { method, path, query, body } = request;
   const rec = body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
+
+  if (path.startsWith('/api/v1/internal/helios')) {
+    if (!runtime.heliosOperator) {
+      return json(
+        503,
+        bffError({
+          errorCode: 'FEATURE_UNAVAILABLE',
+          category: 'TEMPORARY_UNAVAILABLE',
+          message: 'HELIOS operator dashboard is not configured',
+          retryable: true,
+          requestId,
+        }),
+        headers,
+      );
+    }
+    const internal = dispatchInternalHelios({
+      method,
+      path,
+      query,
+      body,
+      principal,
+      requestId,
+      surface: runtime.heliosOperator,
+      ...(runtime.identity ? { identity: runtime.identity } : {}),
+      ...(authorization ? { authorization } : {}),
+    });
+    if (!('notInternalHelios' in internal)) {
+      return json(internal.status, internal.body, headers);
+    }
+  }
 
   const authFailure = authorizeConsumerRoute(principal, method, path, requestId);
   if (authFailure) {
