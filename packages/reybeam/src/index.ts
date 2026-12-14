@@ -132,3 +132,38 @@ export {
   createTransportAttempt,
   transitPatchDisjointFromImmutable,
 } from './transport/transport-attempt.ts';
+
+export {
+  CborDecodeError,
+  type CborMap,
+  type CborValue,
+  cborMap,
+  decodeCanonicalCbor,
+  encodeCanonicalCbor,
+} from './codec/cbor.ts';
+export {
+  COSE_ALG_A256GCM,
+  COSE_ALG_CHACHA20_POLY1305,
+  COSE_ALG_EDDSA,
+  COSE_ALG_ES256,
+  COSE_HEADER_ALG,
+  COSE_HEADER_CRIT,
+  CoseProfileError,
+  REYBEAM_COSE_HEADER_DOMAIN_SEPARATOR,
+  REYBEAM_COSE_HEADER_PROFILE_VERSION,
+  REYBEAM_COSE_PROFILE,
+  REYBEAM_COSE_PROFILE_VERSION,
+  REYBEAM_DOMAIN_SEPARATOR,
+  type CoseEncrypt0Parts,
+  type CoseSign1Parts,
+  type ReyBeamCoseProfile,
+  type ReyBeamCosePurpose,
+  type ReyBeamCoseStructure,
+  buildReyBeamProtectedHeaders,
+  decodeCoseEncrypt0,
+  decodeCoseForPurpose,
+  decodeCoseSign1,
+  encodeCoseEncrypt0,
+  encodeCoseSign1,
+  selectCoseStructure,
+} from './codec/cose-profile.ts';
