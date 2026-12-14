@@ -5,6 +5,44 @@
 
 export * from './object/index.ts';
 export * from './wire/index.ts';
+export {
+  RECEIPT_SCOPES,
+  RECEIPT_ISSUER_KINDS,
+  FINANCIAL_RECEIPT_SCOPES,
+  TRANSPORT_RECEIPT_SCOPES,
+  authorizedIssuerKindsForScope,
+  financialScopeRank,
+  isFinancialReceiptScope,
+  isIssuerAuthorizedForScope,
+  isReceiptIssuerKind,
+  isReceiptScope,
+  strongestFinancialScope,
+  type ReceiptIssuerKind,
+  type ReceiptScope,
+} from './receipt/scope.ts';
+export {
+  FINANCIAL_DOWNGRADE_OUTCOMES,
+  TIME_QUALITIES,
+  asUtcInstant,
+  emptyScopedReceiptAggregate,
+  ingestScopedReceipt,
+  observedFinancialScopeFromReceipts,
+  validateScopedReceipt,
+  validateScopedReceiptAuthorization,
+  validateScopedReceiptStructure,
+  validateScopedReceiptsOutOfOrder,
+  type EstablishedFinancialOutcome,
+  type FinancialDowngradeOutcome,
+  type RetentionTerms,
+  type ResultOrEvidenceReference,
+  type ScopedReceipt,
+  type ScopedReceiptAggregate,
+  type ScopedReceiptAuthentication,
+  type ScopedReceiptAuthorizationFailure,
+  type ScopedReceiptIngestFailure,
+  type ScopedReceiptStructureFailure,
+  type TimeQuality,
+} from './receipt/scoped-receipt.ts';
 
 export { REYBEAM_ISOLATION } from './isolation.ts';
 
