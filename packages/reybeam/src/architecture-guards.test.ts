@@ -39,6 +39,8 @@ describe('reybeam architecture guards', () => {
     }
     assert.equal(existsSync(join(ROOT, 'packages/reybeam-messaging')), false);
     assert.equal(existsSync(join(ROOT, 'packages/reybeam-v2')), false);
+    assert.equal(existsSync(join(ROOT, 'packages/rey-beam')), false);
     assert.equal(existsSync(join(ROOT, 'packages/offline-ledger')), false);
+    assert.equal(existsSync(join(ROOT, 'packages/offline-messaging')), false);
   });
 });

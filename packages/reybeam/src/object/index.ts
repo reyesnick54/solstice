@@ -16,6 +16,29 @@ export {
   type ReyBeamTransferIntentRef,
 } from './reybeam-object.ts';
 export {
+  REYBEAM_AUTHENTICATED_ENVELOPE_SCHEMA_VERSION,
+  REYBEAM_ENVELOPE_DIGEST_DOMAIN,
+  asAuthenticatedOriginIdentity,
+  asReyBeamObjectId,
+  type AuthenticatedOriginIdentity,
+  type ReyBeamAuthenticatedEnvelope,
+  type ReyBeamEnvelopeAuthentication,
+  type ReyBeamEnvelopeDigestScope,
+  type ReyBeamEnvelopeIdentity,
+  type ReyBeamObjectId,
+  type ReyBeamObjectKey,
+} from './types.ts';
+export {
+  ReyBeamEnvelopeDigestError,
+  canonicalAuthenticatedEnvelopeJson,
+  computeEnvelopeDigest,
+  deriveEnvelopeIdentity,
+  deriveReyBeamObjectKey,
+  detectEnvelopeDigestConflict,
+  envelopeDigestMaterial,
+  objectKeyEquality,
+} from './envelope-identity.ts';
+export {
   REYBEAM_APPLICATION_CRITICAL_FIELDS,
   REYBEAM_MAX_SEALED_PAYLOAD_BYTES,
   assertNoUnknownCriticalFields,
