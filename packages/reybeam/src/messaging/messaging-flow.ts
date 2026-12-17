@@ -149,7 +149,9 @@ export class ReyBeamMessagingFlow {
       delivery_partition: input.nodes.sender_partition,
       request,
       now: this.#now(),
-      allowed_partitions: input.federated_allowed_partitions,
+      ...(input.federated_allowed_partitions === undefined
+        ? {}
+        : { allowed_partitions: input.federated_allowed_partitions }),
     });
 
     if (federated.kind === 'refused') {
@@ -457,6 +459,14 @@ export class ReyBeamMessagingFlow {
           stampKey: this.#settlementStampKey,
         });
         if (result.kind === 'refused') {
+          if (result.decision.status === 'ALLOW') {
+            return Object.freeze({
+              kind: 'rejected',
+              code: 'KERNEL_ALLOW_WITHOUT_SETTLEMENT',
+              message: 'kernel ALLOW without settlement journal',
+              evidence_ref: result.decision.evidenceRecordId,
+            });
+          }
           return Object.freeze({
             kind: 'kernel_refused',
             evidence_ref: result.decision.evidenceRecordId,

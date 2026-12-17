@@ -51,11 +51,11 @@ export function deliverMoneyRequestFederated(input: {
   const carrier = federatedRequestCarrierObject(input.request);
   const frame: ReyBeamRelayObjectFrame = Object.freeze({
     object: carrier,
-    delegation: createRelayDelegation({
-      max_hops: 4,
-      issued_at: input.now,
-      allowed_partitions: input.allowed_partitions,
-    }),
+    delegation: createRelayDelegation(
+      input.allowed_partitions === undefined
+        ? { max_hops: 4, issued_at: input.now }
+        : { max_hops: 4, issued_at: input.now, allowed_partitions: input.allowed_partitions },
+    ),
     origin_domain: input.mesh.getNode(input.from_node)!.domain,
     target_domain: input.target_domain,
     hops_consumed: 0,

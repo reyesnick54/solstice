@@ -20,6 +20,8 @@ import {
   type ReyBeamOfflineTransferSettlementPorts,
   type ReyBeamRecordedExecutionAuthority,
 } from '../src/settlement/offline-transfer.ts';
+import type { ReceiptIssuerKind } from '../src/receipt/scope.ts';
+import type { ScopedReceipt } from '../src/receipt/scoped-receipt.ts';
 import {
   ReyBeamMessagingConsentRegistry,
   ReyBeamMessagingFlow,
@@ -361,31 +363,31 @@ describe('ReyBeam Wave 4 messaging flow', () => {
   it('reconnect reconciliation is independent of scoped receipt arrival order', () => {
     const objectKey = 'payment:identity:us-sender|req:req-order-1';
     const digest = DIGEST;
-    const mk = (scope: string, id: string) => ({
+    const mk = (scope: ScopedReceipt['authorized_scope'], id: string): ScopedReceipt => ({
       receipt_id: id,
       object_key: objectKey,
       envelope_digest: digest,
       issuer_identity: 'issuer:sim',
-      authorized_scope: scope as never,
+      authorized_scope: scope,
       issuer_sequence: '1',
       observation_time: NOW,
-      time_quality: 'NTP_SYNCED' as const,
+      time_quality: 'NTP_SYNCED',
       retention_terms: { policy_id: 'reybeam/wave4', min_retention_until: null },
-      result_or_evidence_reference: { kind: 'none' as const },
+      result_or_evidence_reference: { kind: 'none' },
       authentication: {
         scheme: 'sim-ed25519',
         public_key_id: 'key:sim',
         signature: `sig:${id}`,
       },
     });
-    const receipts = [
+    const receipts: ScopedReceipt[] = [
       mk('LOCAL_QUEUED', 'r1'),
       mk('RELAY_STORED', 'r2'),
       mk('PAYMENT_ACCEPTED', 'r3'),
       mk('SETTLED', 'r4'),
       mk('READ_OR_HUMAN_ACK', 'r5'),
     ];
-    const classify = (receipt: (typeof receipts)[number]) =>
+    const classify = (receipt: ScopedReceipt): ReceiptIssuerKind =>
       receipt.authorized_scope === 'SETTLED' || receipt.authorized_scope === 'PAYMENT_ACCEPTED'
         ? 'FINANCIAL'
         : receipt.authorized_scope === 'READ_OR_HUMAN_ACK'
