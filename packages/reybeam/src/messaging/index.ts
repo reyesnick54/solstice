@@ -29,6 +29,33 @@ export {
 } from './request-money.ts';
 
 export {
+  REYBEAM_WAVE4_MESSAGING,
+  type ReyBeamLogicalClock,
+  type ReyBeamParticipantRef,
+  type ReyBeamThread,
+  type ReyBeamThreadCatalog,
+  type ReyBeamThreadId,
+  type ReyBeamThreadKey,
+  type ReyBeamThreadMessage,
+  type ReyBeamThreadMessageIngestFailure,
+  asReyBeamParticipantRef,
+  asReyBeamThreadId,
+  canonicalThreadParticipants,
+  compareReyBeamLogicalClock,
+  compareReyBeamThreadMessageOrder,
+  createReyBeamThreadKey,
+  emptyReyBeamThreadCatalog,
+  groupReyBeamThreadMessages,
+  ingestReyBeamThreadMessage,
+  maxObservedLogicalClock,
+  nextReyBeamLogicalClock,
+  serializeReyBeamThreadKey,
+  sortReyBeamThreadMessages,
+  threadMessageReplyReferencesParent,
+  validateReyBeamLogicalClock,
+} from './thread.ts';
+
+export {
   CONTROL_PLANE_FORBIDDEN_CONTENT_KEYS,
   REYBEAM_MESSAGING_FEDERATION_WAVE,
   SimSovereignCellFederation,
