@@ -21,7 +21,7 @@ export type RunningReyBeamGateway = {
   readonly close: () => Promise<void>;
 };
 
-export function startReyBeamGateway(input: {
+export function startReyBeamAdmissionGateway(input: {
   readonly port: number;
   readonly middleware: ReyBeamGatewayMiddlewareDeps;
   readonly host?: string;

@@ -263,7 +263,8 @@
         "packages/money",
         "packages/persistence",
         "packages/security",
-        "packages/identity"
+        "packages/identity",
+        "packages/reybeam"
       ],
       "codeowners": [
         "@reyesnick54"
@@ -1569,15 +1570,17 @@
       "path": "services/reybeam-gateway",
       "kind": "service",
       "status": "IMPLEMENTED",
-      "protected": false,
+      "protected": true,
       "financialStateMutation": false,
       "executionAuthorityRequired": false,
       "kernelAuthorizationRequired": false,
       "allowedDependencies": [
+        "services/accounts",
         "packages/reybeam",
         "packages/identity",
         "packages/config",
         "packages/domain",
+        "packages/money",
         "packages/evidence",
         "packages/events",
         "packages/security"
@@ -1585,7 +1588,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam Wave 5 HTTP gateway. Infrastructure auth, agent-capability tokens, and per-identity rate limits before forwarding to ReyBeam domain handlers. Thin transport only; does not move value or bypass Kernel paths. Simulation only."
+      "notes": "ReyBeam Wave 5 HTTP gateway: command endpoints, infrastructure auth, agent-capability tokens, and rate limits. Thin transport only; domain in packages/reybeam; money settles through services/accounts Kernel ports. Simulation only."
     }
   ],
   "components": [

@@ -16,7 +16,7 @@ import {
   ReyBeamGatewayKillSwitch,
 } from '@solstice/reybeam';
 import { createSimulationKeyProvider } from '@solstice/security';
-import { startReyBeamGateway } from './server.ts';
+import { startReyBeamAdmissionGateway } from './server.ts';
 
 const NOW = asUtcInstant('2026-12-17T12:00:00.000Z');
 const SECRET = 'reybeam-gateway-integration-secret';
@@ -55,7 +55,7 @@ async function harness() {
   assert.ok(deviceId);
   const identityId = session.value.session.subjectId;
   const killSwitch = new ReyBeamGatewayKillSwitch();
-  const gateway = await startReyBeamGateway({
+  const gateway = await startReyBeamAdmissionGateway({
     port: 0,
     middleware: {
       auth,
@@ -184,7 +184,7 @@ describe('ReyBeam gateway middleware', () => {
       signingSecretUtf8: SECRET,
       tokenId: 'rbcap_revoke_http_1',
     });
-    const gateway = await startReyBeamGateway({
+    const gateway = await startReyBeamAdmissionGateway({
       port: 0,
       middleware: {
         auth,

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ReyBeam Wave 5 HTTP gateway — thin transport with infrastructure auth, agent-capability, and rate limits",
+  "description": "ReyBeam Wave 5 HTTP gateway — command transport, infrastructure auth, agent-capability, and rate limits",
   "exports": {
     ".": "./src/index.ts"
   },

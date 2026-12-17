@@ -36,6 +36,7 @@ describe('@solstice/reybeam Wave 5', () => {
     assert.equal(messaging.financialMutationEnabled, false);
     const wave5 = reybeamWave5Posture();
     assert.equal(wave5.wave, 5);
+    assert.equal(wave5.commandApiEnabled, true);
     assert.equal(wave5.experienceReadEnabled, true);
     assert.equal(wave5.opsRunbooksEnabled, true);
     assert.equal(wave5.gatewayEnforcementEnabled, true);
