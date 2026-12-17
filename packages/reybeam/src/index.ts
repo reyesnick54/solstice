@@ -224,7 +224,6 @@ export {
   type SimRelayMeshEdge,
   type SimRelayDeliveryState,
 } from './testing/sim-relay-mesh.ts';
->>>>>>> origin/main
 
 export type {
   NonParticipatingDevice,
