@@ -263,11 +263,34 @@
         "packages/money",
         "packages/persistence",
         "packages/security",
-        "packages/identity"
+        "packages/identity",
+        "packages/reybeam"
       ],
       "codeowners": [
         "@reyesnick54"
       ]
+    },
+    {
+      "id": "services/reybeam-gateway",
+      "npmName": "@solstice/reybeam-gateway",
+      "path": "services/reybeam-gateway",
+      "kind": "service",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "services/accounts",
+        "packages/reybeam",
+        "packages/domain",
+        "packages/money",
+        "packages/config"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam Wave 5 thin HTTP command gateway. Orchestration only; domain commands in packages/reybeam; money settles through services/accounts Kernel ports. Not a ledger, Kernel, or Execution Authority."
     },
     {
       "id": "packages/persistence",

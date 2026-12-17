@@ -1,0 +1,16 @@
+{
+  "name": "@solstice/reybeam-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Thin HTTP transport for ReyBeam Wave 5 commands. No business logic; delegates to packages/reybeam and canonical Kernel/Ledger owners.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}
