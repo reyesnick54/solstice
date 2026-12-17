@@ -1,11 +1,4 @@
-export {
-  REYBEAM_KILL_SWITCH_SCOPES,
-  ReyBeamInfrastructureKillSwitchRegistry,
-  type ReyBeamKillSwitchActorKind,
-  type ReyBeamKillSwitchDeactivateResult,
-  type ReyBeamKillSwitchRecord,
-  type ReyBeamKillSwitchScope,
-} from './kill-switch.ts';
+export { ReyBeamInfrastructureKillSwitchRegistry } from './kill-switch.ts';
 export {
   REYBEAM_DEFAULT_PER_DEVICE_TRANSFER_CAP_MINOR,
   doubleSpendBlocked,
