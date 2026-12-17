@@ -185,6 +185,8 @@ export class ReyBeamMessagingFlow {
     parties: ReyBeamMessagingFlowParties;
     nodes: ReyBeamMessagingFlowNodes;
     request: ReyBeamMoneyRequestMessage;
+    /** Kernel actor for offline settlement (must match injected {@link ReyBeamMessagingFlow} facts). */
+    settlement_actor_id: string;
     sender_account_ref: string;
     recipient_account_ref: string;
     payment_object_id: string;
@@ -247,7 +249,11 @@ export class ReyBeamMessagingFlow {
 
     const chain = new ReyBeamRelayChain({
       mesh: this.#mesh,
-      settlement: this.#createRelaySettlementPort(input.sender_account_ref, input.recipient_account_ref),
+      settlement: this.#createRelaySettlementPort(
+        input.settlement_actor_id,
+        input.sender_account_ref,
+        input.recipient_account_ref,
+      ),
       stamps: {
         createSettledStamp: ({ object_key, evidence_ref }) =>
           messagingScopedReceipt({
@@ -323,6 +329,7 @@ export class ReyBeamMessagingFlow {
     nodes: ReyBeamMessagingFlowNodes;
     request: ReyBeamMoneyRequestMessage;
     accept: ReyBeamAcceptPaymentResult;
+    settlement_actor_id: string;
     offline_holder: ReyBeamRelayMeshNodeId;
     online_lender: ReyBeamRelayMeshNodeId;
     sender_account_ref: string;
@@ -331,7 +338,11 @@ export class ReyBeamMessagingFlow {
   }): ReyBeamAcceptPaymentResult {
     const chain = new ReyBeamRelayChain({
       mesh: this.#mesh,
-      settlement: this.#createRelaySettlementPort(input.sender_account_ref, input.recipient_account_ref),
+      settlement: this.#createRelaySettlementPort(
+        input.settlement_actor_id,
+        input.sender_account_ref,
+        input.recipient_account_ref,
+      ),
       stamps: {
         createSettledStamp: ({ object_key, evidence_ref }) =>
           messagingScopedReceipt({
@@ -440,12 +451,13 @@ export class ReyBeamMessagingFlow {
   }
 
   #createRelaySettlementPort(
+    settlementActorId: string,
     senderAccountRef: string,
     recipientAccountRef: string,
   ): ReyBeamSettlementPort {
     return {
       settleOfflineTransfer: (request) => {
-        const actorId = 'operator_1';
+        const actorId = settlementActorId;
         const result = settleOfflineTransferThroughKernel({
           object: request.object,
           context: Object.freeze({
