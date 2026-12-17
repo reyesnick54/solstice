@@ -5,7 +5,7 @@ import {
   type ReyBeamGatewayKillSwitchPort,
   type ReyBeamGatewayRateLimiter,
 } from '@solstice/reybeam';
-import type { UtcInstant } from '@solstice/domain';
+import type { Clock } from '@solstice/config';
 import type { AuthenticationService, AuthenticatedRequestContext } from '@solstice/identity';
 import { authenticateRequestMiddleware } from '@solstice/identity';
 import { ReyBeamGatewayHttpError, httpStatusForRefusal } from './errors.ts';
@@ -17,7 +17,7 @@ export type ReyBeamGatewayMiddlewareDeps = {
   readonly killSwitch: ReyBeamGatewayKillSwitchPort;
   readonly rateLimiter: ReyBeamGatewayRateLimiter;
   readonly rateLimitPerMinute: number;
-  readonly now: UtcInstant;
+  readonly clock: Clock;
 };
 
 export type ReyBeamGatewayRequestHeaders = {
@@ -45,7 +45,7 @@ export function enforceReyBeamGatewayMiddleware(
 
   const admission = evaluateReyBeamGatewayAdmission({
     action: input.action,
-    now: deps.now,
+    now: deps.clock.now(),
     auth: {
       authenticated: authContext !== null,
       identityId: authContext?.identityId ?? null,
