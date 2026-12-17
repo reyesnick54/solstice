@@ -135,8 +135,12 @@ describe('reybeam transport fragmentation', () => {
       ...corruptSlice,
       payload_slice: new Uint8Array([0, 1, 2, ...(corruptSlice.payload_slice.slice(3))]),
     });
-    buffer = ingestTransportFragment(buffer, tampered).buffer;
-    const failed = tryReassembleTransportObject(buffer);
-    assert.equal(failed.kind, 'integrity_failure');
+    const tamperedIngest = ingestTransportFragment(buffer, tampered);
+    assert.equal(tamperedIngest.outcome.kind, 'rejected');
+    if (tamperedIngest.outcome.kind === 'rejected') {
+      assert.match(tamperedIngest.outcome.reason, /authenticator/);
+    }
+    const stillIncomplete = tryReassembleTransportObject(tamperedIngest.buffer);
+    assert.equal(stillIncomplete.kind, 'incomplete');
   });
 });

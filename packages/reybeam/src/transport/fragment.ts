@@ -435,6 +435,26 @@ export function ingestTransportFragment(
     };
   }
 
+  const unsigned = {
+    object_id: fragment.object_id,
+    envelope_digest: fragment.envelope_digest,
+    fragment_index: fragment.fragment_index,
+    fragment_count: fragment.fragment_count,
+    payload_slice: fragment.payload_slice,
+  };
+  if (
+    !verifyHmacSha256Hex(
+      fragmentHmacKey(fragment.envelope_digest),
+      Buffer.from(unsignedFragmentBytes(unsigned)),
+      fragment.fragment_authenticator,
+    )
+  ) {
+    return {
+      buffer,
+      outcome: { kind: 'rejected', reason: 'fragment authenticator verification failed' },
+    };
+  }
+
   const duplicate = buffer.slices.has(fragment.fragment_index);
   const slices = new Map(buffer.slices);
   if (!duplicate) {
