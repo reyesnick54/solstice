@@ -42,6 +42,11 @@ thin GET routes on the platform API at `/api/v1/experience/reybeam/*` (mailbox,
 threads, delivery/receipt state, money-request inbox, and offline-reserve wallet
 status). Reads never post journals or issue Execution Authority.
 
+Wave 5 adds the offline gateway harness (`src/wave5/offline-gateway.ts`), full-stack
+conformance (`tests/full-stack.test.ts`), and the master release gate aggregating Wave 1–4
+checks plus simulation posture, monetary safety, and infrastructure kill-switch probes
+(`src/wave5/master-release-gate.ts`, `tests/master-release-gate.test.ts`).
+
 - Types and pure functions exported from `src/index.ts`
 - No transport, network, database, or filesystem access from this package
 - No account opening, ledger journals, or money movement

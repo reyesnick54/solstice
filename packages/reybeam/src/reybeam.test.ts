@@ -11,6 +11,7 @@ import {
   reybeamWave3Posture,
   reybeamWave4Posture,
   reybeamWave5Posture,
+  REYBEAM_FULL_STACK_WAVE,
 } from './index.ts';
 
 describe('@solstice/reybeam Wave 5', () => {
@@ -37,7 +38,8 @@ describe('@solstice/reybeam Wave 5', () => {
     assert.equal(messaging.messagingFlowEnabled, true);
     assert.equal(messaging.financialMutationEnabled, false);
     const wave5 = reybeamWave5Posture();
-    assert.equal(wave5.wave, 5);
+    assert.equal(wave5.wave, REYBEAM_FULL_STACK_WAVE);
+    assert.equal(wave5.fullStackConformanceEnabled, true);
     assert.equal(wave5.observabilityEnabled, true);
     assert.equal(wave5.commandApiEnabled, true);
     assert.equal(wave5.experienceReadEnabled, true);
