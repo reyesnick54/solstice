@@ -1,6 +1,6 @@
 import { sha256Hex } from '@solstice/security';
 
-import type { ReyBeamDomain, ReyBeamNodeId } from '../ids.ts';
+import type { ReyBeamDomain, ReyBeamNodeId, ReyBeamTransportProfile } from '../ids.ts';
 import { asReyBeamNodeId } from '../ids.ts';
 import {
   advanceRelayHop,
@@ -23,7 +23,6 @@ import {
   type ReyBeamTransportPeer,
   type ReyBeamTransportPeerId,
   type ReyBeamTransportPort,
-  type ReyBeamTransportProfile,
   type ReyBeamTransportReceiveInput,
   type ReyBeamTransportReceiveResult,
   type ReyBeamTransportSendInput,
