@@ -28,6 +28,7 @@ const STATE_CHANGING_PATHS = [
   { symbol: 'deposit', file: 'services/accounts/src/money-movement.ts' },
   { symbol: 'withdraw', file: 'services/accounts/src/money-movement.ts' },
   { symbol: 'transfer', file: 'services/accounts/src/money-movement.ts' },
+  { symbol: 'postReyBeamOfflineSettlementJournal', file: 'services/accounts/src/money-movement.ts' },
   { symbol: 'createBeneficiary', file: 'packages/payments/src/service.ts' },
   { symbol: 'createQuote', file: 'packages/payments/src/service.ts' },
   { symbol: 'acceptQuote', file: 'packages/payments/src/service.ts' },

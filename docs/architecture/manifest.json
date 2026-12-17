@@ -263,7 +263,8 @@
         "packages/money",
         "packages/persistence",
         "packages/security",
-        "packages/identity"
+        "packages/identity",
+        "packages/reybeam"
       ],
       "codeowners": [
         "@reyesnick54"
@@ -1555,12 +1556,39 @@
         "packages/risk-evidence",
         "packages/persistence",
         "services/investments",
-        "services/economic-graph"
+        "services/economic-graph",
+        "packages/reybeam"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
       "notes": "SunRey Platform API and Phase B Consumer BFF. Canonical application-facing HTTP runtime. Orchestrates existing services. Mountable BFF. Not a second ledger, Kernel, Execution Authority, Agent runtime, Exchange, investment engine, or payment processor. Do not create packages/bff, packages/lovable, or a second API authority. Production remains inactive."
+    },
+    {
+      "id": "services/reybeam-gateway",
+      "npmName": "@solstice/reybeam-gateway",
+      "path": "services/reybeam-gateway",
+      "kind": "service",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "services/accounts",
+        "packages/reybeam",
+        "packages/identity",
+        "packages/config",
+        "packages/domain",
+        "packages/money",
+        "packages/evidence",
+        "packages/events",
+        "packages/security"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam Wave 5 HTTP gateway: command endpoints, infrastructure auth, agent-capability tokens, rate limits, and observability surfaces. Thin transport only; domain in packages/reybeam; money settles through services/accounts Kernel ports. Simulation only."
     }
   ],
   "components": [

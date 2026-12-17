@@ -39,6 +39,8 @@ export type ReyBeamOfflineSettlementContext = Readonly<{
   readonly senderAccountId: string;
   readonly recipientAccountId: string;
   readonly requestedAt: UtcInstant;
+  /** When set (for example by a Wave 5 API command), overrides the default object-derived idempotency key. */
+  readonly idempotencyKey?: string;
 }>;
 
 export type ReyBeamSettlementDecisionStatus =
@@ -91,6 +93,33 @@ export type ReyBeamJournalPosted = Readonly<{
 
 export type ReyBeamOfflineTransferSettlementFacts = Readonly<Record<string, unknown>>;
 
+export const REYBEAM_OFFLINE_SETTLEMENT_PHASES = [
+  'action_intent',
+  'kernel_authorization',
+  'execution_authority',
+  'ledger_post',
+  'settlement_stamp',
+  'evidence_seal',
+] as const;
+
+export type ReyBeamOfflineSettlementPhase = (typeof REYBEAM_OFFLINE_SETTLEMENT_PHASES)[number];
+
+export type ReyBeamOfflineSettlementPhaseEvent = Readonly<{
+  readonly phase: ReyBeamOfflineSettlementPhase;
+  readonly correlationId: string;
+  readonly requestId: string;
+  readonly intentId: string;
+  readonly evidenceRecordId?: string;
+  readonly journalId?: string;
+  readonly decisionStatus?: ReyBeamSettlementDecisionStatus;
+}>;
+
+export type ReyBeamOfflineTransferSettlementObservability = Readonly<{
+  readonly correlationId: string;
+  readonly requestId: string;
+  readonly onPhase: (event: ReyBeamOfflineSettlementPhaseEvent) => void;
+}>;
+
 export type ReyBeamOfflineTransferSettlementPorts = Readonly<{
   submitOfflineTransferSettlement: (input: {
     intent: ReyBeamOfflineTransferActionIntent;
@@ -115,7 +144,8 @@ export function materializeOfflineTransferSettlementIntent(
     id: `reybeam:settle:${object.object_id}`,
     actionType: REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
     actorId: context.actorId,
-    idempotencyKey: `reybeam:settle:${object.object_key}:${object.envelope_digest}`,
+    idempotencyKey:
+      context.idempotencyKey ?? `reybeam:settle:${object.object_key}:${object.envelope_digest}`,
     requestedAt: context.requestedAt,
     purpose: 'CUSTOMER_TRANSFER',
     payload: Object.freeze({
@@ -153,15 +183,48 @@ export type ReyBeamOfflineTransferSettlementResult =
  * Kernel through injected ports, verify Execution Authority, and post via Ledger.
  * HOLD/BLOCK/DEFER/REQUIRE_MANUAL_REVIEW settle nothing; evidence is sealed by the port.
  */
+function emitOfflineSettlementPhase(
+  observability: ReyBeamOfflineTransferSettlementObservability | undefined,
+  event: Omit<ReyBeamOfflineSettlementPhaseEvent, 'correlationId' | 'requestId'>,
+): void {
+  if (observability === undefined) {
+    return;
+  }
+  observability.onPhase(
+    Object.freeze({
+      ...event,
+      correlationId: observability.correlationId,
+      requestId: observability.requestId,
+    }),
+  );
+}
+
 export function settleOfflineTransferThroughKernel(input: {
   object: ImmutableApplicationObject;
   context: ReyBeamOfflineSettlementContext;
   facts: ReyBeamOfflineTransferSettlementFacts;
   ports: ReyBeamOfflineTransferSettlementPorts;
   stampKey: string;
+  observability?: ReyBeamOfflineTransferSettlementObservability;
 }): ReyBeamOfflineTransferSettlementResult {
   const intent = materializeOfflineTransferSettlementIntent(input.object, input.context);
+  emitOfflineSettlementPhase(input.observability, {
+    phase: 'action_intent',
+    intentId: intent.id,
+  });
   const decision = input.ports.submitOfflineTransferSettlement({ intent, facts: input.facts });
+  emitOfflineSettlementPhase(input.observability, {
+    phase: 'kernel_authorization',
+    intentId: intent.id,
+    evidenceRecordId: decision.evidenceRecordId,
+    decisionStatus: decision.status,
+  });
+  emitOfflineSettlementPhase(input.observability, {
+    phase: 'evidence_seal',
+    intentId: intent.id,
+    evidenceRecordId: decision.evidenceRecordId,
+    decisionStatus: decision.status,
+  });
 
   if (!settlementDecisionSettles(decision.status)) {
     return Object.freeze({
@@ -191,11 +254,24 @@ export function settleOfflineTransferThroughKernel(input: {
       }),
     });
   }
+  emitOfflineSettlementPhase(input.observability, {
+    phase: 'execution_authority',
+    intentId: intent.id,
+    evidenceRecordId: decision.evidenceRecordId,
+    decisionStatus: decision.status,
+  });
 
   const journal = input.ports.postSettlementJournal({
     authority,
     intent,
     evidenceRecordId: decision.evidenceRecordId,
+  });
+  emitOfflineSettlementPhase(input.observability, {
+    phase: 'ledger_post',
+    intentId: intent.id,
+    evidenceRecordId: decision.evidenceRecordId,
+    journalId: journal.journalId,
+    decisionStatus: decision.status,
   });
 
   const stamp = signSettlementStamp(input.stampKey, {
@@ -206,6 +282,13 @@ export function settleOfflineTransferThroughKernel(input: {
     evidence_record_id: decision.evidenceRecordId,
     journal_id: journal.journalId,
     authority,
+  });
+  emitOfflineSettlementPhase(input.observability, {
+    phase: 'settlement_stamp',
+    intentId: intent.id,
+    evidenceRecordId: decision.evidenceRecordId,
+    journalId: journal.journalId,
+    decisionStatus: decision.status,
   });
 
   return Object.freeze({

@@ -3,12 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ReyBeam offline messaging and transfer observation — Wave 0–5 domain contracts (objects, wire encoding, scoped receipts, durable core, transport, messaging flow, full-stack conformance, master release gate, evidence sealing ports, fault simulation). Not a ledger, Kernel, Execution Authority, or live transport.",
+  "description": "ReyBeam offline messaging and transfer observation — Wave 0–5 domain contracts (objects, wire encoding, scoped receipts, durable core, transport, messaging flow, gateway admission, observability, full-stack conformance, master release gate, scoped kill switches, auditor evidence export, fault simulation). Not a ledger, Kernel, Execution Authority, or live transport.",
   "exports": {
     ".": "./src/index.ts",
+    "./gateway": "./src/gateway/index.ts",
     "./object": "./src/object/index.ts",
     "./wire": "./src/wire/index.ts",
-    "./durable/relational": "./src/durable/relational/index.ts"
+    "./durable/relational": "./src/durable/relational/index.ts",
+    "./observability": "./src/observability/index.ts",
+    "./experience": "./src/experience/index.ts"
   },
   "files": [
     "src"

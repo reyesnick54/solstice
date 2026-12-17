@@ -50,6 +50,12 @@ export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
 export const REYBEAM_WAVE = 5 as const;
 
+/** Wave 5 experience read projections (simulation). */
+export const REYBEAM_EXPERIENCE_WAVE = 5 as const;
+
+/** Wave 5 API command surface (simulation; gateway transport lives in services). */
+export const REYBEAM_API_WAVE = 5 as const;
+
 /** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
 export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 
@@ -61,6 +67,18 @@ export const REYBEAM_MESSAGING_WAVE = 4 as const;
 
 /** Wave 5 API wiring harness: offline gateway telemetry, full-stack conformance, and master release gate (simulation only). */
 export const REYBEAM_FULL_STACK_WAVE = 5 as const;
+
+/** Wave 5 API wiring, observability, health, and ops hardening (simulation). */
+export const REYBEAM_OBSERVABILITY_WAVE = 5 as const;
+
+/** Wave 5 HTTP command API contracts (domain handlers; no live transport). */
+export const REYBEAM_COMMAND_WAVE = 5 as const;
+
+/** Wave 5 API gateway: infrastructure auth, agent-capability tokens, and rate limits (simulation). */
+export const REYBEAM_GATEWAY_WAVE = 5 as const;
+
+/** Wave 5 ops: runbooks, DR drill, independent kill switches, reconciliation, and auditor evidence export (simulation). */
+export const REYBEAM_OPS_WAVE = 5 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
@@ -141,12 +159,19 @@ export type ReyBeamWave5Posture = {
   readonly transportEnabled: true;
   readonly messagingFlowEnabled: true;
   readonly fullStackConformanceEnabled: true;
+  readonly observabilityEnabled: true;
+  readonly commandApiEnabled: true;
+  readonly experienceReadEnabled: true;
+  readonly opsRunbooksEnabled: true;
+  readonly gatewayEnforcementEnabled: true;
+  readonly infrastructureKillSwitchesEnabled: true;
+  readonly auditorEvidenceExportEnabled: true;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
 };
 
 export function reybeamWave5Posture(): ReyBeamWave5Posture {
-  return {
+  return Object.freeze({
     wave: REYBEAM_FULL_STACK_WAVE,
     domainOnly: true,
     durableEvidenceEnabled: true,
@@ -154,13 +179,20 @@ export function reybeamWave5Posture(): ReyBeamWave5Posture {
     transportEnabled: true,
     messagingFlowEnabled: true,
     fullStackConformanceEnabled: true,
+    observabilityEnabled: true,
+    commandApiEnabled: true,
+    experienceReadEnabled: true,
+    opsRunbooksEnabled: true,
+    gatewayEnforcementEnabled: true,
+    infrastructureKillSwitchesEnabled: true,
+    auditorEvidenceExportEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
-  };
+  });
 }
 
+export * from './experience/index.ts';
 export * from './wave5/index.ts';
-
 /** Alias for {@link reybeamWave1Posture}. */
 export const reybeamWavePosture = reybeamWave1Posture;
 
@@ -185,6 +217,31 @@ export function reybeamPackageIdentity(): ReyBeamPackageIdentity {
 }
 
 export { REYBEAM_ISOLATION } from './isolation.ts';
+
+export {
+  REYBEAM_GATEWAY_ACTIONS,
+  REYBEAM_GATEWAY_REFUSAL_CODES,
+  REYBEAM_AGENT_CAPABILITY_TOKEN_VERSION,
+  MemoryReyBeamGatewayRateLimiter,
+  ReyBeamGatewayKillSwitch,
+  evaluateReyBeamGatewayAdmission,
+  issueReyBeamAgentCapabilityToken,
+  issueReyBeamAgentCapabilityTokenForTests,
+  encodeReyBeamAgentCapabilityTokenForHeader,
+  verifyReyBeamDeviceBinding,
+  isReyBeamGatewayAction,
+  type ReyBeamGatewayAction,
+  type ReyBeamGatewayAdmissionInput,
+  type ReyBeamGatewayAdmissionSuccess,
+  type ReyBeamGatewayAuthFacts,
+  type ReyBeamGatewayKillSwitchPort,
+  type ReyBeamGatewayRateLimiter,
+  type ReyBeamGatewayRefusal,
+  type ReyBeamGatewayRefusalCode,
+  type ReyBeamAgentCapabilityToken,
+} from './gateway/index.ts';
+
+export * from './ops/index.ts';
 
 export type {
   ApplicationObjectIdentity,
@@ -223,6 +280,25 @@ export {
 } from './ids.ts';
 
 export * from './transport/index.ts';
+
+export {
+  REYBEAM_AUDITOR_EVIDENCE_EXPORT_FORMAT_VERSION,
+  asReyBeamEvidenceVaultReadPort,
+  buildReyBeamTransferEvidenceIndex,
+  exportTransferEvidenceForAuditor,
+  reconstructTransferPcfeChain,
+  resolveEvidenceIdsByCustomer,
+  resolveEvidenceIdsByJurisdiction,
+  resolveEvidenceIdsByPolicyVersion,
+  resolveEvidenceIdsByTransaction,
+  type ProofCarryingFinancialEvent,
+  type ReyBeamAuditorEvidenceExport,
+  type ReyBeamEvidenceIndexKeys,
+  type ReyBeamEvidenceVaultReadPort,
+  type ReyBeamTransferEvidenceAnchor,
+  type ReyBeamTransferEvidenceIndex,
+  type ReyBeamWormEvidenceRecord,
+} from './ops/evidence-export/public.ts';
 
 export {
   REYBEAM_KERNEL_DECISIONS_THAT_SETTLE_NOTHING,
@@ -398,6 +474,13 @@ export type {
   ReyBeamRecordedExecutionAuthority,
   ReyBeamSettlementDecisionStatus,
 } from './settlement/offline-transfer.ts';
+export {
+  REYBEAM_OFFLINE_SETTLEMENT_PHASES,
+  type ReyBeamOfflineSettlementPhase,
+  type ReyBeamOfflineSettlementPhaseEvent,
+  type ReyBeamOfflineTransferSettlementObservability,
+} from './settlement/offline-transfer.ts';
+
 export {
   REYBEAM_NON_SETTLING_DECISION_STATUSES,
   REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
@@ -735,6 +818,21 @@ export {
 } from './messaging/notify-port.ts';
 
 export {
+  REYBEAM_WAVE_5_COMMAND_API,
+  executeReyBeamCommand,
+  executeReyBeamCommandAsync,
+  isMoneyMovingReyBeamCommand,
+  asCommandDeadline,
+  createInMemoryReyBeamCommandIdempotencyStore,
+  commandRequestFingerprint,
+  type ReyBeamCommandName,
+  type ReyBeamCommandInput,
+  type ReyBeamCommandOutcome,
+  type ReyBeamCommandDependencies,
+  type ReyBeamCommandIdempotencyStore,
+} from './api/index.ts';
+
+export {
   createSimReyBeamNotifyAdapter,
   simNotificationAlertIdForEvent,
   type CreateSimReyBeamNotifyAdapterOptions,
@@ -757,6 +855,8 @@ export {
   type ReyBeamMeshRelayInbound,
   type ReyBeamMeshSendOutcome,
 } from './testing/ble-sim.ts';
+
+export * from './observability/index.ts';
 
 export {
   CborDecodeError,

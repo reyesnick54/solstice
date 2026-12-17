@@ -1,3 +1,4 @@
+import type { AccountId } from '../../../packages/domain/src/account.ts';
 import { isErr, isOk } from '../../../packages/domain/src/result.ts';
 import type { Clock } from '../../../packages/config/src/clock.ts';
 import type { EvidenceVault } from '../../../packages/evidence/src/vault.ts';
@@ -28,7 +29,10 @@ import type {
   PostWithdrawalIntent,
 } from '../../../packages/permissions/src/action-types.ts';
 import type { AuthorizationDecision } from '../../../packages/permissions/src/decision.ts';
-import type { AuthorityIssuer } from '../../../packages/permissions/src/execution-authority.ts';
+import type {
+  AuthorityIssuer,
+  ExecutionAuthority,
+} from '../../../packages/permissions/src/execution-authority.ts';
 import { validateIntentStructure } from '../../../packages/permissions/src/structural.ts';
 import {
   actionTypesFromCapabilities,
@@ -601,6 +605,31 @@ export class MoneyMovementService {
       replay: false,
     };
   }
+}
+
+/** Kernel-gated ReyBeam offline settlement journal (Wave 5 gateway path). */
+export function postReyBeamOfflineSettlementJournal(
+  ledger: Ledger,
+  input: {
+    readonly idempotencyKey: string;
+    readonly executionAuthority: ExecutionAuthority;
+    readonly actionType: string;
+    readonly evidenceRecordId: string;
+    readonly sourceAccountId: AccountId;
+    readonly destinationAccountId: AccountId;
+    readonly amount: Money;
+  },
+): Journal {
+  return ledger.postJournal({
+    idempotencyKey: input.idempotencyKey,
+    executionAuthority: input.executionAuthority,
+    actionType: input.actionType,
+    evidenceRecordId: input.evidenceRecordId,
+    postings: [
+      { accountId: input.sourceAccountId, direction: 'DEBIT', amount: input.amount },
+      { accountId: input.destinationAccountId, direction: 'CREDIT', amount: input.amount },
+    ],
+  });
 }
 
 function fundingBridge(accountClass: string | undefined): ClassBridge | undefined {
