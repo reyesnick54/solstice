@@ -1,7 +1,6 @@
 import type { Pool, PoolClient, QueryResultRow } from 'pg';
 
 import type { UtcInstant } from '@solstice/domain';
-import { sha256Hex } from '@solstice/security';
 import {
   ReyBeamDedupDigestConflictError,
   asReyBeamEnvelopeDigest,
@@ -18,7 +17,7 @@ import {
   type ReyBeamMailboxDirection,
   type ReyBeamMailboxMessageRecord,
 } from '@solstice/reybeam';
-import { assertDurableContentHash } from '@solstice/reybeam/durable/relational';
+import { assertDurableContentHash, durableContentHash } from '@solstice/reybeam/durable/relational';
 
 type MailboxObjectKey = ReturnType<typeof mailboxObjectKeyFromApplication>;
 import { withTransaction } from '../postgres/write.ts';
@@ -158,7 +157,7 @@ export class PostgresReyBeamIdentityMailboxStore {
     }
 
     const canonical = canonicalMailboxObjectJson(input.object);
-    const content_hash = sha256Hex(canonical);
+    const content_hash = durableContentHash(canonical);
     const envelope_digest = mailboxEnvelopeDigestFromApplication(input.object);
 
     const insert = await this.db.query(
@@ -200,7 +199,7 @@ export class PostgresReyBeamIdentityMailboxStore {
     direction: ReyBeamMailboxDirection,
   ): Promise<readonly ReyBeamMailboxMessageRecord[]> {
     const result = await this.db.query(
-      `SELECT direction, object_canonical, stored_at
+      `SELECT direction, object_canonical, content_hash, stored_at
          FROM reybeam.identity_mailbox_message
         WHERE identity_ref = $1 AND direction = $2
         ORDER BY stored_at`,
