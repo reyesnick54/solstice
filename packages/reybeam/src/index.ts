@@ -47,16 +47,19 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 1 as const;
+export const REYBEAM_WAVE = 3 as const;
 
 /** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
 export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
+
+/** Wave 3 borrowed-link transport conformance and release gates (simulation only). */
+export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
 /** Compile-time product posture for Wave 1 (durable core + relational ports; still no financial mutation). */
 export type ReyBeamWave1Posture = {
-  readonly wave: ReyBeamWave;
+  readonly wave: 1;
   readonly domainOnly: true;
   readonly durableEvidenceEnabled: true;
   readonly durableCoreEnabled: true;
@@ -67,11 +70,33 @@ export type ReyBeamWave1Posture = {
 
 export function reybeamWave1Posture(): ReyBeamWave1Posture {
   return {
-    wave: REYBEAM_WAVE,
+    wave: 1,
     domainOnly: true,
     durableEvidenceEnabled: true,
     durableCoreEnabled: true,
     transportEnabled: false,
+    financialMutationEnabled: false,
+    liveConnectivity: false,
+  };
+}
+
+export type ReyBeamWave3Posture = {
+  readonly wave: typeof REYBEAM_TRANSPORT_WAVE;
+  readonly domainOnly: true;
+  readonly durableEvidenceEnabled: true;
+  readonly durableCoreEnabled: true;
+  readonly transportEnabled: true;
+  readonly financialMutationEnabled: false;
+  readonly liveConnectivity: false;
+};
+
+export function reybeamWave3Posture(): ReyBeamWave3Posture {
+  return {
+    wave: REYBEAM_TRANSPORT_WAVE,
+    domainOnly: true,
+    durableEvidenceEnabled: true,
+    durableCoreEnabled: true,
+    transportEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
@@ -138,17 +163,30 @@ export {
   asReyBeamTransportProfile,
 } from './ids.ts';
 
-export type {
-  CreateTransportAttemptInput,
-  DurableHandoffState,
-  FragmentProgress,
-  NextContactHint,
-  RemainingLifetimeBound,
-  TransitObservationPatch,
-  TransportAttempt,
-  TransportOnlyUpdate,
-  TransportRetries,
-} from './transport/transport-attempt.ts';
+export * from './transport/index.ts';
+
+export {
+  REYBEAM_KERNEL_DECISIONS_THAT_SETTLE_NOTHING,
+  REYBEAM_WAVE2_CANONICAL_SETTLEMENT_PATH_ID,
+  REYBEAM_WAVE2_SETTLEMENT_STEPS,
+  isCanonicalWave2SettlementPathId,
+  kernelDecisionSettlesNothing,
+  validateWave2SettlementAttempt,
+  type ReyBeamKernelDecisionThatSettlesNothing,
+  type ReyBeamSettlementPathViolation,
+  type ReyBeamSettlementPathViolationCode,
+  type ReyBeamWave2CanonicalSettlementPathId,
+  type ReyBeamWave2KernelDecision,
+  type ReyBeamWave2SettlementAttempt,
+  type ReyBeamWave2SettlementStep,
+} from './settlement/wave2-path.ts';
+
+export {
+  createBleTransportSimulator,
+  createLinkedBleTransportPair,
+  type BleTransportSimulatorOptions,
+} from './testing/ble-simulator.ts';
+
 export {
   addRouteHint,
   applyTransitObservation,
