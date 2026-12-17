@@ -206,6 +206,26 @@ export {
 } from './testing/sim-relay-mesh.ts';
 
 export type {
+  NonParticipatingDevice,
+  ParticipatingReyBeamNode,
+  RelayDropReason,
+  RelayFrameCarryAuthorization,
+  RelayPolicyDrop,
+  RelayPolicyForward,
+  RelayPolicyOutcome,
+  ReyBeamLocalParticipation,
+  ReyBeamOpaqueRelayPayload,
+  ReyBeamRelayFrame,
+  ReyBeamRelayHopDelegation,
+} from './transport/relay-policy.ts';
+export {
+  RELAY_DROP_REASONS,
+  evaluateRelayPolicy,
+  isParticipatingReyBeamNode,
+  participationGate,
+} from './transport/relay-policy.ts';
+
+export type {
   OpenReyBeamTransportSessionInput,
   ReyBeamFramedObject,
   ReyBeamTransportCloseSessionResult,
