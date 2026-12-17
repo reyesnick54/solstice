@@ -82,4 +82,31 @@ describe('ReyBeam consumer BFF simulation gateway', () => {
     assert.equal(body.state, 'SIMULATED_QUEUED');
     assert.equal(body.simulationOnly, true);
   });
+
+  it('replays beam-payment for the same idempotency key without duplicating beams', () => {
+    process.env.SUNREY_REYBEAM_SIMULATION_COMMANDS = 'true';
+    const principal = createSandboxWorld().personas.basic_verified;
+    const req = {
+      method: 'POST' as const,
+      path: '/api/v1/reybeam/commands/beam-payment',
+      body: { amountMinorUnits: '500', currency: 'USD' },
+      idempotencyKey: 'idem_replay',
+    };
+    const first = dispatchReybeam(req, principal, 'req_5', HEADERS);
+    const second = dispatchReybeam(req, principal, 'req_6', HEADERS);
+    assert.ok(first && second);
+    assert.equal(first.status, 201);
+    assert.equal(second.status, 201);
+    assert.equal((first.body as { beamId: string }).beamId, (second.body as { beamId: string }).beamId);
+
+    const beams = dispatchReybeam(
+      { method: 'GET', path: '/api/v1/reybeam/beams/recent', body: null },
+      principal,
+      'req_7',
+      HEADERS,
+    );
+    const beamId = (first.body as { beamId: string }).beamId;
+    const items = (beams!.body as { items: { beamId: string }[] }).items;
+    assert.equal(items.filter((row) => row.beamId === beamId).length, 1);
+  });
 });

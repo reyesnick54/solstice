@@ -726,16 +726,16 @@ function dispatchAuthenticated(
     }
   }
   const reybeam = dispatchReybeam(
-  {
-    method: request.method,
-    path: request.path,
-    body: request.body,
-    ...(request.idempotencyKey ? { idempotencyKey: request.idempotencyKey } : {}),
-  },
-  principal,
-  requestId,
-  headers,
-);
+    {
+      method: request.method,
+      path: request.path,
+      body: request.body,
+      ...(request.idempotencyKey ? { idempotencyKey: request.idempotencyKey } : {}),
+    },
+    principal,
+    requestId,
+    headers,
+  );
   if (reybeam) {
     return reybeam;
   }

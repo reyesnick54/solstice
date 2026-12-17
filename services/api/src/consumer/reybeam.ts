@@ -58,9 +58,13 @@ type CustomerSim = {
 };
 
 const simByCustomer = new Map<string, CustomerSim>();
+const beamPaymentIdempotency = new Map<string, Record<string, unknown>>();
 
 function commandsEnabled(): boolean {
-  return process.env.SUNREY_REYBEAM_SIMULATION_COMMANDS === 'true';
+  return (
+    ENVIRONMENT === 'simulation' &&
+    process.env.SUNREY_REYBEAM_SIMULATION_COMMANDS === 'true'
+  );
 }
 
 function json(status: number, body: unknown, headers: Record<string, string>): DispatchResponse {
@@ -200,6 +204,12 @@ function beamPayment(
   if (amountMinor === null || amountMinor <= 0n) {
     return fail(requestId, 'VALIDATION', 'amountMinorUnits must be a positive integer string', headers);
   }
+  if (idempotencyKey) {
+    const cached = beamPaymentIdempotency.get(`${principal.customerId}:${idempotencyKey}`);
+    if (cached) {
+      return json(201, cached, headers);
+    }
+  }
   const sim = simFor(principal);
   const beamId = `beam_sim_${idempotencyKey?.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24) || requestId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}`;
   const counterpartyLabel = str(rec.recipientLabel) ?? 'Nearby SunRey member';
@@ -217,20 +227,20 @@ function beamPayment(
   if (sim.reserveReservedMinor + amountMinor <= 5_000n) {
     sim.reserveReservedMinor += amountMinor;
   }
-  return json(
-    201,
-    {
-      schema: 'sunrey.consumer.reybeam.beam-payment.v1',
-      requestId,
-      simulationOnly: true,
-      productionMoneyMovement: false,
-      beamId,
-      state: 'SIMULATED_QUEUED',
-      message: 'Simulated beam queued for offline relay. No real money moved.',
-      beam: row,
-    },
-    headers,
-  );
+  const accepted = {
+    schema: 'sunrey.consumer.reybeam.beam-payment.v1',
+    requestId,
+    simulationOnly: true,
+    productionMoneyMovement: false,
+    beamId,
+    state: 'SIMULATED_QUEUED',
+    message: 'Simulated beam queued for offline relay. No real money moved.',
+    beam: row,
+  };
+  if (idempotencyKey) {
+    beamPaymentIdempotency.set(`${principal.customerId}:${idempotencyKey}`, accepted);
+  }
+  return json(201, accepted, headers);
 }
 
 /** Returns a response when the path is a ReyBeam route; otherwise null. */
@@ -273,4 +283,5 @@ export function dispatchReybeam(
 /** Test-only reset */
 export function resetReybeamSimulationForTests(): void {
   simByCustomer.clear();
+  beamPaymentIdempotency.clear();
 }
