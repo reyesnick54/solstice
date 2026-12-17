@@ -24,7 +24,7 @@ import { reconcileScopedReceiptBacklog } from '../transport/reconcile-receipts.t
 import { ReyBeamMessagingConsentRegistry } from './consent.ts';
 import { deliverMoneyRequestFederated } from './federation-relay-delivery.ts';
 import { ReyBeamMessagingFlowInbox } from './flow-inbox.ts';
-import { buildMoneyRequestMessage } from './request-money.ts';
+import { buildMoneyRequestMessage } from './flow-request-money.ts';
 import { messagingScopedReceipt } from './receipts.ts';
 import { ReyBeamMessagingThreadStore } from './threads.ts';
 import type {
