@@ -13,8 +13,9 @@ import {
   type ReyBeamCommandInput,
   type ReyBeamCommandName,
   type ReyBeamRequestMoneyEvidenceSealInput,
+  type ReyBeamMessagingParticipantPolicy,
   type ReyBeamRequestMoneyMessage,
-} from '../../../packages/reybeam/src/index.ts';
+} from '@solstice/reybeam';
 import { PRODUCT_DEMAND_USD_GB, SOLSTICE_UK } from '../../accounts/src/catalog.ts';
 import { createReyBeamKernelSettlementPorts } from '../../accounts/src/reybeam-settlement-ports.ts';
 import type { SimulationRuntime } from '../../accounts/src/runtime.ts';
@@ -111,9 +112,8 @@ export function buildReyBeamGatewayDependencies(options: ReyBeamGatewayOptions):
       });
     },
     moneyRequestPolicy: Object.freeze({
-      isApprovedSender: ({ sender_ref }: { readonly sender_ref: string }) =>
-        sender_ref === 'hin:alice.offline.v0',
-    }),
+      isApprovedSender: (input) => input.sender_ref === 'hin:alice.offline.v0',
+    } satisfies ReyBeamMessagingParticipantPolicy),
     moneyRequestEvidence: evidence,
   });
 }

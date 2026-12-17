@@ -15,6 +15,7 @@ export {
   type DeclineMoneyRequestInput,
   type CreateOfflineDelegationInput,
   type RelayDelegation,
+  type ReyBeamMessagingParticipantPolicy,
 } from './commands.ts';
 export {
   createInMemoryReyBeamCommandIdempotencyStore,

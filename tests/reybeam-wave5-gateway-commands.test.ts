@@ -12,6 +12,7 @@ import {
   executeReyBeamCommand,
   executeReyBeamCommandAsync,
   type ReyBeamCommandDependencies,
+  type ReyBeamMessagingParticipantPolicy,
 } from '../packages/reybeam/src/api/index.ts';
 import {
   asReyBeamEnvelopeDigest,
@@ -113,9 +114,8 @@ function commandDeps(
     settlementPorts: ports,
     kernelFacts: ({ actorId, amount }) => kernelFacts(runtime, customerId, actorId, amount),
     moneyRequestPolicy: Object.freeze({
-      isApprovedSender: ({ sender_ref }: { readonly sender_ref: string }) =>
-        sender_ref === 'hin:alice.offline.v0',
-    }),
+      isApprovedSender: (input) => input.sender_ref === 'hin:alice.offline.v0',
+    } satisfies ReyBeamMessagingParticipantPolicy),
     moneyRequestEvidence: new MemoryEvidence(),
   });
 }

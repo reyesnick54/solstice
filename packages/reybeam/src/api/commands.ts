@@ -16,6 +16,8 @@ import {
   type ReyBeamRequestMoneyEvidencePort,
   type ReyBeamRequestMoneyMessage,
 } from '../messaging/request-money.ts';
+
+export type { ReyBeamMessagingParticipantPolicy } from '../messaging/request-money.ts';
 import type { ReyBeamMessagingOutbound, ReyBeamMessagingPort } from '../messaging/port.ts';
 import { settleOfflineTransferThroughKernel } from '../settlement/offline-transfer.ts';
 import type {
