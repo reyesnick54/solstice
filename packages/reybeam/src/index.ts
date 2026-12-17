@@ -304,6 +304,60 @@ export {
 } from './transport/relay-policy.ts';
 
 export type {
+  ReyBeamBorrowedLinkForwardFrame,
+  ReyBeamBorrowedLinkRelayForwarded,
+  ReyBeamBorrowedLinkRelayInput,
+  ReyBeamBorrowedLinkRelayOutcome,
+  ReyBeamBorrowedLinkRelayRejected,
+  ReyBeamBorrowedLinkRelaySettlementRefused,
+  ReyBeamBorrowedLinkRelaySettled,
+  ReyBeamConnectivityState,
+  ReyBeamParticipatingRelayNode,
+} from './transport/borrowed-link.ts';
+export { processBorrowedLinkRelay } from './transport/borrowed-link.ts';
+
+export type {
+  ReyBeamAuthorityVerification,
+  ReyBeamJournalPosted,
+  ReyBeamKernelSettlementDecision,
+  ReyBeamOfflineSettlementContext,
+  ReyBeamOfflineTransferActionIntent,
+  ReyBeamOfflineTransferSettlementFacts,
+  ReyBeamOfflineTransferSettlementPayload,
+  ReyBeamOfflineTransferSettlementPorts,
+  ReyBeamOfflineTransferSettlementRefusal,
+  ReyBeamOfflineTransferSettlementResult,
+  ReyBeamOfflineTransferSettlementSettled,
+  ReyBeamRecordedExecutionAuthority,
+  ReyBeamSettlementDecisionStatus,
+} from './settlement/offline-transfer.ts';
+export {
+  REYBEAM_NON_SETTLING_DECISION_STATUSES,
+  REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
+  asSettlementRequestedAt,
+  materializeOfflineTransferSettlementIntent,
+  settleOfflineTransferThroughKernel,
+  settlementDecisionSettles,
+  verifyOfflineSettlementStamp,
+  offlineTransferExecutionAuthorityScope,
+} from './settlement/offline-transfer.ts';
+
+export type { ReyBeamRelayDelegation } from './settlement/relay-delegation.ts';
+export {
+  consumeRelayHop as consumeBorrowedLinkRelayHop,
+  createRelayDelegation as createBorrowedLinkRelayDelegation,
+  isRelayHopBudgetExhausted as isBorrowedLinkRelayHopBudgetExhausted,
+  relayHopsRemaining as borrowedLinkRelayHopsRemaining,
+} from './settlement/relay-delegation.ts';
+
+export type { ReyBeamSettlementStamp, ReyBeamSettlementStampMaterial } from './settlement/settlement-stamp.ts';
+export {
+  REYBEAM_SETTLEMENT_STAMP_VERSION,
+  signSettlementStamp,
+  verifySettlementStampSignature,
+} from './settlement/settlement-stamp.ts';
+
+export type {
   OpenReyBeamTransportSessionInput,
   ReyBeamFramedObject,
   ReyBeamTransportCloseSessionResult,
