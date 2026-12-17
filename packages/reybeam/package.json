@@ -9,7 +9,8 @@
     "./gateway": "./src/gateway/index.ts",
     "./object": "./src/object/index.ts",
     "./wire": "./src/wire/index.ts",
-    "./durable/relational": "./src/durable/relational/index.ts"
+    "./durable/relational": "./src/durable/relational/index.ts",
+    "./experience": "./src/experience/index.ts"
   },
   "files": [
     "src"
