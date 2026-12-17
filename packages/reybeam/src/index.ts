@@ -6,6 +6,7 @@
 export * from './object/index.ts';
 export * from './wire/index.ts';
 export * from './durable/index.ts';
+export * from './messaging/index.ts';
 export {
   RECEIPT_SCOPES,
   RECEIPT_ISSUER_KINDS,
