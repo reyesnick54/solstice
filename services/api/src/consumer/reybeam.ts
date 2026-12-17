@@ -3,7 +3,7 @@
  * Orchestration only: no ledger mutation, no Execution Authority, no live radio.
  */
 
-import { ENVIRONMENT } from '../../../../packages/config/src/flags.ts';
+import { ENVIRONMENT } from '@solstice/config';
 import { bffError, type BffErrorEnvelope } from './errors.ts';
 import type { BffPrincipal } from './ports.ts';
 
