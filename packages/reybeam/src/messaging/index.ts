@@ -1,4 +1,34 @@
 export type {
+  ReyBeamMessagingParticipantPolicy,
+  ReyBeamRequestMoneyAcceptanceKernelRefused,
+  ReyBeamRequestMoneyAcceptanceOutcome,
+  ReyBeamRequestMoneyAcceptanceRefused,
+  ReyBeamRequestMoneyAcceptanceSettled,
+  ReyBeamRequestMoneyContent,
+  ReyBeamRequestMoneyDeclined,
+  ReyBeamRequestMoneyDelivered,
+  ReyBeamRequestMoneyDeliveryOutcome,
+  ReyBeamRequestMoneyDeliveryRefused,
+  ReyBeamRequestMoneyEvidencePort,
+  ReyBeamRequestMoneyEvidenceRecord,
+  ReyBeamRequestMoneyEvidenceSealInput,
+  ReyBeamRequestMoneyMessage,
+  ReyBeamRequestMoneyMessageType,
+} from './request-money.ts';
+export {
+  REYBEAM_REQUEST_MONEY_MESSAGE_TYPE,
+  acceptRequestMoneyMessage,
+  asRequestMoneyExpiresAt,
+  createRequestMoneyMessage,
+  declineRequestMoneyMessage,
+  deliverRequestMoneyMessage,
+  immutableApplicationObjectFromRequestMoney,
+  requestMoneyLedgerAmount,
+  sealRequestMoneyContent,
+  validateRequestMoneyContent,
+} from './request-money.ts';
+
+export type {
   MessagingAbuseControlConfig,
   MessagingAbuseControlState,
   MessagingAbuseReportCategory,
@@ -52,6 +82,10 @@ export {
 } from './delivery-state.ts';
 
 export {
+  ReyBeamMessagingConsentRegistry,
+  type ReyBeamMessagingContactApproval,
+} from './consent.ts';
+export {
   REYBEAM_WAVE4_MESSAGING,
   type ReyBeamLogicalClock,
   type ReyBeamParticipantRef,
@@ -77,7 +111,6 @@ export {
   threadMessageReplyReferencesParent,
   validateReyBeamLogicalClock,
 } from './thread.ts';
-
 export {
   CONTROL_PLANE_FORBIDDEN_CONTENT_KEYS,
   REYBEAM_MESSAGING_FEDERATION_WAVE,
@@ -102,7 +135,10 @@ export {
   type SovereignCellConfig,
   type SovereignCellId,
 } from './federation.ts';
-
+export {
+  deliverMoneyRequestFederated,
+  type FederatedMessageDeliveryOutcome,
+} from './federation-relay-delivery.ts';
 export {
   canonicalMailboxObjectJson,
   createMutableIdentityMailbox,
@@ -194,3 +230,35 @@ export {
   type ReyBeamWave4MessagingReleaseGateViolation,
   type ReyBeamWave4MessagingReleaseGateViolationCode,
 } from './release-gate.ts';
+export {
+  ReyBeamMessagingFlowInbox,
+  type ReyBeamFlowInboxDelivery,
+  parseUtcInstant,
+} from './flow-inbox.ts';
+export { ReyBeamMessagingThreadStore, type ReyBeamMessagingThread } from './threads.ts';
+export {
+  buildMoneyRequestMessage,
+  REYBEAM_MONEY_REQUEST_WIRE_NOTE,
+  type BuildMoneyRequestInput,
+} from './flow-request-money.ts';
+export { sealMessagingPayloadB64, sealedPayloadHashFromB64 } from './sealed-payload.ts';
+export { messagingScopedReceipt } from './receipts.ts';
+export {
+  ReyBeamMessagingFlow,
+  type ReyBeamMessagingFlowNodes,
+  type ReyBeamMessagingFlowParties,
+  type ReyBeamSubmitMoneyRequestResult,
+  type ReyBeamAcceptPaymentResult,
+  type ReyBeamMessagingFlowCompletion,
+} from './messaging-flow.ts';
+export {
+  REYBEAM_MESSAGING_ALERT_KINDS,
+  createMessagingAlertSink,
+  type ReyBeamMessagingAlert,
+  type ReyBeamMessagingAlertKind,
+  type ReyBeamMessagingAlertSink,
+  type ReyBeamMoneyRequestMessage,
+  type ReyBeamMoneyRequestTerms,
+  type ReyBeamMessagingFlowThreadEntry,
+  type ReyBeamMessagingFlowThreadEntryKind,
+} from './types.ts';

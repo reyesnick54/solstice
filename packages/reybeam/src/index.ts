@@ -48,7 +48,7 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 3 as const;
+export const REYBEAM_WAVE = 4 as const;
 
 /** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
 export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
@@ -56,7 +56,7 @@ export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 /** Wave 3 borrowed-link transport conformance and release gates (simulation only). */
 export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 
-/** Wave 4 messaging: mailbox, federation, abuse controls, notification alerts, conformance, and release gates (simulation only). */
+/** Wave 4 messaging: mailbox, threading, federation, abuse controls, request-money types, notify, conformance, release gates, and E2E flow (settlement on Wave 2; simulation). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
@@ -101,6 +101,30 @@ export function reybeamWave3Posture(): ReyBeamWave3Posture {
     durableEvidenceEnabled: true,
     durableCoreEnabled: true,
     transportEnabled: true,
+    financialMutationEnabled: false,
+    liveConnectivity: false,
+  };
+}
+
+export type ReyBeamWave4Posture = {
+  readonly wave: typeof REYBEAM_MESSAGING_WAVE;
+  readonly domainOnly: true;
+  readonly durableEvidenceEnabled: true;
+  readonly durableCoreEnabled: true;
+  readonly transportEnabled: true;
+  readonly messagingFlowEnabled: true;
+  readonly financialMutationEnabled: false;
+  readonly liveConnectivity: false;
+};
+
+export function reybeamWave4Posture(): ReyBeamWave4Posture {
+  return {
+    wave: REYBEAM_MESSAGING_WAVE,
+    domainOnly: true,
+    durableEvidenceEnabled: true,
+    durableCoreEnabled: true,
+    transportEnabled: true,
+    messagingFlowEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
