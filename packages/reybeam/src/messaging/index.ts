@@ -122,3 +122,75 @@ export {
   type ReyBeamMailboxDirection,
   type ReyBeamMailboxMessageRecord,
 } from './mailbox.ts';
+export {
+  REYBEAM_SOVEREIGN_CELL_IDS,
+  isReyBeamSovereignCellId,
+  type ReyBeamSovereignCellId,
+} from './sovereign-cell.ts';
+export {
+  assertSealedMessagingEnvelope,
+  decodeMessagingEnvelope,
+  isMessagingContentEndToEndEncrypted,
+  looksLikeUtf8PlaintextPayload,
+  sealMessagingContentForSimulation,
+  type ReyBeamMessagingSealedEnvelope,
+} from './envelope.ts';
+export {
+  REYBEAM_SENDER_CONSENT_REJECTION,
+  createApprovedSenderRegistry,
+  evaluateApprovedSenderConsent,
+  type ReyBeamApprovedSenderRegistry,
+  type ReyBeamSenderConsentOutcome,
+} from './sender-consent.ts';
+export {
+  REYBEAM_RESIDENCY_VIOLATION,
+  evaluateFederationResidency,
+  type ReyBeamFederationResidencyOutcome,
+  type ReyBeamMessagingResidencyContext,
+  type ReyBeamMessagingResidencyPlane,
+} from './federation-residency.ts';
+export {
+  EMPTY_MESSAGE_DELIVERY_STATE,
+  markMessageDelivered,
+  markMessageRead,
+  moneyRequestSettlesOnMessagingPath,
+  type ReyBeamDeliveryReadTransitionFailure,
+  type ReyBeamDeliveryTransitionResult,
+  type ReyBeamMessageDeliveryPhase,
+  type ReyBeamMessageDeliveryState,
+} from './delivery-read.ts';
+export {
+  REYBEAM_PLAINTEXT_EXPOSURE,
+  validateContentExposureAtSite,
+  type ReyBeamContentExposureSite,
+  type ReyBeamContentExposureViolation,
+  type ReyBeamObservedContentKind,
+} from './content-exposure.ts';
+export type {
+  ReyBeamMessagingAdapterKind,
+  ReyBeamMessagingAdapterMetadata,
+  ReyBeamMessagingDeliverOutcome,
+  ReyBeamMessagingInboundRecord,
+  ReyBeamMessagingKind,
+  ReyBeamMessagingOutbound,
+  ReyBeamMessagingPort,
+} from './port.ts';
+export {
+  MESSAGING_CONFORMANCE_FIXTURE_DIGEST,
+  MESSAGING_CONFORMANCE_FIXTURE_NOW,
+  REYBEAM_MESSAGING_CONFORMANCE_QUALIFIED,
+  runReyBeamMessagingConformanceSuite,
+  type MessagingConformanceCaseId,
+  type MessagingConformanceCaseResult,
+  type MessagingConformanceSuiteResult,
+} from './conformance-suite.ts';
+export {
+  REYBEAM_WAVE4_MESSAGING_RELEASE_GATE_MARKER,
+  evaluateReyBeamWave4MessagingReleaseGate,
+  syntheticWave4MessagingReleaseGateBaseline,
+  type ReyBeamMessagingContentObservation,
+  type ReyBeamWave4MessagingReleaseGateInput,
+  type ReyBeamWave4MessagingReleaseGateResult,
+  type ReyBeamWave4MessagingReleaseGateViolation,
+  type ReyBeamWave4MessagingReleaseGateViolationCode,
+} from './release-gate.ts';
