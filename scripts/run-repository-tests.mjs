@@ -112,7 +112,7 @@ export const REPOSITORY_TEST_GLOBS = [
   "services/accounts/src/*.test.ts",
   "services/api/src/*.test.ts",
   "services/api/src/consumer/*.test.ts",
-  "services/reybeam-gateway/src/*.test.ts",
+  "services/reybeam-gateway/src/**/*.test.ts",
   "tests/*.test.ts",
   "tests/assurance/*.test.ts",
   "tests/free-api-catalog.test.ts",

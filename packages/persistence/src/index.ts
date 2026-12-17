@@ -291,6 +291,7 @@ export {
   createReyBeamEvidenceVaultPort,
   createReyBeamEvidenceVaultReadPort,
 } from './reybeam/evidence-vault-port.ts';
+export { createReyBeamOpsEvidenceVaultPort } from './reybeam/ops-evidence-vault-port.ts';
 export {
   PostgresReyBeamBundleStore,
   PostgresReyBeamDedupIndex,
