@@ -35,12 +35,16 @@ export function dispatchOfflineTransferSettlement(
   input: ReyBeamSettlementDispatchInput,
 ): ReyBeamOfflineTransferSettlementResult {
   const intent = materializeOfflineTransferSettlementIntent(input.object, input.context);
+  const haltContext = Object.freeze({ capability: 'payments' as const });
+  const withCustomer =
+    input.customerId !== undefined
+      ? Object.freeze({ ...haltContext, customerId: input.customerId })
+      : haltContext;
   const halted = refuseReyBeamGatewayIfHalted({
-    context: Object.freeze({
-      capability: 'payments',
-      customerId: input.customerId,
-      jurisdictionId: input.jurisdictionId,
-    }),
+    context:
+      input.jurisdictionId !== undefined
+        ? Object.freeze({ ...withCustomer, jurisdictionId: input.jurisdictionId })
+        : withCustomer,
     records: input.control.readState(),
     evidence: input.evidence,
     observedAt: input.context.requestedAt,

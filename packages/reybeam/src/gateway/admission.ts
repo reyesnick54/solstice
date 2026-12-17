@@ -9,6 +9,7 @@ import { verifyReyBeamDeviceBinding, type ReyBeamGatewaySessionBinding } from '.
 import {
   evaluateReyBeamKillSwitchHalt,
   mapReyBeamGatewayActionToCapability,
+  type ReyBeamGatewayAdmissionContext,
 } from '../ops/kill-switch-evaluate.ts';
 import type { ReyBeamKillSwitchRecord } from '../ops/kill-switch-types.ts';
 import { killSwitchRefusal, type ReyBeamGatewayKillSwitchPort } from './kill-switch.ts';
@@ -62,12 +63,15 @@ export function evaluateReyBeamGatewayAdmission(
 
   if (input.scopedKillSwitch) {
     const capability = mapReyBeamGatewayActionToCapability(input.action);
+    const haltContext: ReyBeamGatewayAdmissionContext = Object.freeze({ capability });
+    const withCustomer =
+      input.scopedKillSwitch.customerId !== undefined
+        ? Object.freeze({ ...haltContext, customerId: input.scopedKillSwitch.customerId })
+        : haltContext;
     const halt = evaluateReyBeamKillSwitchHalt(
-      Object.freeze({
-        capability,
-        customerId: input.scopedKillSwitch.customerId,
-        jurisdictionId: input.scopedKillSwitch.jurisdictionId,
-      }),
+      input.scopedKillSwitch.jurisdictionId !== undefined
+        ? Object.freeze({ ...withCustomer, jurisdictionId: input.scopedKillSwitch.jurisdictionId })
+        : withCustomer,
       input.scopedKillSwitch.records,
     );
     if (halt !== null) {

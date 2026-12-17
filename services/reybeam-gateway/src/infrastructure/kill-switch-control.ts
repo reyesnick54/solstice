@@ -42,12 +42,13 @@ export function engageCapabilityKillSwitch(
     readonly observedAt: UtcInstant;
   }>,
 ): ReyBeamKillSwitchFlipOutcome {
-  return control.flip({
+  const flip: ReyBeamKillSwitchFlipInput = Object.freeze({
     scope: input.scope,
-    targetRef: input.targetRef,
     engaged: true,
     reason: input.reason,
     actorKind: input.actorKind,
     observedAt: input.observedAt,
+    ...(input.targetRef !== undefined ? { targetRef: input.targetRef } : {}),
   });
+  return control.flip(flip);
 }
