@@ -186,6 +186,46 @@ export {
 } from './testing/ble-simulator.ts';
 
 export type {
+  OpenReyBeamTransportSessionInput,
+  ReyBeamFramedObject,
+  ReyBeamTransportCloseSessionResult,
+  ReyBeamTransportFailure,
+  ReyBeamTransportFailureCode,
+  ReyBeamTransportLinkState,
+  ReyBeamTransportOpenSessionResult,
+  ReyBeamTransportPeer,
+  ReyBeamTransportPeerId,
+  ReyBeamTransportPort,
+  ReyBeamTransportReceiveInput,
+  ReyBeamTransportReceiveResult,
+  ReyBeamTransportSendInput,
+  ReyBeamTransportSendResult,
+  ReyBeamTransportSession,
+  ReyBeamTransportSessionId,
+} from './transport/transport-port.ts';
+export {
+  REYBEAM_TRANSPORT_LINK_STATES,
+  asReyBeamTransportPeerId,
+  asReyBeamTransportSessionId,
+  bindReyBeamTransportPort,
+  framedObjectIdentity,
+  freezeReyBeamFramedObject,
+  isReyBeamTransportLinkState,
+  receiveEmptyFailure,
+  transportFailure,
+} from './transport/transport-port.ts';
+export type {
+  ReyBeamTransportConformanceCheck,
+  ReyBeamTransportConformanceCheckId,
+  ReyBeamTransportConformanceReport,
+  RunReyBeamTransportConformanceInput,
+} from './transport/transport-conformance.ts';
+export {
+  REYBEAM_TRANSPORT_CONFORMANCE_CHECK_IDS,
+  runReyBeamTransportConformanceSuite,
+} from './transport/transport-conformance.ts';
+
+export type {
   LifetimeDecision,
   LifetimeOperation,
   LifetimeRejectionCode,
@@ -364,6 +404,13 @@ export {
   type ReyBeamFaultSimulatorRun,
   type ReyBeamSimulatedMessage,
 } from './testing/fault-sim.ts';
+export {
+  createInMemoryReyBeamTransportAdapter,
+  createInMemoryReyBeamTransportBus,
+  createPairedInMemoryReyBeamTransportAdapters,
+  type InMemoryReyBeamTransportAdapterOptions,
+  type PairedInMemoryReyBeamTransportAdapters,
+} from './testing/in-memory-transport-adapter.ts';
 
 export {
   CborDecodeError,
