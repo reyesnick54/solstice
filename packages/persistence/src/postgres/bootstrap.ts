@@ -265,6 +265,7 @@ export async function resetPersistedData(env: PersistenceEnv): Promise<void> {
               model_registry.artifact,
               reybeam.quarantine,
               reybeam.pending_receipt,
+              reybeam.bundle_queue,
               reybeam.dedup_index,
               reybeam.outbox,
               reybeam.inbox,

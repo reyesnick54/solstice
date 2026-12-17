@@ -1,14 +1,18 @@
 import type { Pool, PoolClient, QueryResultRow } from 'pg';
 
+import type { ReyBeamBundleId } from '@solstice/reybeam';
 import {
   acceptIngressAtomic,
   assertDurableContentHash,
   selectIngressAcceptStores,
+  type BundleStore,
   type DedupIndex,
   type InboxStore,
   type OutboxStore,
   type PendingReceiptStore,
   type QuarantineStore,
+  type ReyBeamBundleQueueRecord,
+  type ReyBeamBundleQueueState,
   type ReyBeamDedupRecord,
   type ReyBeamDurableStores,
   type ReyBeamEgressId,
@@ -96,6 +100,24 @@ function mapPendingReceipt(row: QueryResultRow): ReyBeamPendingReceiptRecord {
     authorizedScope: row.authorized_scope,
     observationTime: toInstant(row.observation_time),
     pendingSince: toInstant(row.pending_since),
+  });
+}
+
+function mapBundleQueue(row: QueryResultRow): ReyBeamBundleQueueRecord {
+  assertDurableContentHash(row.envelope_canonical, row.content_hash);
+  return Object.freeze({
+    localNodeId: row.local_node_id as ReyBeamLocalNodeId,
+    bundleId: row.bundle_id as ReyBeamBundleId,
+    originIdentity: row.origin_identity,
+    objectId: row.object_id,
+    envelopeDigest: row.envelope_digest,
+    envelopeCanonical: row.envelope_canonical,
+    contentHash: row.content_hash,
+    applicationDeadline: toInstant(row.application_deadline),
+    transportLifetimeDeadline: toInstant(row.transport_lifetime_deadline),
+    queueState: row.queue_state as ReyBeamBundleQueueState,
+    queuedAt: toInstant(row.queued_at),
+    forwardedAt: row.forwarded_at ? toInstant(row.forwarded_at) : null,
   });
 }
 
@@ -449,10 +471,103 @@ export class PostgresReyBeamQuarantineStore implements QuarantineStore {
   }
 }
 
+export class PostgresReyBeamBundleStore implements BundleStore {
+  private readonly db: Db;
+
+  constructor(db: Db) {
+    this.db = db;
+  }
+
+  async enqueue(record: ReyBeamBundleQueueRecord): Promise<'enqueued' | 'exists'> {
+    assertDurableContentHash(record.envelopeCanonical, record.contentHash);
+    try {
+      await this.db.query(
+        `INSERT INTO reybeam.bundle_queue (
+           local_node_id, bundle_id, origin_identity, object_id, envelope_digest,
+           envelope_canonical, content_hash, application_deadline, transport_lifetime_deadline,
+           queue_state, queued_at, forwarded_at
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::timestamptz, $9::timestamptz, $10, $11::timestamptz, $12)`,
+        [
+          record.localNodeId,
+          record.bundleId,
+          record.originIdentity,
+          record.objectId,
+          record.envelopeDigest,
+          record.envelopeCanonical,
+          record.contentHash,
+          record.applicationDeadline,
+          record.transportLifetimeDeadline,
+          record.queueState,
+          record.queuedAt,
+          record.forwardedAt,
+        ],
+      );
+      return 'enqueued';
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (code === '23505') {
+        return 'exists';
+      }
+      throw error;
+    }
+  }
+
+  async get(
+    localNodeId: ReyBeamLocalNodeId,
+    bundleId: ReyBeamBundleId,
+  ): Promise<ReyBeamBundleQueueRecord | undefined> {
+    const result = await this.db.query(
+      `SELECT * FROM reybeam.bundle_queue WHERE local_node_id = $1 AND bundle_id = $2`,
+      [localNodeId, bundleId],
+    );
+    return result.rows[0] ? mapBundleQueue(result.rows[0]) : undefined;
+  }
+
+  async getActiveByObjectKey(
+    localNodeId: ReyBeamLocalNodeId,
+    originIdentity: string,
+    objectId: string,
+  ): Promise<ReyBeamBundleQueueRecord | undefined> {
+    const result = await this.db.query(
+      `SELECT * FROM reybeam.bundle_queue
+        WHERE local_node_id = $1 AND origin_identity = $2 AND object_id = $3 AND queue_state = 'QUEUED'
+        LIMIT 1`,
+      [localNodeId, originIdentity, objectId],
+    );
+    return result.rows[0] ? mapBundleQueue(result.rows[0]) : undefined;
+  }
+
+  async listQueued(localNodeId: ReyBeamLocalNodeId): Promise<readonly ReyBeamBundleQueueRecord[]> {
+    const result = await this.db.query(
+      `SELECT * FROM reybeam.bundle_queue
+        WHERE local_node_id = $1 AND queue_state = 'QUEUED'
+        ORDER BY queued_at`,
+      [localNodeId],
+    );
+    return result.rows.map(mapBundleQueue);
+  }
+
+  async markState(
+    localNodeId: ReyBeamLocalNodeId,
+    bundleId: ReyBeamBundleId,
+    state: ReyBeamBundleQueueState,
+    patch: Readonly<{ readonly forwardedAt?: UtcInstant | null }>,
+  ): Promise<void> {
+    await this.db.query(
+      `UPDATE reybeam.bundle_queue
+          SET queue_state = $3,
+              forwarded_at = COALESCE($4::timestamptz, forwarded_at)
+        WHERE local_node_id = $1 AND bundle_id = $2`,
+      [localNodeId, bundleId, state, patch.forwardedAt ?? null],
+    );
+  }
+}
+
 export function createPostgresReyBeamDurableStores(db: Db): ReyBeamDurableStores {
   return {
     inbox: new PostgresReyBeamInboxStore(db),
     outbox: new PostgresReyBeamOutboxStore(db),
+    bundleStore: new PostgresReyBeamBundleStore(db),
     dedup: new PostgresReyBeamDedupIndex(db),
     pendingReceipts: new PostgresReyBeamPendingReceiptStore(db),
     quarantine: new PostgresReyBeamQuarantineStore(db),
