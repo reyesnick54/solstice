@@ -4,7 +4,7 @@
  */
 
 import { ENVIRONMENT } from '@solstice/config';
-import { bffError, type BffErrorEnvelope } from './errors.ts';
+import { bffError, type BffErrorCode, type BffErrorEnvelope } from './errors.ts';
 import type { BffPrincipal } from './ports.ts';
 
 export const REYBEAM_BFF_ROUTES = [
@@ -71,7 +71,7 @@ function json(status: number, body: unknown, headers: Record<string, string>): D
   return { status, body, headers };
 }
 
-function fail(requestId: string, errorCode: string, message: string, headers: Record<string, string>): DispatchResponse {
+function fail(requestId: string, errorCode: BffErrorCode, message: string, headers: Record<string, string>): DispatchResponse {
   const body: BffErrorEnvelope = bffError({
     errorCode,
     category: errorCode === 'FEATURE_UNAVAILABLE' ? 'POLICY' : 'VALIDATION',
