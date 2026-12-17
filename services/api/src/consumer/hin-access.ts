@@ -5,6 +5,8 @@
 
 import { createHinAccessBffSurface, subjectRefFor } from '../../../../packages/human-access-economy/src/hin-access.ts';
 import type { HumanInformationAccessBridge } from '../../../../packages/human-access-economy/src/hin-access.ts';
+
+export type { HumanInformationAccessBridge };
 import { bffError, isBffError, type BffErrorEnvelope } from './errors.ts';
 import type { BffPrincipal } from './ports.ts';
 

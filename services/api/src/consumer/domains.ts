@@ -43,6 +43,20 @@ export const CONSUMER_API_DOMAINS: readonly ConsumerApiDomain[] = Object.freeze(
   domain('network', '/api/v1/blockchain', 'SANDBOX', 'packages/sunrey-chain blockchain-intelligence', 'External chain intelligence (read-only)', ['GET /api/v1/blockchain/networks'], []),
   domain('access', '/api/v1/access', 'SIMULATION', 'packages/human-access-economy', 'Human Access Economy', ['GET /api/v1/access'], []),
   domain('agent', '/api/v1/agent', 'SIMULATION', 'packages/sunrey-agent', 'Agent conversation and proposals', ['GET /api/v1/agent/actions', 'POST /api/v1/agent/conversations'], []),
+  domain(
+    'reybeam',
+    '/api/v1/reybeam',
+    'SIMULATION',
+    'packages/reybeam',
+    'Offline beam BFF read models and simulated commands (no ledger; canonical transport in packages/reybeam)',
+    [
+      'GET /api/v1/reybeam/offline-reserve',
+      'GET /api/v1/reybeam/beams/recent',
+      'GET /api/v1/reybeam/money-requests/pending',
+      'POST /api/v1/reybeam/commands/beam-payment',
+    ],
+    [],
+  ),
 ]);
 
 export const ADMIN_API_PREFIXES = Object.freeze([
