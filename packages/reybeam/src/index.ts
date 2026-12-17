@@ -174,6 +174,58 @@ export {
   type ReyBeamTransportFrameVerifier,
 } from './transport/frame.ts';
 
+export type { RelayDelegation, RelayDelegationInput } from './transport/relay-delegation.ts';
+export {
+  createRelayDelegation,
+  consumeRelayHop,
+  partitionHopAllowed,
+} from './transport/relay-delegation.ts';
+export type { ReyBeamRelayObjectFrame, ReyBeamRelayObjectFrameIdentity } from './transport/relay-frame.ts';
+export { relayFrameIdentity, withRelayHop } from './transport/relay-frame.ts';
+export type {
+  ReyBeamRelayFragment,
+  ReyBeamFragmentReassembly,
+} from './transport/fragmentation.ts';
+export {
+  fragmentRelayObject,
+  beginFragmentReassembly,
+  absorbRelayFragment,
+  reassembledRelayObject,
+} from './transport/fragmentation.ts';
+export { stableRelayObjectBytes, verifyRelayObjectBytes } from './transport/relay-serialize.ts';
+export type {
+  ReyBeamOfflineSettlementRequest,
+  ReyBeamOfflineSettlementResult,
+  ReyBeamSettlementPort,
+} from './transport/settlement-port.ts';
+export type {
+  ReyBeamRelayMeshNodeId,
+  ReyBeamRelayMeshNodeView,
+  ReyBeamRelayDeliveryState,
+  ReyBeamRelayMeshPort,
+} from './transport/relay-mesh-port.ts';
+export { asReyBeamRelayMeshNodeId } from './transport/relay-mesh-port.ts';
+export {
+  reconcileScopedReceiptBacklog,
+  settlementOutcomesEqual,
+} from './transport/reconcile-receipts.ts';
+export type {
+  ReyBeamRelayPaymentInput,
+  ReyBeamRelayPaymentOutcome,
+  ReyBeamRelayStampFactory,
+} from './transport/relay-chain.ts';
+export { ReyBeamRelayChain, defaultRelayDelegation } from './transport/relay-chain.ts';
+export {
+  SimRelayMesh,
+  asSimRelayNodeId,
+  domainForSimNode,
+  type SimRelayNodeConfig,
+  type SimRelayMeshConfig,
+  type SimRelayMeshEdge,
+  type SimRelayDeliveryState,
+} from './testing/sim-relay-mesh.ts';
+>>>>>>> origin/main
+
 export type {
   NonParticipatingDevice,
   ParticipatingReyBeamNode,
@@ -248,6 +300,31 @@ export {
   forwardQueuedBundlesOnContact,
   isBundleTransportExpired,
 } from './transport/store-and-forward.ts';
+
+export type {
+  FragmentableTransportObject,
+  FragmentReassemblyBuffer,
+  IngestFragmentOutcome,
+  LinkMtuConfig,
+  ReassembledTransportObject,
+  ReassemblyOutcome,
+  ReyBeamTransportFragment,
+} from './transport/fragment.ts';
+export {
+  REYBEAM_FRAGMENT_AUTHENTICATOR_DOMAIN,
+  REYBEAM_FRAGMENT_SCHEMA_VERSION,
+  ReyBeamFragmentError,
+  createFragmentReassemblyBuffer,
+  decodeTransportFragment,
+  encodeTransportFragment,
+  envelopeBytesFromAuthenticatedEnvelope,
+  fragmentTransportObject,
+  ingestTransportFragment,
+  missingTransportFragmentIndices,
+  reassembleTransportFragments,
+  tryReassembleTransportObject,
+  verifyObjectBytesAgainstEnvelopeDigest,
+} from './transport/fragment.ts';
 
 export type {
   LifetimeDecision,
