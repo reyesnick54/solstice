@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { isExpired } from '@solstice/config';
 import type { UtcInstant } from '@solstice/domain';
 import { secureRandomHex } from '@solstice/security';
-import type { ReyBeamGatewayAction } from './actions.ts';
+import { isReyBeamGatewayAction, type ReyBeamGatewayAction } from './actions.ts';
 import { refuse, type ReyBeamGatewayRefusal } from './refusal.ts';
 import { reyBeamGatewayHmacHex, reyBeamGatewayVerifyHmac } from './signing.ts';
 
@@ -98,8 +98,8 @@ export function parseReyBeamAgentCapabilityToken(
   }
   const allowedActions = row.allowedActions as unknown[];
   for (const action of allowedActions) {
-    if (typeof action !== 'string') {
-      return { ok: false, refusal: refuse('CAPABILITY_MALFORMED', 'allowedActions must contain strings') };
+    if (typeof action !== 'string' || !isReyBeamGatewayAction(action)) {
+      return { ok: false, refusal: refuse('CAPABILITY_MALFORMED', 'allowedActions must be valid ReyBeam gateway actions') };
     }
   }
   return {
