@@ -1,0 +1,23 @@
+{
+  "name": "@solstice/reybeam-gateway-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ReyBeam simulation gateway — thin HTTP transport for health, readiness, and observability surfaces. No business logic or financial mutation.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'src/**/*.test.ts'"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@solstice/reybeam": "0.1.0"
+  }
+}

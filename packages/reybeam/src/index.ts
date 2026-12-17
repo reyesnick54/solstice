@@ -48,7 +48,7 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 4 as const;
+export const REYBEAM_WAVE = 5 as const;
 
 /** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
 export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
@@ -58,6 +58,9 @@ export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 
 /** Wave 4 messaging: mailbox, contacts, threading, federation, abuse controls, consent gate, request-money types, notify, conformance, release gates, and E2E flow (settlement on Wave 2; simulation). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
+
+/** Wave 5 API wiring, observability, health, and ops hardening (simulation). */
+export const REYBEAM_OBSERVABILITY_WAVE = 5 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
@@ -125,6 +128,32 @@ export function reybeamWave4Posture(): ReyBeamWave4Posture {
     durableCoreEnabled: true,
     transportEnabled: true,
     messagingFlowEnabled: true,
+    financialMutationEnabled: false,
+    liveConnectivity: false,
+  };
+}
+
+export type ReyBeamWave5Posture = {
+  readonly wave: typeof REYBEAM_OBSERVABILITY_WAVE;
+  readonly domainOnly: true;
+  readonly durableEvidenceEnabled: true;
+  readonly durableCoreEnabled: true;
+  readonly transportEnabled: true;
+  readonly messagingFlowEnabled: true;
+  readonly observabilityEnabled: true;
+  readonly financialMutationEnabled: false;
+  readonly liveConnectivity: false;
+};
+
+export function reybeamWave5Posture(): ReyBeamWave5Posture {
+  return {
+    wave: REYBEAM_OBSERVABILITY_WAVE,
+    domainOnly: true,
+    durableEvidenceEnabled: true,
+    durableCoreEnabled: true,
+    transportEnabled: true,
+    messagingFlowEnabled: true,
+    observabilityEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
@@ -367,6 +396,13 @@ export type {
   ReyBeamRecordedExecutionAuthority,
   ReyBeamSettlementDecisionStatus,
 } from './settlement/offline-transfer.ts';
+export {
+  REYBEAM_OFFLINE_SETTLEMENT_PHASES,
+  type ReyBeamOfflineSettlementPhase,
+  type ReyBeamOfflineSettlementPhaseEvent,
+  type ReyBeamOfflineTransferSettlementObservability,
+} from './settlement/offline-transfer.ts';
+
 export {
   REYBEAM_NON_SETTLING_DECISION_STATUSES,
   REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
@@ -726,6 +762,8 @@ export {
   type ReyBeamMeshRelayInbound,
   type ReyBeamMeshSendOutcome,
 } from './testing/ble-sim.ts';
+
+export * from './observability/index.ts';
 
 export {
   CborDecodeError,

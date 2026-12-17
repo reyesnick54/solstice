@@ -133,6 +133,24 @@
       "notes": "Application facade for packages/identity. Not a second identity model."
     },
     {
+      "id": "services/reybeam-gateway",
+      "npmName": "@solstice/reybeam-gateway-service",
+      "path": "services/reybeam-gateway",
+      "kind": "service",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/reybeam"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam simulation gateway — thin HTTP transport for health, readiness, and observability. Extends packages/reybeam. No business logic, Kernel bypass, or ledger mutation."
+    },
+    {
       "id": "services/consumer-platform",
       "npmName": "@solstice/consumer-platform",
       "path": "services/consumer-platform",
