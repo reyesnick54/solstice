@@ -58,10 +58,13 @@ export type ReyBeamMoneyRequestMessage = Readonly<{
   readonly sealed_payload_b64: string;
 }>;
 
-export type ReyBeamThreadMessageKind = 'REQUEST_MONEY' | 'PAYMENT_ACCEPTANCE' | 'SETTLEMENT_RECEIPT';
+export type ReyBeamMessagingFlowThreadEntryKind =
+  | 'REQUEST_MONEY'
+  | 'PAYMENT_ACCEPTANCE'
+  | 'SETTLEMENT_RECEIPT';
 
-export type ReyBeamThreadMessage = Readonly<{
-  readonly kind: ReyBeamThreadMessageKind;
+export type ReyBeamMessagingFlowThreadEntry = Readonly<{
+  readonly kind: ReyBeamMessagingFlowThreadEntryKind;
   readonly conversation_id: string;
   readonly object_key: string;
   readonly at: UtcInstant;

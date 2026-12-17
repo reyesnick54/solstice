@@ -1,16 +1,16 @@
 import type { UtcInstant } from '@solstice/domain';
 
-import type { ReyBeamMoneyRequestMessage, ReyBeamThreadMessage } from './types.ts';
+import type { ReyBeamMessagingFlowThreadEntry, ReyBeamMoneyRequestMessage } from './types.ts';
 
 export type ReyBeamMessagingThread = Readonly<{
   readonly conversation_id: string;
-  readonly messages: readonly ReyBeamThreadMessage[];
+  readonly messages: readonly ReyBeamMessagingFlowThreadEntry[];
 }>;
 
 export class ReyBeamMessagingThreadStore {
-  readonly #threads = new Map<string, ReyBeamThreadMessage[]>();
+  readonly #threads = new Map<string, ReyBeamMessagingFlowThreadEntry[]>();
 
-  append(message: ReyBeamThreadMessage): ReyBeamMessagingThread {
+  append(message: ReyBeamMessagingFlowThreadEntry): ReyBeamMessagingThread {
     const list = this.#threads.get(message.conversation_id) ?? [];
     list.push(Object.freeze({ ...message }));
     this.#threads.set(message.conversation_id, list);
