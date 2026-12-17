@@ -298,3 +298,8 @@ export {
   acceptReyBeamIngressAtomic,
   createPostgresReyBeamDurableStores,
 } from './reybeam/pg-durable-stores.ts';
+export {
+  PostgresReyBeamIdentityMailboxStore,
+  createPostgresReyBeamIdentityMailboxStore,
+  deliverReyBeamIdentityMailbox,
+} from './reybeam/pg-mailbox-store.ts';
