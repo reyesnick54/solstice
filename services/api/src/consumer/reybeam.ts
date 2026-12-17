@@ -190,6 +190,7 @@ function beamPayment(
   idempotencyKey: string | undefined,
   headers: Record<string, string>,
 ): DispatchResponse {
+  const effectiveIdempotencyKey = idempotencyKey ?? `idem_${requestId}`;
   if (!commandsEnabled()) {
     return fail(
       requestId,
@@ -204,14 +205,13 @@ function beamPayment(
   if (amountMinor === null || amountMinor <= 0n) {
     return fail(requestId, 'VALIDATION', 'amountMinorUnits must be a positive integer string', headers);
   }
-  if (idempotencyKey) {
-    const cached = beamPaymentIdempotency.get(`${principal.customerId}:${idempotencyKey}`);
-    if (cached) {
-      return json(201, cached, headers);
-    }
+  const idempotencyCacheKey = `${principal.customerId}:${effectiveIdempotencyKey}`;
+  const cached = beamPaymentIdempotency.get(idempotencyCacheKey);
+  if (cached) {
+    return json(201, cached, headers);
   }
   const sim = simFor(principal);
-  const beamId = `beam_sim_${idempotencyKey?.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24) || requestId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}`;
+  const beamId = `beam_sim_${effectiveIdempotencyKey.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}`;
   const counterpartyLabel = str(rec.recipientLabel) ?? 'Nearby SunRey member';
   const occurredAt = new Date().toISOString();
   const row: BeamRow = {
@@ -237,9 +237,7 @@ function beamPayment(
     message: 'Simulated beam queued for offline relay. No real money moved.',
     beam: row,
   };
-  if (idempotencyKey) {
-    beamPaymentIdempotency.set(`${principal.customerId}:${idempotencyKey}`, accepted);
-  }
+  beamPaymentIdempotency.set(idempotencyCacheKey, accepted);
   return json(201, accepted, headers);
 }
 
