@@ -56,7 +56,7 @@ export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 /** Wave 3 borrowed-link transport conformance and release gates (simulation only). */
 export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 
-/** Wave 4 messaging: mailbox, abuse/rate controls, federation, threads, and offline flow (simulation). */
+/** Wave 4 messaging: mailbox, federation, abuse controls, threads, notify, conformance, release gates, and E2E flow (simulation). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
@@ -214,6 +214,14 @@ export {
   createLinkedBleTransportPair,
   type BleTransportSimulatorOptions,
 } from './testing/ble-simulator.ts';
+
+export {
+  createMessagingSimulator,
+  digestOnlyGlobalObservation,
+  emptyApprovedSenderRegistry,
+  plaintextBytesForReleaseGateFixture,
+  type ReyBeamMessagingSimulatorOptions,
+} from './testing/messaging-simulator.ts';
 
 export {
   addRouteHint,
@@ -664,6 +672,43 @@ export {
   type InMemoryReyBeamTransportAdapterOptions,
   type PairedInMemoryReyBeamTransportAdapters,
 } from './testing/in-memory-transport-adapter.ts';
+
+export {
+  REYBEAM_NOTIFICATION_MILESTONES,
+  alertContainsForbiddenContent,
+  asReyBeamNotificationAlertId,
+  assertReyBeamAlertContentPolicy,
+  bindReyBeamNotifyPort,
+  buildPolicyPermittedAlertContent,
+  createInMemoryReyBeamNotificationDedupStore,
+  deterministicNotificationAlertId,
+  isReyBeamNotificationMilestone,
+  milestoneDedupKey,
+  notificationAlertContentBlob,
+  notifyDeliverFailure,
+  raiseMilestoneNotification,
+  type InMemoryReyBeamNotificationDedupSnapshot,
+  type InMemoryReyBeamNotificationDedupStore,
+  type RaiseMilestoneNotificationOutcome,
+  type ResolveReyBeamNotificationAlertId,
+  type ReyBeamNotificationAlert,
+  type ReyBeamNotificationAlertId,
+  type ReyBeamNotificationDedupStore,
+  type ReyBeamNotificationMilestone,
+  type ReyBeamNotificationMilestoneEvent,
+  type ReyBeamNotifyDeliverFailure,
+  type ReyBeamNotifyDeliverResult,
+  type ReyBeamNotifyDeliverSuccess,
+  type ReyBeamNotifyPort,
+  type ReyBeamPolicyPermittedAlertContent,
+} from './messaging/notify-port.ts';
+
+export {
+  createSimReyBeamNotifyAdapter,
+  simNotificationAlertIdForEvent,
+  type CreateSimReyBeamNotifyAdapterOptions,
+  type SimReyBeamNotifyAdapter,
+} from './testing/sim-notify-adapter.ts';
 
 export {
   ReyBeamBleMeshSimulator,
