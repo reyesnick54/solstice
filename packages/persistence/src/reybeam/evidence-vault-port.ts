@@ -1,4 +1,5 @@
-import type { EvidenceVault } from '@solstice/evidence';
+import { createEvidenceVaultReadPort, type EvidenceVault } from '@solstice/evidence';
+import type { ReyBeamEvidenceVaultReadPort } from '@solstice/reybeam';
 import type {
   ReyBeamDurableEvidencePort,
   ReyBeamDurableEvidenceRef,
@@ -18,6 +19,10 @@ function sealInputToVaultPayload(input: ReyBeamDurableEvidenceSealInput): Record
 /**
  * Binds ReyBeam durable lifecycle sealing to the canonical hash-chained Evidence Vault.
  */
+export function createReyBeamEvidenceVaultReadPort(vault: EvidenceVault): ReyBeamEvidenceVaultReadPort {
+  return createEvidenceVaultReadPort(vault);
+}
+
 export function createReyBeamEvidenceVaultPort(vault: EvidenceVault): ReyBeamDurableEvidencePort {
   return Object.freeze({
     seal(input: ReyBeamDurableEvidenceSealInput): ReyBeamDurableEvidenceRef {

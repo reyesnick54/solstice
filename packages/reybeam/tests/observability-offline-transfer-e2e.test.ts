@@ -241,6 +241,8 @@ describe('ReyBeam Wave 5 observability — offline transfer correlation', () => 
       traceId: outcome.trace.traceId,
       requestId: 'req_obs_e2e',
     });
-    assert.equal(dispatchReyBeamGatewayRequest(plane, 'GET', '/health').status, 200);
+    const health = dispatchReyBeamGatewayRequest(plane, 'GET', '/health');
+    assert.ok(health);
+    assert.equal(health.status, 200);
   });
 });

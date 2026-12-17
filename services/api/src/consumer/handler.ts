@@ -90,7 +90,7 @@ import type { OpportunityIntelligenceBff } from './opportunity-adapter.ts';
 import { dispatchSubscriptions, SUBSCRIPTION_BFF_ROUTES } from './subscriptions.ts';
 import type { SubscriptionIntelligenceBff } from './subscription-intelligence-adapter.ts';
 import { dispatchDataRights } from './data-rights.ts';
-import { dispatchHinAccess } from './hin-access.ts';
+import { dispatchHinAccess, type HumanInformationAccessBridge } from './hin-access.ts';
 import type { ConsentDataRightsEngine } from '../../../../packages/consent/src/product/engine.ts';
 import type { PersonalDataVaultProduct } from '../../../../packages/personal-data-vault/src/product/index.ts';
 import { dispatchVault } from './vault.ts';
@@ -117,6 +117,7 @@ import { getAgentMandate, grantAgentMandate, revokeAgentMandate } from './agent-
 import { dispatchVaultOpportunities } from './vault-opportunities.ts';
 import { dispatchWave8, WAVE8_BFF_ROUTES } from './wave8-dispatch.ts';
 import { dispatchSff3Product, SFF3_PRODUCT_BFF_ROUTES } from './sff3-product-dispatch.ts';
+import { dispatchReybeam, REYBEAM_BFF_ROUTES } from './reybeam.ts';
 import { authorizeConsumerRoute } from './authorization.ts';
 import { dispatchInternalHelios } from '../internal-helios/dispatch.ts';
 import { CONTRACT_RESPONSE_HEADERS } from './api-contract.ts';
@@ -161,7 +162,7 @@ export type ConsumerBffRuntime = {
   readonly moneyIntegration?: MoneyIntegrationPlatform;
   readonly phaseH?: PhaseHProductSurface;
   readonly dataRights?: ConsentDataRightsEngine;
-  readonly hinAccess?: import('../../../../packages/human-access-economy/src/hin-access.ts').HumanInformationAccessBridge;
+  readonly hinAccess?: HumanInformationAccessBridge;
   readonly vault?: PersonalDataVaultProduct;
   readonly access?: HumanAccessEconomyProduct;
   readonly personalEconomy?: PersonalEconomyBffSurface;
@@ -723,6 +724,20 @@ function dispatchAuthenticated(
     if (access) {
       return access;
     }
+  }
+  const reybeam = dispatchReybeam(
+    {
+      method: request.method,
+      path: request.path,
+      body: request.body,
+      ...(request.idempotencyKey ? { idempotencyKey: request.idempotencyKey } : {}),
+    },
+    principal,
+    requestId,
+    headers,
+  );
+  if (reybeam) {
+    return reybeam;
   }
   if (runtime.personalEconomy) {
     const personalEconomy = dispatchPersonalEconomy(
@@ -2746,4 +2761,5 @@ export const CONSUMER_BFF_ROUTES = [
   ...SUBSCRIPTION_BFF_ROUTES,
   ...WAVE8_BFF_ROUTES,
   ...SFF3_PRODUCT_BFF_ROUTES,
+  ...REYBEAM_BFF_ROUTES,
 ] as const;

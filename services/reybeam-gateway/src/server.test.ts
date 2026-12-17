@@ -3,21 +3,26 @@ import { describe, it } from 'node:test';
 
 import { logBlobContainsForbiddenTokens } from '@solstice/reybeam';
 
-import { createReyBeamGatewayPlane } from './plane.ts';
-import { dispatchReyBeamGatewayRequest } from './server.ts';
+import {
+  createReyBeamGatewayPlane,
+  dispatchReyBeamGatewayRequest,
+} from './observability-http.ts';
 
 describe('ReyBeam gateway health and telemetry surfaces', () => {
   it('responds to health and readiness checks', () => {
     const plane = createReyBeamGatewayPlane();
     const health = dispatchReyBeamGatewayRequest(plane, 'GET', '/health');
+    assert.ok(health);
     assert.equal(health.status, 200);
     const ready = dispatchReyBeamGatewayRequest(plane, 'GET', '/ready');
+    assert.ok(ready);
     assert.equal(ready.status, 200);
   });
 
   it('returns 503 when kill switch is engaged', () => {
     const plane = createReyBeamGatewayPlane(true);
     const health = dispatchReyBeamGatewayRequest(plane, 'GET', '/healthz');
+    assert.ok(health);
     assert.equal(health.status, 503);
     assert.match(health.body, /kill switch engaged/);
   });

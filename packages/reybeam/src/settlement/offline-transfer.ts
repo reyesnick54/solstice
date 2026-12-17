@@ -39,6 +39,8 @@ export type ReyBeamOfflineSettlementContext = Readonly<{
   readonly senderAccountId: string;
   readonly recipientAccountId: string;
   readonly requestedAt: UtcInstant;
+  /** When set (for example by a Wave 5 API command), overrides the default object-derived idempotency key. */
+  readonly idempotencyKey?: string;
 }>;
 
 export type ReyBeamSettlementDecisionStatus =
@@ -142,7 +144,8 @@ export function materializeOfflineTransferSettlementIntent(
     id: `reybeam:settle:${object.object_id}`,
     actionType: REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
     actorId: context.actorId,
-    idempotencyKey: `reybeam:settle:${object.object_key}:${object.envelope_digest}`,
+    idempotencyKey:
+      context.idempotencyKey ?? `reybeam:settle:${object.object_key}:${object.envelope_digest}`,
     requestedAt: context.requestedAt,
     purpose: 'CUSTOMER_TRANSFER',
     payload: Object.freeze({

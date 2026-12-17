@@ -1,12 +1,11 @@
 {
-  "name": "@solstice/reybeam-gateway-service",
+  "name": "@solstice/reybeam-gateway",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ReyBeam simulation gateway — thin HTTP transport for health, readiness, and observability surfaces. No business logic or financial mutation.",
+  "description": "ReyBeam Wave 5 HTTP gateway — commands, infrastructure auth, observability surfaces, and rate limits",
   "exports": {
-    ".": "./src/index.ts",
-    "./server": "./src/server.ts"
+    ".": "./src/index.ts"
   },
   "files": [
     "src"
@@ -18,6 +17,12 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@solstice/reybeam": "0.1.0"
+    "@solstice/config": "0.1.0",
+    "@solstice/domain": "0.1.0",
+    "@solstice/evidence": "0.1.0",
+    "@solstice/events": "0.1.0",
+    "@solstice/identity": "0.1.0",
+    "@solstice/reybeam": "0.1.0",
+    "@solstice/security": "0.1.0"
   }
 }
