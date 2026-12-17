@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { asUtcInstant } from '../../packages/domain/src/time.ts';
+import { FrozenClock } from '@solstice/config';
+import { asReyBeamBundleId } from '../../packages/reybeam/src/ids.ts';
 import {
   ReyBeamDurableCorruptionError,
   acceptIngressAtomic,
@@ -11,6 +13,11 @@ import {
   durableContentHash,
   selectIngressAcceptStores,
 } from '../../packages/reybeam/src/durable/relational/index.ts';
+import {
+  deliverBundleToPeerIngress,
+  enqueueBundleWhenNoPath,
+  forwardQueuedBundlesOnContact,
+} from '../../packages/reybeam/src/transport/store-and-forward.ts';
 import { openPersistenceSession } from '../../packages/persistence/src/index.ts';
 import {
   acceptReyBeamIngressAtomic,
@@ -192,6 +199,59 @@ describePersistence('ReyBeam Wave 1 durable ports (PostgreSQL)', () => {
         });
       });
       assert.equal(outcome.kind, 'accepted');
+    } finally {
+      await session.close();
+    }
+  });
+
+  it('store-and-forward bundle queue delivers after partition on postgres', async () => {
+    const env = await preparePersistence();
+    const session = openPersistenceSession(env);
+    try {
+      const pool = session.pools.customer;
+      const relayNode = asReyBeamLocalNodeId('node_pg_relay');
+      const peerNode = asReyBeamLocalNodeId('node_pg_peer');
+      const relayStores = createPostgresReyBeamDurableStores(pool);
+      const peerStores = createPostgresReyBeamDurableStores(pool);
+      const partitionClock = new FrozenClock(asUtcInstant('2026-12-14T08:00:00.000Z'));
+
+      const queued = await enqueueBundleWhenNoPath(
+        relayStores.bundleStore,
+        'partitioned',
+        {
+          localNodeId: relayNode,
+          bundleId: asReyBeamBundleId('pg_bundle_sf_1'),
+          originIdentity: 'device:pg-sf',
+          objectId: 'obj_pg_sf_1',
+          envelopeDigest: DIGEST_B,
+          envelopeCanonical: '{"pg":"store-forward"}',
+          applicationDeadline: asUtcInstant('2026-12-31T23:59:59.000Z'),
+          transportLifetimeDeadline: asUtcInstant('2026-12-30T23:59:59.000Z'),
+          now: partitionClock.now(),
+        },
+        partitionClock,
+      );
+      assert.equal(queued.kind, 'queued');
+
+      const reconnectClock = new FrozenClock(asUtcInstant('2026-12-15T09:00:00.000Z'));
+      await forwardQueuedBundlesOnContact(relayStores.bundleStore, reconnectClock, {
+        localNodeId: relayNode,
+        now: reconnectClock.now(),
+        deliver: async (bundle) => {
+          const peer = await deliverBundleToPeerIngress({
+            peerStores,
+            peerLocalNodeId: peerNode,
+            ingressId: 'pg_sf_ing_1',
+            bundle,
+            now: reconnectClock.now(),
+          });
+          return peer.kind === 'duplicate' ? { kind: 'peer_duplicate' } : { kind: 'delivered' };
+        },
+      });
+
+      const peerRows = await peerStores.inbox.list(peerNode, 'ACCEPTED');
+      assert.equal(peerRows.length, 1);
+      assert.equal(peerRows[0]?.contentHash, durableContentHash('{"pg":"store-forward"}'));
     } finally {
       await session.close();
     }
