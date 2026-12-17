@@ -56,7 +56,7 @@ export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 /** Wave 3 borrowed-link transport conformance and release gates (simulation only). */
 export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 
-/** Wave 4 messaging mailbox and message types (message-only; settlement stays on Wave 2). */
+/** Wave 4 messaging mailbox, threading, abuse controls, and message types (settlement stays on Wave 2). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
