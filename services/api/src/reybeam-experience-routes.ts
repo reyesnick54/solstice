@@ -55,7 +55,7 @@ function notFound(message: string): never {
 export function createReyBeamExperienceRoutes(
   read: ReyBeamExperienceReadPort = reybeamExperienceReadService(),
 ): readonly RouteDefinition[] {
-  return Object.freeze([
+  const routes: RouteDefinition[] = [
     {
       method: 'GET',
       path: '/api/v1/experience/reybeam/capabilities',
@@ -81,7 +81,7 @@ export function createReyBeamExperienceRoutes(
         const identityRef = resolveIdentity(userId, read);
         const body = read.getOfflineReserveWalletStatus(identityRef);
         if (!body) {
-          return notFound('offline reserve wallet status not found');
+          notFound('offline reserve wallet status not found');
         }
         return { status: 200, body };
       },
@@ -96,7 +96,7 @@ export function createReyBeamExperienceRoutes(
         const identityRef = resolveIdentity(userId, read);
         const body = read.getMailbox(identityRef);
         if (!body) {
-          return notFound('mailbox not found');
+          notFound('mailbox not found');
         }
         return { status: 200, body };
       },
@@ -130,7 +130,7 @@ export function createReyBeamExperienceRoutes(
         const conversationId = params.conversationId ?? '';
         const body = read.getThread(identityRef, conversationId);
         if (!body) {
-          return notFound('thread not found');
+          notFound('thread not found');
         }
         return { status: 200, body };
       },
@@ -146,7 +146,7 @@ export function createReyBeamExperienceRoutes(
         const objectKey = decodeURIComponent(params.objectKey ?? '');
         const body = read.getDeliveryState(identityRef, objectKey);
         if (!body) {
-          return notFound('delivery state not found');
+          notFound('delivery state not found');
         }
         return { status: 200, body };
       },
@@ -161,10 +161,11 @@ export function createReyBeamExperienceRoutes(
         const identityRef = resolveIdentity(userId, read);
         const body = read.getMoneyRequestInbox(identityRef);
         if (!body) {
-          return notFound('money request inbox not found');
+          notFound('money request inbox not found');
         }
         return { status: 200, body };
       },
     },
-  ]);
+  ];
+  return Object.freeze(routes);
 }

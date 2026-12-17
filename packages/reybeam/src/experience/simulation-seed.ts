@@ -12,8 +12,7 @@ import {
   deliverToIdentityMailbox,
   type MutableReyBeamIdentityMailbox,
 } from '../messaging/mailbox.ts';
-import { emptyMessagingDeliveryState } from '../messaging/delivery-state.ts';
-import { markMessageDelivered } from '../messaging/delivery-read.ts';
+import { EMPTY_MESSAGE_DELIVERY_STATE, markMessageDelivered } from '../messaging/delivery-read.ts';
 import { ReyBeamMessagingThreadStore } from '../messaging/threads.ts';
 import { buildMoneyRequestMessage } from '../messaging/flow-request-money.ts';
 import type { ScopedReceipt } from '../receipt/scoped-receipt.ts';
@@ -127,7 +126,7 @@ export function seedReyBeamExperienceSimulation(identityRef: string): ReyBeamExp
   threads.recordMoneyRequest(request, NOW);
 
   const objectKey = `thread:${conversationId}|request:${request.request_id}`;
-  const delivered = markMessageDelivered(emptyMessagingDeliveryState(), NOW);
+  const delivered = markMessageDelivered(EMPTY_MESSAGE_DELIVERY_STATE, NOW);
   const receipts: readonly ScopedReceipt[] = Object.freeze([
     messagingScopedReceipt({
       receipt_id: 'rcpt:experience:delivered',
