@@ -58,7 +58,7 @@ export function enforceReyBeamGatewayMiddleware(
     killSwitch: deps.killSwitch,
     rateLimiter: deps.rateLimiter,
     rateLimitPerMinute: deps.rateLimitPerMinute,
-    untrustedRequestHints: input.untrustedBody,
+    ...(input.untrustedBody !== undefined ? { untrustedRequestHints: input.untrustedBody } : {}),
   });
 
   if (!admission.ok) {

@@ -62,6 +62,9 @@ export const REYBEAM_MESSAGING_WAVE = 4 as const;
 /** Wave 5 API gateway: infrastructure auth, agent-capability tokens, and rate limits (simulation). */
 export const REYBEAM_GATEWAY_WAVE = 5 as const;
 
+/** Wave 5 ops: runbooks, DR drill, kill switches, reconciliation, and auditor evidence export (simulation). */
+export const REYBEAM_OPS_WAVE = 5 as const;
+
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
 /** Compile-time product posture for Wave 1 (durable core + relational ports; still no financial mutation). */
@@ -133,9 +136,6 @@ export function reybeamWave4Posture(): ReyBeamWave4Posture {
   };
 }
 
-/** Wave 5 ops: runbooks, DR drill, kill-switch catalog, reconciliation and partition handlers (simulation). */
-export const REYBEAM_OPS_WAVE = 5 as const;
-
 export type ReyBeamWave5Posture = {
   readonly wave: typeof REYBEAM_WAVE;
   readonly domainOnly: true;
@@ -145,6 +145,7 @@ export type ReyBeamWave5Posture = {
   readonly messagingFlowEnabled: true;
   readonly opsRunbooksEnabled: true;
   readonly gatewayEnforcementEnabled: true;
+  readonly auditorEvidenceExportEnabled: true;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
 };
@@ -159,6 +160,7 @@ export function reybeamWave5Posture(): ReyBeamWave5Posture {
     messagingFlowEnabled: true,
     opsRunbooksEnabled: true,
     gatewayEnforcementEnabled: true,
+    auditorEvidenceExportEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
@@ -249,6 +251,25 @@ export {
 } from './ids.ts';
 
 export * from './transport/index.ts';
+
+export {
+  REYBEAM_AUDITOR_EVIDENCE_EXPORT_FORMAT_VERSION,
+  asReyBeamEvidenceVaultReadPort,
+  buildReyBeamTransferEvidenceIndex,
+  exportTransferEvidenceForAuditor,
+  reconstructTransferPcfeChain,
+  resolveEvidenceIdsByCustomer,
+  resolveEvidenceIdsByJurisdiction,
+  resolveEvidenceIdsByPolicyVersion,
+  resolveEvidenceIdsByTransaction,
+  type ProofCarryingFinancialEvent,
+  type ReyBeamAuditorEvidenceExport,
+  type ReyBeamEvidenceIndexKeys,
+  type ReyBeamEvidenceVaultReadPort,
+  type ReyBeamTransferEvidenceAnchor,
+  type ReyBeamTransferEvidenceIndex,
+  type ReyBeamWormEvidenceRecord,
+} from './ops/evidence-export/public.ts';
 
 export {
   REYBEAM_KERNEL_DECISIONS_THAT_SETTLE_NOTHING,
