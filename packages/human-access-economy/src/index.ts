@@ -109,3 +109,11 @@ export type {
   AccessCheckoutView,
   AccessHistoryView,
 } from './product/projections.ts';
+export {
+  createHinAccessBffSurface,
+  subjectRefFor,
+} from './hin-access.ts';
+export type {
+  HinAccessBffSurface,
+  HumanInformationAccessBridge,
+} from './hin-access.ts';

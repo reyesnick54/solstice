@@ -90,7 +90,7 @@ import type { OpportunityIntelligenceBff } from './opportunity-adapter.ts';
 import { dispatchSubscriptions, SUBSCRIPTION_BFF_ROUTES } from './subscriptions.ts';
 import type { SubscriptionIntelligenceBff } from './subscription-intelligence-adapter.ts';
 import { dispatchDataRights } from './data-rights.ts';
-import { dispatchHinAccess } from './hin-access.ts';
+import { dispatchHinAccess, type HumanInformationAccessBridge } from './hin-access.ts';
 import type { ConsentDataRightsEngine } from '../../../../packages/consent/src/product/engine.ts';
 import type { PersonalDataVaultProduct } from '../../../../packages/personal-data-vault/src/product/index.ts';
 import { dispatchVault } from './vault.ts';
@@ -162,7 +162,7 @@ export type ConsumerBffRuntime = {
   readonly moneyIntegration?: MoneyIntegrationPlatform;
   readonly phaseH?: PhaseHProductSurface;
   readonly dataRights?: ConsentDataRightsEngine;
-  readonly hinAccess?: import('../../../../packages/human-access-economy/src/hin-access.ts').HumanInformationAccessBridge;
+  readonly hinAccess?: HumanInformationAccessBridge;
   readonly vault?: PersonalDataVaultProduct;
   readonly access?: HumanAccessEconomyProduct;
   readonly personalEconomy?: PersonalEconomyBffSurface;
