@@ -40,6 +40,7 @@ describe('@solstice/reybeam Wave 5', () => {
     assert.equal(wave5.experienceReadEnabled, true);
     assert.equal(wave5.opsRunbooksEnabled, true);
     assert.equal(wave5.gatewayEnforcementEnabled, true);
+    assert.equal(wave5.infrastructureKillSwitchesEnabled, true);
     assert.equal(wave5.auditorEvidenceExportEnabled, true);
     assert.equal(wave5.financialMutationEnabled, false);
     const identity = reybeamPackageIdentity();

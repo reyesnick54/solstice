@@ -71,7 +71,7 @@ export const REYBEAM_COMMAND_WAVE = 5 as const;
 /** Wave 5 API gateway: infrastructure auth, agent-capability tokens, and rate limits (simulation). */
 export const REYBEAM_GATEWAY_WAVE = 5 as const;
 
-/** Wave 5 ops: runbooks, DR drill, kill switches, reconciliation, and auditor evidence export (simulation). */
+/** Wave 5 ops: runbooks, DR drill, independent kill switches, reconciliation, and auditor evidence export (simulation). */
 export const REYBEAM_OPS_WAVE = 5 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
@@ -156,13 +156,14 @@ export type ReyBeamWave5Posture = {
   readonly experienceReadEnabled: true;
   readonly opsRunbooksEnabled: true;
   readonly gatewayEnforcementEnabled: true;
+  readonly infrastructureKillSwitchesEnabled: true;
   readonly auditorEvidenceExportEnabled: true;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
 };
 
 export function reybeamWave5Posture(): ReyBeamWave5Posture {
-  return {
+  return Object.freeze({
     wave: REYBEAM_WAVE,
     domainOnly: true,
     durableEvidenceEnabled: true,
@@ -173,10 +174,11 @@ export function reybeamWave5Posture(): ReyBeamWave5Posture {
     experienceReadEnabled: true,
     opsRunbooksEnabled: true,
     gatewayEnforcementEnabled: true,
+    infrastructureKillSwitchesEnabled: true,
     auditorEvidenceExportEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
-  };
+  });
 }
 
 export * from './experience/index.ts';
@@ -227,6 +229,8 @@ export {
   type ReyBeamGatewayRefusalCode,
   type ReyBeamAgentCapabilityToken,
 } from './gateway/index.ts';
+
+export * from './ops/index.ts';
 
 export type {
   ApplicationObjectIdentity,
