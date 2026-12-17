@@ -56,7 +56,7 @@ export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 /** Wave 3 borrowed-link transport conformance and release gates (simulation only). */
 export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 
-/** Wave 4 messaging mailbox, threading, abuse controls, and message types (settlement stays on Wave 2). */
+/** Wave 4 messaging: mailbox, threading, abuse/rate controls, notification alerts, and message types (settlement stays on Wave 2). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
@@ -640,6 +640,43 @@ export {
   type InMemoryReyBeamTransportAdapterOptions,
   type PairedInMemoryReyBeamTransportAdapters,
 } from './testing/in-memory-transport-adapter.ts';
+
+export {
+  REYBEAM_NOTIFICATION_MILESTONES,
+  alertContainsForbiddenContent,
+  asReyBeamNotificationAlertId,
+  assertReyBeamAlertContentPolicy,
+  bindReyBeamNotifyPort,
+  buildPolicyPermittedAlertContent,
+  createInMemoryReyBeamNotificationDedupStore,
+  deterministicNotificationAlertId,
+  isReyBeamNotificationMilestone,
+  milestoneDedupKey,
+  notificationAlertContentBlob,
+  notifyDeliverFailure,
+  raiseMilestoneNotification,
+  type InMemoryReyBeamNotificationDedupSnapshot,
+  type InMemoryReyBeamNotificationDedupStore,
+  type RaiseMilestoneNotificationOutcome,
+  type ResolveReyBeamNotificationAlertId,
+  type ReyBeamNotificationAlert,
+  type ReyBeamNotificationAlertId,
+  type ReyBeamNotificationDedupStore,
+  type ReyBeamNotificationMilestone,
+  type ReyBeamNotificationMilestoneEvent,
+  type ReyBeamNotifyDeliverFailure,
+  type ReyBeamNotifyDeliverResult,
+  type ReyBeamNotifyDeliverSuccess,
+  type ReyBeamNotifyPort,
+  type ReyBeamPolicyPermittedAlertContent,
+} from './messaging/notify-port.ts';
+
+export {
+  createSimReyBeamNotifyAdapter,
+  simNotificationAlertIdForEvent,
+  type CreateSimReyBeamNotifyAdapterOptions,
+  type SimReyBeamNotifyAdapter,
+} from './testing/sim-notify-adapter.ts';
 
 export {
   ReyBeamBleMeshSimulator,
