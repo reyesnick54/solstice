@@ -35,3 +35,44 @@ export {
 } from './mailbox-backup.ts';
 export { REYBEAM_RUNBOOK_COMMANDS, reybeamRunbookCatalog, type ReyBeamRunbookCommand } from './runbook-commands.ts';
 export { reybeamOpsUsage, runReyBeamOps } from './cli.ts';
+
+/** Independent infrastructure kill switches (gateway boundary, simulation only). */
+export {
+  REYBEAM_KILL_SWITCH_FORBIDDEN_ACTORS,
+  REYBEAM_KILL_SWITCH_CONTROL_ACTORS,
+  REYBEAM_KILL_SWITCH_SCOPES,
+  REYBEAM_GATEWAY_CAPABILITIES,
+  asReyBeamKillSwitchId,
+  isReyBeamKillSwitchControlActor,
+  scopeForGatewayCapability,
+  type ReyBeamKillSwitchScope,
+  type ReyBeamGatewayCapability,
+  type ReyBeamKillSwitchActorKind,
+  type ReyBeamKillSwitchControlActor,
+  type ReyBeamKillSwitchForbiddenActor,
+  type ReyBeamKillSwitchRecord,
+  type ReyBeamKillSwitchFlip,
+  type ReyBeamKillSwitchHalt,
+  type ReyBeamKillSwitchId,
+} from './kill-switch-types.ts';
+export {
+  ReyBeamKillSwitchRegistry,
+  type ReyBeamKillSwitchFlipInput,
+  type ReyBeamKillSwitchFlipOutcome,
+} from './kill-switch-registry.ts';
+export {
+  evaluateReyBeamKillSwitchHalt,
+  mapReyBeamGatewayActionToCapability,
+  listEngagedKillSwitchRecords,
+} from './kill-switch-evaluate.ts';
+export {
+  refuseReyBeamGatewayIfHalted,
+  type ReyBeamGatewayHaltRefusal,
+} from './gateway-admission.ts';
+export { killSwitchAuditDigest, orderedKillSwitchFlips } from './kill-switch-audit.ts';
+export type {
+  ReyBeamOpsEvidencePort,
+  ReyBeamOpsEvidenceRef,
+  ReyBeamOpsEvidenceSealInput,
+} from './evidence-port.ts';
+export { REYBEAM_OPS_EVENT_KINDS, type ReyBeamOpsEventKind } from './ops-taxonomy.ts';

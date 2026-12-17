@@ -18,3 +18,13 @@ export {
   type RunningReyBeamGateway,
   type ReyBeamGatewayRoute,
 } from './server.ts';
+
+export {
+  ReyBeamKillSwitchControlPlane,
+  engageCapabilityKillSwitch,
+} from './infrastructure/kill-switch-control.ts';
+
+export {
+  dispatchOfflineTransferSettlement,
+  type ReyBeamSettlementDispatchInput,
+} from './settlement/dispatch.ts';
