@@ -266,10 +266,10 @@ export {
 
 export type { ReyBeamRelayDelegation } from './settlement/relay-delegation.ts';
 export {
-  consumeRelayHop,
-  createRelayDelegation,
-  isRelayHopBudgetExhausted,
-  relayHopsRemaining,
+  consumeRelayHop as consumeBorrowedLinkRelayHop,
+  createRelayDelegation as createBorrowedLinkRelayDelegation,
+  isRelayHopBudgetExhausted as isBorrowedLinkRelayHopBudgetExhausted,
+  relayHopsRemaining as borrowedLinkRelayHopsRemaining,
 } from './settlement/relay-delegation.ts';
 
 export type { ReyBeamSettlementStamp, ReyBeamSettlementStampMaterial } from './settlement/settlement-stamp.ts';
