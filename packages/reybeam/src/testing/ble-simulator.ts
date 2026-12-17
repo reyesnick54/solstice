@@ -1,7 +1,7 @@
 import type { TransportWireFrame } from '../transport/frame.ts';
 import type {
-  ReyBeamTransportAdapterMetadata,
-  ReyBeamTransportPort,
+  ReyBeamBorrowedLinkTransportAdapterMetadata,
+  ReyBeamBorrowedLinkTransportPort,
   TransportTransmitOutcome,
 } from '../transport/port.ts';
 import type { ReyBeamDomain, ReyBeamTransportProfile } from '../ids.ts';
@@ -19,7 +19,7 @@ export type BleTransportSimulatorOptions = Readonly<{
 function createMetadata(
   options: BleTransportSimulatorOptions,
   live_dependency_reachable = false,
-): ReyBeamTransportAdapterMetadata {
+): ReyBeamBorrowedLinkTransportAdapterMetadata {
   return Object.freeze({
     adapter_id: options.adapter_id,
     kind: 'SIMULATION',
@@ -34,8 +34,8 @@ function createMetadata(
  */
 export function createBleTransportSimulator(
   options: BleTransportSimulatorOptions,
-  metadataOverrides?: Pick<ReyBeamTransportAdapterMetadata, 'live_dependency_reachable'>,
-): ReyBeamTransportPort {
+  metadataOverrides?: Pick<ReyBeamBorrowedLinkTransportAdapterMetadata, 'live_dependency_reachable'>,
+): ReyBeamBorrowedLinkTransportPort {
   const inbound: TransportWireFrame[] = [];
   const peerQueues = options.deliver_to ?? [];
 
@@ -61,18 +61,18 @@ export function createBleTransportSimulator(
 export function createLinkedBleTransportPair(
   leftOptions: BleTransportSimulatorOptions,
   rightOptions: BleTransportSimulatorOptions,
-): Readonly<{ readonly left: ReyBeamTransportPort; readonly right: ReyBeamTransportPort }> {
+): Readonly<{ readonly left: ReyBeamBorrowedLinkTransportPort; readonly right: ReyBeamBorrowedLinkTransportPort }> {
   const leftInbound: TransportWireFrame[] = [];
   const rightInbound: TransportWireFrame[] = [];
   const leftCore = createBleTransportSimulator({ ...leftOptions, deliver_to: [rightInbound] });
   const rightCore = createBleTransportSimulator({ ...rightOptions, deliver_to: [leftInbound] });
-  const left: ReyBeamTransportPort = Object.freeze({
+  const left: ReyBeamBorrowedLinkTransportPort = Object.freeze({
     ...leftCore,
     async receive(): Promise<TransportWireFrame | null> {
       return leftInbound.shift() ?? null;
     },
   });
-  const right: ReyBeamTransportPort = Object.freeze({
+  const right: ReyBeamBorrowedLinkTransportPort = Object.freeze({
     ...rightCore,
     async receive(): Promise<TransportWireFrame | null> {
       return rightInbound.shift() ?? null;
