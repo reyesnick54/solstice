@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "reybeam.regulatory-control-matrix.v1",
+  "product": "reybeam",
+  "environment": "simulation",
+  "notes": "Software readiness matrix only. Not legal advice. No row is CONFIRMED_BY_COUNSEL.",
+  "rows": [
+    {
+      "id": "reybeam.offline-settlement-intent-carry",
+      "title": "Offline possession and transport of settlement intents",
+      "capabilityRef": "reybeam",
+      "moneyMovement": true,
+      "liveCapabilityId": null,
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "activationGate": "DISABLED",
+      "kernelGate": "ActionIntent required before ledger mutation",
+      "evidence": [
+        "docs/architecture/adr/ADR-0049-reybeam-architecture.md",
+        "packages/reybeam/src/settlement/offline-transfer.ts"
+      ]
+    },
+    {
+      "id": "reybeam.offline-transfer-settlement-action",
+      "title": "REYBEAM_OFFLINE_TRANSFER_SETTLEMENT ActionIntent materialization",
+      "capabilityRef": "reybeam",
+      "moneyMovement": true,
+      "liveCapabilityId": null,
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "activationGate": "DISABLED",
+      "kernelGate": "Kernel ALLOW + verified Execution Authority + Ledger.postJournal",
+      "evidence": [
+        "packages/reybeam/src/settlement/offline-transfer.ts",
+        "packages/reybeam/src/settlement/wave2-path.ts"
+      ]
+    },
+    {
+      "id": "reybeam.live-offline-peer-transfer",
+      "title": "Live offline peer money transfer",
+      "capabilityRef": "reybeam-offline-transfer",
+      "moneyMovement": true,
+      "liveCapabilityId": "reybeam-offline-transfer",
+      "legalReviewState": "LICENSE_REQUIRED",
+      "activationGate": "LICENSE_REQUIRED",
+      "kernelGate": "ADR-0048; licence reference required in reviewed change",
+      "evidence": [
+        "packages/config/src/live-capabilities.ts",
+        "docs/architecture/live-capability-registry.json"
+      ]
+    },
+    {
+      "id": "reybeam.borrowed-link-settlement-uplink",
+      "title": "Borrowed-link uplink of sealed settlement bundles",
+      "capabilityRef": "reybeam",
+      "moneyMovement": true,
+      "liveCapabilityId": "reybeam-offline-transfer",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "activationGate": "LICENSE_REQUIRED",
+      "kernelGate": "Borrower does not receive Execution Authority from packets",
+      "evidence": [
+        "docs/architecture/adr/ADR-0049-reybeam-architecture.md",
+        "packages/reybeam/src/transport/borrowed-link.ts"
+      ]
+    },
+    {
+      "id": "reybeam.relay-store-and-forward-value",
+      "title": "Store-and-forward relay of customer-value payloads",
+      "capabilityRef": "reybeam",
+      "moneyMovement": true,
+      "liveCapabilityId": "reybeam-offline-transfer",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "activationGate": "LICENSE_REQUIRED",
+      "kernelGate": "Transport receipts are not financial authorization",
+      "evidence": [
+        "packages/reybeam/src/transport/store-and-forward.ts",
+        "packages/reybeam/src/receipt/scope.ts"
+      ]
+    },
+    {
+      "id": "reybeam.relay-chain-settlement-handoff",
+      "title": "Multi-hop relay chain settlement handoff to SettlementPort",
+      "capabilityRef": "reybeam",
+      "moneyMovement": true,
+      "liveCapabilityId": "reybeam-offline-transfer",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "activationGate": "LICENSE_REQUIRED",
+      "kernelGate": "ReyBeamSettlementPort composes Wave 2 path only",
+      "evidence": [
+        "packages/reybeam/src/transport/relay-chain.ts",
+        "packages/reybeam/src/transport/settlement-port.ts",
+        "tests/reybeam-relay-chain-settlement.test.ts"
+      ]
+    },
+    {
+      "id": "reybeam.financial-receipt-settled",
+      "title": "SETTLED scoped receipt as customer-visible financial outcome",
+      "capabilityRef": "reybeam",
+      "moneyMovement": true,
+      "liveCapabilityId": null,
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "activationGate": "DISABLED",
+      "kernelGate": "FINANCIAL issuer scope; downstream of canonical posting only",
+      "evidence": [
+        "packages/reybeam/src/receipt/scope.ts",
+        "packages/reybeam/src/receipt/scoped-receipt.ts"
+      ]
+    },
+    {
+      "id": "reybeam.messaging-money-request",
+      "title": "Money request messaging (non-settling message type)",
+      "capabilityRef": "reybeam",
+      "moneyMovement": false,
+      "liveCapabilityId": "reybeam-offline-messaging",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "activationGate": "LICENSE_REQUIRED",
+      "kernelGate": "Request is a message; settlement stays on Wave 2 path",
+      "evidence": [
+        "packages/reybeam/src/messaging/request-money.ts",
+        "packages/reybeam/src/messaging/port.ts"
+      ]
+    }
+  ]
+}
