@@ -5,7 +5,7 @@ import type { ScopedReceipt } from '../receipt/scoped-receipt.ts';
 import type { ReyBeamRelayMeshNodeId, ReyBeamRelayMeshPort } from './relay-mesh-port.ts';
 import { fragmentRelayObject, reassembledRelayObject, beginFragmentReassembly, absorbRelayFragment } from './fragmentation.ts';
 import { createRelayDelegation, type RelayDelegation } from './relay-delegation.ts';
-import type { ReyBeamRelayFrame } from './relay-frame.ts';
+import type { ReyBeamRelayObjectFrame } from './relay-frame.ts';
 import type { ReyBeamDomain } from '../ids.ts';
 import type { ReyBeamSettlementPort, ReyBeamOfflineSettlementResult } from './settlement-port.ts';
 
@@ -91,7 +91,7 @@ export class ReyBeamRelayChain {
       };
     }
 
-    const frame: ReyBeamRelayFrame = Object.freeze({
+    const frame: ReyBeamRelayObjectFrame = Object.freeze({
       object,
       delegation: input.delegation,
       origin_domain: this.#mesh.getNode(input.sender_node)!.domain,
@@ -152,7 +152,7 @@ export class ReyBeamRelayChain {
 
   #settleAtNode(
     input: ReyBeamRelayPaymentInput,
-    frame: ReyBeamRelayFrame,
+    frame: ReyBeamRelayObjectFrame,
   ): ReyBeamRelayPaymentOutcome {
     const settler = this.#mesh.getNode(input.settlement_node);
     if (settler === undefined || !settler.can_settle_when_online || !settler.online) {

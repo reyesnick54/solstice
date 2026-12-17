@@ -2,8 +2,8 @@ import type { ImmutableApplicationObject } from '../application/application-obje
 import type { ReyBeamDomain, ReyBeamEnvelopeDigest, ReyBeamObjectKey } from '../ids.ts';
 import type { RelayDelegation } from './relay-delegation.ts';
 
-/** Opaque carrier for an immutable payment object plus relay metadata. Transport never settles. */
-export type ReyBeamRelayFrame = Readonly<{
+/** Mesh carrier for an immutable payment object plus relay metadata. Transport never settles. */
+export type ReyBeamRelayObjectFrame = Readonly<{
   readonly object: ImmutableApplicationObject;
   readonly delegation: RelayDelegation;
   readonly origin_domain: ReyBeamDomain;
@@ -11,19 +11,22 @@ export type ReyBeamRelayFrame = Readonly<{
   readonly hops_consumed: number;
 }>;
 
-export type ReyBeamRelayFrameIdentity = Readonly<{
+export type ReyBeamRelayObjectFrameIdentity = Readonly<{
   readonly object_key: ReyBeamObjectKey;
   readonly envelope_digest: ReyBeamEnvelopeDigest;
 }>;
 
-export function relayFrameIdentity(frame: ReyBeamRelayFrame): ReyBeamRelayFrameIdentity {
+export function relayFrameIdentity(frame: ReyBeamRelayObjectFrame): ReyBeamRelayObjectFrameIdentity {
   return Object.freeze({
     object_key: frame.object.object_key,
     envelope_digest: frame.object.envelope_digest,
   });
 }
 
-export function withRelayHop(frame: ReyBeamRelayFrame, nextDelegation: RelayDelegation): ReyBeamRelayFrame {
+export function withRelayHop(
+  frame: ReyBeamRelayObjectFrame,
+  nextDelegation: RelayDelegation,
+): ReyBeamRelayObjectFrame {
   return Object.freeze({
     object: frame.object,
     delegation: nextDelegation,

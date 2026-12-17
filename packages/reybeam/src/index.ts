@@ -160,7 +160,7 @@ export {
   consumeRelayHop,
   partitionHopAllowed,
 } from './transport/relay-delegation.ts';
-export type { ReyBeamRelayFrame, ReyBeamRelayFrameIdentity } from './transport/relay-frame.ts';
+export type { ReyBeamRelayObjectFrame, ReyBeamRelayObjectFrameIdentity } from './transport/relay-frame.ts';
 export { relayFrameIdentity, withRelayHop } from './transport/relay-frame.ts';
 export type {
   ReyBeamRelayFragment,

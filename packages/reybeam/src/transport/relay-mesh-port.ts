@@ -1,7 +1,7 @@
 import type { UtcInstant } from '@solstice/domain';
 
 import type { ReyBeamDomain } from '../ids.ts';
-import type { ReyBeamRelayFrame } from './relay-frame.ts';
+import type { ReyBeamRelayObjectFrame } from './relay-frame.ts';
 
 export type ReyBeamRelayMeshNodeId = string & { readonly __reyBeamRelayMeshNodeId: unique symbol };
 
@@ -26,7 +26,7 @@ export type ReyBeamRelayDeliveryState =
   | Readonly<{
       readonly kind: 'delivered';
       readonly to_node: ReyBeamRelayMeshNodeId;
-      readonly frame: ReyBeamRelayFrame;
+      readonly frame: ReyBeamRelayObjectFrame;
     }>
   | Readonly<{ readonly kind: 'queued'; readonly holder_node: ReyBeamRelayMeshNodeId; readonly reason: string }>
   | Readonly<{
@@ -36,7 +36,7 @@ export type ReyBeamRelayDeliveryState =
 
 export interface ReyBeamRelayMeshPort {
   getNode(nodeId: ReyBeamRelayMeshNodeId): ReyBeamRelayMeshNodeView | undefined;
-  relayFrame(fromNodeId: ReyBeamRelayMeshNodeId, frame: ReyBeamRelayFrame, now: UtcInstant): ReyBeamRelayDeliveryState;
+  relayFrame(fromNodeId: ReyBeamRelayMeshNodeId, frame: ReyBeamRelayObjectFrame, now: UtcInstant): ReyBeamRelayDeliveryState;
   flushBorrowedLink(
     offlineHolder: ReyBeamRelayMeshNodeId,
     onlineLender: ReyBeamRelayMeshNodeId,

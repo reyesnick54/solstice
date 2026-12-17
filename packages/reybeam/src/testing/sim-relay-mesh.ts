@@ -3,7 +3,7 @@ import type { UtcInstant } from '@solstice/domain';
 import type { ReyBeamDomain } from '../ids.ts';
 import { asReyBeamDomain } from '../ids.ts';
 import { consumeRelayHop, partitionHopAllowed } from '../transport/relay-delegation.ts';
-import type { ReyBeamRelayFrame } from '../transport/relay-frame.ts';
+import type { ReyBeamRelayObjectFrame } from '../transport/relay-frame.ts';
 import { withRelayHop } from '../transport/relay-frame.ts';
 import type {
   ReyBeamRelayDeliveryState,
@@ -42,8 +42,8 @@ export type SimRelayMeshConfig = Readonly<{
 
 type NodeRuntime = {
   config: SimRelayNodeConfig;
-  storeForward: ReyBeamRelayFrame[];
-  inbox: ReyBeamRelayFrame[];
+  storeForward: ReyBeamRelayObjectFrame[];
+  inbox: ReyBeamRelayObjectFrame[];
 };
 
 export class SimRelayMesh implements ReyBeamRelayMeshPort {
@@ -74,17 +74,17 @@ export class SimRelayMesh implements ReyBeamRelayMeshPort {
     return this.#nodes.get(nodeId)?.config;
   }
 
-  peekQueue(nodeId: SimRelayNodeId): readonly ReyBeamRelayFrame[] {
+  peekQueue(nodeId: SimRelayNodeId): readonly ReyBeamRelayObjectFrame[] {
     return this.#require(nodeId).storeForward;
   }
 
-  peekInbox(nodeId: SimRelayNodeId): readonly ReyBeamRelayFrame[] {
+  peekInbox(nodeId: SimRelayNodeId): readonly ReyBeamRelayObjectFrame[] {
     return this.#require(nodeId).inbox;
   }
 
   relayFrame(
     fromNodeId: SimRelayNodeId,
-    frame: ReyBeamRelayFrame,
+    frame: ReyBeamRelayObjectFrame,
     now: UtcInstant,
   ): SimRelayDeliveryState {
     void now;
@@ -176,7 +176,7 @@ export class SimRelayMesh implements ReyBeamRelayMeshPort {
 
   #queueOrFail(
     nodeId: SimRelayNodeId,
-    frame: ReyBeamRelayFrame,
+    frame: ReyBeamRelayObjectFrame,
     reason: string,
   ): SimRelayDeliveryState {
     if (frame.delegation.max_hops <= 0) {
@@ -199,7 +199,7 @@ export class SimRelayMesh implements ReyBeamRelayMeshPort {
   #nextParticipatingNeighbor(
     from: SimRelayNodeId,
     target: SimRelayNodeId,
-    frame: ReyBeamRelayFrame,
+    frame: ReyBeamRelayObjectFrame,
   ):
     | { readonly kind: 'next'; readonly next_node: SimRelayNodeId }
     | { readonly kind: 'blocked' }
