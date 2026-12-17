@@ -154,6 +154,57 @@ export {
   transitPatchDisjointFromImmutable,
 } from './transport/transport-attempt.ts';
 
+export type { RelayDelegation, RelayDelegationInput } from './transport/relay-delegation.ts';
+export {
+  createRelayDelegation,
+  consumeRelayHop,
+  partitionHopAllowed,
+} from './transport/relay-delegation.ts';
+export type { ReyBeamRelayFrame, ReyBeamRelayFrameIdentity } from './transport/relay-frame.ts';
+export { relayFrameIdentity, withRelayHop } from './transport/relay-frame.ts';
+export type {
+  ReyBeamRelayFragment,
+  ReyBeamFragmentReassembly,
+} from './transport/fragmentation.ts';
+export {
+  fragmentRelayObject,
+  beginFragmentReassembly,
+  absorbRelayFragment,
+  reassembledRelayObject,
+} from './transport/fragmentation.ts';
+export { stableRelayObjectBytes, verifyRelayObjectBytes } from './transport/relay-serialize.ts';
+export type {
+  ReyBeamOfflineSettlementRequest,
+  ReyBeamOfflineSettlementResult,
+  ReyBeamSettlementPort,
+} from './transport/settlement-port.ts';
+export type {
+  ReyBeamRelayMeshNodeId,
+  ReyBeamRelayMeshNodeView,
+  ReyBeamRelayDeliveryState,
+  ReyBeamRelayMeshPort,
+} from './transport/relay-mesh-port.ts';
+export { asReyBeamRelayMeshNodeId } from './transport/relay-mesh-port.ts';
+export {
+  reconcileScopedReceiptBacklog,
+  settlementOutcomesEqual,
+} from './transport/reconcile-receipts.ts';
+export type {
+  ReyBeamRelayPaymentInput,
+  ReyBeamRelayPaymentOutcome,
+  ReyBeamRelayStampFactory,
+} from './transport/relay-chain.ts';
+export { ReyBeamRelayChain, defaultRelayDelegation } from './transport/relay-chain.ts';
+export {
+  SimRelayMesh,
+  asSimRelayNodeId,
+  domainForSimNode,
+  type SimRelayNodeConfig,
+  type SimRelayMeshConfig,
+  type SimRelayMeshEdge,
+  type SimRelayDeliveryState,
+} from './testing/sim-relay-mesh.ts';
+
 export type {
   LifetimeDecision,
   LifetimeOperation,

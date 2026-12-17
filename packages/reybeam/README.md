@@ -3,12 +3,17 @@
 ReyBeam is an offline messaging and money-transfer product. This package is the
 canonical **domain-only** owner for ReyBeam contracts and pure logic.
 
-## Wave 0–1 scope
+## Wave 0–3 scope
 
 Wave 0 delivered scaffolding; Wave 1 adds durable accept, commit-gated receipt
 issuance, inbox/receipt state, crash-injection hooks, and a seeded fault simulator
 with property tests under `src/durable/` and `src/testing/fault-sim.ts`
 (domain ports only — persistence adapters live in `packages/persistence`).
+
+Wave 3 adds deterministic transport simulation (store-and-forward, borrowed-link
+relay, fragmentation) under `src/transport/` and `src/testing/sim-relay-mesh.ts`.
+Money still settles only through integrations that call the Compliance Kernel and
+canonical ledger (`tests/reybeam-relay-chain-settlement.test.ts`).
 
 - Types and pure functions exported from `src/index.ts`
 - No transport, network, database, or filesystem access from this package
