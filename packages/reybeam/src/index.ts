@@ -166,6 +166,31 @@ export {
 export * from './transport/index.ts';
 
 export {
+  CONTROL_PLANE_FORBIDDEN_CONTENT_KEYS,
+  REYBEAM_MESSAGING_FEDERATION_WAVE,
+  SimSovereignCellFederation,
+  asSovereignCellId,
+  controlPlaneSnapshotHasForbiddenContent,
+  createFederatedMessageEnvelope,
+  createSovereignCellConfig,
+  evaluateResidencyHold,
+  evaluateResidencyForwardTransit,
+  forwardFederatedMessage,
+  registerRoutingMetadataOnControlPlane,
+  routingMetadataFromEnvelope,
+  type DataResidencyPolicy,
+  type FederatedMessageEnvelope,
+  type FederationDeliveryState,
+  type FederationNonDeliveryReason,
+  type FederationQueueReason,
+  type GlobalControlPlaneRoutingMetadata,
+  type GlobalControlPlaneRegistry,
+  type SimSovereignCellFederationConfig,
+  type SovereignCellConfig,
+  type SovereignCellId,
+} from './messaging/federation.ts';
+
+export {
   REYBEAM_KERNEL_DECISIONS_THAT_SETTLE_NOTHING,
   REYBEAM_WAVE2_CANONICAL_SETTLEMENT_PATH_ID,
   REYBEAM_WAVE2_SETTLEMENT_STEPS,
