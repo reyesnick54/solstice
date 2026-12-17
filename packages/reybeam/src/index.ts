@@ -153,6 +153,24 @@ export {
   createTransportAttempt,
   transitPatchDisjointFromImmutable,
 } from './transport/transport-attempt.ts';
+export {
+  TRANSPORT_MILESTONE_RECEIPT_SCOPES,
+  TRANSPORT_ONLY_FORBIDDEN_RECEIPT_SCOPES,
+  TRANSPORT_STORAGE_MILESTONES,
+  advanceReceiptOnTransportMilestone,
+  emptyTransportReceiptAdvanceState,
+  isPureTransportReceiptScope,
+  issuerKindForTransportMilestone,
+  receiptScopeForTransportMilestone,
+  transportMilestoneForReceiptScope,
+  transportMilestoneRank,
+  type AdvanceTransportReceiptInput,
+  type ReceiptAdvanceFailure,
+  type TransportMilestoneReceiptScope,
+  type TransportReceiptAdvanceOutcome,
+  type TransportReceiptAdvanceState,
+  type TransportStorageMilestone,
+} from './transport/receipt-advance.ts';
 
 export type {
   LifetimeDecision,
