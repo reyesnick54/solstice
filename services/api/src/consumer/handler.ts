@@ -117,6 +117,7 @@ import { getAgentMandate, grantAgentMandate, revokeAgentMandate } from './agent-
 import { dispatchVaultOpportunities } from './vault-opportunities.ts';
 import { dispatchWave8, WAVE8_BFF_ROUTES } from './wave8-dispatch.ts';
 import { dispatchSff3Product, SFF3_PRODUCT_BFF_ROUTES } from './sff3-product-dispatch.ts';
+import { dispatchReybeam, REYBEAM_BFF_ROUTES } from './reybeam.ts';
 import { authorizeConsumerRoute } from './authorization.ts';
 import { dispatchInternalHelios } from '../internal-helios/dispatch.ts';
 import { CONTRACT_RESPONSE_HEADERS } from './api-contract.ts';
@@ -723,6 +724,20 @@ function dispatchAuthenticated(
     if (access) {
       return access;
     }
+  }
+  const reybeam = dispatchReybeam(
+  {
+    method: request.method,
+    path: request.path,
+    body: request.body,
+    ...(request.idempotencyKey ? { idempotencyKey: request.idempotencyKey } : {}),
+  },
+  principal,
+  requestId,
+  headers,
+);
+  if (reybeam) {
+    return reybeam;
   }
   if (runtime.personalEconomy) {
     const personalEconomy = dispatchPersonalEconomy(
@@ -2746,4 +2761,5 @@ export const CONSUMER_BFF_ROUTES = [
   ...SUBSCRIPTION_BFF_ROUTES,
   ...WAVE8_BFF_ROUTES,
   ...SFF3_PRODUCT_BFF_ROUTES,
+  ...REYBEAM_BFF_ROUTES,
 ] as const;
