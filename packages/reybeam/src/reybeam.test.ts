@@ -34,10 +34,11 @@ describe('@solstice/reybeam Wave 5', () => {
     assert.equal(messaging.wave, 4);
     assert.equal(messaging.messagingFlowEnabled, true);
     assert.equal(messaging.financialMutationEnabled, false);
-    const ops = reybeamWave5Posture();
-    assert.equal(ops.wave, 5);
-    assert.equal(ops.opsRunbooksEnabled, true);
-    assert.equal(ops.auditorEvidenceExportEnabled, true);
+    const wave5 = reybeamWave5Posture();
+    assert.equal(wave5.wave, 5);
+    assert.equal(wave5.experienceReadEnabled, true);
+    assert.equal(wave5.opsRunbooksEnabled, true);
+    assert.equal(wave5.auditorEvidenceExportEnabled, true);
     const identity = reybeamPackageIdentity();
     assert.equal(identity.npmName, '@solstice/reybeam');
     assert.equal(identity.capabilityId, REYBEAM_CAPABILITY_ID);

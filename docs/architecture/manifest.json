@@ -1555,7 +1555,8 @@
         "packages/risk-evidence",
         "packages/persistence",
         "services/investments",
-        "services/economic-graph"
+        "services/economic-graph",
+        "packages/reybeam"
       ],
       "codeowners": [
         "@reyesnick54"

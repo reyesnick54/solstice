@@ -50,6 +50,9 @@ export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
 export const REYBEAM_WAVE = 5 as const;
 
+/** Wave 5 experience read projections (simulation). */
+export const REYBEAM_EXPERIENCE_WAVE = 5 as const;
+
 /** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
 export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 
@@ -134,12 +137,13 @@ export function reybeamWave4Posture(): ReyBeamWave4Posture {
 }
 
 export type ReyBeamWave5Posture = {
-  readonly wave: typeof REYBEAM_OPS_WAVE;
+  readonly wave: typeof REYBEAM_WAVE;
   readonly domainOnly: true;
   readonly durableEvidenceEnabled: true;
   readonly durableCoreEnabled: true;
   readonly transportEnabled: true;
   readonly messagingFlowEnabled: true;
+  readonly experienceReadEnabled: true;
   readonly opsRunbooksEnabled: true;
   readonly auditorEvidenceExportEnabled: true;
   readonly financialMutationEnabled: false;
@@ -148,12 +152,13 @@ export type ReyBeamWave5Posture = {
 
 export function reybeamWave5Posture(): ReyBeamWave5Posture {
   return {
-    wave: REYBEAM_OPS_WAVE,
+    wave: REYBEAM_WAVE,
     domainOnly: true,
     durableEvidenceEnabled: true,
     durableCoreEnabled: true,
     transportEnabled: true,
     messagingFlowEnabled: true,
+    experienceReadEnabled: true,
     opsRunbooksEnabled: true,
     auditorEvidenceExportEnabled: true,
     financialMutationEnabled: false,
@@ -161,6 +166,7 @@ export function reybeamWave5Posture(): ReyBeamWave5Posture {
   };
 }
 
+export * from './experience/index.ts';
 /** Alias for {@link reybeamWave1Posture}. */
 export const reybeamWavePosture = reybeamWave1Posture;
 
