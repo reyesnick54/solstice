@@ -10,10 +10,14 @@ issuance, inbox/receipt state, crash-injection hooks, and a seeded fault simulat
 with property tests under `src/durable/` and `src/testing/fault-sim.ts`
 (domain ports only — persistence adapters live in `packages/persistence`).
 
-Wave 3 adds deterministic transport simulation (store-and-forward, borrowed-link
-relay, fragmentation) under `src/transport/` and `src/testing/sim-relay-mesh.ts`.
-Money still settles only through integrations that call the Compliance Kernel and
-canonical ledger (`tests/reybeam-relay-chain-settlement.test.ts`).
+Wave 3 adds simulation-only transport under `src/transport/`: store-and-forward,
+borrowed-link relay, wire-frame and relay-object fragmentation, BLE framing/relay
+policy, the transport conformance suite (`conformance-suite.ts`), Wave 3 release
+gates (`release-gate.ts`), and deterministic simulators under `src/testing/`
+(including `ble-simulator.ts` and `sim-relay-mesh.ts`). CI coverage includes
+`tests/transport-conformance.test.ts`, `tests/transport-release-gate.test.ts`, and
+`tests/reybeam-relay-chain-settlement.test.ts`. Money still settles only through
+integrations that call the Compliance Kernel and canonical ledger.
 
 - Types and pure functions exported from `src/index.ts`
 - No transport, network, database, or filesystem access from this package
