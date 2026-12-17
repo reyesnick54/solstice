@@ -13,6 +13,7 @@ export {
 } from './accept-ingress.ts';
 export {
   createInMemoryReyBeamDurableStores,
+  InMemoryReyBeamBundleStore,
   InMemoryReyBeamDedupIndex,
   InMemoryReyBeamInboxStore,
   InMemoryReyBeamOutboxStore,
@@ -20,6 +21,7 @@ export {
   InMemoryReyBeamQuarantineStore,
 } from './memory-stores.ts';
 export type {
+  BundleStore,
   DedupIndex,
   InboxStore,
   OutboxStore,
@@ -28,6 +30,7 @@ export type {
   ReyBeamDurableStores,
 } from './ports.ts';
 export {
+  REYBEAM_BUNDLE_QUEUE_STATES,
   REYBEAM_INBOX_STATUSES,
   REYBEAM_OUTBOX_DELIVERY_STATES,
   REYBEAM_QUARANTINE_REASON_CODES,
@@ -35,6 +38,8 @@ export {
   asReyBeamIngressId,
   asReyBeamLocalNodeId,
   asReyBeamQuarantineId,
+  type ReyBeamBundleQueueRecord,
+  type ReyBeamBundleQueueState,
   type ReyBeamDedupRecord,
   type ReyBeamEgressId,
   type ReyBeamRelationalInboxRecord,

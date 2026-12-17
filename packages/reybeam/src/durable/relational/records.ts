@@ -1,5 +1,7 @@
 import type { UtcInstant } from '@solstice/domain';
 
+import type { ReyBeamBundleId } from '../../ids.ts';
+
 /** Local device node partition for offline durable state (not a ledger account). */
 export type ReyBeamLocalNodeId = string & { readonly __reybeamLocalNodeId: unique symbol };
 
@@ -47,6 +49,9 @@ export type ReyBeamInboxStatus = (typeof REYBEAM_INBOX_STATUSES)[number];
 export const REYBEAM_OUTBOX_DELIVERY_STATES = ['PENDING', 'CLAIMED', 'DELIVERED', 'DEAD_LETTER'] as const;
 export type ReyBeamOutboxDeliveryState = (typeof REYBEAM_OUTBOX_DELIVERY_STATES)[number];
 
+export const REYBEAM_BUNDLE_QUEUE_STATES = ['QUEUED', 'FORWARDED', 'EXPIRED_DROPPED'] as const;
+export type ReyBeamBundleQueueState = (typeof REYBEAM_BUNDLE_QUEUE_STATES)[number];
+
 export const REYBEAM_QUARANTINE_REASON_CODES = [
   'ENVELOPE_DIGEST_CONFLICT',
   'INTEGRITY_FAILURE',
@@ -69,6 +74,21 @@ export type ReyBeamRelationalInboxRecord = Readonly<{
   readonly attemptCount: number;
   readonly lastErrorCode: string | null;
   readonly lastErrorSafe: string | null;
+}>;
+
+export type ReyBeamBundleQueueRecord = Readonly<{
+  readonly localNodeId: ReyBeamLocalNodeId;
+  readonly bundleId: ReyBeamBundleId;
+  readonly originIdentity: string;
+  readonly objectId: string;
+  readonly envelopeDigest: string;
+  readonly envelopeCanonical: string;
+  readonly contentHash: string;
+  readonly applicationDeadline: UtcInstant;
+  readonly transportLifetimeDeadline: UtcInstant;
+  readonly queueState: ReyBeamBundleQueueState;
+  readonly queuedAt: UtcInstant;
+  readonly forwardedAt: UtcInstant | null;
 }>;
 
 export type ReyBeamOutboxRecord = Readonly<{
