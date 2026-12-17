@@ -8,11 +8,12 @@ import {
   reybeamPackageIdentity,
   reybeamWave1Posture,
   reybeamWave3Posture,
+  reybeamWave4Posture,
 } from './index.ts';
 
-describe('@solstice/reybeam Wave 3', () => {
-  it('exports Wave 3 posture constants and pure helpers', () => {
-    assert.equal(REYBEAM_WAVE, 3);
+describe('@solstice/reybeam Wave 4', () => {
+  it('exports Wave 4 posture constants and pure helpers', () => {
+    assert.equal(REYBEAM_WAVE, 4);
     assert.equal(REYBEAM_TRANSPORT_WAVE, 3);
     assert.equal(REYBEAM_CAPABILITY_ID, 'reybeam');
     const durable = reybeamWave1Posture();
@@ -28,6 +29,10 @@ describe('@solstice/reybeam Wave 3', () => {
     assert.equal(transport.transportEnabled, true);
     assert.equal(transport.financialMutationEnabled, false);
     assert.equal(transport.liveConnectivity, false);
+    const messaging = reybeamWave4Posture();
+    assert.equal(messaging.wave, 4);
+    assert.equal(messaging.messagingFlowEnabled, true);
+    assert.equal(messaging.financialMutationEnabled, false);
     const identity = reybeamPackageIdentity();
     assert.equal(identity.npmName, '@solstice/reybeam');
     assert.equal(identity.capabilityId, REYBEAM_CAPABILITY_ID);

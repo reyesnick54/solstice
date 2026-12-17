@@ -10,6 +10,10 @@ issuance, inbox/receipt state, crash-injection hooks, and a seeded fault simulat
 with property tests under `src/durable/` and `src/testing/fault-sim.ts`
 (domain ports only — persistence adapters live in `packages/persistence`).
 
+Wave 4 wires mailbox, threads, federation, request-money, and borrowed-link settlement
+in `src/messaging/` with end-to-end coverage in `tests/messaging-flow.test.ts`. Money
+still settles only through the Wave 2 Kernel → Execution Authority → ledger path.
+
 Wave 3 adds simulation-only transport under `src/transport/`: store-and-forward,
 borrowed-link relay, wire-frame and relay-object fragmentation, BLE framing/relay
 policy, the transport conformance suite (`conformance-suite.ts`), Wave 3 release
