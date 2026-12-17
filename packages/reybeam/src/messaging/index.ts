@@ -242,3 +242,27 @@ export {
   type ReyBeamMessagingFlowThreadEntry,
   type ReyBeamMessagingFlowThreadEntryKind,
 } from './types.ts';
+export type {
+  ReyBeamApproveHeldSenderOutcome,
+  ReyBeamContactConsentPolicy,
+  ReyBeamConsentGateDelivered,
+  ReyBeamConsentGateHeld,
+  ReyBeamConsentGateOutcome,
+  ReyBeamConsentGateRefused,
+  ReyBeamContact,
+  ReyBeamContactBook,
+  ReyBeamContactBookInput,
+  ReyBeamContactBookSnapshot,
+  ReyBeamIdentityRef,
+  ReyBeamInboundMessage,
+  ReyBeamInboundMessageKind,
+} from './contacts.ts';
+export {
+  asReyBeamIdentityRef,
+  createContactConsentPolicy,
+  createReyBeamContactBook,
+  emptyContactConsentPolicy,
+  evaluateInboundConsentGate,
+  isSenderApprovedForMessaging,
+  isSenderApprovedForMoneyRequest,
+} from './contacts.ts';
