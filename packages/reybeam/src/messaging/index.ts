@@ -62,6 +62,26 @@ export {
   unblockSender,
 } from './abuse-controls.ts';
 export {
+  MESSAGING_DELIVERY_SCOPES,
+  MESSAGING_RECEIPT_BACKED_SCOPES,
+  MESSAGING_STORED_VARIANTS,
+  TRANSPORT_ONLY_FORBIDDEN_MESSAGING_SCOPES,
+  advanceMessagingDeliveredToMailbox,
+  advanceMessagingDeliveryScope,
+  emptyMessagingDeliveryState,
+  issuerKindForMessagingScope,
+  messagingDeliveryScopeRank,
+  receiptScopeForMessagingScope,
+  type AdvanceMessagingDeliveryInput,
+  type MessagingDeliveryAdvanceFailure,
+  type MessagingDeliveryAdvanceOutcome,
+  type MessagingDeliveryScope,
+  type MessagingDeliveryState,
+  type MessagingReceiptBackedScope,
+  type MessagingStoredVariant,
+} from './delivery-state.ts';
+
+export {
   ReyBeamMessagingConsentRegistry,
   type ReyBeamMessagingContactApproval,
 } from './consent.ts';
