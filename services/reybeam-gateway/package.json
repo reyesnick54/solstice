@@ -1,0 +1,28 @@
+{
+  "name": "@solstice/reybeam-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ReyBeam Wave 5 HTTP gateway — thin transport with infrastructure auth, agent-capability, and rate limits",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@solstice/config": "0.1.0",
+    "@solstice/domain": "0.1.0",
+    "@solstice/evidence": "0.1.0",
+    "@solstice/events": "0.1.0",
+    "@solstice/identity": "0.1.0",
+    "@solstice/reybeam": "0.1.0",
+    "@solstice/security": "0.1.0"
+  }
+}

@@ -62,6 +62,9 @@ export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 /** Wave 4 messaging: mailbox, contacts, threading, federation, abuse controls, consent gate, request-money types, notify, conformance, release gates, and E2E flow (settlement on Wave 2; simulation). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
 
+/** Wave 5 API gateway: infrastructure auth, agent-capability tokens, and rate limits (simulation). */
+export const REYBEAM_GATEWAY_WAVE = 5 as const;
+
 /** Wave 5 ops: runbooks, DR drill, kill switches, reconciliation, and auditor evidence export (simulation). */
 export const REYBEAM_OPS_WAVE = 5 as const;
 
@@ -145,6 +148,7 @@ export type ReyBeamWave5Posture = {
   readonly messagingFlowEnabled: true;
   readonly experienceReadEnabled: true;
   readonly opsRunbooksEnabled: true;
+  readonly gatewayEnforcementEnabled: true;
   readonly auditorEvidenceExportEnabled: true;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
@@ -160,6 +164,7 @@ export function reybeamWave5Posture(): ReyBeamWave5Posture {
     messagingFlowEnabled: true,
     experienceReadEnabled: true,
     opsRunbooksEnabled: true,
+    gatewayEnforcementEnabled: true,
     auditorEvidenceExportEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
@@ -191,6 +196,29 @@ export function reybeamPackageIdentity(): ReyBeamPackageIdentity {
 }
 
 export { REYBEAM_ISOLATION } from './isolation.ts';
+
+export {
+  REYBEAM_GATEWAY_ACTIONS,
+  REYBEAM_GATEWAY_REFUSAL_CODES,
+  REYBEAM_AGENT_CAPABILITY_TOKEN_VERSION,
+  MemoryReyBeamGatewayRateLimiter,
+  ReyBeamGatewayKillSwitch,
+  evaluateReyBeamGatewayAdmission,
+  issueReyBeamAgentCapabilityToken,
+  issueReyBeamAgentCapabilityTokenForTests,
+  encodeReyBeamAgentCapabilityTokenForHeader,
+  verifyReyBeamDeviceBinding,
+  isReyBeamGatewayAction,
+  type ReyBeamGatewayAction,
+  type ReyBeamGatewayAdmissionInput,
+  type ReyBeamGatewayAdmissionSuccess,
+  type ReyBeamGatewayAuthFacts,
+  type ReyBeamGatewayKillSwitchPort,
+  type ReyBeamGatewayRateLimiter,
+  type ReyBeamGatewayRefusal,
+  type ReyBeamGatewayRefusalCode,
+  type ReyBeamAgentCapabilityToken,
+} from './gateway/index.ts';
 
 export type {
   ApplicationObjectIdentity,
