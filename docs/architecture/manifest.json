@@ -1561,6 +1561,30 @@
         "@reyesnick54"
       ],
       "notes": "SunRey Platform API and Phase B Consumer BFF. Canonical application-facing HTTP runtime. Orchestrates existing services. Mountable BFF. Not a second ledger, Kernel, Execution Authority, Agent runtime, Exchange, investment engine, or payment processor. Do not create packages/bff, packages/lovable, or a second API authority. Production remains inactive."
+    },
+    {
+      "id": "services/reybeam-gateway",
+      "npmName": "@solstice/reybeam-gateway",
+      "path": "services/reybeam-gateway",
+      "kind": "service",
+      "status": "IMPLEMENTED",
+      "protected": false,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/reybeam",
+        "packages/identity",
+        "packages/config",
+        "packages/domain",
+        "packages/evidence",
+        "packages/events",
+        "packages/security"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "ReyBeam Wave 5 HTTP gateway. Infrastructure auth, agent-capability tokens, and per-identity rate limits before forwarding to ReyBeam domain handlers. Thin transport only; does not move value or bypass Kernel paths. Simulation only."
     }
   ],
   "components": [

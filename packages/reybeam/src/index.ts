@@ -48,7 +48,7 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 4 as const;
+export const REYBEAM_WAVE = 5 as const;
 
 /** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
 export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
@@ -58,6 +58,9 @@ export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 
 /** Wave 4 messaging: mailbox, contacts, threading, federation, abuse controls, consent gate, request-money types, notify, conformance, release gates, and E2E flow (settlement on Wave 2; simulation). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
+
+/** Wave 5 API gateway: infrastructure auth, agent-capability tokens, and rate limits (simulation). */
+export const REYBEAM_GATEWAY_WAVE = 5 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
@@ -130,6 +133,32 @@ export function reybeamWave4Posture(): ReyBeamWave4Posture {
   };
 }
 
+export type ReyBeamWave5Posture = {
+  readonly wave: typeof REYBEAM_GATEWAY_WAVE;
+  readonly domainOnly: true;
+  readonly durableEvidenceEnabled: true;
+  readonly durableCoreEnabled: true;
+  readonly transportEnabled: true;
+  readonly messagingFlowEnabled: true;
+  readonly gatewayEnforcementEnabled: true;
+  readonly financialMutationEnabled: false;
+  readonly liveConnectivity: false;
+};
+
+export function reybeamWave5Posture(): ReyBeamWave5Posture {
+  return {
+    wave: REYBEAM_GATEWAY_WAVE,
+    domainOnly: true,
+    durableEvidenceEnabled: true,
+    durableCoreEnabled: true,
+    transportEnabled: true,
+    messagingFlowEnabled: true,
+    gatewayEnforcementEnabled: true,
+    financialMutationEnabled: false,
+    liveConnectivity: false,
+  };
+}
+
 /** Alias for {@link reybeamWave1Posture}. */
 export const reybeamWavePosture = reybeamWave1Posture;
 
@@ -154,6 +183,30 @@ export function reybeamPackageIdentity(): ReyBeamPackageIdentity {
 }
 
 export { REYBEAM_ISOLATION } from './isolation.ts';
+
+export {
+  REYBEAM_GATEWAY_ACTIONS,
+  REYBEAM_GATEWAY_REFUSAL_CODES,
+  REYBEAM_AGENT_CAPABILITY_TOKEN_VERSION,
+  MemoryReyBeamGatewayRateLimiter,
+  ReyBeamGatewayKillSwitch,
+  evaluateReyBeamGatewayAdmission,
+  issueReyBeamAgentCapabilityToken,
+  issueReyBeamAgentCapabilityTokenForTests,
+  encodeReyBeamAgentCapabilityTokenForHeader,
+  verifyReyBeamDeviceBinding,
+  isReyBeamGatewayAction,
+  type ReyBeamGatewayAction,
+  type ReyBeamGatewayAdmissionInput,
+  type ReyBeamGatewayAdmissionSuccess,
+  type ReyBeamGatewayAuthFacts,
+  type ReyBeamGatewayKillSwitchPort,
+  type ReyBeamGatewayRateLimiter,
+  type ReyBeamGatewayRefusal,
+  type ReyBeamGatewayRefusalCode,
+  type ReyBeamAgentCapabilityToken,
+  type ReyBeamWave5Posture,
+} from './gateway/index.ts';
 
 export type {
   ApplicationObjectIdentity,
