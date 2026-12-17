@@ -29,7 +29,7 @@ export type ReyBeamGatewayOptions = Readonly<{
   readonly customerIdForFacts?: string;
 }>;
 
-export type RunningReyBeamGateway = Readonly<{
+export type RunningReyBeamCommandGateway = Readonly<{
   readonly url: string;
   readonly deps: ReyBeamCommandDependencies;
   readonly close: () => Promise<void>;
@@ -275,7 +275,7 @@ function serializeCommandResult(result: unknown): unknown {
   );
 }
 
-export async function startReyBeamGateway(options: ReyBeamGatewayOptions): Promise<RunningReyBeamGateway> {
+export async function startReyBeamGateway(options: ReyBeamGatewayOptions): Promise<RunningReyBeamCommandGateway> {
   const host = options.host ?? '127.0.0.1';
   const deps = buildReyBeamGatewayDependencies(options);
   const infrastructure: ReyBeamGatewayInfrastructureState = Object.freeze({
