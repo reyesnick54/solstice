@@ -120,6 +120,7 @@ export type {
   ReyBeamBundleId,
   ReyBeamDomain,
   ReyBeamEnvelopeDigest,
+  ReyBeamNodeId,
   ReyBeamObjectKey as ReyBeamTransportObjectKey,
   ReyBeamObjectId as ReyBeamTransportObjectId,
   ReyBeamTransportProfile,
@@ -129,6 +130,7 @@ export {
   asReyBeamBundleId,
   asReyBeamDomain,
   asReyBeamEnvelopeDigest,
+  asReyBeamNodeId,
   asReyBeamObjectId,
   asReyBeamObjectKey,
   asReyBeamObjectId as asReyBeamTransportObjectId,
@@ -172,6 +174,77 @@ export {
   type TransportStorageMilestone,
 } from './transport/receipt-advance.ts';
 
+export type { RelayDelegation, RelayDelegationInput } from './transport/relay-delegation.ts';
+export {
+  createRelayDelegation,
+  consumeRelayHop,
+  partitionHopAllowed,
+} from './transport/relay-delegation.ts';
+export type { ReyBeamRelayObjectFrame, ReyBeamRelayObjectFrameIdentity } from './transport/relay-frame.ts';
+export { relayFrameIdentity, withRelayHop } from './transport/relay-frame.ts';
+export type {
+  ReyBeamRelayFragment,
+  ReyBeamFragmentReassembly,
+} from './transport/fragmentation.ts';
+export {
+  fragmentRelayObject,
+  beginFragmentReassembly,
+  absorbRelayFragment,
+  reassembledRelayObject,
+} from './transport/fragmentation.ts';
+export { stableRelayObjectBytes, verifyRelayObjectBytes } from './transport/relay-serialize.ts';
+export type {
+  ReyBeamOfflineSettlementRequest,
+  ReyBeamOfflineSettlementResult,
+  ReyBeamSettlementPort,
+} from './transport/settlement-port.ts';
+export type {
+  ReyBeamRelayMeshNodeId,
+  ReyBeamRelayMeshNodeView,
+  ReyBeamRelayDeliveryState,
+  ReyBeamRelayMeshPort,
+} from './transport/relay-mesh-port.ts';
+export { asReyBeamRelayMeshNodeId } from './transport/relay-mesh-port.ts';
+export {
+  reconcileScopedReceiptBacklog,
+  settlementOutcomesEqual,
+} from './transport/reconcile-receipts.ts';
+export type {
+  ReyBeamRelayPaymentInput,
+  ReyBeamRelayPaymentOutcome,
+  ReyBeamRelayStampFactory,
+} from './transport/relay-chain.ts';
+export { ReyBeamRelayChain, defaultRelayDelegation } from './transport/relay-chain.ts';
+export {
+  SimRelayMesh,
+  asSimRelayNodeId,
+  domainForSimNode,
+  type SimRelayNodeConfig,
+  type SimRelayMeshConfig,
+  type SimRelayMeshEdge,
+  type SimRelayDeliveryState,
+} from './testing/sim-relay-mesh.ts';
+
+export type {
+  NonParticipatingDevice,
+  ParticipatingReyBeamNode,
+  RelayDropReason,
+  RelayFrameCarryAuthorization,
+  RelayPolicyDrop,
+  RelayPolicyForward,
+  RelayPolicyOutcome,
+  ReyBeamLocalParticipation,
+  ReyBeamOpaqueRelayPayload,
+  ReyBeamRelayFrame,
+  ReyBeamRelayHopDelegation,
+} from './transport/relay-policy.ts';
+export {
+  RELAY_DROP_REASONS,
+  evaluateRelayPolicy,
+  isParticipatingReyBeamNode,
+  participationGate,
+} from './transport/relay-policy.ts';
+
 export type {
   OpenReyBeamTransportSessionInput,
   ReyBeamFramedObject,
@@ -211,6 +284,59 @@ export {
   REYBEAM_TRANSPORT_CONFORMANCE_CHECK_IDS,
   runReyBeamTransportConformanceSuite,
 } from './transport/transport-conformance.ts';
+export type {
+  DeliverBundleToPeerIngressInput,
+  DeliverBundleToPeerIngressOutcome,
+  EnqueueBundleWhenNoPathInput,
+  EnqueueBundleWhenNoPathOutcome,
+  ForwardBundleDeliveryOutcome,
+  ForwardQueuedBundlesOnContactResult,
+  ReyBeamTransportPathState,
+} from './transport/store-and-forward.ts';
+export {
+  deliverBundleToPeerIngress,
+  enqueueBundleWhenNoPath,
+  forwardQueuedBundlesOnContact,
+  isBundleTransportExpired,
+} from './transport/store-and-forward.ts';
+
+export type {
+  FragmentableTransportObject,
+  FragmentReassemblyBuffer,
+  IngestFragmentOutcome,
+  LinkMtuConfig,
+  ReassembledTransportObject,
+  ReassemblyOutcome,
+  ReyBeamTransportFragment,
+} from './transport/fragment.ts';
+export {
+  REYBEAM_FRAGMENT_AUTHENTICATOR_DOMAIN,
+  REYBEAM_FRAGMENT_SCHEMA_VERSION,
+  ReyBeamFragmentError,
+  createFragmentReassemblyBuffer,
+  decodeTransportFragment,
+  encodeTransportFragment,
+  envelopeBytesFromAuthenticatedEnvelope,
+  fragmentTransportObject,
+  ingestTransportFragment,
+  missingTransportFragmentIndices,
+  reassembleTransportFragments,
+  tryReassembleTransportObject,
+  verifyObjectBytesAgainstEnvelopeDigest,
+} from './transport/fragment.ts';
+
+export type {
+  ReyBeamMeshDeliveryKind,
+  ReyBeamMeshRelayFrame,
+  ReyBeamMeshRelayFrameInput,
+} from './transport/transport-relay-frame.ts';
+export {
+  REYBEAM_RELAY_HOP_LIMIT,
+  advanceRelayHop,
+  buildObjectExchangeRelayFrame,
+  createMeshRelayFrame,
+  meshRelayIdentityUnchanged,
+} from './transport/transport-relay-frame.ts';
 
 export type {
   LifetimeDecision,
@@ -398,6 +524,23 @@ export {
   type InMemoryReyBeamTransportAdapterOptions,
   type PairedInMemoryReyBeamTransportAdapters,
 } from './testing/in-memory-transport-adapter.ts';
+
+export {
+  ReyBeamBleMeshSimulator,
+  buildObjectExchangeFrame,
+  createBleMeshReyBeamTransportAdapter,
+  DEFAULT_BLE_MESH_SIM_CONFIG,
+  digestBleSimTrace,
+  type BleMeshReyBeamTransportAdapterOptions,
+  type ReyBeamBleLinkSpec,
+  type ReyBeamBleMeshSimulatorConfig,
+  type ReyBeamBleNodeRole,
+  type ReyBeamBlePartitionSpec,
+  type ReyBeamBleSimEvent,
+  type ReyBeamBleSimEventKind,
+  type ReyBeamMeshRelayInbound,
+  type ReyBeamMeshSendOutcome,
+} from './testing/ble-sim.ts';
 
 export {
   CborDecodeError,

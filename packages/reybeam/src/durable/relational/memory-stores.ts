@@ -1,7 +1,9 @@
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
 import { assertDurableContentHash } from './integrity.ts';
+import type { ReyBeamBundleId } from '../../ids.ts';
 import type {
+  BundleStore,
   DedupIndex,
   InboxStore,
   OutboxStore,
@@ -10,6 +12,8 @@ import type {
   ReyBeamDurableStores,
 } from './ports.ts';
 import type {
+  ReyBeamBundleQueueRecord,
+  ReyBeamBundleQueueState,
   ReyBeamDedupRecord,
   ReyBeamEgressId,
   ReyBeamRelationalInboxRecord,
@@ -33,6 +37,14 @@ function inboxKey(localNodeId: string, ingressId: string): string {
 
 function outboxKey(localNodeId: string, egressId: string): string {
   return `${localNodeId}\u0000${egressId}`;
+}
+
+function bundleKey(localNodeId: string, bundleId: string): string {
+  return `${localNodeId}\u0000${bundleId}`;
+}
+
+function bundleObjectKey(localNodeId: string, originIdentity: string, objectId: string): string {
+  return `${localNodeId}\u0000${originIdentity}\u0000${objectId}`;
 }
 
 function receiptKey(localNodeId: string, receiptId: string): string {
@@ -86,6 +98,92 @@ export class InMemoryReyBeamInboxStore implements InboxStore {
         completedAt: completed,
       }),
     );
+  }
+}
+
+export class InMemoryReyBeamBundleStore implements BundleStore {
+  private readonly rows = new Map<string, ReyBeamBundleQueueRecord>();
+  private readonly objectIndex = new Map<string, string>();
+
+  async enqueue(record: ReyBeamBundleQueueRecord): Promise<'enqueued' | 'exists'> {
+    assertDurableContentHash(record.envelopeCanonical, record.contentHash);
+    const key = bundleKey(record.localNodeId, record.bundleId);
+    if (this.rows.has(key)) {
+      return 'exists';
+    }
+    const objKey = bundleObjectKey(record.localNodeId, record.originIdentity, record.objectId);
+    const existingEgress = this.objectIndex.get(objKey);
+    if (existingEgress !== undefined) {
+      const existing = this.rows.get(bundleKey(record.localNodeId, existingEgress));
+      if (existing && existing.queueState !== 'EXPIRED_DROPPED') {
+        if (
+          existing.envelopeDigest === record.envelopeDigest &&
+          (existing.queueState === 'QUEUED' || existing.queueState === 'FORWARDED')
+        ) {
+          return 'exists';
+        }
+        throw new Error('reybeam bundle object key already bound to a different envelope digest');
+      }
+    }
+    this.rows.set(key, Object.freeze({ ...record }));
+    if (record.queueState === 'QUEUED') {
+      this.objectIndex.set(objKey, record.bundleId);
+    }
+    return 'enqueued';
+  }
+
+  async get(
+    localNodeId: ReyBeamLocalNodeId,
+    bundleId: ReyBeamBundleId,
+  ): Promise<ReyBeamBundleQueueRecord | undefined> {
+    return this.rows.get(bundleKey(localNodeId, bundleId));
+  }
+
+  async getActiveByObjectKey(
+    localNodeId: ReyBeamLocalNodeId,
+    originIdentity: string,
+    objectId: string,
+  ): Promise<ReyBeamBundleQueueRecord | undefined> {
+    const bundleId = this.objectIndex.get(bundleObjectKey(localNodeId, originIdentity, objectId));
+    if (!bundleId) {
+      return undefined;
+    }
+    const row = this.rows.get(bundleKey(localNodeId, bundleId));
+    if (!row || row.queueState === 'EXPIRED_DROPPED') {
+      return undefined;
+    }
+    return row;
+  }
+
+  async listQueued(localNodeId: ReyBeamLocalNodeId): Promise<readonly ReyBeamBundleQueueRecord[]> {
+    return [...this.rows.values()]
+      .filter((row) => row.localNodeId === localNodeId && row.queueState === 'QUEUED')
+      .sort((left, right) => Date.parse(left.queuedAt) - Date.parse(right.queuedAt));
+  }
+
+  async markState(
+    localNodeId: ReyBeamLocalNodeId,
+    bundleId: ReyBeamBundleId,
+    state: ReyBeamBundleQueueState,
+    patch: Readonly<{ readonly forwardedAt?: UtcInstant | null }>,
+  ): Promise<void> {
+    const key = bundleKey(localNodeId, bundleId);
+    const existing = this.rows.get(key);
+    if (!existing) {
+      return;
+    }
+    const next = Object.freeze({
+      ...existing,
+      queueState: state,
+      forwardedAt: patch.forwardedAt !== undefined ? patch.forwardedAt : existing.forwardedAt,
+    });
+    this.rows.set(key, next);
+    const objKey = bundleObjectKey(localNodeId, existing.originIdentity, existing.objectId);
+    if (state === 'EXPIRED_DROPPED') {
+      this.objectIndex.delete(objKey);
+    } else if (state === 'FORWARDED') {
+      this.objectIndex.delete(objKey);
+    }
   }
 }
 
@@ -253,6 +351,7 @@ export function createInMemoryReyBeamDurableStores(): ReyBeamDurableStores {
   return {
     inbox: new InMemoryReyBeamInboxStore(),
     outbox: new InMemoryReyBeamOutboxStore(),
+    bundleStore: new InMemoryReyBeamBundleStore(),
     dedup: new InMemoryReyBeamDedupIndex(),
     pendingReceipts: new InMemoryReyBeamPendingReceiptStore(),
     quarantine: new InMemoryReyBeamQuarantineStore(),
