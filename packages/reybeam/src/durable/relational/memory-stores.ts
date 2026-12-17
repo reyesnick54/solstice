@@ -79,6 +79,17 @@ export class InMemoryReyBeamInboxStore implements InboxStore {
     );
   }
 
+  async listAllForBackup(): Promise<readonly ReyBeamRelationalInboxRecord[]> {
+    return Object.freeze([...this.rows.values()]);
+  }
+
+  replaceAllForBackup(rows: readonly ReyBeamRelationalInboxRecord[]): void {
+    this.rows.clear();
+    for (const row of rows) {
+      this.rows.set(inboxKey(row.localNodeId, row.ingressId), Object.freeze({ ...row }));
+    }
+  }
+
   async markCompleted(
     localNodeId: ReyBeamLocalNodeId,
     ingressId: ReyBeamIngressId,
@@ -185,6 +196,24 @@ export class InMemoryReyBeamBundleStore implements BundleStore {
       this.objectIndex.delete(objKey);
     }
   }
+
+  async listAllForBackup(): Promise<readonly ReyBeamBundleQueueRecord[]> {
+    return Object.freeze([...this.rows.values()]);
+  }
+
+  replaceAllForBackup(rows: readonly ReyBeamBundleQueueRecord[]): void {
+    this.rows.clear();
+    this.objectIndex.clear();
+    for (const row of rows) {
+      this.rows.set(bundleKey(row.localNodeId, row.bundleId), Object.freeze({ ...row }));
+      if (row.queueState === 'QUEUED') {
+        this.objectIndex.set(
+          bundleObjectKey(row.localNodeId, row.originIdentity, row.objectId),
+          row.bundleId,
+        );
+      }
+    }
+  }
 }
 
 export class InMemoryReyBeamOutboxStore implements OutboxStore {
@@ -277,6 +306,19 @@ export class InMemoryReyBeamOutboxStore implements OutboxStore {
       (row) => row.localNodeId === localNodeId && (!state || row.deliveryState === state),
     );
   }
+
+  async listAllForBackup(): Promise<readonly ReyBeamOutboxRecord[]> {
+    return Object.freeze([...this.rows.values()]);
+  }
+
+  replaceAllForBackup(rows: readonly ReyBeamOutboxRecord[]): void {
+    this.rows.clear();
+    this.beamIds.clear();
+    for (const row of rows) {
+      this.rows.set(outboxKey(row.localNodeId, row.egressId), Object.freeze({ ...row }));
+      this.beamIds.set(`${row.localNodeId}\u0000${row.beamIdHex}`, row.egressId);
+    }
+  }
 }
 
 export class InMemoryReyBeamDedupIndex implements DedupIndex {
@@ -296,6 +338,17 @@ export class InMemoryReyBeamDedupIndex implements DedupIndex {
       throw new Error('reybeam dedup object key already reserved');
     }
     this.rows.set(key, Object.freeze({ ...record }));
+  }
+
+  async listAllForBackup(): Promise<readonly ReyBeamDedupRecord[]> {
+    return Object.freeze([...this.rows.values()]);
+  }
+
+  replaceAllForBackup(rows: readonly ReyBeamDedupRecord[]): void {
+    this.rows.clear();
+    for (const row of rows) {
+      this.rows.set(dedupKey(row.localNodeId, row.originIdentity, row.objectId), Object.freeze({ ...row }));
+    }
   }
 }
 
@@ -326,6 +379,17 @@ export class InMemoryReyBeamPendingReceiptStore implements PendingReceiptStore {
   async remove(localNodeId: ReyBeamLocalNodeId, receiptId: string): Promise<void> {
     this.rows.delete(receiptKey(localNodeId, receiptId));
   }
+
+  async listAllForBackup(): Promise<readonly ReyBeamPendingReceiptRecord[]> {
+    return Object.freeze([...this.rows.values()]);
+  }
+
+  replaceAllForBackup(rows: readonly ReyBeamPendingReceiptRecord[]): void {
+    this.rows.clear();
+    for (const row of rows) {
+      this.rows.set(receiptKey(row.localNodeId, row.receiptId), Object.freeze({ ...row }));
+    }
+  }
 }
 
 export class InMemoryReyBeamQuarantineStore implements QuarantineStore {
@@ -345,6 +409,17 @@ export class InMemoryReyBeamQuarantineStore implements QuarantineStore {
   async list(localNodeId: ReyBeamLocalNodeId): Promise<readonly ReyBeamQuarantineRecord[]> {
     return [...this.rows.values()].filter((row) => row.localNodeId === localNodeId);
   }
+
+  async listAllForBackup(): Promise<readonly ReyBeamQuarantineRecord[]> {
+    return Object.freeze([...this.rows.values()]);
+  }
+
+  replaceAllForBackup(rows: readonly ReyBeamQuarantineRecord[]): void {
+    this.rows.clear();
+    for (const row of rows) {
+      this.rows.set(quarantineKey(row.localNodeId, row.quarantineId), Object.freeze({ ...row }));
+    }
+  }
 }
 
 export function createInMemoryReyBeamDurableStores(): ReyBeamDurableStores {
@@ -356,4 +431,78 @@ export function createInMemoryReyBeamDurableStores(): ReyBeamDurableStores {
     pendingReceipts: new InMemoryReyBeamPendingReceiptStore(),
     quarantine: new InMemoryReyBeamQuarantineStore(),
   };
+}
+
+/** Point-in-time export for simulation DR drills (in-memory adapters only). */
+export type ReyBeamRelationalMemorySnapshot = Readonly<{
+  readonly inbox: readonly ReyBeamRelationalInboxRecord[];
+  readonly outbox: readonly ReyBeamOutboxRecord[];
+  readonly bundle: readonly ReyBeamBundleQueueRecord[];
+  readonly dedup: readonly ReyBeamDedupRecord[];
+  readonly pendingReceipts: readonly ReyBeamPendingReceiptRecord[];
+  readonly quarantine: readonly ReyBeamQuarantineRecord[];
+}>;
+
+export const EMPTY_REYBEAM_RELATIONAL_MEMORY_SNAPSHOT: ReyBeamRelationalMemorySnapshot = Object.freeze({
+  inbox: Object.freeze([]),
+  outbox: Object.freeze([]),
+  bundle: Object.freeze([]),
+  dedup: Object.freeze([]),
+  pendingReceipts: Object.freeze([]),
+  quarantine: Object.freeze([]),
+});
+
+function assertInMemoryStores(stores: ReyBeamDurableStores): {
+  inbox: InMemoryReyBeamInboxStore;
+  outbox: InMemoryReyBeamOutboxStore;
+  bundleStore: InMemoryReyBeamBundleStore;
+  dedup: InMemoryReyBeamDedupIndex;
+  pendingReceipts: InMemoryReyBeamPendingReceiptStore;
+  quarantine: InMemoryReyBeamQuarantineStore;
+} {
+  if (
+    stores.inbox instanceof InMemoryReyBeamInboxStore &&
+    stores.outbox instanceof InMemoryReyBeamOutboxStore &&
+    stores.bundleStore instanceof InMemoryReyBeamBundleStore &&
+    stores.dedup instanceof InMemoryReyBeamDedupIndex &&
+    stores.pendingReceipts instanceof InMemoryReyBeamPendingReceiptStore &&
+    stores.quarantine instanceof InMemoryReyBeamQuarantineStore
+  ) {
+    return {
+      inbox: stores.inbox,
+      outbox: stores.outbox,
+      bundleStore: stores.bundleStore,
+      dedup: stores.dedup,
+      pendingReceipts: stores.pendingReceipts,
+      quarantine: stores.quarantine,
+    };
+  }
+  throw new Error('ReyBeam relational snapshot requires in-memory durable stores');
+}
+
+export async function exportReyBeamRelationalMemorySnapshot(
+  stores: ReyBeamDurableStores,
+): Promise<ReyBeamRelationalMemorySnapshot> {
+  const mem = assertInMemoryStores(stores);
+  return Object.freeze({
+    inbox: await mem.inbox.listAllForBackup(),
+    outbox: await mem.outbox.listAllForBackup(),
+    bundle: await mem.bundleStore.listAllForBackup(),
+    dedup: await mem.dedup.listAllForBackup(),
+    pendingReceipts: await mem.pendingReceipts.listAllForBackup(),
+    quarantine: await mem.quarantine.listAllForBackup(),
+  });
+}
+
+export async function importReyBeamRelationalMemorySnapshot(
+  stores: ReyBeamDurableStores,
+  snapshot: ReyBeamRelationalMemorySnapshot,
+): Promise<void> {
+  const mem = assertInMemoryStores(stores);
+  mem.inbox.replaceAllForBackup(snapshot.inbox);
+  mem.outbox.replaceAllForBackup(snapshot.outbox);
+  mem.bundleStore.replaceAllForBackup(snapshot.bundle);
+  mem.dedup.replaceAllForBackup(snapshot.dedup);
+  mem.pendingReceipts.replaceAllForBackup(snapshot.pendingReceipts);
+  mem.quarantine.replaceAllForBackup(snapshot.quarantine);
 }

@@ -19,6 +19,10 @@ export {
   InMemoryReyBeamOutboxStore,
   InMemoryReyBeamPendingReceiptStore,
   InMemoryReyBeamQuarantineStore,
+  EMPTY_REYBEAM_RELATIONAL_MEMORY_SNAPSHOT,
+  exportReyBeamRelationalMemorySnapshot,
+  importReyBeamRelationalMemorySnapshot,
+  type ReyBeamRelationalMemorySnapshot,
 } from './memory-stores.ts';
 export type {
   BundleStore,
