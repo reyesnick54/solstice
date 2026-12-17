@@ -163,6 +163,8 @@ export {
   asReyBeamTransportProfile,
 } from './ids.ts';
 
+export * from './messaging/index.ts';
+
 export * from './transport/index.ts';
 
 export {

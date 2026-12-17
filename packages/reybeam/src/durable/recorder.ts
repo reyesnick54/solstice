@@ -40,6 +40,16 @@ export type ReyBeamReceiptIssuedInput = Readonly<{
   readonly observed_at: UtcInstant;
 }>;
 
+export type ReyBeamMessagingDeliveryAdvancedInput = Readonly<{
+  readonly object_id: ReyBeamObjectId;
+  readonly object_key: ReyBeamObjectKey;
+  readonly envelope_digest: ReyBeamEnvelopeDigest;
+  readonly messaging_scope: string;
+  readonly observed_at: UtcInstant;
+  readonly idempotent_replay?: boolean;
+  readonly receipt_id?: string;
+}>;
+
 export type ReyBeamDurableEventOutcome<T> = Readonly<{
   readonly outcome: T;
   readonly evidence: ReyBeamDurableEvidenceRef;
@@ -122,6 +132,27 @@ export class ReyBeamDurableEventRecorder {
     });
     return Object.freeze({
       outcome: Object.freeze({ receipt_id: receipt.receipt_id }),
+      evidence,
+    });
+  }
+
+  recordMessagingDeliveryAdvanced(
+    input: ReyBeamMessagingDeliveryAdvancedInput,
+  ): ReyBeamDurableEventOutcome<{ readonly messaging_scope: string }> {
+    const evidence = this.evidence.seal({
+      kind: REYBEAM_DURABLE_EVENT_KINDS.MESSAGING_DELIVERY_ADVANCED,
+      object_id: input.object_id,
+      object_key: input.object_key,
+      envelope_digest: input.envelope_digest,
+      observed_at: input.observed_at,
+      payload: Object.freeze({
+        messaging_scope: input.messaging_scope,
+        idempotent_replay: input.idempotent_replay ?? false,
+        receipt_id: input.receipt_id ?? null,
+      }),
+    });
+    return Object.freeze({
+      outcome: Object.freeze({ messaging_scope: input.messaging_scope }),
       evidence,
     });
   }
