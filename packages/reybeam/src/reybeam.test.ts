@@ -13,7 +13,7 @@ import {
 
 describe('@solstice/reybeam Wave 4', () => {
   it('exports Wave 4 posture constants and pure helpers', () => {
-    assert.equal(REYBEAM_WAVE, 4);
+    assert.equal(REYBEAM_WAVE, 5);
     assert.equal(REYBEAM_TRANSPORT_WAVE, 3);
     assert.equal(REYBEAM_CAPABILITY_ID, 'reybeam');
     const durable = reybeamWave1Posture();
