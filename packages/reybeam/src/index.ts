@@ -281,6 +281,31 @@ export {
 } from './transport/store-and-forward.ts';
 
 export type {
+  FragmentableTransportObject,
+  FragmentReassemblyBuffer,
+  IngestFragmentOutcome,
+  LinkMtuConfig,
+  ReassembledTransportObject,
+  ReassemblyOutcome,
+  ReyBeamTransportFragment,
+} from './transport/fragment.ts';
+export {
+  REYBEAM_FRAGMENT_AUTHENTICATOR_DOMAIN,
+  REYBEAM_FRAGMENT_SCHEMA_VERSION,
+  ReyBeamFragmentError,
+  createFragmentReassemblyBuffer,
+  decodeTransportFragment,
+  encodeTransportFragment,
+  envelopeBytesFromAuthenticatedEnvelope,
+  fragmentTransportObject,
+  ingestTransportFragment,
+  missingTransportFragmentIndices,
+  reassembleTransportFragments,
+  tryReassembleTransportObject,
+  verifyObjectBytesAgainstEnvelopeDigest,
+} from './transport/fragment.ts';
+
+export type {
   LifetimeDecision,
   LifetimeOperation,
   LifetimeRejectionCode,
