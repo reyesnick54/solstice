@@ -64,7 +64,7 @@ async function harness() {
       killSwitch,
       rateLimiter: new MemoryReyBeamGatewayRateLimiter(),
       rateLimitPerMinute: 3,
-      now: clock.now(),
+      clock,
     },
   });
   const capability = issueReyBeamAgentCapabilityTokenForTests({
@@ -193,7 +193,7 @@ describe('ReyBeam gateway middleware', () => {
         killSwitch: new ReyBeamGatewayKillSwitch(),
         rateLimiter: new MemoryReyBeamGatewayRateLimiter(),
         rateLimitPerMinute: 5,
-        now: clock.now(),
+        clock,
       },
     });
     try {
