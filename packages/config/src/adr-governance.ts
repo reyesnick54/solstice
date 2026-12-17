@@ -743,6 +743,20 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     productionActivation: 'NOT_ALLOWED',
     externalApprovalState: 'RESEARCH_REQUIRED',
   },
+  {
+    number: '0051',
+    title: 'ReyBeam device key custody and PQ/HSM provider selection (deferred)',
+    file: 'ADR-0051-reybeam-device-custody-pq-hsm-provider.md',
+    engineeringStatus: 'PROPOSED',
+    legalConfidence: 'RESEARCH_REQUIRED',
+    implementationStatus: 'NOT_IMPLEMENTED',
+    referencedByProductionCode: false,
+    legalApprovalRequired: true,
+    externalProviderApprovalRequired: true,
+    regulatoryApprovalRequired: true,
+    productionActivation: 'NOT_ALLOWED',
+    externalApprovalState: 'RESEARCH_REQUIRED',
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {
