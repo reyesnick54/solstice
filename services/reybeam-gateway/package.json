@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ReyBeam Wave 5 HTTP gateway — command transport, infrastructure auth, agent-capability, and rate limits",
+  "description": "ReyBeam Wave 5 HTTP gateway — commands, infrastructure auth, observability surfaces, and rate limits",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -11,7 +11,7 @@
     "src"
   ],
   "scripts": {
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/*.test.ts"
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'src/**/*.test.ts'"
   },
   "engines": {
     "node": ">=22"

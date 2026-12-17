@@ -3,6 +3,12 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { ReyBeamGatewayAction } from '@solstice/reybeam';
 import { enforceReyBeamGatewayMiddleware, type ReyBeamGatewayMiddlewareDeps } from './middleware.ts';
 import { ReyBeamGatewayHttpError } from './errors.ts';
+import {
+  createReyBeamGatewayPlane,
+  dispatchReyBeamGatewayObservabilityRequest,
+  writeObservabilityResponse,
+  type ReyBeamGatewayPlane,
+} from './observability-http.ts';
 
 export type ReyBeamGatewayRoute = {
   readonly method: 'POST';
@@ -21,12 +27,21 @@ export type RunningReyBeamGateway = {
   readonly close: () => Promise<void>;
 };
 
+export type ReyBeamGatewayServerOptions = Readonly<{
+  readonly plane?: ReyBeamGatewayPlane;
+  readonly killSwitchEngaged?: boolean;
+}>;
+
 export function startReyBeamAdmissionGateway(input: {
   readonly port: number;
   readonly middleware: ReyBeamGatewayMiddlewareDeps;
   readonly host?: string;
+  readonly plane?: ReyBeamGatewayPlane;
+  readonly killSwitchEngaged?: boolean;
 }): Promise<RunningReyBeamGateway> {
   const host = input.host ?? '127.0.0.1';
+  const plane =
+    input.plane ?? createReyBeamGatewayPlane(input.killSwitchEngaged === true);
   const server: Server = createServer((req, res) => {
     void handle(req, res);
   });
@@ -34,15 +49,24 @@ export function startReyBeamAdmissionGateway(input: {
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const method = (req.method ?? 'GET').toUpperCase();
     const path = new URL(req.url ?? '/', `http://${host}`).pathname;
-    if (method === 'GET' && path === '/health') {
-      sendJson(res, 200, { status: 'ok', gateway: 'reybeam' });
+
+    const observability = dispatchReyBeamGatewayObservabilityRequest(plane, method, path);
+    if (observability !== undefined) {
+      writeObservabilityResponse(res, observability);
       return;
     }
+
     const route = REYBEAM_GATEWAY_ROUTES.find((row) => row.method === method && row.path === path);
     if (!route) {
+      if (method !== 'GET') {
+        plane.observability.metrics.observe('reybeam_gateway_request_errors_total', 1n, { route: path });
+      }
       sendJson(res, 404, { error: { code: 'NOT_FOUND', message: 'route not found' } });
       return;
     }
+
+    plane.observability.metrics.observe('reybeam_gateway_requests_total', 1n, { route: path });
+
     try {
       const rawBody = await readBody(req);
       const body =
@@ -64,6 +88,7 @@ export function startReyBeamAdmissionGateway(input: {
         capability_token_id: admission.capability.tokenId,
       });
     } catch (error) {
+      plane.observability.metrics.observe('reybeam_gateway_request_errors_total', 1n, { route: path });
       if (error instanceof ReyBeamGatewayHttpError) {
         const headers: Record<string, string> = {};
         if (error.retryAfterMs !== undefined) {

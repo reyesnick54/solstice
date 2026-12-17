@@ -65,6 +65,9 @@ export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 /** Wave 4 messaging: mailbox, contacts, threading, federation, abuse controls, consent gate, request-money types, notify, conformance, release gates, and E2E flow (settlement on Wave 2; simulation). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
 
+/** Wave 5 API wiring, observability, health, and ops hardening (simulation). */
+export const REYBEAM_OBSERVABILITY_WAVE = 5 as const;
+
 /** Wave 5 HTTP command API contracts (domain handlers; no live transport). */
 export const REYBEAM_COMMAND_WAVE = 5 as const;
 
@@ -152,6 +155,7 @@ export type ReyBeamWave5Posture = {
   readonly durableCoreEnabled: true;
   readonly transportEnabled: true;
   readonly messagingFlowEnabled: true;
+  readonly observabilityEnabled: true;
   readonly commandApiEnabled: true;
   readonly experienceReadEnabled: true;
   readonly opsRunbooksEnabled: true;
@@ -170,6 +174,7 @@ export function reybeamWave5Posture(): ReyBeamWave5Posture {
     durableCoreEnabled: true,
     transportEnabled: true,
     messagingFlowEnabled: true,
+    observabilityEnabled: true,
     commandApiEnabled: true,
     experienceReadEnabled: true,
     opsRunbooksEnabled: true,
@@ -463,6 +468,13 @@ export type {
   ReyBeamRecordedExecutionAuthority,
   ReyBeamSettlementDecisionStatus,
 } from './settlement/offline-transfer.ts';
+export {
+  REYBEAM_OFFLINE_SETTLEMENT_PHASES,
+  type ReyBeamOfflineSettlementPhase,
+  type ReyBeamOfflineSettlementPhaseEvent,
+  type ReyBeamOfflineTransferSettlementObservability,
+} from './settlement/offline-transfer.ts';
+
 export {
   REYBEAM_NON_SETTLING_DECISION_STATUSES,
   REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
@@ -837,6 +849,8 @@ export {
   type ReyBeamMeshRelayInbound,
   type ReyBeamMeshSendOutcome,
 } from './testing/ble-sim.ts';
+
+export * from './observability/index.ts';
 
 export {
   CborDecodeError,

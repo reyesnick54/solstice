@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   REYBEAM_CAPABILITY_ID,
+  REYBEAM_OBSERVABILITY_WAVE,
   REYBEAM_TRANSPORT_WAVE,
   REYBEAM_WAVE,
   reybeamPackageIdentity,
@@ -15,6 +16,7 @@ import {
 describe('@solstice/reybeam Wave 5', () => {
   it('exports Wave 5 posture constants and pure helpers', () => {
     assert.equal(REYBEAM_WAVE, 5);
+    assert.equal(REYBEAM_OBSERVABILITY_WAVE, 5);
     assert.equal(REYBEAM_TRANSPORT_WAVE, 3);
     assert.equal(REYBEAM_CAPABILITY_ID, 'reybeam');
     const durable = reybeamWave1Posture();
@@ -36,6 +38,7 @@ describe('@solstice/reybeam Wave 5', () => {
     assert.equal(messaging.financialMutationEnabled, false);
     const wave5 = reybeamWave5Posture();
     assert.equal(wave5.wave, 5);
+    assert.equal(wave5.observabilityEnabled, true);
     assert.equal(wave5.commandApiEnabled, true);
     assert.equal(wave5.experienceReadEnabled, true);
     assert.equal(wave5.opsRunbooksEnabled, true);

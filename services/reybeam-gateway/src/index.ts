@@ -17,7 +17,15 @@ export {
   startReyBeamAdmissionGateway,
   type RunningReyBeamGateway,
   type ReyBeamGatewayRoute,
+  type ReyBeamGatewayServerOptions,
 } from './server.ts';
+export {
+  createReyBeamGatewayPlane,
+  dispatchReyBeamGatewayObservabilityRequest,
+  dispatchReyBeamGatewayRequest,
+  reybeamGatewayHealth,
+  type ReyBeamGatewayPlane,
+} from './observability-http.ts';
 
 export {
   ReyBeamKillSwitchControlPlane,

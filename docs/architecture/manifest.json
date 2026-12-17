@@ -1588,7 +1588,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ReyBeam Wave 5 HTTP gateway: command endpoints, infrastructure auth, agent-capability tokens, and rate limits. Thin transport only; domain in packages/reybeam; money settles through services/accounts Kernel ports. Simulation only."
+      "notes": "ReyBeam Wave 5 HTTP gateway: command endpoints, infrastructure auth, agent-capability tokens, rate limits, and observability surfaces. Thin transport only; domain in packages/reybeam; money settles through services/accounts Kernel ports. Simulation only."
     }
   ],
   "components": [
