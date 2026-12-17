@@ -3,6 +3,12 @@
 ReyBeam is an offline messaging and money-transfer product. This package is the
 canonical **domain-only** owner for ReyBeam contracts and pure logic.
 
+## Wave 0–5 scope
+
+Wave 5 adds operational runbooks under `docs/runbooks/reybeam/`, the simulation
+DR drill (`npm run reybeam:dr-drill`), kill-switch catalog, double-spend recovery
+planning, and partition assessment in `src/ops/` with CLI `npm run reybeam:ops`.
+
 ## Wave 0–4 scope
 
 Wave 0 delivered scaffolding; Wave 1 adds durable accept, commit-gated receipt
@@ -46,6 +52,13 @@ those owners in later waves; they do not reimplement them.
 - Canonical owner: `packages/reybeam` (see `docs/architecture/manifest.json`)
 - Component / protected capability id: `reybeam` (inactive; live adapters use `reybeam-offline-transfer` and `reybeam-offline-messaging`, both `LICENSE_REQUIRED`)
 - Imports must not reach `services/*`, `packages/ledger`, or Execution Authority issuers
+
+## Wave 5 documentation
+
+Engineering handbook, gateway contract, persistence notes, regulatory control
+matrix, and definition of done:
+
+[`docs/reybeam/README.md`](../../docs/reybeam/README.md)
 
 ## Development
 

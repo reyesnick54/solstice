@@ -133,13 +133,17 @@ export function reybeamWave4Posture(): ReyBeamWave4Posture {
   };
 }
 
+/** Wave 5 ops: runbooks, DR drill, kill-switch catalog, reconciliation and partition handlers (simulation). */
+export const REYBEAM_OPS_WAVE = 5 as const;
+
 export type ReyBeamWave5Posture = {
-  readonly wave: typeof REYBEAM_GATEWAY_WAVE;
+  readonly wave: typeof REYBEAM_WAVE;
   readonly domainOnly: true;
   readonly durableEvidenceEnabled: true;
   readonly durableCoreEnabled: true;
   readonly transportEnabled: true;
   readonly messagingFlowEnabled: true;
+  readonly opsRunbooksEnabled: true;
   readonly gatewayEnforcementEnabled: true;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
@@ -147,12 +151,13 @@ export type ReyBeamWave5Posture = {
 
 export function reybeamWave5Posture(): ReyBeamWave5Posture {
   return {
-    wave: REYBEAM_GATEWAY_WAVE,
+    wave: REYBEAM_WAVE,
     domainOnly: true,
     durableEvidenceEnabled: true,
     durableCoreEnabled: true,
     transportEnabled: true,
     messagingFlowEnabled: true,
+    opsRunbooksEnabled: true,
     gatewayEnforcementEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
@@ -205,7 +210,6 @@ export {
   type ReyBeamGatewayRefusal,
   type ReyBeamGatewayRefusalCode,
   type ReyBeamAgentCapabilityToken,
-  type ReyBeamWave5Posture,
 } from './gateway/index.ts';
 
 export type {
@@ -814,4 +818,6 @@ export {
   encodeCoseSign1,
   selectCoseStructure,
 } from './codec/cose-profile.ts';
+
+export * from './ops/index.ts';
 
