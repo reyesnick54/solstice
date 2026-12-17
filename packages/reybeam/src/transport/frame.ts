@@ -201,6 +201,14 @@ function expectWireMap(value: CborValue): CborMap {
   return value;
 }
 
+function expectWireField(map: CborMap, key: string): CborValue {
+  const value = map.get(key);
+  if (value === undefined) {
+    frameErr(`missing transport frame field ${key}`);
+  }
+  return value;
+}
+
 function expectByteString(label: string, value: CborValue): Uint8Array {
   if (!(value instanceof Uint8Array)) {
     frameErr(`${label} must be a byte string`);
@@ -212,11 +220,11 @@ export function decodeReyBeamTransportFrame(encoded: Uint8Array): ReyBeamTranspo
   const decoded = decodeCanonicalCbor(encoded);
   const wire = expectWireMap(decoded);
 
-  const headerRaw = wire.get(WIRE_KEY_HEADER);
-  const payload = expectByteString(WIRE_KEY_PAYLOAD, wire.get(WIRE_KEY_PAYLOAD));
+  const headerRaw = expectWireField(wire, WIRE_KEY_HEADER);
+  const payload = expectByteString(WIRE_KEY_PAYLOAD, expectWireField(wire, WIRE_KEY_PAYLOAD));
   const coseSignature = expectByteString(
     WIRE_KEY_COSE_SIGNATURE,
-    wire.get(WIRE_KEY_COSE_SIGNATURE),
+    expectWireField(wire, WIRE_KEY_COSE_SIGNATURE),
   );
 
   if (!(headerRaw instanceof Map)) {

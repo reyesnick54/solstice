@@ -130,7 +130,9 @@ describe('ReyBeam transport frame codec', () => {
     const { signer } = createEd25519TransportFrameSigningPair();
     const encoded = encodeReyBeamTransportFrame(sampleMaterial(), signer);
     const tampered = Uint8Array.from(encoded);
-    tampered[Math.floor(tampered.length / 2)] ^= 0xff;
+    const tamperAt = Math.floor(tampered.length / 2);
+    const prior = tampered[tamperAt] ?? 0;
+    tampered[tamperAt] = prior ^ 0xff;
     assert.throws(() => decodeReyBeamTransportFrame(tampered), ReyBeamTransportFrameError);
   });
 
@@ -138,7 +140,7 @@ describe('ReyBeam transport frame codec', () => {
     const { signer, verifier } = createEd25519TransportFrameSigningPair();
     const decoded = decodeReyBeamTransportFrame(encodeReyBeamTransportFrame(sampleMaterial(), signer));
     const tamperedPayload = Uint8Array.from(decoded.payload);
-    tamperedPayload[0] ^= 0xff;
+    tamperedPayload[0] = (tamperedPayload[0] ?? 0) ^ 0xff;
     const tamperedWire = encodeCanonicalCbor(
       cborMap({
         header: encodeTransportFrameHeaderMap(decoded.header),
@@ -161,7 +163,8 @@ describe('ReyBeam transport frame codec', () => {
     const { signer, verifier } = createEd25519TransportFrameSigningPair();
     const decoded = decodeReyBeamTransportFrame(encodeReyBeamTransportFrame(sampleMaterial(), signer));
     const badSig = Uint8Array.from(decoded.cose_signature);
-    badSig[badSig.length - 1] ^= 0x80;
+    const sigTail = badSig.length - 1;
+    badSig[sigTail] = (badSig[sigTail] ?? 0) ^ 0x80;
     const tampered = Object.freeze({ ...decoded, cose_signature: badSig });
     assert.throws(
       () => verifyReyBeamTransportFrameSignature(tampered, verifier),
