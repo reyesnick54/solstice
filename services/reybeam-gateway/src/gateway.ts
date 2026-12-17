@@ -162,9 +162,12 @@ export async function handleReyBeamGatewayRequest(input: {
     };
   }
 
-  const commandInput = parseCommandBody(commandName, parsed, idempotencyKey);
+  let commandInput = parseCommandBody(commandName, parsed, idempotencyKey);
   if ('error' in commandInput) {
     return { status: 400, body: commandInput };
+  }
+  if (moneyMoving) {
+    commandInput = bindMoneyCommandActor(commandInput, input.actorId);
   }
 
   const outcome = await executeReyBeamCommandAsync(input.deps, commandInput);
@@ -182,6 +185,13 @@ export async function handleReyBeamGatewayRequest(input: {
       result: serializeCommandResult(outcome.result),
     }),
   };
+}
+
+function bindMoneyCommandActor(input: ReyBeamCommandInput, actorId: string): ReyBeamCommandInput {
+  if (input.command === 'BEAM_PAYMENT' || input.command === 'ACCEPT_MONEY_REQUEST') {
+    return Object.freeze({ ...input, actorId });
+  }
+  return input;
 }
 
 function parseCommandBody(
