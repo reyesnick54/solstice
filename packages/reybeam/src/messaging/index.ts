@@ -2,7 +2,30 @@ export {
   ReyBeamMessagingConsentRegistry,
   type ReyBeamMessagingContactApproval,
 } from './consent.ts';
-export { ReyBeamMessagingMailbox, type ReyBeamMailboxDelivery } from './mailbox.ts';
+export {
+  canonicalMailboxObjectJson,
+  createMutableIdentityMailbox,
+  dedupIdentityFromMailboxObject,
+  deliverToIdentityMailbox,
+  isMailboxMessageExpired,
+  listMailboxMessages,
+  mailboxApplicationDeadline,
+  mailboxEnvelopeDigestFromApplication,
+  mailboxObjectKeyFromApplication,
+  planMailboxDelivery,
+  type DeliverToIdentityMailboxInput,
+  type MutableReyBeamIdentityMailbox,
+  type ReyBeamIdentityMailbox,
+  type ReyBeamMailboxDeliveryOutcome,
+  type ReyBeamMailboxDeliveryPlan,
+  type ReyBeamMailboxDirection,
+  type ReyBeamMailboxMessageRecord,
+} from './mailbox.ts';
+export {
+  ReyBeamMessagingFlowInbox,
+  type ReyBeamFlowInboxDelivery,
+  parseUtcInstant,
+} from './flow-inbox.ts';
 export { ReyBeamMessagingThreadStore, type ReyBeamMessagingThread } from './threads.ts';
 export { deliverMoneyRequestFederated, type FederatedMessageDeliveryOutcome } from './federation.ts';
 export {

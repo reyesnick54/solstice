@@ -23,7 +23,7 @@ import type { ReyBeamRelayPaymentOutcome } from '../transport/relay-chain.ts';
 import { reconcileScopedReceiptBacklog } from '../transport/reconcile-receipts.ts';
 import { ReyBeamMessagingConsentRegistry } from './consent.ts';
 import { deliverMoneyRequestFederated } from './federation.ts';
-import { ReyBeamMessagingMailbox } from './mailbox.ts';
+import { ReyBeamMessagingFlowInbox } from './flow-inbox.ts';
 import { buildMoneyRequestMessage } from './request-money.ts';
 import { messagingScopedReceipt } from './receipts.ts';
 import { ReyBeamMessagingThreadStore } from './threads.ts';
@@ -169,7 +169,7 @@ export class ReyBeamMessagingFlow {
       });
     }
 
-    const senderMailbox = new ReyBeamMessagingMailbox(input.nodes.sender_node as never);
+    const senderMailbox = new ReyBeamMessagingFlowInbox(input.nodes.sender_node as never);
     await senderMailbox.admitMoneyRequest(request, this.#now());
     this.#alerts.emit({
       kind: 'MONEY_REQUEST_RECEIVED',
