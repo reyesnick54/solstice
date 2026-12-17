@@ -7,6 +7,7 @@ export type ReyBeamEnvelopeDigest = Brand<string, 'ReyBeamEnvelopeDigest'>;
 export type ReyBeamBundleId = Brand<string, 'ReyBeamBundleId'>;
 export type ReyBeamDomain = Brand<string, 'ReyBeamDomain'>;
 export type ReyBeamTransportProfile = Brand<string, 'ReyBeamTransportProfile'>;
+export type ReyBeamNodeId = Brand<string, 'ReyBeamNodeId'>;
 
 export function asReyBeamAttemptId(value: string): ReyBeamAttemptId {
   if (!value.trim()) {
@@ -55,4 +56,11 @@ export function asReyBeamTransportProfile(value: string): ReyBeamTransportProfil
     throw new TypeError('ReyBeamTransportProfile must be a non-empty string');
   }
   return brandAs<string, 'ReyBeamTransportProfile'>(value);
+}
+
+export function asReyBeamNodeId(value: string): ReyBeamNodeId {
+  if (!value.trim()) {
+    throw new TypeError('ReyBeamNodeId must be a non-empty string');
+  }
+  return brandAs<string, 'ReyBeamNodeId'>(value);
 }

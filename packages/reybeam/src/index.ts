@@ -120,6 +120,7 @@ export type {
   ReyBeamBundleId,
   ReyBeamDomain,
   ReyBeamEnvelopeDigest,
+  ReyBeamNodeId,
   ReyBeamObjectKey as ReyBeamTransportObjectKey,
   ReyBeamObjectId as ReyBeamTransportObjectId,
   ReyBeamTransportProfile,
@@ -129,6 +130,7 @@ export {
   asReyBeamBundleId,
   asReyBeamDomain,
   asReyBeamEnvelopeDigest,
+  asReyBeamNodeId,
   asReyBeamObjectId,
   asReyBeamObjectKey,
   asReyBeamObjectId as asReyBeamTransportObjectId,
@@ -326,6 +328,19 @@ export {
 } from './transport/fragment.ts';
 
 export type {
+  ReyBeamMeshDeliveryKind,
+  ReyBeamMeshRelayFrame,
+  ReyBeamMeshRelayFrameInput,
+} from './transport/transport-relay-frame.ts';
+export {
+  REYBEAM_RELAY_HOP_LIMIT,
+  advanceRelayHop,
+  buildObjectExchangeRelayFrame,
+  createMeshRelayFrame,
+  meshRelayIdentityUnchanged,
+} from './transport/transport-relay-frame.ts';
+
+export type {
   LifetimeDecision,
   LifetimeOperation,
   LifetimeRejectionCode,
@@ -511,6 +526,23 @@ export {
   type InMemoryReyBeamTransportAdapterOptions,
   type PairedInMemoryReyBeamTransportAdapters,
 } from './testing/in-memory-transport-adapter.ts';
+
+export {
+  ReyBeamBleMeshSimulator,
+  buildObjectExchangeFrame,
+  createBleMeshReyBeamTransportAdapter,
+  DEFAULT_BLE_MESH_SIM_CONFIG,
+  digestBleSimTrace,
+  type BleMeshReyBeamTransportAdapterOptions,
+  type ReyBeamBleLinkSpec,
+  type ReyBeamBleMeshSimulatorConfig,
+  type ReyBeamBleNodeRole,
+  type ReyBeamBlePartitionSpec,
+  type ReyBeamBleSimEvent,
+  type ReyBeamBleSimEventKind,
+  type ReyBeamMeshRelayInbound,
+  type ReyBeamMeshSendOutcome,
+} from './testing/ble-sim.ts';
 
 export {
   CborDecodeError,
