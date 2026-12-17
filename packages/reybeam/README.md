@@ -3,7 +3,7 @@
 ReyBeam is an offline messaging and money-transfer product. This package is the
 canonical **domain-only** owner for ReyBeam contracts and pure logic.
 
-## Wave 0–4 scope
+## Wave 0–5 scope
 
 Wave 0 delivered scaffolding; Wave 1 adds durable accept, commit-gated receipt
 issuance, inbox/receipt state, crash-injection hooks, and a seeded fault simulator
@@ -31,6 +31,11 @@ conformance suite (`messaging/conformance-suite.ts`), Wave 4 release gates
 `src/testing/messaging-simulator.ts`. CI coverage includes
 `tests/messaging-conformance.test.ts` and `tests/messaging-release-gate.test.ts`.
 Money requests are messages only; settlement remains on the Wave 2 Kernel path.
+
+Wave 5 adds the offline gateway harness (`src/wave5/offline-gateway.ts`), full-stack
+conformance (`tests/full-stack.test.ts`), and the master release gate aggregating Wave 1–4
+checks plus simulation posture, monetary safety, and infrastructure kill-switch probes
+(`src/wave5/master-release-gate.ts`, `tests/master-release-gate.test.ts`).
 
 - Types and pure functions exported from `src/index.ts`
 - No transport, network, database, or filesystem access from this package

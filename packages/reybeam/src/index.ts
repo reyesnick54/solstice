@@ -48,7 +48,7 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 4 as const;
+export const REYBEAM_WAVE = 5 as const;
 
 /** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
 export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
@@ -58,6 +58,9 @@ export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 
 /** Wave 4 messaging: mailbox, contacts, threading, federation, abuse controls, consent gate, request-money types, notify, conformance, release gates, and E2E flow (settlement on Wave 2; simulation). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
+
+/** Wave 5 API wiring harness: offline gateway telemetry, full-stack conformance, and master release gate (simulation only). */
+export const REYBEAM_FULL_STACK_WAVE = 5 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
@@ -129,6 +132,34 @@ export function reybeamWave4Posture(): ReyBeamWave4Posture {
     liveConnectivity: false,
   };
 }
+
+export type ReyBeamWave5Posture = {
+  readonly wave: typeof REYBEAM_FULL_STACK_WAVE;
+  readonly domainOnly: true;
+  readonly durableEvidenceEnabled: true;
+  readonly durableCoreEnabled: true;
+  readonly transportEnabled: true;
+  readonly messagingFlowEnabled: true;
+  readonly fullStackConformanceEnabled: true;
+  readonly financialMutationEnabled: false;
+  readonly liveConnectivity: false;
+};
+
+export function reybeamWave5Posture(): ReyBeamWave5Posture {
+  return {
+    wave: REYBEAM_FULL_STACK_WAVE,
+    domainOnly: true,
+    durableEvidenceEnabled: true,
+    durableCoreEnabled: true,
+    transportEnabled: true,
+    messagingFlowEnabled: true,
+    fullStackConformanceEnabled: true,
+    financialMutationEnabled: false,
+    liveConnectivity: false,
+  };
+}
+
+export * from './wave5/index.ts';
 
 /** Alias for {@link reybeamWave1Posture}. */
 export const reybeamWavePosture = reybeamWave1Posture;
