@@ -47,13 +47,16 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 3 as const;
+export const REYBEAM_WAVE = 4 as const;
 
 /** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
 export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 
 /** Wave 3 borrowed-link transport conformance and release gates (simulation only). */
 export const REYBEAM_TRANSPORT_WAVE = 3 as const;
+
+/** Wave 4 end-to-end offline messaging flow (domain orchestration; settlement via injected ports). */
+export const REYBEAM_MESSAGING_WAVE = 4 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
@@ -97,6 +100,30 @@ export function reybeamWave3Posture(): ReyBeamWave3Posture {
     durableEvidenceEnabled: true,
     durableCoreEnabled: true,
     transportEnabled: true,
+    financialMutationEnabled: false,
+    liveConnectivity: false,
+  };
+}
+
+export type ReyBeamWave4Posture = {
+  readonly wave: typeof REYBEAM_MESSAGING_WAVE;
+  readonly domainOnly: true;
+  readonly durableEvidenceEnabled: true;
+  readonly durableCoreEnabled: true;
+  readonly transportEnabled: true;
+  readonly messagingFlowEnabled: true;
+  readonly financialMutationEnabled: false;
+  readonly liveConnectivity: false;
+};
+
+export function reybeamWave4Posture(): ReyBeamWave4Posture {
+  return {
+    wave: REYBEAM_MESSAGING_WAVE,
+    domainOnly: true,
+    durableEvidenceEnabled: true,
+    durableCoreEnabled: true,
+    transportEnabled: true,
+    messagingFlowEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
@@ -688,4 +715,6 @@ export {
   encodeCoseSign1,
   selectCoseStructure,
 } from './codec/cose-profile.ts';
+
+export * from './messaging/index.ts';
 
