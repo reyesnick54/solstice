@@ -18,6 +18,7 @@ import {
   type ReyBeamMailboxDirection,
   type ReyBeamMailboxMessageRecord,
 } from '@solstice/reybeam';
+import { assertDurableContentHash } from '@solstice/reybeam/durable/relational';
 
 type MailboxObjectKey = ReturnType<typeof mailboxObjectKeyFromApplication>;
 import { withTransaction } from '../postgres/write.ts';
@@ -43,6 +44,7 @@ function directionFromSql(value: string): ReyBeamMailboxDirection {
 }
 
 function mapMessageRow(row: QueryResultRow): ReyBeamMailboxMessageRecord {
+  assertDurableContentHash(row.object_canonical, row.content_hash);
   const parsed = parseReyBeamApplicationObject(JSON.parse(row.object_canonical));
   if (!parsed.ok) {
     throw new Error(`reybeam mailbox row corrupt: ${parsed.detail}`);
@@ -159,7 +161,7 @@ export class PostgresReyBeamIdentityMailboxStore {
     const content_hash = sha256Hex(canonical);
     const envelope_digest = mailboxEnvelopeDigestFromApplication(input.object);
 
-    await this.db.query(
+    const insert = await this.db.query(
       `INSERT INTO reybeam.identity_mailbox_message (
          identity_ref, direction, object_key, envelope_digest, object_id,
          object_canonical, content_hash, stored_at
@@ -176,6 +178,10 @@ export class PostgresReyBeamIdentityMailboxStore {
         input.delivered_at,
       ],
     );
+
+    if (insert.rowCount === 0) {
+      return { kind: 'duplicate' };
+    }
 
     await persistDedupRow(
       this.db,
