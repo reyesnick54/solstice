@@ -312,10 +312,10 @@ export async function startReyBeamGateway(options: ReyBeamGatewayOptions): Promi
           method: req.method ?? 'GET',
           path,
           body,
-          ...(idempotencyHeader !== undefined ? { idempotencyHeader } : {}),
           actorId: typeof req.headers['x-reybeam-actor-id'] === 'string' ? req.headers['x-reybeam-actor-id'] : 'operator_1',
           deps,
           infrastructure,
+          ...(idempotencyHeader !== undefined ? { idempotencyHeader } : {}),
         });
         json(res, handled.status, handled.body);
       } catch (error) {
