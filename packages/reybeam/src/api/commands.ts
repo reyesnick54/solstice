@@ -181,7 +181,9 @@ export function executeReyBeamCommand(
       const delegation = createRelayDelegation({
         max_hops: input.max_hops,
         issued_at: deps.now(),
-        allowed_partitions: input.allowed_partitions,
+        ...(input.allowed_partitions !== undefined
+          ? { allowed_partitions: input.allowed_partitions }
+          : {}),
       });
       return Object.freeze({ kind: 'ok', result: Object.freeze({ delegation }), replay: false });
     }

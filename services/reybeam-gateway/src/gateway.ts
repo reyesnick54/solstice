@@ -111,7 +111,8 @@ export function buildReyBeamGatewayDependencies(options: ReyBeamGatewayOptions):
       });
     },
     moneyRequestPolicy: Object.freeze({
-      isApprovedSender: ({ sender_ref }) => sender_ref === 'hin:alice.offline.v0',
+      isApprovedSender: ({ sender_ref }: { readonly sender_ref: string }) =>
+        sender_ref === 'hin:alice.offline.v0',
     }),
     moneyRequestEvidence: evidence,
   });
@@ -139,7 +140,9 @@ export async function handleReyBeamGatewayRequest(input: {
     command: commandName,
     moneyMoving,
     actorId: input.actorId,
-    requiredCapability: moneyMoving ? REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE : undefined,
+    ...(moneyMoving
+      ? { requiredCapability: REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE }
+      : {}),
   });
   if (!infra.ok) {
     return { status: infra.httpStatus, body: { error: infra.code, message: infra.message } };
@@ -200,14 +203,16 @@ function parseCommandBody(
   idempotencyKey: string | undefined,
 ): ReyBeamCommandInput | { error: string } {
   switch (command) {
-    case 'CREATE_OFFLINE_DELEGATION':
+    case 'CREATE_OFFLINE_DELEGATION': {
+      const allowedPartitions = Array.isArray(body.allowed_partitions)
+        ? (body.allowed_partitions as string[])
+        : undefined;
       return Object.freeze({
         command,
         max_hops: Number(body.max_hops ?? 0),
-        allowed_partitions: Array.isArray(body.allowed_partitions)
-          ? (body.allowed_partitions as string[])
-          : undefined,
+        ...(allowedPartitions !== undefined ? { allowed_partitions: allowedPartitions } : {}),
       });
+    }
     case 'BEAM_PAYMENT':
       return Object.freeze({
         command,
@@ -301,11 +306,13 @@ export async function startReyBeamGateway(options: ReyBeamGatewayOptions): Promi
       try {
         const path = req.url?.split('?')[0] ?? '';
         const body = await readBody(req);
+        const idempotencyHeader =
+          typeof req.headers['idempotency-key'] === 'string' ? req.headers['idempotency-key'] : undefined;
         const handled = await handleReyBeamGatewayRequest({
           method: req.method ?? 'GET',
           path,
           body,
-          idempotencyHeader: typeof req.headers['idempotency-key'] === 'string' ? req.headers['idempotency-key'] : undefined,
+          ...(idempotencyHeader !== undefined ? { idempotencyHeader } : {}),
           actorId: typeof req.headers['x-reybeam-actor-id'] === 'string' ? req.headers['x-reybeam-actor-id'] : 'operator_1',
           deps,
           infrastructure,
