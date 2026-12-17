@@ -1,11 +1,11 @@
 import type { TransportWireFrame } from './frame.ts';
 import type { ReyBeamTransportProfile } from '../ids.ts';
 
-export type ReyBeamTransportAdapterKind = 'SIMULATION';
+export type ReyBeamBorrowedLinkTransportAdapterKind = 'SIMULATION';
 
-export type ReyBeamTransportAdapterMetadata = Readonly<{
+export type ReyBeamBorrowedLinkTransportAdapterMetadata = Readonly<{
   readonly adapter_id: string;
-  readonly kind: ReyBeamTransportAdapterKind;
+  readonly kind: ReyBeamBorrowedLinkTransportAdapterKind;
   readonly profile: ReyBeamTransportProfile;
   /** Must remain true for CI-qualified adapters. */
   readonly simulation_only: true;
@@ -20,8 +20,8 @@ export type TransportTransmitOutcome =
 /**
  * Domain port for ReyBeam transport adapters. Adapters move frames only; they never settle value.
  */
-export type ReyBeamTransportPort = Readonly<{
-  readonly metadata: ReyBeamTransportAdapterMetadata;
+export type ReyBeamBorrowedLinkTransportPort = Readonly<{
+  readonly metadata: ReyBeamBorrowedLinkTransportAdapterMetadata;
   transmit(frame: TransportWireFrame): Promise<TransportTransmitOutcome>;
   receive(): Promise<TransportWireFrame | null>;
   /** Declares participating ReyBeam node authorization for relay policy checks. */

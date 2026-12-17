@@ -7,7 +7,7 @@ import {
   asReyBeamObjectId,
   asReyBeamTransportProfile,
 } from '../ids.ts';
-import type { ReyBeamTransportPort } from './port.ts';
+import type { ReyBeamBorrowedLinkTransportPort } from './port.ts';
 import type { TransportWireFrame } from './frame.ts';
 import { encodeTransportWireFrame, framesShareObjectIdentity } from './frame.ts';
 import { fragmentTransportObject, reassembleTransportFragments } from './fragmentation.ts';
@@ -79,7 +79,7 @@ function buildFixtureFrame(overrides: Partial<TransportWireFrame> = {}): Transpo
   return Object.freeze({ ...base, frame_id: encoded.frame_id });
 }
 
-function checkAdapterContract(port: ReyBeamTransportPort): TransportConformanceCaseResult {
+function checkAdapterContract(port: ReyBeamBorrowedLinkTransportPort): TransportConformanceCaseResult {
   const meta = port.metadata;
   if (meta.simulation_only !== true) {
     return caseResult('ADAPTER_CONTRACT', false, 'simulation_only must be true');
@@ -93,7 +93,7 @@ function checkAdapterContract(port: ReyBeamTransportPort): TransportConformanceC
   return caseResult('ADAPTER_CONTRACT', true);
 }
 
-async function checkFrameEncoding(port: ReyBeamTransportPort): Promise<TransportConformanceCaseResult> {
+async function checkFrameEncoding(port: ReyBeamBorrowedLinkTransportPort): Promise<TransportConformanceCaseResult> {
   const frame = buildFixtureFrame();
   const encoded = encodeTransportWireFrame(frame);
   if (encoded.frame_id !== frame.frame_id) {
@@ -223,8 +223,8 @@ function checkScopeAdvancement(): TransportConformanceCaseResult {
 /**
  * Runs transport adapter conformance cases. Any adapter that fails a case is not qualified.
  */
-export async function runReyBeamTransportConformanceSuite(
-  port: ReyBeamTransportPort,
+export async function runReyBeamBorrowedLinkTransportConformanceSuite(
+  port: ReyBeamBorrowedLinkTransportPort,
 ): Promise<TransportConformanceSuiteResult> {
   const cases: TransportConformanceCaseResult[] = [
     checkAdapterContract(port),

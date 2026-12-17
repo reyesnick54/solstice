@@ -4,7 +4,7 @@ import {
   validateWave2SettlementAttempt,
   type ReyBeamWave2SettlementAttempt,
 } from '../settlement/wave2-path.ts';
-import type { ReyBeamTransportAdapterMetadata } from './port.ts';
+import type { ReyBeamBorrowedLinkTransportAdapterMetadata } from './port.ts';
 
 export const REYBEAM_WAVE3_RELEASE_GATE_MARKER = 'reybeam.wave3.release-gate/v1' as const;
 
@@ -26,7 +26,7 @@ export type ReyBeamRelayEventRecord = Readonly<{
 }>;
 
 export type ReyBeamWave3ReleaseGateInput = Readonly<{
-  readonly adapter_metadata: ReyBeamTransportAdapterMetadata;
+  readonly adapter_metadata: ReyBeamBorrowedLinkTransportAdapterMetadata;
   /** End-to-end envelope_digest observations (must remain stable). */
   readonly envelope_digest_trace: readonly ReyBeamEnvelopeDigest[];
   readonly settlement_attempts: readonly ReyBeamWave2SettlementAttempt[];
@@ -110,7 +110,7 @@ export function evaluateReyBeamWave3ReleaseGate(
 
 /** Builds a passing baseline input for tests and rehearsal. */
 export function syntheticWave3ReleaseGateBaseline(
-  adapter: ReyBeamTransportAdapterMetadata,
+  adapter: ReyBeamBorrowedLinkTransportAdapterMetadata,
   envelope_digest: ReyBeamEnvelopeDigest,
 ): ReyBeamWave3ReleaseGateInput {
   return Object.freeze({

@@ -7,9 +7,9 @@ export {
   type TransportWireFrame,
 } from './frame.ts';
 export type {
-  ReyBeamTransportAdapterKind,
-  ReyBeamTransportAdapterMetadata,
-  ReyBeamTransportPort,
+  ReyBeamBorrowedLinkTransportAdapterKind,
+  ReyBeamBorrowedLinkTransportAdapterMetadata,
+  ReyBeamBorrowedLinkTransportPort,
   TransportTransmitOutcome,
 } from './port.ts';
 export {
@@ -38,7 +38,7 @@ export {
 } from './scope-advancement.ts';
 export {
   REYBEAM_TRANSPORT_CONFORMANCE_QUALIFIED,
-  runReyBeamTransportConformanceSuite,
+  runReyBeamBorrowedLinkTransportConformanceSuite,
   type TransportConformanceCaseId,
   type TransportConformanceCaseResult,
   type TransportConformanceSuiteResult,

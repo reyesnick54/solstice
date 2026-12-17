@@ -13,7 +13,7 @@ import {
   createBleTransportSimulator,
   createLinkedBleTransportPair,
   encodeTransportWireFrame,
-  runReyBeamTransportConformanceSuite,
+  runReyBeamBorrowedLinkTransportConformanceSuite,
   type TransportWireFrame,
 } from '../src/index.ts';
 
@@ -49,7 +49,7 @@ describe('ReyBeam Wave 3 transport conformance suite', () => {
       adapter_id: 'ble-sim-conformance',
       domain: asReyBeamDomain('device.alice.offline'),
     });
-    const suite = await runReyBeamTransportConformanceSuite(port);
+    const suite = await runReyBeamBorrowedLinkTransportConformanceSuite(port);
     assert.equal(suite.marker, REYBEAM_TRANSPORT_CONFORMANCE_QUALIFIED);
     assert.equal(suite.qualified, true, JSON.stringify(suite.cases));
     assert.equal(
