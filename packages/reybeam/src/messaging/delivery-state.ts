@@ -243,8 +243,8 @@ export function advanceMessagingDeliveryScope(
       return err({ code: 'OBJECT_NOT_COMMITTED', accept_id: input.accept_id });
     }
     if (
-      String(committed.object_key) !== String(input.object_key) ||
-      String(committed.envelope_digest) !== String(input.envelope_digest)
+      String(committed.payload.object_key) !== String(input.object_key) ||
+      String(committed.payload.envelope_digest) !== String(input.envelope_digest)
     ) {
       return err({
         code: 'COMMITTED_BINDING_MISMATCH',
