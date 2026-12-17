@@ -238,6 +238,20 @@ export function advanceMessagingDeliveryScope(
         receipt_scope: input.receipt.authorized_scope,
       });
     }
+    const committed = durableAccept.getCommitted(input.accept_id);
+    if (committed === null) {
+      return err({ code: 'OBJECT_NOT_COMMITTED', accept_id: input.accept_id });
+    }
+    if (
+      String(committed.object_key) !== String(input.object_key) ||
+      String(committed.envelope_digest) !== String(input.envelope_digest)
+    ) {
+      return err({
+        code: 'COMMITTED_BINDING_MISMATCH',
+        accept_id: input.accept_id,
+        reason: 'read advancement object_key or envelope_digest mismatch',
+      });
+    }
     const sealed = recorder.recordMessagingDeliveryAdvanced({
       object_id: input.object_id,
       object_key: input.object_key,

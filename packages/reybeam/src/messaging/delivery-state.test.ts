@@ -280,6 +280,35 @@ describe('ReyBeam messaging delivery state', () => {
     }
   });
 
+  it('refuses read when the durable accept is not committed', () => {
+    const { port } = createInMemoryDurableAcceptPort();
+    const recorder = new ReyBeamDurableEventRecorder(new CollectingEvidencePort());
+    const deliveredState = Object.freeze({
+      highest_scope: 'delivered' as const,
+      delivered_at: T0,
+      read_at: null,
+    });
+
+    const read = advanceMessagingDeliveryScope(
+      port,
+      null,
+      deliveredState,
+      {
+        accept_id: ACCEPT_ID,
+        object_id: OBJECT_ID,
+        object_key: OBJECT_KEY,
+        envelope_digest: DIGEST,
+        messaging_scope: 'read',
+        observed_at: asUtcInstant('2026-03-15T14:00:05.000Z'),
+      },
+      recorder,
+    );
+    assert.equal(read.ok, false);
+    if (!read.ok) {
+      assert.equal(read.error.code, 'OBJECT_NOT_COMMITTED');
+    }
+  });
+
   it('transport observation alone never produces read', () => {
     const { port } = createInMemoryDurableAcceptPort();
     commitFixtureAccept(port);
