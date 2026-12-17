@@ -1,4 +1,9 @@
+import type { UtcInstant } from '@solstice/domain';
+
+import type { ReyBeamBundleId } from '../../ids.ts';
 import type {
+  ReyBeamBundleQueueRecord,
+  ReyBeamBundleQueueState,
   ReyBeamDedupRecord,
   ReyBeamEgressId,
   ReyBeamRelationalInboxRecord,
@@ -23,6 +28,24 @@ export type InboxStore = {
     localNodeId: ReyBeamLocalNodeId,
     ingressId: ReyBeamIngressId,
     completedAt: string,
+  ): Promise<void>;
+};
+
+/** Delay-tolerant bundle queue for store-and-forward when no transport path exists. */
+export type BundleStore = {
+  enqueue(record: ReyBeamBundleQueueRecord): Promise<'enqueued' | 'exists'>;
+  get(localNodeId: ReyBeamLocalNodeId, bundleId: ReyBeamBundleId): Promise<ReyBeamBundleQueueRecord | undefined>;
+  getActiveByObjectKey(
+    localNodeId: ReyBeamLocalNodeId,
+    originIdentity: string,
+    objectId: string,
+  ): Promise<ReyBeamBundleQueueRecord | undefined>;
+  listQueued(localNodeId: ReyBeamLocalNodeId): Promise<readonly ReyBeamBundleQueueRecord[]>;
+  markState(
+    localNodeId: ReyBeamLocalNodeId,
+    bundleId: ReyBeamBundleId,
+    state: ReyBeamBundleQueueState,
+    patch: Readonly<{ readonly forwardedAt?: UtcInstant | null }>,
   ): Promise<void>;
 };
 
@@ -74,6 +97,7 @@ export type QuarantineStore = {
 export type ReyBeamDurableStores = {
   readonly inbox: InboxStore;
   readonly outbox: OutboxStore;
+  readonly bundleStore: BundleStore;
   readonly dedup: DedupIndex;
   readonly pendingReceipts: PendingReceiptStore;
   readonly quarantine: QuarantineStore;
