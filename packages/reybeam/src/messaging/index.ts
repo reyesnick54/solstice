@@ -24,3 +24,23 @@ export {
   threadMessageReplyReferencesParent,
   validateReyBeamLogicalClock,
 } from './thread.ts';
+
+export {
+  canonicalMailboxObjectJson,
+  createMutableIdentityMailbox,
+  dedupIdentityFromMailboxObject,
+  deliverToIdentityMailbox,
+  isMailboxMessageExpired,
+  listMailboxMessages,
+  mailboxApplicationDeadline,
+  mailboxEnvelopeDigestFromApplication,
+  mailboxObjectKeyFromApplication,
+  planMailboxDelivery,
+  type DeliverToIdentityMailboxInput,
+  type MutableReyBeamIdentityMailbox,
+  type ReyBeamIdentityMailbox,
+  type ReyBeamMailboxDeliveryOutcome,
+  type ReyBeamMailboxDeliveryPlan,
+  type ReyBeamMailboxDirection,
+  type ReyBeamMailboxMessageRecord,
+} from './mailbox.ts';

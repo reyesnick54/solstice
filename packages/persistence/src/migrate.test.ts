@@ -777,4 +777,15 @@ describe('versioned SQL migrations', () => {
     assert.equal(/CREATE TABLE reybeam\.journal/i.test(v077.sql), false);
     assert.equal(/\bbalance\b/i.test(v077.sql), false);
   });
+
+  it('customer V078 persists ReyBeam per-identity mailbox without ledger authority', () => {
+    const files = listMigrationFiles(migrationsRoot(REPO_ROOT, 'customer'));
+    const v078 = files.find((file) => file.version === 78);
+    assert.ok(v078);
+    assert.equal(v078.filename, 'V078__reybeam_identity_mailbox.sql');
+    assert.match(v078.sql, /CREATE TABLE reybeam\.identity_mailbox_message/);
+    assert.match(v078.sql, /CREATE TABLE reybeam\.identity_mailbox_dedup/);
+    assert.equal(/CREATE TABLE reybeam\.journal/i.test(v078.sql), false);
+    assert.equal(/\bbalance\b/i.test(v078.sql), false);
+  });
 });

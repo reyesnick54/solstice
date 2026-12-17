@@ -56,6 +56,9 @@ export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
 /** Wave 3 borrowed-link transport conformance and release gates (simulation only). */
 export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 
+/** Wave 4 per-identity messaging mailbox (domain + durable adapters). */
+export const REYBEAM_MESSAGING_WAVE = 4 as const;
+
 export type ReyBeamWave = typeof REYBEAM_WAVE;
 
 /** Compile-time product posture for Wave 1 (durable core + relational ports; still no financial mutation). */
