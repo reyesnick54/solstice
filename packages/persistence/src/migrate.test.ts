@@ -767,4 +767,14 @@ describe('versioned SQL migrations', () => {
     assert.match(v076.sql, /GRANT DELETE ON TABLE reybeam\.pending_receipt TO customer_app/);
     assert.equal(/\bbalance\b/i.test(v076.sql), false);
   });
+
+  it('customer V077 persists ReyBeam bundle queue without ledger authority', () => {
+    const files = listMigrationFiles(migrationsRoot(REPO_ROOT, 'customer'));
+    const v077 = files.find((file) => file.version === 77);
+    assert.ok(v077);
+    assert.equal(v077.filename, 'V077__reybeam_bundle_queue.sql');
+    assert.match(v077.sql, /CREATE TABLE reybeam\.bundle_queue/);
+    assert.equal(/CREATE TABLE reybeam\.journal/i.test(v077.sql), false);
+    assert.equal(/\bbalance\b/i.test(v077.sql), false);
+  });
 });

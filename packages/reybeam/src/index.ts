@@ -213,6 +213,21 @@ export {
   REYBEAM_TRANSPORT_CONFORMANCE_CHECK_IDS,
   runReyBeamTransportConformanceSuite,
 } from './transport/transport-conformance.ts';
+export type {
+  DeliverBundleToPeerIngressInput,
+  DeliverBundleToPeerIngressOutcome,
+  EnqueueBundleWhenNoPathInput,
+  EnqueueBundleWhenNoPathOutcome,
+  ForwardBundleDeliveryOutcome,
+  ForwardQueuedBundlesOnContactResult,
+  ReyBeamTransportPathState,
+} from './transport/store-and-forward.ts';
+export {
+  deliverBundleToPeerIngress,
+  enqueueBundleWhenNoPath,
+  forwardQueuedBundlesOnContact,
+  isBundleTransportExpired,
+} from './transport/store-and-forward.ts';
 
 export type {
   LifetimeDecision,
