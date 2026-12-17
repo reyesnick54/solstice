@@ -34,7 +34,7 @@ export function startReyBeamGateway(input: {
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const method = (req.method ?? 'GET').toUpperCase();
     const path = new URL(req.url ?? '/', `http://${host}`).pathname;
-  if (method === 'GET' && path === '/health') {
+    if (method === 'GET' && path === '/health') {
       sendJson(res, 200, { status: 'ok', gateway: 'reybeam' });
       return;
     }

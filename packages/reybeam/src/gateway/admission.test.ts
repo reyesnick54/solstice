@@ -125,6 +125,22 @@ describe('ReyBeam gateway admission (domain)', () => {
     assert.equal(limited.refusal.code, 'RATE_LIMITED');
   });
 
+  it('rejects when the gateway kill switch is active', () => {
+    const killSwitch = new ReyBeamGatewayKillSwitch();
+    killSwitch.setActive(true);
+    const result = baseAdmission({ killSwitch });
+    assert.equal(result.ok, false);
+    if (result.ok) throw new Error('expected refusal');
+    assert.equal(result.refusal.code, 'KILL_SWITCH_ACTIVE');
+  });
+
+  it('rejects when the presented device does not match the session', () => {
+    const result = baseAdmission({ presentedDeviceId: 'dev_other' });
+    assert.equal(result.ok, false);
+    if (result.ok) throw new Error('expected refusal');
+    assert.equal(result.refusal.code, 'DEVICE_BINDING_MISMATCH');
+  });
+
   it('does not widen access when untrusted request hints ask to bypass checks', () => {
     const result = baseAdmission({
       auth: { authenticated: false, identityId: null, sessionDeviceId: null },
