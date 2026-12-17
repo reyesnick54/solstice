@@ -3,12 +3,18 @@
 ReyBeam is an offline messaging and money-transfer product. This package is the
 canonical **domain-only** owner for ReyBeam contracts and pure logic.
 
-## Wave 0–1 scope
+## Wave 0–3 scope
 
 Wave 0 delivered scaffolding; Wave 1 adds durable accept, commit-gated receipt
 issuance, inbox/receipt state, crash-injection hooks, and a seeded fault simulator
 with property tests under `src/durable/` and `src/testing/fault-sim.ts`
 (domain ports only — persistence adapters live in `packages/persistence`).
+
+Wave 3 adds simulation-only transport ports, BLE framing/fragmentation/relay policy,
+the transport conformance suite (`src/transport/conformance-suite.ts`), Wave 3 release
+gates (`src/transport/release-gate.ts`), and the deterministic BLE simulator under
+`src/testing/ble-simulator.ts`. CI coverage lives in `tests/transport-conformance.test.ts`
+and `tests/transport-release-gate.test.ts`.
 
 - Types and pure functions exported from `src/index.ts`
 - No transport, network, database, or filesystem access from this package

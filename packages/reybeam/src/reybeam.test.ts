@@ -3,23 +3,31 @@ import { describe, it } from 'node:test';
 
 import {
   REYBEAM_CAPABILITY_ID,
+  REYBEAM_TRANSPORT_WAVE,
   REYBEAM_WAVE,
   reybeamPackageIdentity,
   reybeamWave1Posture,
+  reybeamWave3Posture,
 } from './index.ts';
 
-describe('@solstice/reybeam Wave 1', () => {
-  it('exports Wave 1 posture constants and pure helpers', () => {
-    assert.equal(REYBEAM_WAVE, 1);
+describe('@solstice/reybeam Wave 3', () => {
+  it('exports Wave 3 posture constants and pure helpers', () => {
+    assert.equal(REYBEAM_WAVE, 3);
+    assert.equal(REYBEAM_TRANSPORT_WAVE, 3);
     assert.equal(REYBEAM_CAPABILITY_ID, 'reybeam');
-    const posture = reybeamWave1Posture();
-    assert.equal(posture.wave, 1);
-    assert.equal(posture.domainOnly, true);
-    assert.equal(posture.durableEvidenceEnabled, true);
-    assert.equal(posture.durableCoreEnabled, true);
-    assert.equal(posture.transportEnabled, false);
-    assert.equal(posture.financialMutationEnabled, false);
-    assert.equal(posture.liveConnectivity, false);
+    const durable = reybeamWave1Posture();
+    assert.equal(durable.wave, 1);
+    assert.equal(durable.domainOnly, true);
+    assert.equal(durable.durableEvidenceEnabled, true);
+    assert.equal(durable.durableCoreEnabled, true);
+    assert.equal(durable.transportEnabled, false);
+    assert.equal(durable.financialMutationEnabled, false);
+    assert.equal(durable.liveConnectivity, false);
+    const transport = reybeamWave3Posture();
+    assert.equal(transport.wave, 3);
+    assert.equal(transport.transportEnabled, true);
+    assert.equal(transport.financialMutationEnabled, false);
+    assert.equal(transport.liveConnectivity, false);
     const identity = reybeamPackageIdentity();
     assert.equal(identity.npmName, '@solstice/reybeam');
     assert.equal(identity.capabilityId, REYBEAM_CAPABILITY_ID);
