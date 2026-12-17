@@ -6,6 +6,11 @@ import {
   type ReyBeamAgentCapabilityToken,
 } from './capability-token.ts';
 import { verifyReyBeamDeviceBinding, type ReyBeamGatewaySessionBinding } from './device-binding.ts';
+import {
+  evaluateReyBeamKillSwitchHalt,
+  mapReyBeamGatewayActionToCapability,
+} from '../ops/kill-switch-evaluate.ts';
+import type { ReyBeamKillSwitchRecord } from '../ops/kill-switch-types.ts';
 import { killSwitchRefusal, type ReyBeamGatewayKillSwitchPort } from './kill-switch.ts';
 import { rateLimitRefusal, type ReyBeamGatewayRateLimiter } from './rate-limit.ts';
 import { refuse, type ReyBeamGatewayRefusal } from './refusal.ts';
@@ -25,6 +30,12 @@ export type ReyBeamGatewayAdmissionInput = {
   readonly capabilitySigningSecretUtf8: string;
   readonly revokedCapabilityTokenIds: ReadonlySet<string>;
   readonly killSwitch: ReyBeamGatewayKillSwitchPort;
+  /** Independent infrastructure kill-switch records (not agent/model controlled). */
+  readonly scopedKillSwitch?: Readonly<{
+    readonly records: readonly ReyBeamKillSwitchRecord[];
+    readonly customerId?: string;
+    readonly jurisdictionId?: string;
+  }>;
   readonly rateLimiter: ReyBeamGatewayRateLimiter;
   readonly rateLimitPerMinute: number;
   /**
@@ -47,6 +58,27 @@ export function evaluateReyBeamGatewayAdmission(
 
   if (input.killSwitch.isActive('reybeam-gateway')) {
     return { ok: false, refusal: killSwitchRefusal() };
+  }
+
+  if (input.scopedKillSwitch) {
+    const capability = mapReyBeamGatewayActionToCapability(input.action);
+    const halt = evaluateReyBeamKillSwitchHalt(
+      Object.freeze({
+        capability,
+        customerId: input.scopedKillSwitch.customerId,
+        jurisdictionId: input.scopedKillSwitch.jurisdictionId,
+      }),
+      input.scopedKillSwitch.records,
+    );
+    if (halt !== null) {
+      return {
+        ok: false,
+        refusal: refuse(
+          'KILL_SWITCH_ACTIVE',
+          `reybeam infrastructure kill switch engaged for ${halt.scope}`,
+        ),
+      };
+    }
   }
 
   if (!input.auth.authenticated || !input.auth.identityId) {
