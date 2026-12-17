@@ -113,7 +113,8 @@ function commandDeps(
     settlementPorts: ports,
     kernelFacts: ({ actorId, amount }) => kernelFacts(runtime, customerId, actorId, amount),
     moneyRequestPolicy: Object.freeze({
-      isApprovedSender: ({ sender_ref }) => sender_ref === 'hin:alice.offline.v0',
+      isApprovedSender: ({ sender_ref }: { readonly sender_ref: string }) =>
+        sender_ref === 'hin:alice.offline.v0',
     }),
     moneyRequestEvidence: new MemoryEvidence(),
   });
@@ -166,6 +167,7 @@ describe('ReyBeam Wave 5 gateway commands', () => {
     assert.equal((first.body as { replay: boolean }).replay, false);
 
     const senderAfterFirst = balanceOfAccount(runtime.ledger, sender);
+    assert.equal(senderAfterFirst.ok, true);
     const second = await handleReyBeamGatewayRequest({
       method: 'POST',
       path: '/api/v1/reybeam/commands/beam-payment',
@@ -177,7 +179,11 @@ describe('ReyBeam Wave 5 gateway commands', () => {
     });
     assert.equal(second.status, 200);
     assert.equal((second.body as { replay: boolean }).replay, true);
-    assert.equal(balanceOfAccount(runtime.ledger, sender).minorUnits, senderAfterFirst.minorUnits);
+    const senderAfterSecond = balanceOfAccount(runtime.ledger, sender);
+    assert.equal(senderAfterSecond.ok, true);
+    if (senderAfterFirst.ok && senderAfterSecond.ok) {
+      assert.equal(senderAfterSecond.value.minorUnits, senderAfterFirst.value.minorUnits);
+    }
   });
 
   it('does not post journals when Kernel refuses and still seals evidence', () => {
