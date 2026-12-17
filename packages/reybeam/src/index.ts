@@ -59,7 +59,7 @@ export const REYBEAM_TRANSPORT_WAVE = 3 as const;
 /** Wave 4 messaging: mailbox, contacts, threading, federation, abuse controls, consent gate, request-money types, notify, conformance, release gates, and E2E flow (settlement on Wave 2; simulation). */
 export const REYBEAM_MESSAGING_WAVE = 4 as const;
 
-/** Wave 5 ops: regulator / auditor read-only transfer evidence export (simulation). */
+/** Wave 5 ops: runbooks, DR drill, kill switches, reconciliation, and auditor evidence export (simulation). */
 export const REYBEAM_OPS_WAVE = 5 as const;
 
 export type ReyBeamWave = typeof REYBEAM_WAVE;
@@ -137,6 +137,10 @@ export type ReyBeamWave5Posture = {
   readonly wave: typeof REYBEAM_OPS_WAVE;
   readonly domainOnly: true;
   readonly durableEvidenceEnabled: true;
+  readonly durableCoreEnabled: true;
+  readonly transportEnabled: true;
+  readonly messagingFlowEnabled: true;
+  readonly opsRunbooksEnabled: true;
   readonly auditorEvidenceExportEnabled: true;
   readonly financialMutationEnabled: false;
   readonly liveConnectivity: false;
@@ -147,6 +151,10 @@ export function reybeamWave5Posture(): ReyBeamWave5Posture {
     wave: REYBEAM_OPS_WAVE,
     domainOnly: true,
     durableEvidenceEnabled: true,
+    durableCoreEnabled: true,
+    transportEnabled: true,
+    messagingFlowEnabled: true,
+    opsRunbooksEnabled: true,
     auditorEvidenceExportEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
@@ -803,4 +811,6 @@ export {
   encodeCoseSign1,
   selectCoseStructure,
 } from './codec/cose-profile.ts';
+
+export * from './ops/index.ts';
 

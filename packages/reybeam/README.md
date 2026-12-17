@@ -5,6 +5,11 @@ canonical **domain-only** owner for ReyBeam contracts and pure logic.
 
 ## Wave 0–5 scope
 
+Wave 5 adds operational runbooks under `docs/runbooks/reybeam/`, the simulation
+DR drill (`npm run reybeam:dr-drill`), kill-switch catalog, double-spend recovery
+planning, partition assessment, and regulator / auditor read-only transfer evidence
+export in `src/ops/` (CLI `npm run reybeam:ops`).
+
 Wave 0 delivered scaffolding; Wave 1 adds durable accept, commit-gated receipt
 issuance, inbox/receipt state, crash-injection hooks, and a seeded fault simulator
 with property tests under `src/durable/` and `src/testing/fault-sim.ts`
