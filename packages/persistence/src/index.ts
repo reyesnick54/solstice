@@ -289,6 +289,7 @@ export {
 } from './ledger/async-fabric.ts';
 export { createReyBeamEvidenceVaultPort } from './reybeam/evidence-vault-port.ts';
 export {
+  PostgresReyBeamBundleStore,
   PostgresReyBeamDedupIndex,
   PostgresReyBeamInboxStore,
   PostgresReyBeamOutboxStore,
