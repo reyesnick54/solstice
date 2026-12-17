@@ -11,7 +11,7 @@ import type { ReyBeamBorrowedLinkTransportPort } from './port.ts';
 import type { TransportWireFrame } from './frame.ts';
 import { encodeTransportWireFrame, framesShareObjectIdentity } from './frame.ts';
 import { fragmentTransportObject, reassembleTransportFragments } from './fragmentation.ts';
-import { evaluateRelayPolicy, type ReyBeamRelayDelegation } from './relay.ts';
+import { evaluateBorrowedLinkRelayPolicy, type ReyBeamRelayDelegation } from './relay.ts';
 import {
   advanceTransportReceiptScope,
   assertMonotonicTransportScopeAdvance,
@@ -157,7 +157,7 @@ function checkRelayPolicy(): TransportConformanceCaseResult {
     hop_limit: 2,
     authorized_relay_domains: Object.freeze([asReyBeamDomain('relay.mesh')]),
   });
-  const nonParticipant = evaluateRelayPolicy(
+  const nonParticipant = evaluateBorrowedLinkRelayPolicy(
     {
       domain: asReyBeamDomain('relay.mesh'),
       reybeam_participant: false,
@@ -169,7 +169,7 @@ function checkRelayPolicy(): TransportConformanceCaseResult {
   if (nonParticipant.allowed) {
     return caseResult('RELAY_POLICY', false, 'non-participant relay must be refused');
   }
-  const hopExceeded = evaluateRelayPolicy(
+  const hopExceeded = evaluateBorrowedLinkRelayPolicy(
     {
       domain: asReyBeamDomain('relay.mesh'),
       reybeam_participant: true,
@@ -181,7 +181,7 @@ function checkRelayPolicy(): TransportConformanceCaseResult {
   if (hopExceeded.allowed) {
     return caseResult('RELAY_POLICY', false, 'hop limit must be enforced');
   }
-  const allowed = evaluateRelayPolicy(
+  const allowed = evaluateBorrowedLinkRelayPolicy(
     {
       domain: asReyBeamDomain('relay.mesh'),
       reybeam_participant: true,

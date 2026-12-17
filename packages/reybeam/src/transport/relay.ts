@@ -26,7 +26,8 @@ export type RelayPolicyDecision =
       readonly detail: string;
     }>;
 
-export function evaluateRelayPolicy(
+/** Wire-frame relay policy for borrowed-link transport conformance (not the opaque-frame policy in relay-policy.ts). */
+export function evaluateBorrowedLinkRelayPolicy(
   node: ReyBeamRelayNodePosture,
   frame: TransportWireFrame,
   delegation: ReyBeamRelayDelegation,

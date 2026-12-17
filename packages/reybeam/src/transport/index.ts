@@ -24,7 +24,7 @@ export {
 } from './fragmentation.ts';
 export {
   applyRelayHop,
-  evaluateRelayPolicy,
+  evaluateBorrowedLinkRelayPolicy,
   type RelayPolicyDecision,
   type ReyBeamRelayDelegation,
   type ReyBeamRelayNodePosture,
