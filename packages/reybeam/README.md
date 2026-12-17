@@ -3,6 +3,12 @@
 ReyBeam is an offline messaging and money-transfer product. This package is the
 canonical **domain-only** owner for ReyBeam contracts and pure logic.
 
+## Wave 0–5 scope
+
+Wave 5 adds operational runbooks under `docs/runbooks/reybeam/`, the simulation
+DR drill (`npm run reybeam:dr-drill`), kill-switch catalog, double-spend recovery
+planning, and partition assessment in `src/ops/` with CLI `npm run reybeam:ops`.
+
 ## Wave 0–4 scope
 
 Wave 0 delivered scaffolding; Wave 1 adds durable accept, commit-gated receipt

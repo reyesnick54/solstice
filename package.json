@@ -235,6 +235,8 @@
     "demo:sunrey-sre-dr": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/sunrey-chain/src/ops/sre/demo.ts",
     "demo:sunrey-staged-activation": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/sunrey-chain/src/post-genesis/staged-activation/demo.ts",
     "sunrey-ops": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/sunrey-chain/src/ops/cli-dispatch.ts",
+    "reybeam:ops": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/reybeam-ops.mjs",
+    "reybeam:dr-drill": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/reybeam-ops.mjs dr-drill",
     "demo:sunrey-pregenesis": "SUNREY_FIXTURE_ENV=local node --experimental-strip-types --disable-warning=ExperimentalWarning packages/sunrey-chain/src/pregenesis/demo.ts",
     "demo:explorer": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/sunrey-explorer/src/demo.ts",
     "sunrey-explorer": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/sunrey-explorer/src/cli.ts",

@@ -48,7 +48,7 @@ export {
 
 export const REYBEAM_CAPABILITY_ID = 'reybeam' as const;
 
-export const REYBEAM_WAVE = 4 as const;
+export const REYBEAM_WAVE = 5 as const;
 
 /** Wave 1 durable inbox / receipt / crash-recovery core (domain-only). */
 export const REYBEAM_DURABLE_CORE_WAVE = 1 as const;
@@ -125,6 +125,35 @@ export function reybeamWave4Posture(): ReyBeamWave4Posture {
     durableCoreEnabled: true,
     transportEnabled: true,
     messagingFlowEnabled: true,
+    financialMutationEnabled: false,
+    liveConnectivity: false,
+  };
+}
+
+/** Wave 5 ops: runbooks, DR drill, kill-switch catalog, reconciliation and partition handlers (simulation). */
+export const REYBEAM_OPS_WAVE = 5 as const;
+
+export type ReyBeamWave5Posture = {
+  readonly wave: typeof REYBEAM_OPS_WAVE;
+  readonly domainOnly: true;
+  readonly durableEvidenceEnabled: true;
+  readonly durableCoreEnabled: true;
+  readonly transportEnabled: true;
+  readonly messagingFlowEnabled: true;
+  readonly opsRunbooksEnabled: true;
+  readonly financialMutationEnabled: false;
+  readonly liveConnectivity: false;
+};
+
+export function reybeamWave5Posture(): ReyBeamWave5Posture {
+  return {
+    wave: REYBEAM_OPS_WAVE,
+    domainOnly: true,
+    durableEvidenceEnabled: true,
+    durableCoreEnabled: true,
+    transportEnabled: true,
+    messagingFlowEnabled: true,
+    opsRunbooksEnabled: true,
     financialMutationEnabled: false,
     liveConnectivity: false,
   };
@@ -761,4 +790,6 @@ export {
   encodeCoseSign1,
   selectCoseStructure,
 } from './codec/cose-profile.ts';
+
+export * from './ops/index.ts';
 
