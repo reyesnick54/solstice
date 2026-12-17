@@ -29,6 +29,31 @@ export {
 } from './request-money.ts';
 
 export {
+  CONTROL_PLANE_FORBIDDEN_CONTENT_KEYS,
+  REYBEAM_MESSAGING_FEDERATION_WAVE,
+  SimSovereignCellFederation,
+  asSovereignCellId,
+  controlPlaneSnapshotHasForbiddenContent,
+  createFederatedMessageEnvelope,
+  createSovereignCellConfig,
+  evaluateResidencyHold,
+  evaluateResidencyForwardTransit,
+  forwardFederatedMessage,
+  registerRoutingMetadataOnControlPlane,
+  routingMetadataFromEnvelope,
+  type DataResidencyPolicy,
+  type FederatedMessageEnvelope,
+  type FederationDeliveryState,
+  type FederationNonDeliveryReason,
+  type FederationQueueReason,
+  type GlobalControlPlaneRoutingMetadata,
+  type GlobalControlPlaneRegistry,
+  type SimSovereignCellFederationConfig,
+  type SovereignCellConfig,
+  type SovereignCellId,
+} from './federation.ts';
+
+export {
   canonicalMailboxObjectJson,
   createMutableIdentityMailbox,
   dedupIdentityFromMailboxObject,
