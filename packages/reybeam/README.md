@@ -47,6 +47,13 @@ those owners in later waves; they do not reimplement them.
 - Component / protected capability id: `reybeam` (inactive; live adapters use `reybeam-offline-transfer` and `reybeam-offline-messaging`, both `LICENSE_REQUIRED`)
 - Imports must not reach `services/*`, `packages/ledger`, or Execution Authority issuers
 
+## Wave 5 documentation
+
+Engineering handbook, gateway contract, persistence notes, regulatory control
+matrix, and definition of done:
+
+[`docs/reybeam/README.md`](../../docs/reybeam/README.md)
+
 ## Development
 
 ```bash
