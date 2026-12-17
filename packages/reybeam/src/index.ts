@@ -212,6 +212,26 @@ export {
   type TransportStorageMilestone,
 } from './transport/receipt-advance.ts';
 
+export {
+  REYBEAM_TRANSPORT_FRAME_FORMAT_VERSION,
+  ReyBeamTransportFrameError,
+  buildTransportFrameCoseSign1,
+  buildTransportFrameSign1Payload,
+  coseSign1ToBeSigned,
+  decodeReyBeamTransportFrame,
+  decodeTransportFrameHeaderMap,
+  encodeReyBeamTransportFrame,
+  encodeTransportFrameHeaderMap,
+  extractReyBeamTransportFrameRouting,
+  verifyReyBeamTransportFrameCoseBinding,
+  verifyReyBeamTransportFrameSignature,
+  type ReyBeamTransportFrame,
+  type ReyBeamTransportFrameHeader,
+  type ReyBeamTransportFrameMaterial,
+  type ReyBeamTransportFrameSigner,
+  type ReyBeamTransportFrameVerifier,
+} from './transport/cose-transport-frame.ts';
+
 export type { RelayDelegation, RelayDelegationInput } from './transport/relay-delegation.ts';
 export {
   createRelayDelegation,
