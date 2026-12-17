@@ -22,7 +22,7 @@ import type { ReyBeamRelayMeshNodeId, ReyBeamRelayMeshPort } from '../transport/
 import type { ReyBeamRelayPaymentOutcome } from '../transport/relay-chain.ts';
 import { reconcileScopedReceiptBacklog } from '../transport/reconcile-receipts.ts';
 import { ReyBeamMessagingConsentRegistry } from './consent.ts';
-import { deliverMoneyRequestFederated } from './federation.ts';
+import { deliverMoneyRequestFederated } from './federation-relay-delivery.ts';
 import { ReyBeamMessagingFlowInbox } from './flow-inbox.ts';
 import { buildMoneyRequestMessage } from './request-money.ts';
 import { messagingScopedReceipt } from './receipts.ts';
