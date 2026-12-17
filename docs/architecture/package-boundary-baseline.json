@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T16:22:36.210604+00:00",
+  "generatedAt": "2026-12-17T14:56:14.902518+00:00",
   "inventory": {
     "totalPackages": 52,
     "packageNames": [
@@ -506,13 +506,13 @@
     },
     "violationCounts": {
       "packageDeepImport": 5072,
-      "serviceDeepImport": 701,
+      "serviceDeepImport": 711,
       "undeclaredPackageExport": 0,
       "relativeCrossPackage": 5072,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5773
+      "total": 5783
     }
   },
   "violations": [
@@ -47347,6 +47347,15 @@
       "file": "services/accounts/src/money-movement.ts",
       "line": 1,
       "rule": "service-deep-import",
+      "message": "'services/accounts/src/money-movement.ts' deep-imports 'domain' internals via '../../../packages/domain/src/account.ts'",
+      "sourcePackage": "accounts",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/account.ts"
+    },
+    {
+      "file": "services/accounts/src/money-movement.ts",
+      "line": 2,
+      "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'domain' internals via '../../../packages/domain/src/result.ts'",
       "sourcePackage": "accounts",
       "targetPackage": "domain",
@@ -47354,7 +47363,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 2,
+      "line": 3,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'config' internals via '../../../packages/config/src/clock.ts'",
       "sourcePackage": "accounts",
@@ -47363,7 +47372,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 3,
+      "line": 4,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'evidence' internals via '../../../packages/evidence/src/vault.ts'",
       "sourcePackage": "accounts",
@@ -47372,7 +47381,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 4,
+      "line": 5,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'events' internals via '../../../packages/events/src/events.ts'",
       "sourcePackage": "accounts",
@@ -47381,7 +47390,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 5,
+      "line": 6,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'kernel' internals via '../../../packages/kernel/src/compliance/fabric.ts'",
       "sourcePackage": "accounts",
@@ -47390,7 +47399,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 6,
+      "line": 7,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'kernel' internals via '../../../packages/kernel/src/kernel.ts'",
       "sourcePackage": "accounts",
@@ -47399,7 +47408,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 7,
+      "line": 8,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'kernel' internals via '../../../packages/kernel/src/proofs.ts'",
       "sourcePackage": "accounts",
@@ -47408,7 +47417,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 8,
+      "line": 9,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'ledger' internals via '../../../packages/ledger/src/growth.ts'",
       "sourcePackage": "accounts",
@@ -47417,7 +47426,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 12,
+      "line": 13,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'ledger' internals via '../../../packages/ledger/src/invariants.ts'",
       "sourcePackage": "accounts",
@@ -47426,7 +47435,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 13,
+      "line": 14,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'ledger' internals via '../../../packages/ledger/src/journal.ts'",
       "sourcePackage": "accounts",
@@ -47435,7 +47444,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 22,
+      "line": 23,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'ledger' internals via '../../../packages/ledger/src/types.ts'",
       "sourcePackage": "accounts",
@@ -47444,7 +47453,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 23,
+      "line": 24,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'money' internals via '../../../packages/money/src/ledger-amount.ts'",
       "sourcePackage": "accounts",
@@ -47453,7 +47462,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 24,
+      "line": 25,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'money' internals via '../../../packages/money/src/money.ts'",
       "sourcePackage": "accounts",
@@ -47462,7 +47471,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 29,
+      "line": 30,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'permissions' internals via '../../../packages/permissions/src/action-types.ts'",
       "sourcePackage": "accounts",
@@ -47471,7 +47480,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 30,
+      "line": 31,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'permissions' internals via '../../../packages/permissions/src/decision.ts'",
       "sourcePackage": "accounts",
@@ -47480,7 +47489,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 31,
+      "line": 35,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'permissions' internals via '../../../packages/permissions/src/execution-authority.ts'",
       "sourcePackage": "accounts",
@@ -47489,7 +47498,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 32,
+      "line": 36,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'permissions' internals via '../../../packages/permissions/src/structural.ts'",
       "sourcePackage": "accounts",
@@ -47498,7 +47507,7 @@
     },
     {
       "file": "services/accounts/src/money-movement.ts",
-      "line": 36,
+      "line": 40,
       "rule": "service-deep-import",
       "message": "'services/accounts/src/money-movement.ts' deep-imports 'identity' internals via '../../../packages/identity/src/index.ts'",
       "sourcePackage": "accounts",
@@ -47954,6 +47963,51 @@
       "sourcePackage": "accounts",
       "targetPackage": "domain",
       "spec": "../../../packages/domain/src/account.ts"
+    },
+    {
+      "file": "services/accounts/src/reybeam-settlement-ports.ts",
+      "line": 1,
+      "rule": "service-deep-import",
+      "message": "'services/accounts/src/reybeam-settlement-ports.ts' deep-imports 'domain' internals via '../../../packages/domain/src/account.ts'",
+      "sourcePackage": "accounts",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/account.ts"
+    },
+    {
+      "file": "services/accounts/src/reybeam-settlement-ports.ts",
+      "line": 2,
+      "rule": "service-deep-import",
+      "message": "'services/accounts/src/reybeam-settlement-ports.ts' deep-imports 'money' internals via '../../../packages/money/src/money.ts'",
+      "sourcePackage": "accounts",
+      "targetPackage": "money",
+      "spec": "../../../packages/money/src/money.ts"
+    },
+    {
+      "file": "services/accounts/src/reybeam-settlement-ports.ts",
+      "line": 3,
+      "rule": "service-deep-import",
+      "message": "'services/accounts/src/reybeam-settlement-ports.ts' deep-imports 'permissions' internals via '../../../packages/permissions/src/action-intent.ts'",
+      "sourcePackage": "accounts",
+      "targetPackage": "permissions",
+      "spec": "../../../packages/permissions/src/action-intent.ts"
+    },
+    {
+      "file": "services/accounts/src/reybeam-settlement-ports.ts",
+      "line": 4,
+      "rule": "service-deep-import",
+      "message": "'services/accounts/src/reybeam-settlement-ports.ts' deep-imports 'permissions' internals via '../../../packages/permissions/src/execution-authority.ts'",
+      "sourcePackage": "accounts",
+      "targetPackage": "permissions",
+      "spec": "../../../packages/permissions/src/execution-authority.ts"
+    },
+    {
+      "file": "services/accounts/src/reybeam-settlement-ports.ts",
+      "line": 9,
+      "rule": "service-deep-import",
+      "message": "'services/accounts/src/reybeam-settlement-ports.ts' deep-imports 'reybeam' internals via '../../../packages/reybeam/src/settlement/offline-transfer.ts'",
+      "sourcePackage": "accounts",
+      "targetPackage": "reybeam",
+      "spec": "../../../packages/reybeam/src/settlement/offline-transfer.ts"
     },
     {
       "file": "services/accounts/src/runtime.ts",
@@ -52454,6 +52508,42 @@
       "sourcePackage": "investments",
       "targetPackage": "investments",
       "spec": "../../../packages/investments/src/index.ts"
+    },
+    {
+      "file": "services/reybeam-gateway/src/gateway.ts",
+      "line": 3,
+      "rule": "service-deep-import",
+      "message": "'services/reybeam-gateway/src/gateway.ts' deep-imports 'domain' internals via '../../../packages/domain/src/customer.ts'",
+      "sourcePackage": "reybeam-gateway",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/customer.ts"
+    },
+    {
+      "file": "services/reybeam-gateway/src/gateway.ts",
+      "line": 4,
+      "rule": "service-deep-import",
+      "message": "'services/reybeam-gateway/src/gateway.ts' deep-imports 'domain' internals via '../../../packages/domain/src/time.ts'",
+      "sourcePackage": "reybeam-gateway",
+      "targetPackage": "domain",
+      "spec": "../../../packages/domain/src/time.ts"
+    },
+    {
+      "file": "services/reybeam-gateway/src/gateway.ts",
+      "line": 5,
+      "rule": "service-deep-import",
+      "message": "'services/reybeam-gateway/src/gateway.ts' deep-imports 'money' internals via '../../../packages/money/src/money.ts'",
+      "sourcePackage": "reybeam-gateway",
+      "targetPackage": "money",
+      "spec": "../../../packages/money/src/money.ts"
+    },
+    {
+      "file": "services/reybeam-gateway/src/gateway.ts",
+      "line": 17,
+      "rule": "service-deep-import",
+      "message": "'services/reybeam-gateway/src/gateway.ts' deep-imports 'reybeam' internals via '../../../packages/reybeam/src/index.ts'",
+      "sourcePackage": "reybeam-gateway",
+      "targetPackage": "reybeam",
+      "spec": "../../../packages/reybeam/src/index.ts"
     },
     {
       "file": "services/strategy-lab/src/index.ts",
