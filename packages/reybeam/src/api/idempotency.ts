@@ -32,12 +32,11 @@ export function createInMemoryReyBeamCommandIdempotencyStore(): ReyBeamCommandId
   const map = new Map<string, InMemoryCommandRow>();
   const keyOf = (command: string, idempotencyKey: string) => `${command}\0${idempotencyKey}`;
 
-  async function begin(input: {
+  function begin(input: {
     readonly command: string;
     readonly idempotencyKey: string;
     readonly fingerprint: string;
-  }): Promise<ReyBeamCommandIdempotencyBeginOutcome> {
-    await Promise.resolve();
+  }): ReyBeamCommandIdempotencyBeginOutcome {
     const key = keyOf(input.command, input.idempotencyKey);
     const existing = map.get(key);
     if (existing?.state === 'COMPLETED') {
@@ -53,8 +52,7 @@ export function createInMemoryReyBeamCommandIdempotencyStore(): ReyBeamCommandId
     return Object.freeze({ kind: 'execute' });
   }
 
-  async function complete<T>(record: ReyBeamCommandIdempotencyRecord<T>): Promise<void> {
-    await Promise.resolve();
+  function complete<T>(record: ReyBeamCommandIdempotencyRecord<T>): void {
     const key = keyOf(record.command, record.idempotencyKey);
     map.set(key, Object.freeze({ state: 'COMPLETED', record: record as ReyBeamCommandIdempotencyRecord<unknown> }));
   }
