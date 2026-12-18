@@ -15,6 +15,7 @@ import {
   type ReyBeamMessagingParticipantPolicy,
 } from '../src/api/index.ts';
 import { createImmutableApplicationObject } from '../src/application/application-object.ts';
+import { withDefaultReyBeamOfflinePolicyFacts } from '../src/policy/offline-transfer-limits.ts';
 import {
   ReyBeamDurableCrashError,
   ReyBeamDurableStore,
@@ -104,7 +105,7 @@ function kernelFacts(runtime: ReturnType<typeof createTestRuntime>, customerId: 
   if (!customer) {
     throw new Error(`missing customer ${customerId}`);
   }
-  return Object.freeze({
+  const base = Object.freeze({
     actor: Object.freeze({
       id: actorId,
       capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -116,6 +117,11 @@ function kernelFacts(runtime: ReturnType<typeof createTestRuntime>, customerId: 
     legalEntity: SOLSTICE_UK,
     amount,
   });
+  return withDefaultReyBeamOfflinePolicyFacts(
+    base as Record<string, unknown>,
+    amount,
+    `dev_fault_${customerId}`,
+  );
 }
 
 function commandDeps(
