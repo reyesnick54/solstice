@@ -149,6 +149,70 @@ function requireIdempotencyKey(key: string | undefined, command: ReyBeamCommandN
   return trimmed;
 }
 
+function mapIdempotencyBeginConflict(
+  begin: Awaited<ReturnType<ReyBeamCommandIdempotencyStore['begin']>>,
+): ReyBeamCommandOutcome<never> | null {
+  if (begin.kind === 'fingerprint_conflict') {
+    return Object.freeze({
+      kind: 'validation_error',
+      message: 'idempotency key reused with different request body',
+    });
+  }
+  if (begin.kind === 'in_progress') {
+    return Object.freeze({
+      kind: 'validation_error',
+      message: 'idempotency key already in progress for this command',
+    });
+  }
+  return null;
+}
+
+async function withMoneyIdempotencyAsync<T>(
+  deps: ReyBeamCommandDependencies,
+  input: { readonly command: ReyBeamCommandName; readonly idempotencyKey: string; readonly body: unknown },
+  execute: () => T | Promise<T>,
+): Promise<ReyBeamCommandOutcome<T>> {
+  const fingerprint = commandRequestFingerprint(input.body);
+  const begin = await deps.idempotency.begin({
+    command: input.command,
+    idempotencyKey: input.idempotencyKey,
+    fingerprint,
+  });
+  const conflict = mapIdempotencyBeginConflict(begin);
+  if (conflict) {
+    return conflict;
+  }
+  if (begin.kind === 'replay') {
+    return Object.freeze({ kind: 'ok', result: begin.record.result as T, replay: true });
+  }
+  if (begin.kind !== 'execute') {
+    return Object.freeze({
+      kind: 'validation_error',
+      message: 'unexpected idempotency begin outcome',
+    });
+  }
+  let completed = false;
+  try {
+    await Promise.resolve();
+    const result = await execute();
+    await deps.idempotency.complete({
+      command: input.command,
+      idempotencyKey: input.idempotencyKey,
+      fingerprint,
+      result,
+    });
+    completed = true;
+    return Object.freeze({ kind: 'ok', result, replay: false });
+  } finally {
+    if (!completed) {
+      await deps.idempotency.abortInProgress({
+        command: input.command,
+        idempotencyKey: input.idempotencyKey,
+      });
+    }
+  }
+}
+
 function withMoneyIdempotency<T>(
   deps: ReyBeamCommandDependencies,
   input: { readonly command: ReyBeamCommandName; readonly idempotencyKey: string; readonly body: unknown },
@@ -338,16 +402,91 @@ export async function executeReyBeamCommandAsync(
   deps: ReyBeamCommandDependencies,
   input: ReyBeamCommandInput,
 ): Promise<ReyBeamCommandOutcome<unknown>> {
-  if (input.command !== 'SEND_MESSAGE') {
-    return executeReyBeamCommand(deps, input);
+  switch (input.command) {
+    case 'BEAM_PAYMENT': {
+      const keyOrErr = requireIdempotencyKey(input.idempotencyKey, input.command);
+      if (typeof keyOrErr !== 'string') {
+        return keyOrErr;
+      }
+      return withMoneyIdempotencyAsync(
+        deps,
+        { command: input.command, idempotencyKey: keyOrErr, body: input },
+        async () => {
+          const amount = Money.fromMinorUnits(BigInt(input.amount_minor_units), input.currency);
+          const object = createImmutableApplicationObject({
+            object_id: asReyBeamObjectId(input.object_id),
+            object_key: asReyBeamObjectKey(input.object_key),
+            envelope_digest: asReyBeamEnvelopeDigest(input.envelope_digest),
+            economic_terms: Object.freeze({ transfer: amount, memo: input.memo }),
+            recipient_authority: Object.freeze({
+              recipient_ref: input.recipient_ref,
+              authority_digest: input.authority_digest,
+            }),
+            lifetime_deadline: input.lifetime_deadline,
+          });
+          const context: ReyBeamOfflineSettlementContext = Object.freeze({
+            actorId: input.actorId,
+            senderAccountId: input.sender_account_id,
+            recipientAccountId: input.recipient_account_id,
+            requestedAt: deps.now(),
+            idempotencyKey: keyOrErr,
+          });
+          const facts = deps.kernelFacts({ actorId: input.actorId, amount });
+          return settleOfflineTransferThroughKernel({
+            object,
+            context,
+            facts,
+            ports: deps.settlementPorts,
+            stampKey: deps.stampKey,
+          });
+        },
+      );
+    }
+    case 'ACCEPT_MONEY_REQUEST': {
+      const keyOrErr = requireIdempotencyKey(input.idempotencyKey, input.command);
+      if (typeof keyOrErr !== 'string') {
+        return keyOrErr;
+      }
+      return withMoneyIdempotencyAsync(
+        deps,
+        { command: input.command, idempotencyKey: keyOrErr, body: input },
+        async () => {
+          const context: ReyBeamOfflineSettlementContext = Object.freeze({
+            actorId: input.actorId,
+            senderAccountId: input.sender_account_id,
+            recipientAccountId: input.recipient_account_id,
+            requestedAt: deps.now(),
+            idempotencyKey: keyOrErr,
+          });
+          const facts = deps.kernelFacts({
+            actorId: input.actorId,
+            amount: input.message.content.amount,
+          });
+          return acceptRequestMoneyMessage({
+            message: input.message,
+            now: deps.now(),
+            authority_digest: input.authority_digest,
+            context,
+            facts,
+            ports: deps.settlementPorts,
+            stampKey: deps.stampKey,
+            evidence: deps.moneyRequestEvidence,
+          });
+        },
+      );
+    }
+    case 'SEND_MESSAGE': {
+      const prepared = executeReyBeamCommand(deps, input);
+      if (prepared.kind !== 'ok' || prepared.result === undefined) {
+        return prepared;
+      }
+      const outbound = (prepared.result as { outbound: ReyBeamMessagingOutbound }).outbound;
+      const delivered = await deps.messaging.send(outbound);
+      return Object.freeze({ kind: 'ok', result: Object.freeze({ outbound, delivered }), replay: false });
+    }
+    default:
+      return executeReyBeamCommand(deps, input);
   }
-  const prepared = executeReyBeamCommand(deps, input);
-  if (prepared.kind !== 'ok' || prepared.result === undefined) {
-    return prepared;
-  }
-  const outbound = (prepared.result as { outbound: ReyBeamMessagingOutbound }).outbound;
-  const delivered = await deps.messaging.send(outbound);
-  return Object.freeze({ kind: 'ok', result: Object.freeze({ outbound, delivered }), replay: false });
 }
 
 export function asCommandDeadline(value: string): UtcInstant {
