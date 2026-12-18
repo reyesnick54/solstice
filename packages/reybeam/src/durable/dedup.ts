@@ -207,8 +207,34 @@ export async function withIdempotentObjectDeliveryAsync<T>(
   processed_at: UtcInstant,
   handler: () => T | Promise<T>,
 ): Promise<Readonly<{ readonly disposition: ReyBeamIdempotentDeliveryDisposition; readonly value?: T }>> {
-  await Promise.resolve();
-  return withIdempotentObjectDelivery(store, identity, processed_at, () => handler());
+  const claim = store.claimProcessedRecord(
+    Object.freeze({
+      object_key: identity.object_key,
+      envelope_digest: identity.envelope_digest,
+      processed_at,
+    }),
+  );
+  if (claim.outcome === 'tombstoned') {
+    return Object.freeze({ disposition: 'ignored_tombstone' });
+  }
+  if (claim.outcome === 'duplicate') {
+    return Object.freeze({ disposition: 'duplicate' });
+  }
+  if (claim.outcome === 'digest_conflict') {
+    throw new ReyBeamDedupDigestConflictError(
+      identity.object_key,
+      identity.envelope_digest,
+      claim.existing_digest,
+    );
+  }
+
+  try {
+    const value = await handler();
+    return Object.freeze({ disposition: 'processed', value });
+  } catch (error) {
+    store.releaseProcessedClaim(identity.object_key, identity.envelope_digest);
+    throw error;
+  }
 }
 
 export type InMemoryReyBeamDedupSnapshot = Readonly<{
