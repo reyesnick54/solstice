@@ -311,19 +311,16 @@ export function assertEvidenceSealed(
 export function forgedExecutionAuthority(intentId: string): ReyBeamRecordedExecutionAuthority {
   const clock = new FrozenClock(HARNESS_NOW);
   const runtime = createTestRuntime({ clock });
-  const forged = runtime.issuer.issue(
-    {
-      authorityId: 'ea_forged_gating',
-      actionType: REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
-      accountId: 'acct_gating_sender',
-      intentId,
-      idempotencyKey: `forged:${intentId}`,
-      amount: Money.fromMinorUnits(1n, 'USD'),
-      issuedAt: HARNESS_NOW,
-      expiresAt: addMs(HARNESS_NOW, AUTHORITY_TTL_MS),
-    },
-    runtime.clock,
-  );
+  const forged = runtime.issuer.issue({
+    authorityId: 'ea_forged_gating',
+    actionType: REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
+    accountId: 'acct_gating_sender',
+    intentId,
+    idempotencyKey: `forged:${intentId}`,
+    amount: Money.fromMinorUnits(1n, 'USD'),
+    issuedAt: HARNESS_NOW,
+    expiresAt: addMs(HARNESS_NOW, AUTHORITY_TTL_MS),
+  });
   return Object.freeze({
     authorityId: forged.authorityId,
     actionType: forged.actionType,
