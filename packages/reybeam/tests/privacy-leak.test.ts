@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { asAccountId, asCustomerId, asUtcInstant, isOk } from '@solstice/domain';
+import { asAccountId, asCustomerId, asUtcInstant } from '@solstice/domain';
 import { Money } from '@solstice/money';
 import { ACTION_TYPES, asIntentId, type ExecutionAuthority } from '@solstice/permissions';
 
