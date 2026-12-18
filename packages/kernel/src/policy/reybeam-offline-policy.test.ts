@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { asUtcInstant } from '@solstice/domain';
+import { asUtcInstant, type Jurisdiction } from '@solstice/domain';
 import { Money } from '@solstice/money';
 import { createSimulationPolicyEngine } from './create.ts';
 import {
@@ -26,7 +26,7 @@ function evaluateReyBeam(input: {
     {
       actor: { id: 'operator_1', capabilities: [REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION] },
       actionType: REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION,
-      jurisdiction: 'GB',
+      jurisdiction: 'GB' as Jurisdiction,
       customer: {
         id: 'cust_1',
         status: 'ACTIVE',

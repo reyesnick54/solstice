@@ -146,11 +146,13 @@ function assertKernelPolicyRefusal(
 ): void {
   assert.notEqual(decision.status, 'ALLOW', `expected Kernel refusal, got ${decision.status}`);
   assert.equal(decision.executionAuthority, null);
-  assert.equal(decision.policySnapshot.decision, 'BLOCK');
+  assert.ok(decision.policySnapshot);
+  const policySnapshot = decision.policySnapshot;
+  assert.equal(policySnapshot.decision, 'BLOCK');
   assert.equal(
-    decision.policySnapshot.reasonCodes.includes(expectedReason),
+    policySnapshot.reasonCodes.includes(expectedReason),
     true,
-    `expected ${expectedReason} in ${decision.policySnapshot.reasonCodes.join(',')}`,
+    `expected ${expectedReason} in ${policySnapshot.reasonCodes.join(',')}`,
   );
   const compliance = decision.proofs.find((row) => row.proof === 'COMPLIANCE');
   assert.ok(compliance);
@@ -165,6 +167,7 @@ describe('ReyBeam offline transfer policy boundaries (Kernel / jurisdiction pack
     const { decision } = submitSettlement(runtime, CAP, activeObservation(), 'at_cap');
     assert.equal(decision.status, 'ALLOW');
     assert.ok(decision.executionAuthority);
+    assert.ok(decision.policySnapshot);
     assert.equal(decision.policySnapshot.decision, 'ALLOW');
   });
 

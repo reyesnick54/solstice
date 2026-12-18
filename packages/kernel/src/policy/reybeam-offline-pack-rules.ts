@@ -1,4 +1,6 @@
+import { asUtcInstant } from '@solstice/domain';
 import { hashCanonical } from './hash.ts';
+import type { PolicyPredicate } from './predicates.ts';
 import type { PolicyPack, PolicyPackId, PolicyRule, PolicyVersionRecord } from './types.ts';
 
 export const REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION =
@@ -12,18 +14,23 @@ export const REYBEAM_OFFLINE_POLICY_REASON_CODES = Object.freeze({
   CORRIDOR: 'REYBEAM_OFFLINE_CORRIDOR_DEFAULT_DENY',
 });
 
-const EFFECTIVE_FROM = '2020-01-01T00:00:00.000Z' as const;
+const EFFECTIVE_FROM = asUtcInstant('2020-01-01T00:00:00.000Z');
 
 function shellRule(jurisdiction: PolicyPackId): PolicyRule {
+  const predicate: PolicyPredicate = {
+    op: 'eq',
+    fact: 'environment',
+    value: 'simulation',
+  };
   return Object.freeze({
     ruleId: 'reybeam-sim-shell-permit',
     version: '1',
     jurisdiction,
     scope: 'reybeam-offline-transfer',
-    actionTypes: [REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION],
-    productTypes: [],
-    customerTypes: [],
-    predicate: { op: 'eq', fact: 'environment', value: 'simulation' },
+    actionTypes: [REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION] as readonly string[],
+    productTypes: [] as readonly string[],
+    customerTypes: [] as readonly string[],
+    predicate,
     effect: 'ALLOW',
     reasonCode: 'REYBEAM_OFFLINE_SIMULATION_PERMIT',
     effectiveFrom: EFFECTIVE_FROM,
@@ -39,8 +46,8 @@ function reyBeamRulesForPack(packId: PolicyPackId): readonly PolicyRule[] {
     jurisdiction: packId,
     scope: 'reybeam-offline-transfer',
     actionTypes: [REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION],
-    productTypes: [] as const,
-    customerTypes: [] as const,
+    productTypes: [] as readonly string[],
+    customerTypes: [] as readonly string[],
     effectiveFrom: EFFECTIVE_FROM,
     sourceReference: 'packages/reybeam/src/policy/offline-transfer-limits.ts',
     legalReviewStatus: 'RESEARCH_REQUIRED' as const,
@@ -52,7 +59,11 @@ function reyBeamRulesForPack(packId: PolicyPackId): readonly PolicyRule[] {
     Object.freeze({
       ...common,
       ruleId: 'reybeam-sim-single-transfer-cap',
-      predicate: { op: 'gte', fact: 'amount.minorUnits', value: '100001' },
+      predicate: {
+        op: 'gte',
+        fact: 'amount.minorUnits',
+        value: '100001',
+      } satisfies PolicyPredicate,
       effect: 'BLOCK',
       reasonCode: REYBEAM_OFFLINE_POLICY_REASON_CODES.DEVICE_CAP,
     }),
@@ -61,11 +72,11 @@ function reyBeamRulesForPack(packId: PolicyPackId): readonly PolicyRule[] {
       ruleId: 'reybeam-sim-aggregate-device-cap',
       predicate: {
         op: 'and',
-        predicates: Object.freeze([
+        predicates: [
           { op: 'exists', fact: 'reybeam.offline.deviceSpendAfterMinorUnits' },
           { op: 'gte', fact: 'reybeam.offline.deviceSpendAfterMinorUnits', value: '100001' },
-        ]),
-      },
+        ],
+      } satisfies PolicyPredicate,
       effect: 'BLOCK',
       reasonCode: REYBEAM_OFFLINE_POLICY_REASON_CODES.DEVICE_CAP,
     }),
@@ -74,11 +85,11 @@ function reyBeamRulesForPack(packId: PolicyPackId): readonly PolicyRule[] {
       ruleId: 'reybeam-sim-sync-window-count',
       predicate: {
         op: 'and',
-        predicates: Object.freeze([
+        predicates: [
           { op: 'exists', fact: 'reybeam.offline.beamsInSyncWindow' },
           { op: 'gte', fact: 'reybeam.offline.beamsInSyncWindow', value: '10' },
-        ]),
-      },
+        ],
+      } satisfies PolicyPredicate,
       effect: 'BLOCK',
       reasonCode: REYBEAM_OFFLINE_POLICY_REASON_CODES.SYNC_WINDOW,
     }),
@@ -87,11 +98,11 @@ function reyBeamRulesForPack(packId: PolicyPackId): readonly PolicyRule[] {
       ruleId: 'reybeam-sim-delegation-inactive',
       predicate: {
         op: 'and',
-        predicates: Object.freeze([
+        predicates: [
           { op: 'exists', fact: 'reybeam.offline.delegationActive' },
           { op: 'eq', fact: 'reybeam.offline.delegationActive', value: false },
-        ]),
-      },
+        ],
+      } satisfies PolicyPredicate,
       effect: 'BLOCK',
       reasonCode: REYBEAM_OFFLINE_POLICY_REASON_CODES.DELEGATION,
     }),
@@ -100,17 +111,17 @@ function reyBeamRulesForPack(packId: PolicyPackId): readonly PolicyRule[] {
       ruleId: 'reybeam-sim-corridor-default-deny',
       predicate: {
         op: 'and',
-        predicates: Object.freeze([
+        predicates: [
           { op: 'exists', fact: 'corridor.id' },
           {
             op: 'or',
-            predicates: Object.freeze([
+            predicates: [
               { op: 'missing', fact: 'corridor.simulationEnabled' },
               { op: 'eq', fact: 'corridor.simulationEnabled', value: false },
-            ]),
+            ],
           },
-        ]),
-      },
+        ],
+      } satisfies PolicyPredicate,
       effect: 'BLOCK',
       reasonCode: REYBEAM_OFFLINE_POLICY_REASON_CODES.CORRIDOR,
     }),
