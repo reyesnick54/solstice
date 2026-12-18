@@ -7,6 +7,7 @@ import {
 } from '../object/envelope-identity.ts';
 import type { ReyBeamAuthenticatedEnvelope } from '../object/types.ts';
 import { encodeBytes, encodeString, encodeU32 } from '../wire/codec.ts';
+import { isTransportFragmentCountWithinLimit, REYBEAM_MAX_TRANSPORT_FRAGMENT_COUNT } from './limits.ts';
 
 export const REYBEAM_FRAGMENT_SCHEMA_VERSION = 1 as const;
 
@@ -197,7 +198,11 @@ export function decodeTransportFragment(encoded: Uint8Array): ReyBeamTransportFr
 
   const readString = (): string => {
     const bytes = readBytes();
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      throw new ReyBeamFragmentError('INVALID_FRAGMENT', 'invalid UTF-8 in fragment string field');
+    }
   };
 
   const schema_version = readU32();
@@ -220,7 +225,13 @@ export function decodeTransportFragment(encoded: Uint8Array): ReyBeamTransportFr
     throw new ReyBeamFragmentError('INVALID_FRAGMENT', 'trailing fragment bytes');
   }
 
-  if (fragment_count < 1 || fragment_index >= fragment_count) {
+  if (!isTransportFragmentCountWithinLimit(fragment_count)) {
+    throw new ReyBeamFragmentError(
+      'INVALID_FRAGMENT',
+      `fragment_count exceeds maximum ${REYBEAM_MAX_TRANSPORT_FRAGMENT_COUNT}`,
+    );
+  }
+  if (fragment_index >= fragment_count) {
     throw new ReyBeamFragmentError('INVALID_FRAGMENT', 'fragment index out of range');
   }
 
@@ -418,7 +429,16 @@ export function ingestTransportFragment(
   buffer: FragmentReassemblyBuffer,
   fragment: ReyBeamTransportFragment,
 ): Readonly<{ buffer: FragmentReassemblyBuffer; outcome: IngestFragmentOutcome }> {
-  if (fragment.fragment_count < 1 || fragment.fragment_index >= fragment.fragment_count) {
+  if (!isTransportFragmentCountWithinLimit(fragment.fragment_count)) {
+    return {
+      buffer,
+      outcome: {
+        kind: 'rejected',
+        reason: `fragment_count exceeds maximum ${REYBEAM_MAX_TRANSPORT_FRAGMENT_COUNT}`,
+      },
+    };
+  }
+  if (fragment.fragment_index >= fragment.fragment_count) {
     return {
       buffer,
       outcome: { kind: 'rejected', reason: 'fragment index out of range' },
@@ -455,9 +475,20 @@ export function ingestTransportFragment(
     };
   }
 
-  const duplicate = buffer.slices.has(fragment.fragment_index);
+  const priorSlice = buffer.slices.get(fragment.fragment_index);
+  const duplicate = priorSlice !== undefined;
   const slices = new Map(buffer.slices);
-  if (!duplicate) {
+  if (duplicate) {
+    if (
+      priorSlice.length !== fragment.payload_slice.length ||
+      Buffer.compare(Buffer.from(priorSlice), Buffer.from(fragment.payload_slice)) !== 0
+    ) {
+      return {
+        buffer,
+        outcome: { kind: 'rejected', reason: 'conflicting duplicate fragment index' },
+      };
+    }
+  } else {
     slices.set(fragment.fragment_index, fragment.payload_slice);
   }
 
@@ -529,6 +560,13 @@ export function tryReassembleTransportObject(buffer: FragmentReassemblyBuffer): 
       missing_fragment_indices: Object.freeze([]),
       fragments_received: buffer.slices.size,
       fragments_total: 0,
+    };
+  }
+
+  if (!isTransportFragmentCountWithinLimit(buffer.fragments_total)) {
+    return {
+      kind: 'integrity_failure',
+      reason: `fragment_count exceeds maximum ${REYBEAM_MAX_TRANSPORT_FRAGMENT_COUNT}`,
     };
   }
 

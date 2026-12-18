@@ -21,6 +21,7 @@ import {
   encodeCoseSign1,
 } from '../codec/cose-profile.ts';
 import { asReyBeamObjectKey, type ReyBeamObjectKey } from '../ids.ts';
+import { isTransportFragmentCountWithinLimit, REYBEAM_MAX_TRANSPORT_FRAGMENT_COUNT } from './limits.ts';
 
 export const REYBEAM_TRANSPORT_FRAME_FORMAT_VERSION = 1 as const;
 
@@ -78,6 +79,9 @@ function assertNonEmptyBytes(label: string, bytes: Uint8Array): void {
 function assertFragmentBounds(header: ReyBeamTransportFrameHeader): void {
   if (!Number.isInteger(header.fragment_count) || header.fragment_count <= 0) {
     frameErr('fragment_count must be a positive integer');
+  }
+  if (!isTransportFragmentCountWithinLimit(header.fragment_count)) {
+    frameErr(`fragment_count must not exceed ${REYBEAM_MAX_TRANSPORT_FRAGMENT_COUNT}`);
   }
   if (!Number.isInteger(header.fragment_index) || header.fragment_index < 0) {
     frameErr('fragment_index must be a non-negative integer');
