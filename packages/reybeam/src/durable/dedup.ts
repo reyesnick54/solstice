@@ -68,11 +68,26 @@ export class ReyBeamDedupDigestConflictError extends Error {
  * Port for durable dedup state. PostgreSQL and crash-recovery adapters live in
  * `packages/persistence`; this package supplies pure domain logic only.
  */
+export type ReyBeamDedupClaimProcessedOutcome =
+  | Readonly<{ readonly outcome: 'claimed' }>
+  | Readonly<{ readonly outcome: 'duplicate' }>
+  | Readonly<{ readonly outcome: 'tombstoned'; readonly reason: ReyBeamObjectTombstoneReason }>
+  | Readonly<{
+      readonly outcome: 'digest_conflict';
+      readonly existing_digest: ReyBeamEnvelopeDigest;
+    }>;
+
 export interface ReyBeamDedupStore {
   getProcessedRecord(object_key: ReyBeamObjectKey): ReyBeamProcessedObjectRecord | undefined;
   getTombstone(object_key: ReyBeamObjectKey): ReyBeamObjectTombstone | undefined;
   putProcessedRecord(record: ReyBeamProcessedObjectRecord): void;
   putTombstone(tombstone: ReyBeamObjectTombstone): void;
+  /**
+   * Atomically reserve processed admission for an object_key (in-memory and persistence adapters).
+   * Call {@link releaseProcessedClaim} if downstream handling fails after a successful claim.
+   */
+  claimProcessedRecord(record: ReyBeamProcessedObjectRecord): ReyBeamDedupClaimProcessedOutcome;
+  releaseProcessedClaim(object_key: ReyBeamObjectKey, envelope_digest: ReyBeamEnvelopeDigest): void;
 }
 
 export function dedupIdentityFromApplication(
@@ -156,24 +171,44 @@ export function withIdempotentObjectDelivery<T>(
   processed_at: UtcInstant,
   handler: () => T,
 ): Readonly<{ readonly disposition: ReyBeamIdempotentDeliveryDisposition; readonly value?: T }> {
-  const admission = evaluateObjectDelivery(store, identity);
-  if (admission.outcome === 'tombstoned') {
+  const claim = store.claimProcessedRecord(
+    Object.freeze({
+      object_key: identity.object_key,
+      envelope_digest: identity.envelope_digest,
+      processed_at,
+    }),
+  );
+  if (claim.outcome === 'tombstoned') {
     return Object.freeze({ disposition: 'ignored_tombstone' });
   }
-  if (admission.outcome === 'duplicate') {
+  if (claim.outcome === 'duplicate') {
     return Object.freeze({ disposition: 'duplicate' });
   }
-  if (admission.outcome === 'digest_conflict') {
+  if (claim.outcome === 'digest_conflict') {
     throw new ReyBeamDedupDigestConflictError(
       identity.object_key,
       identity.envelope_digest,
-      admission.existing_digest,
+      claim.existing_digest,
     );
   }
 
-  const value = handler();
-  commitObjectProcessed(store, identity, processed_at);
-  return Object.freeze({ disposition: 'processed', value });
+  try {
+    const value = handler();
+    return Object.freeze({ disposition: 'processed', value });
+  } catch (error) {
+    store.releaseProcessedClaim(identity.object_key, identity.envelope_digest);
+    throw error;
+  }
+}
+
+export async function withIdempotentObjectDeliveryAsync<T>(
+  store: ReyBeamDedupStore,
+  identity: ReyBeamDedupIdentity,
+  processed_at: UtcInstant,
+  handler: () => T | Promise<T>,
+): Promise<Readonly<{ readonly disposition: ReyBeamIdempotentDeliveryDisposition; readonly value?: T }>> {
+  await Promise.resolve();
+  return withIdempotentObjectDelivery(store, identity, processed_at, () => handler());
 }
 
 export type InMemoryReyBeamDedupSnapshot = Readonly<{
@@ -192,6 +227,25 @@ export function createInMemoryReyBeamDedupStore(): InMemoryReyBeamDedupStore {
 
   const keyOf = (object_key: ReyBeamObjectKey): string => String(object_key);
 
+  const claimProcessedRecord = (record: ReyBeamProcessedObjectRecord): ReyBeamDedupClaimProcessedOutcome => {
+    const tombstone = tombstones.get(keyOf(record.object_key));
+    if (tombstone) {
+      return Object.freeze({ outcome: 'tombstoned', reason: tombstone.reason });
+    }
+    const existing = processed.get(keyOf(record.object_key));
+    if (existing) {
+      if (existing.envelope_digest === record.envelope_digest) {
+        return Object.freeze({ outcome: 'duplicate' });
+      }
+      return Object.freeze({
+        outcome: 'digest_conflict',
+        existing_digest: existing.envelope_digest,
+      });
+    }
+    processed.set(keyOf(record.object_key), record);
+    return Object.freeze({ outcome: 'claimed' });
+  };
+
   return {
     getProcessedRecord(object_key) {
       return processed.get(keyOf(object_key));
@@ -200,7 +254,25 @@ export function createInMemoryReyBeamDedupStore(): InMemoryReyBeamDedupStore {
       return tombstones.get(keyOf(object_key));
     },
     putProcessedRecord(record) {
-      processed.set(keyOf(record.object_key), record);
+      const claim = claimProcessedRecord(record);
+      if (claim.outcome === 'digest_conflict') {
+        throw new ReyBeamDedupDigestConflictError(
+          record.object_key,
+          record.envelope_digest,
+          claim.existing_digest,
+        );
+      }
+      if (claim.outcome !== 'claimed' && claim.outcome !== 'duplicate') {
+        return;
+      }
+    },
+    claimProcessedRecord,
+    releaseProcessedClaim(object_key, envelope_digest) {
+      const key = keyOf(object_key);
+      const existing = processed.get(key);
+      if (existing && existing.envelope_digest === envelope_digest) {
+        processed.delete(key);
+      }
     },
     putTombstone(tombstone) {
       tombstones.set(keyOf(tombstone.object_key), tombstone);

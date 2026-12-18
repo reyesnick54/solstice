@@ -20,5 +20,6 @@ export {
 export {
   createInMemoryReyBeamCommandIdempotencyStore,
   commandRequestFingerprint,
+  type ReyBeamCommandIdempotencyBeginOutcome,
   type ReyBeamCommandIdempotencyStore,
 } from './idempotency.ts';
