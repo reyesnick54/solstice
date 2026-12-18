@@ -112,12 +112,18 @@ function assertAlgorithmAllowed(
   }
 }
 
-function cborHeaderMapToNumbers(map: CborMap): Map<number, CborValue> {
+function assertCoseHeaderMapUsesIntegerLabels(map: CborMap, bucket: 'protected' | 'unprotected'): void {
+  for (const key of map.keys()) {
+    if (!/^\d+$/.test(key)) {
+      coseErr(`COSE ${bucket} header map keys must be unsigned integer labels`);
+    }
+  }
+}
+
+function cborHeaderMapToNumbers(map: CborMap, bucket: 'protected' | 'unprotected'): Map<number, CborValue> {
+  assertCoseHeaderMapUsesIntegerLabels(map, bucket);
   const out = new Map<number, CborValue>();
   for (const [key, value] of map.entries()) {
-    if (!/^\d+$/.test(key)) {
-      coseErr('COSE header map keys must be unsigned integer labels');
-    }
     out.set(+key, value);
   }
   return out;
@@ -157,6 +163,7 @@ function decodeProtectedBstr(bytes: Uint8Array): CborMap {
   if (!(inner instanceof Map)) {
     coseErr('COSE protected headers must be a CBOR map');
   }
+  assertCoseHeaderMapUsesIntegerLabels(inner, 'protected');
   return inner;
 }
 
@@ -167,10 +174,10 @@ function validateProtectedHeaders(
   unprotectedHeaders: CborMap,
 ): void {
   const merged = new Map<number, CborValue>();
-  for (const [k, v] of cborHeaderMapToNumbers(protectedHeaders)) {
+  for (const [k, v] of cborHeaderMapToNumbers(protectedHeaders, 'protected')) {
     merged.set(k, v);
   }
-  for (const [k, v] of cborHeaderMapToNumbers(unprotectedHeaders)) {
+  for (const [k, v] of cborHeaderMapToNumbers(unprotectedHeaders, 'unprotected')) {
     if (merged.has(k)) {
       coseErr('COSE header label appears in both protected and unprotected buckets');
     }
@@ -237,6 +244,8 @@ export type CoseEncrypt0Parts = Readonly<{
 }>;
 
 export function encodeCoseSign1(parts: Omit<CoseSign1Parts, 'structure'>): Uint8Array {
+  assertCoseHeaderMapUsesIntegerLabels(parts.protectedHeaders, 'protected');
+  assertCoseHeaderMapUsesIntegerLabels(parts.unprotectedHeaders, 'unprotected');
   const protectedBytes = encodeProtectedBstr(parts.protectedHeaders);
   const array: CborValue[] = [
     protectedBytes,
@@ -248,6 +257,8 @@ export function encodeCoseSign1(parts: Omit<CoseSign1Parts, 'structure'>): Uint8
 }
 
 export function encodeCoseEncrypt0(parts: Omit<CoseEncrypt0Parts, 'structure'>): Uint8Array {
+  assertCoseHeaderMapUsesIntegerLabels(parts.protectedHeaders, 'protected');
+  assertCoseHeaderMapUsesIntegerLabels(parts.unprotectedHeaders, 'unprotected');
   const protectedBytes = encodeProtectedBstr(parts.protectedHeaders);
   const array: CborValue[] = [protectedBytes, parts.unprotectedHeaders, parts.ciphertext];
   return encodeCanonicalCbor(array);
