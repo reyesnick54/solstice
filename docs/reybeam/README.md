@@ -16,6 +16,7 @@ radio, push, bank, or payment rail. Regulated capabilities remain
 | [Definition of done](./DEFINITION_OF_DONE.md) | Release managers | Wave 5 documentation package checklist |
 | [H6 coverage report](./H6_COVERAGE_REPORT.md) | Security, QA | H6.1–H6.9 test coverage and explicit gaps |
 | [Research report](./REYBEAM_RESEARCH_REPORT.md) | Product / architecture | Wave 0 input (not legal advice) |
+| [Threat model and abuse-case catalog](../threat-models/reybeam.md) | Security, auditors | STRIDE per trust boundary; control and test mapping |
 
 ## Pre-audit regulatory package
 
