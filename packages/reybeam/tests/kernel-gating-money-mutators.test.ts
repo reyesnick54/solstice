@@ -31,6 +31,7 @@ import { REYBEAM_KERNEL_DECISIONS_THAT_SETTLE_NOTHING } from '../src/settlement/
 import { postReyBeamOfflineSettlementJournal } from '../../../services/accounts/src/money-movement.ts';
 import { activateCustomer, createTestRuntime, openIntent } from '../../../services/accounts/src/test-helpers.ts';
 import { processBorrowedLinkRelay } from '../src/transport/borrowed-link.ts';
+import { createMessagingSimulator } from '../src/testing/messaging-simulator.ts';
 import { asReyBeamLocalNodeId } from '../src/durable/relational/records.ts';
 import {
   HARNESS_NOW,
@@ -63,9 +64,7 @@ function commandDeps(harness: ReturnType<typeof createPortHarness>): ReyBeamComm
     now: () => HARNESS_NOW,
     stampKey: HARNESS_STAMP_KEY,
     idempotency: createInMemoryReyBeamCommandIdempotencyStore(),
-    messaging: Object.freeze({
-      send: async () => Object.freeze({ ok: true as const, message_id: 'unused' }),
-    }),
+    messaging: createMessagingSimulator({ approved_senders: ['hin:alice.gating.v0'] }),
     settlementPorts: harness.ports,
     kernelFacts: () => harness.facts,
     moneyRequestPolicy: Object.freeze({
@@ -130,7 +129,7 @@ function invokeAcceptRequestMoney(harness: ReturnType<typeof createPortHarness>)
       ? outcome.settlement.decision.evidenceRecordId
       : outcome.kind === 'settled'
         ? outcome.settlement.decision.evidenceRecordId
-        : evidence.sealed[0]?.message_id;
+        : null;
   return Object.freeze({ result: outcome, evidenceRecordId });
 }
 
@@ -256,7 +255,7 @@ describe('ReyBeam money mutator kernel gating', () => {
     assert.equal(REYBEAM_DOCUMENTED_MONEY_MUTATORS.length, 7);
     assert.deepEqual(
       REYBEAM_DOCUMENTED_MONEY_MUTATORS.map((row) => row.id),
-      DOMAIN_MONEY_INVOKERS.map((row) => row.id).concat(['postReyBeamOfflineSettlementJournal']),
+      [...DOMAIN_MONEY_INVOKERS.map((row) => row.id), 'postReyBeamOfflineSettlementJournal'],
     );
   });
 
