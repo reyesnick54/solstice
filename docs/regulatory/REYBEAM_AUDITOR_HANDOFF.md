@@ -147,5 +147,7 @@ BFF journal writes.
 
 ---
 
-*Pre-audit wave: consolidation and documentation only. No change to money,
-settlement, transport, or messaging semantics on `main`.*
+*Pre-audit package: H6 documentation plus concurrency/idempotency hardening in
+`packages/reybeam` (command begin/complete/abort, dedup claim/release, offline
+reserve purse serialization). Settlement semantics remain Kernel → Execution
+Authority → Ledger; no new journal authority inside the ReyBeam domain package.*
