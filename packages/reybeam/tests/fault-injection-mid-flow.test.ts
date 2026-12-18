@@ -48,6 +48,7 @@ import {
   wrapSettlementPortsWithPhaseFault,
   type ReyBeamLedgerJournalListPort,
 } from '../src/testing/mid-flow-fault.ts';
+import { withDefaultReyBeamOfflinePolicyFacts } from '../src/policy/offline-transfer-limits.ts';
 import { createMessagingSimulator } from '../src/testing/messaging-simulator.ts';
 import { domainForSimNode, SimRelayMesh, asSimRelayNodeId } from '../src/testing/sim-relay-mesh.ts';
 import type { ReyBeamRequestMoneyEvidencePort } from '../src/messaging/request-money.ts';
@@ -104,7 +105,7 @@ function kernelFacts(runtime: ReturnType<typeof createTestRuntime>, customerId: 
   if (!customer) {
     throw new Error(`missing customer ${customerId}`);
   }
-  return Object.freeze({
+  const base = Object.freeze({
     actor: Object.freeze({
       id: actorId,
       capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -116,6 +117,11 @@ function kernelFacts(runtime: ReturnType<typeof createTestRuntime>, customerId: 
     legalEntity: SOLSTICE_UK,
     amount,
   });
+  return withDefaultReyBeamOfflinePolicyFacts(
+    base as Record<string, unknown>,
+    amount,
+    'dev_fault_injection',
+  );
 }
 
 function commandDeps(
