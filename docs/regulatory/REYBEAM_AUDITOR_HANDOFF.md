@@ -147,5 +147,8 @@ BFF journal writes.
 
 ---
 
-*Pre-audit wave: consolidation and documentation only. No change to money,
-settlement, transport, or messaging semantics on `main`.*
+*Pre-audit wave: H6 hardening adds automated negative-path kernel gating,
+idempotency crash-recovery for money commands, transport fragmentation bounds,
+and simulation-only fault-injection coverage. Financial mutation still flows
+through `services/accounts` → Kernel → Execution Authority → Ledger; production
+flags remain simulation-only.*
