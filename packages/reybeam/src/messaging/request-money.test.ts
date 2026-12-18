@@ -14,6 +14,7 @@ import {
   asReyBeamObjectKey,
 } from '../ids.ts';
 import { REYBEAM_WAVE2_CANONICAL_SETTLEMENT_PATH_ID } from '../settlement/wave2-path.ts';
+import { withDefaultReyBeamOfflinePolicyFacts } from '../policy/offline-transfer-limits.ts';
 import {
   REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
   type ReyBeamKernelSettlementDecision,
@@ -95,7 +96,7 @@ function kernelFactsForRuntime(
   if (!customer) {
     throw new Error('expected customer');
   }
-  return Object.freeze({
+  const base = Object.freeze({
     actor: Object.freeze({
       id: actorId,
       capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -107,6 +108,11 @@ function kernelFactsForRuntime(
     legalEntity: SOLSTICE_UK,
     amount,
   });
+  return withDefaultReyBeamOfflinePolicyFacts(
+    base as Record<string, unknown>,
+    amount,
+    'dev_request_money_test',
+  ) as ReyBeamOfflineTransferSettlementFacts;
 }
 
 function createKernelBackedPorts(options?: {

@@ -49,6 +49,12 @@ export const FACT_PATHS = [
   'aml.riskCategory',
   'fraud.outcome',
   'velocity.triggered',
+  'reybeam.offline.deviceSpendMinorBeforeUnits',
+  'reybeam.offline.deviceSpendAfterMinorUnits',
+  'reybeam.offline.perDeviceCapMinorUnits',
+  'reybeam.offline.beamsInSyncWindow',
+  'reybeam.offline.maxBeamsPerSyncWindow',
+  'reybeam.offline.delegationActive',
 ] as const;
 
 export type FactPath = (typeof FACT_PATHS)[number];

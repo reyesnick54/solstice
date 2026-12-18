@@ -20,6 +20,7 @@ import {
 } from '../ids.ts';
 import { asReyBeamLocalNodeId } from '../durable/relational/records.ts';
 import { createRelayDelegation } from '../settlement/relay-delegation.ts';
+import { withDefaultReyBeamOfflinePolicyFacts } from '../policy/offline-transfer-limits.ts';
 import {
   REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
   verifyOfflineSettlementStamp,
@@ -88,7 +89,8 @@ function kernelFactsForRuntime(
   if (!customer) {
     throw new Error('expected customer for kernel facts');
   }
-  return Object.freeze({
+  const amount = Money.fromMinorUnits(50_00n, 'USD');
+  const base = Object.freeze({
     actor: Object.freeze({
       id: actorId,
       capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -98,8 +100,13 @@ function kernelFactsForRuntime(
     jurisdiction: customer.jurisdiction,
     product: PRODUCT_DEMAND_USD_GB,
     legalEntity: SOLSTICE_UK,
-    amount: Money.fromMinorUnits(50_00n, 'USD'),
+    amount,
   });
+  return withDefaultReyBeamOfflinePolicyFacts(
+    base as Record<string, unknown>,
+    amount,
+    'dev_borrowed_link_test',
+  ) as ReyBeamOfflineTransferSettlementFacts;
 }
 
 function createKernelBackedPorts(options: {
