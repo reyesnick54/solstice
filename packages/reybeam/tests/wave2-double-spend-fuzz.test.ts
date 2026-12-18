@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { asUtcInstant } from '@solstice/domain';
+import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 import { Money } from '@solstice/money';
 
 import { createImmutableApplicationObject } from '../src/application/application-object.ts';
@@ -154,7 +154,7 @@ function recordBalancedJournal(
 function simulateDeliver(
   store: ReyBeamDedupStore,
   identity: ReyBeamDedupIdentity,
-  at: string,
+  at: UtcInstant,
 ): 'processed' | 'duplicate' | 'ignored_tombstone' | 'digest_conflict' {
   try {
     const outcome = withIdempotentObjectDelivery(store, identity, at, () => undefined);
@@ -176,7 +176,7 @@ function simulateSettle(
   identity: ReyBeamDedupIdentity,
   minorUnits: bigint,
   idempotencyKey: string,
-  at: string,
+  at: UtcInstant,
 ): 'posted' | 'blocked_double_spend' | 'blocked_not_delivered' | 'blocked_digest_conflict' {
   const admission = evaluateObjectDelivery(store, identity);
   if (admission.outcome === 'tombstoned' && admission.reason === 'spent') {
