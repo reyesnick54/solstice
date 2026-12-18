@@ -650,7 +650,16 @@ export {
   evaluateObjectDelivery,
   tombstoneObjectKey,
   withIdempotentObjectDelivery,
+  withIdempotentObjectDeliveryAsync,
 } from './durable/dedup.ts';
+
+export {
+  createReyBeamOfflineReservePurse,
+  offlineReserveConservationHolds,
+  type ReyBeamOfflineReserveAllocateOutcome,
+  type ReyBeamOfflineReservePurse,
+  type ReyBeamOfflineReservePurseSnapshot,
+} from './offline-reserve/index.ts';
 
 export {
   createInMemoryDurableAcceptPort,
