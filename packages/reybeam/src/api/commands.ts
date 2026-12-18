@@ -27,7 +27,11 @@ import type {
 } from '../settlement/offline-transfer.ts';
 import { createRelayDelegation, type RelayDelegation } from '../transport/relay-delegation.ts';
 import type { ReyBeamCommandIdempotencyStore } from './idempotency.ts';
-import { commandRequestFingerprint } from './idempotency.ts';
+import {
+  REYBEAM_COMMAND_IDEMPOTENCY_PENDING,
+  commandRequestFingerprint,
+  isReyBeamCommandIdempotencyPending,
+} from './idempotency.ts';
 
 export const REYBEAM_WAVE_5_COMMAND_API = 'reybeam.commands/wave5/v1' as const;
 
@@ -162,8 +166,24 @@ function withMoneyIdempotency<T>(
         message: 'idempotency key reused with different request body',
       });
     }
+    if (isReyBeamCommandIdempotencyPending(existing.result)) {
+      const result = execute();
+      deps.idempotency.put({
+        command: input.command,
+        idempotencyKey: input.idempotencyKey,
+        fingerprint,
+        result,
+      });
+      return Object.freeze({ kind: 'ok', result, replay: true });
+    }
     return Object.freeze({ kind: 'ok', result: existing.result as T, replay: true });
   }
+  deps.idempotency.put({
+    command: input.command,
+    idempotencyKey: input.idempotencyKey,
+    fingerprint,
+    result: REYBEAM_COMMAND_IDEMPOTENCY_PENDING,
+  });
   const result = execute();
   deps.idempotency.put({
     command: input.command,

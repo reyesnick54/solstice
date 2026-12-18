@@ -14,6 +14,7 @@ describe('ReyBeam Wave 5 disaster recovery drill', () => {
     assert.equal(report.relational_rows_restored, true);
     assert.equal(report.mailbox_restored, true);
     assert.equal(report.invented_journals, false);
+    assert.equal(report.durable_sequence_restored, true);
   });
 
   it('exposes infrastructure-scoped kill switches independent of agent runtime', () => {
