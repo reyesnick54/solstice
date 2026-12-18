@@ -22,5 +22,6 @@ export {
   commandRequestFingerprint,
   REYBEAM_COMMAND_IDEMPOTENCY_PENDING,
   isReyBeamCommandIdempotencyPending,
+  type ReyBeamCommandIdempotencyBeginOutcome,
   type ReyBeamCommandIdempotencyStore,
 } from './idempotency.ts';
