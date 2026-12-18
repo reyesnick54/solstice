@@ -110,5 +110,17 @@ export function createFaultInjectingCommandIdempotencyStore(input?: {
       }
       inner.put(record);
     },
+    begin(beginInput) {
+      return inner.begin(beginInput);
+    },
+    complete(record) {
+      if (throwBeforeResultPut && !isReyBeamCommandIdempotencyPending(record.result)) {
+        throw new Error('injected storage fault before idempotency result put');
+      }
+      return inner.complete(record);
+    },
+    abortInProgress(abortInput) {
+      return inner.abortInProgress(abortInput);
+    },
   });
 }
