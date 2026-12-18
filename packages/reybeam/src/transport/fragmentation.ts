@@ -4,6 +4,7 @@ import type { ImmutableApplicationObject } from '../application/application-obje
 import type { ReyBeamBundleId, ReyBeamEnvelopeDigest, ReyBeamObjectId, ReyBeamObjectKey } from '../ids.ts';
 import type { TransportWireFrame } from './frame.ts';
 import { encodeTransportWireFrame, REYBEAM_TRANSPORT_FRAME_SCHEMA_VERSION } from './frame.ts';
+import { isTransportFragmentCountWithinLimit, REYBEAM_MAX_TRANSPORT_FRAGMENT_COUNT } from './limits.ts';
 import { stableRelayObjectBytes, verifyRelayObjectBytes } from './relay-serialize.ts';
 
 export type FragmentableTransportObject = Readonly<{
@@ -100,7 +101,9 @@ export type ReassemblyFailure =
   | { readonly code: 'FRAGMENT_SET_INCOMPLETE'; readonly missing_index: number }
   | { readonly code: 'ENVELOPE_DIGEST_MISMATCH'; readonly expected: ReyBeamEnvelopeDigest; readonly actual: ReyBeamEnvelopeDigest }
   | { readonly code: 'FRAGMENT_TOTAL_MISMATCH' }
-  | { readonly code: 'BUNDLE_ID_MISMATCH' };
+  | { readonly code: 'BUNDLE_ID_MISMATCH' }
+  | { readonly code: 'FRAGMENT_INDEX_CONFLICT'; readonly fragment_index: number }
+  | { readonly code: 'FRAGMENT_TOTAL_EXCEEDED'; readonly fragment_total: number; readonly max: number };
 
 export type ReassemblyResult =
   | Readonly<{ readonly ok: true; readonly payload: Uint8Array; readonly envelope_digest: ReyBeamEnvelopeDigest }>
@@ -114,6 +117,16 @@ export function reassembleTransportFragments(frames: readonly TransportWireFrame
   const object_id = frames[0]!.object_id;
   const envelope_digest = frames[0]!.envelope_digest;
   const fragment_total = frames[0]!.fragment_total;
+  if (!isTransportFragmentCountWithinLimit(fragment_total)) {
+    return {
+      ok: false,
+      failure: {
+        code: 'FRAGMENT_TOTAL_EXCEEDED',
+        fragment_total,
+        max: REYBEAM_MAX_TRANSPORT_FRAGMENT_COUNT,
+      },
+    };
+  }
   const byIndex = new Map<number, TransportWireFrame>();
   for (const frame of frames) {
     if (frame.bundle_id !== bundle_id) {
@@ -127,6 +140,16 @@ export function reassembleTransportFragments(frames: readonly TransportWireFrame
     }
     if (frame.fragment_total !== fragment_total) {
       return { ok: false, failure: { code: 'FRAGMENT_TOTAL_MISMATCH' } };
+    }
+    const prior = byIndex.get(frame.fragment_index);
+    if (prior !== undefined) {
+      if (
+        prior.payload.length !== frame.payload.length ||
+        Buffer.compare(Buffer.from(prior.payload), Buffer.from(frame.payload)) !== 0
+      ) {
+        return { ok: false, failure: { code: 'FRAGMENT_INDEX_CONFLICT', fragment_index: frame.fragment_index } };
+      }
+      continue;
     }
     byIndex.set(frame.fragment_index, frame);
   }

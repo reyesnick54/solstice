@@ -781,6 +781,15 @@ export {
   type ReyBeamSimulatedMessage,
 } from './testing/fault-sim.ts';
 export {
+  checkReyBeamLedgerMonotonic,
+  createFaultInjectingCommandIdempotencyStore,
+  wrapSettlementPortsWithPhaseFault,
+  type ReyBeamFaultInjectingIdempotencyStore,
+  type ReyBeamLedgerJournalListPort,
+  type ReyBeamLedgerMonotonicCheck,
+  type ReyBeamSettlementFaultPhase,
+} from './testing/mid-flow-fault.ts';
+export {
   createInMemoryReyBeamTransportAdapter,
   createInMemoryReyBeamTransportBus,
   createPairedInMemoryReyBeamTransportAdapters,
@@ -826,6 +835,8 @@ export {
   asCommandDeadline,
   createInMemoryReyBeamCommandIdempotencyStore,
   commandRequestFingerprint,
+  REYBEAM_COMMAND_IDEMPOTENCY_PENDING,
+  isReyBeamCommandIdempotencyPending,
   type ReyBeamCommandName,
   type ReyBeamCommandInput,
   type ReyBeamCommandOutcome,

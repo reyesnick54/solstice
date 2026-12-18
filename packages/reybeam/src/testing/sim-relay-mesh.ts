@@ -161,6 +161,12 @@ export class SimRelayMesh implements ReyBeamRelayMeshPort {
     return Object.freeze(outcomes);
   }
 
+  /** Simulation-only: partition or connectivity flap for fault-injection drills. */
+  setNodeOnline(nodeId: SimRelayNodeId, online: boolean): void {
+    const runtime = this.#require(nodeId);
+    runtime.config = Object.freeze({ ...runtime.config, online });
+  }
+
   drainQueuesOnReconnect(nodeId: SimRelayNodeId, now: UtcInstant): readonly SimRelayDeliveryState[] {
     const runtime = this.#require(nodeId);
     if (!runtime.config.online) {
