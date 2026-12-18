@@ -147,7 +147,10 @@ BFF journal writes.
 
 ---
 
-*Pre-audit package: H6 documentation plus concurrency/idempotency hardening in
-`packages/reybeam` (command begin/complete/abort, dedup claim/release, offline
-reserve purse serialization). Settlement semantics remain Kernel → Execution
-Authority → Ledger; no new journal authority inside the ReyBeam domain package.*
+*Pre-audit package: H6 documentation plus concurrency/idempotency hardening
+(command begin/complete/abort, dedup claim/release, offline reserve purse
+serialization) and simulation crypto/transport hardening (COSE profile,
+sealed-payload encoding, fragmentation limits, crypto negative tests in
+`packages/reybeam/tests/crypto-negative.test.ts`). Settlement semantics remain
+Kernel → Execution Authority → Ledger; no new journal authority inside the
+ReyBeam domain package.*
