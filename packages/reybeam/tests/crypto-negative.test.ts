@@ -9,7 +9,6 @@ import { cborMap } from '../src/codec/cbor.ts';
 import {
   COSE_ALG_A256GCM,
   COSE_ALG_EDDSA,
-  COSE_HEADER_ALG,
   CoseProfileError,
   REYBEAM_COSE_PROFILE,
   REYBEAM_DOMAIN_SEPARATOR,
@@ -56,7 +55,7 @@ import {
   type ReyBeamTransportFrameSigner,
   type ReyBeamTransportFrameVerifier,
 } from '../src/transport/cose-transport-frame.ts';
-import { asReyBeamObjectKey } from '../src/ids.ts';
+import { asReyBeamEnvelopeDigest, asReyBeamObjectId, asReyBeamObjectKey } from '../src/ids.ts';
 import { REYBEAM_TRANSPORT_FRAME_FORMAT_VERSION } from '../src/transport/cose-transport-frame.ts';
 
 const NOW = asUtcInstant('2026-12-17T12:00:00.000Z');
@@ -166,7 +165,6 @@ describe('ReyBeam COSE hardening (negative vectors)', () => {
 
   it('rejects domain separator substitution in protected headers', () => {
     const headers = buildReyBeamProtectedHeaders(REYBEAM_COSE_PROFILE, 'sign', COSE_ALG_EDDSA);
-    headers.set(String(COSE_HEADER_ALG), COSE_ALG_EDDSA);
     const tampered = cborMap({
       ...Object.fromEntries([...headers.entries()]),
       '257': 'attacker.sunrey.v1',
@@ -233,7 +231,9 @@ describe('ReyBeam COSE hardening (negative vectors)', () => {
     const { signer, verifier } = createEd25519TransportFrameSigningPair();
     const frame = decodeReyBeamTransportFrame(encodeReyBeamTransportFrame(sampleTransportMaterial(), signer));
     const badSig = Uint8Array.from(frame.cose_signature);
-    badSig[badSig.length - 3] ^= 0x01;
+    const flipIndex = badSig.length - 3;
+    assert.ok(flipIndex >= 0);
+    badSig[flipIndex] = (badSig[flipIndex] ?? 0) ^ 0x01;
     const tampered = Object.freeze({ ...frame, cose_signature: badSig });
     assert.throws(
       () => verifyReyBeamTransportFrameSignature(tampered, verifier),
@@ -261,8 +261,8 @@ describe('ReyBeam COSE hardening (negative vectors)', () => {
   it('rejects settlement stamps signed under a different stamp key', () => {
     const stamp = signSettlementStamp(STAMP_KEY, {
       stamp_version: REYBEAM_SETTLEMENT_STAMP_VERSION,
-      envelope_digest: 'b'.repeat(64),
-      object_id: 'obj-stamp-1',
+      envelope_digest: asReyBeamEnvelopeDigest('b'.repeat(64)),
+      object_id: asReyBeamObjectId('obj-stamp-1'),
       intent_id: 'intent-stamp-1',
       evidence_record_id: 'evr-stamp-1',
       journal_id: 'jrnl-stamp-1',
@@ -275,8 +275,8 @@ describe('ReyBeam COSE hardening (negative vectors)', () => {
   it('rejects replayed settlement stamp material bound to a different envelope digest', () => {
     const stamp = signSettlementStamp(STAMP_KEY, {
       stamp_version: REYBEAM_SETTLEMENT_STAMP_VERSION,
-      envelope_digest: 'c'.repeat(64),
-      object_id: 'obj-stamp-2',
+      envelope_digest: asReyBeamEnvelopeDigest('c'.repeat(64)),
+      object_id: asReyBeamObjectId('obj-stamp-2'),
       intent_id: 'intent-stamp-2',
       evidence_record_id: 'evr-stamp-2',
       journal_id: 'jrnl-stamp-2',
@@ -284,8 +284,7 @@ describe('ReyBeam COSE hardening (negative vectors)', () => {
     });
     const replayed = Object.freeze({
       ...stamp,
-      envelope_digest: 'd'.repeat(64),
-      stamp_signature: stamp.stamp_signature,
+      envelope_digest: asReyBeamEnvelopeDigest('d'.repeat(64)),
     });
     assert.equal(verifySettlementStampSignature(STAMP_KEY, replayed), false);
   });
