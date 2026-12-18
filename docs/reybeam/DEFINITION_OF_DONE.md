@@ -22,6 +22,16 @@ package** below. This wave does not activate live connectivity or change
   — docs exist, internal links resolve, matrix has no counsel-confirmed row,
   ADR records deferred provider choice
 
+## Pre-audit hardening package (H6)
+
+- [x] [`../regulatory/REYBEAM_PRE_AUDIT_SECURITY_CHECKLIST.md`](../regulatory/REYBEAM_PRE_AUDIT_SECURITY_CHECKLIST.md)
+  — security controls mapped to tests and evidence
+- [x] [`../regulatory/REYBEAM_AUDITOR_HANDOFF.md`](../regulatory/REYBEAM_AUDITOR_HANDOFF.md)
+  — auditor scope, architecture, simulation posture, counsel gaps
+- [x] [`H6_COVERAGE_REPORT.md`](./H6_COVERAGE_REPORT.md) — H6.1–H6.9 coverage and open gaps
+- [x] CI test `tools/architectural-linter/src/reybeam-pre-audit-documentation.test.ts`
+  — pre-audit docs exist, links resolve, master release gate baseline green
+
 ## Verification (repository)
 
 ```bash
