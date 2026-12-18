@@ -51,6 +51,7 @@ import {
   REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
   REYBEAM_FORBIDDEN_TELEMETRY_KEYS,
 } from '../src/index.ts';
+import { withDefaultReyBeamOfflinePolicyFacts } from '../src/policy/offline-transfer-limits.ts';
 
 const DEADLINE = asUtcInstant('2026-12-31T23:59:59.000Z');
 const STAMP_KEY = 'reybeam-privacy-leak-stamp';
@@ -115,12 +116,16 @@ function meshRelayByteBlob(mesh: SimRelayMesh): string {
   return parts.join('\n').toLowerCase();
 }
 
-function kernelFactsForRuntime(runtime: SimulationRuntime, actorId: string): ReyBeamOfflineTransferSettlementFacts {
+function kernelFactsForRuntime(
+  runtime: SimulationRuntime,
+  actorId: string,
+  amount: Money,
+): ReyBeamOfflineTransferSettlementFacts {
   const customer = runtime.customers.get(asCustomerId('cust_sender_privacy'));
   if (!customer) {
     throw new Error('expected sender customer');
   }
-  return Object.freeze({
+  const base = Object.freeze({
     actor: Object.freeze({
       id: actorId,
       capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -130,8 +135,13 @@ function kernelFactsForRuntime(runtime: SimulationRuntime, actorId: string): Rey
     jurisdiction: customer.jurisdiction,
     product: PRODUCT_DEMAND_USD_GB,
     legalEntity: SOLSTICE_UK,
-    amount: Money.fromMinorUnits(99_999n, 'USD'),
+    amount,
   });
+  return withDefaultReyBeamOfflinePolicyFacts(
+    base as Record<string, unknown>,
+    amount,
+    'dev_privacy_obs',
+  ) as ReyBeamOfflineTransferSettlementFacts;
 }
 
 function createKernelBackedPorts(runtime: SimulationRuntime): ReyBeamOfflineTransferSettlementPorts {
@@ -530,7 +540,8 @@ describe('ReyBeam privacy and leak hardening', () => {
       now: () => NOW,
       settlementPorts: createKernelBackedPorts(runtime),
       settlementStampKey: STAMP_KEY,
-      kernelFacts: (actorId) => kernelFactsForRuntime(runtime, actorId),
+      kernelFacts: (actorId) =>
+        kernelFactsForRuntime(runtime, actorId, Money.fromMinorUnits(2_500n, 'USD')),
     });
 
     const result = await flow.submitMoneyRequest({
@@ -601,7 +612,7 @@ describe('ReyBeam privacy and leak hardening', () => {
     const bundle = createReyBeamObservabilityBundle();
     const forbidden = [SENSITIVE_MEMO, SENSITIVE_PLAINTEXT, object.economic_terms.memo];
 
-    const refusedFacts = kernelFactsForRuntime(runtime, 'operator_1');
+    const refusedFacts = kernelFactsForRuntime(runtime, 'operator_1', object.economic_terms.transfer);
     const refused = settleOfflineTransferWithObservability({
       object,
       context: Object.freeze({
@@ -643,7 +654,7 @@ describe('ReyBeam privacy and leak hardening', () => {
         recipientAccountId: 'acct_receiver_privacy',
         requestedAt: NOW,
       }),
-      facts: kernelFactsForRuntime(runtime, 'operator_1'),
+      facts: kernelFactsForRuntime(runtime, 'operator_1', object.economic_terms.transfer),
       ports: createKernelBackedPorts(runtime),
       stampKey: STAMP_KEY,
       observability: Object.freeze({
@@ -666,7 +677,7 @@ describe('ReyBeam privacy and leak hardening', () => {
         requestedAt: NOW,
         idempotencyKey,
       }),
-      facts: kernelFactsForRuntime(runtime, 'operator_1'),
+      facts: kernelFactsForRuntime(runtime, 'operator_1', object.economic_terms.transfer),
       ports: createKernelBackedPorts(runtime),
       stampKey: STAMP_KEY,
       observability: Object.freeze({
@@ -684,7 +695,7 @@ describe('ReyBeam privacy and leak hardening', () => {
         requestedAt: NOW,
         idempotencyKey,
       }),
-      facts: kernelFactsForRuntime(runtime, 'operator_1'),
+      facts: kernelFactsForRuntime(runtime, 'operator_1', object.economic_terms.transfer),
       ports: createKernelBackedPorts(runtime),
       stampKey: STAMP_KEY,
       observability: Object.freeze({
