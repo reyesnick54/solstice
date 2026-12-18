@@ -241,7 +241,12 @@ export {
   REYBEAM_MONEY_REQUEST_WIRE_NOTE,
   type BuildMoneyRequestInput,
 } from './flow-request-money.ts';
-export { sealMessagingPayloadB64, sealedPayloadHashFromB64 } from './sealed-payload.ts';
+export {
+  openSealedMessagingPayloadB64,
+  sealMessagingPayloadB64,
+  sealedPayloadHashFromB64,
+  type OpenSealedMessagingPayloadResult,
+} from './sealed-payload.ts';
 export { messagingScopedReceipt } from './receipts.ts';
 export {
   ReyBeamMessagingFlow,

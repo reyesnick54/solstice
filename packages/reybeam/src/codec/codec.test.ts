@@ -115,6 +115,20 @@ describe('ReyBeam COSE profile', () => {
     assert.deepEqual(decoded.ciphertext, ciphertext);
   });
 
+  it('encoding rejects non-integer COSE header labels in unprotected maps', () => {
+    const protectedHeaders = buildReyBeamProtectedHeaders(REYBEAM_COSE_PROFILE, 'sign', COSE_ALG_EDDSA);
+    assert.throws(
+      () =>
+        encodeCoseSign1({
+          protectedHeaders,
+          unprotectedHeaders: cborMap({ 'sim-mac': 'deadbeef' }),
+          payload: null,
+          signature: new Uint8Array([0]),
+        }),
+      CoseProfileError,
+    );
+  });
+
   it('decoding rejects unsupported critical fields', () => {
     const protectedHeaders = cborMap({
       '1': COSE_ALG_EDDSA,
