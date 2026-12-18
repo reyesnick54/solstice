@@ -27,6 +27,7 @@ import {
   createInMemoryReyBeamDurableStores,
   exportReyBeamRelationalMemorySnapshot,
   importReyBeamRelationalMemorySnapshot,
+  InMemoryReyBeamDedupIndex,
 } from '../src/durable/relational/memory-stores.ts';
 import { asReyBeamIngressId, asReyBeamLocalNodeId } from '../src/durable/relational/records.ts';
 import {
@@ -45,6 +46,7 @@ import {
   checkReyBeamLedgerMonotonic,
   createFaultInjectingCommandIdempotencyStore,
   wrapSettlementPortsWithPhaseFault,
+  type ReyBeamLedgerJournalListPort,
 } from '../src/testing/mid-flow-fault.ts';
 import { createMessagingSimulator } from '../src/testing/messaging-simulator.ts';
 import { domainForSimNode, SimRelayMesh, asSimRelayNodeId } from '../src/testing/sim-relay-mesh.ts';
@@ -156,8 +158,8 @@ function paymentObject(amountMinor: bigint) {
 function scopedReceipt(receiptId: string, scope: ScopedReceipt['authorized_scope']): ScopedReceipt {
   return Object.freeze({
     receipt_id: receiptId,
-    object_key: 'key-fault-reconcile',
-    envelope_digest: DIGEST,
+    object_key: String(asReyBeamObjectKey('key-fault-reconcile')),
+    envelope_digest: String(asReyBeamEnvelopeDigest(DIGEST)),
     issuer_identity: 'issuer:fault',
     authorized_scope: scope,
     issuer_sequence: '1',
@@ -170,7 +172,7 @@ function scopedReceipt(receiptId: string, scope: ScopedReceipt['authorized_scope
       public_key_id: 'key:sim',
       signature: 'sig:sim',
     },
-  });
+  }) as ScopedReceipt;
 }
 
 describe('ReyBeam mid-flow fault injection', () => {
@@ -212,7 +214,9 @@ describe('ReyBeam mid-flow fault injection', () => {
     assert.equal(recovered.kind, 'ok');
     assert.equal(recovered.replay, true);
     assert.equal(runtime.ledger.listJournals().length, journalsBefore + 1);
-    const monotonic = checkReyBeamLedgerMonotonic(runtime.ledger);
+    const monotonic = checkReyBeamLedgerMonotonic({
+      listJournals: () => runtime.ledger.listJournals() as ReturnType<ReyBeamLedgerJournalListPort['listJournals']>,
+    });
     assert.equal(monotonic.debits_equal_credits, true);
     assert.equal(monotonic.conservation_held, true);
   });
@@ -434,14 +438,16 @@ describe('ReyBeam mid-flow fault injection', () => {
     assert.equal(settled!.delivery.kind, 'settled');
     assert.equal(settleCalls, 1);
 
-    const monotonic = checkReyBeamLedgerMonotonic(runtime.ledger);
+    const monotonic = checkReyBeamLedgerMonotonic({
+      listJournals: () => runtime.ledger.listJournals() as ReturnType<ReyBeamLedgerJournalListPort['listJournals']>,
+    });
     assert.equal(monotonic.debits_equal_credits, true);
     const senderBal = balanceOfAccount(runtime.ledger, runtime.accounts.get(asAccountId('acct_sf_s'))!);
     assert.equal(senderBal.ok && senderBal.value.minorUnits === 2900n, true);
   });
 
   it('restores dedup reserve after a failed insert without leaving a partial row', async () => {
-    const stores = createInMemoryReyBeamDurableStores();
+    const dedup = new InMemoryReyBeamDedupIndex();
     const record = Object.freeze({
       localNodeId: asReyBeamLocalNodeId('node:dedup-fault'),
       originIdentity: 'device:dedup',
@@ -450,9 +456,9 @@ describe('ReyBeam mid-flow fault injection', () => {
       firstAcceptedIngressId: asReyBeamIngressId('ingress_dedup_1'),
       acceptedAt: NOW,
     });
-    await stores.dedup.insert(record);
-    await assert.rejects(() => stores.dedup.insert(record), /already reserved/);
-    const list = await stores.dedup.listAllForBackup();
+    await dedup.insert(record);
+    await assert.rejects(() => dedup.insert(record), /already reserved/);
+    const list = await dedup.listAllForBackup();
     assert.equal(list.length, 1);
   });
 });

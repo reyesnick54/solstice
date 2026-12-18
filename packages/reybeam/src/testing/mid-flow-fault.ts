@@ -20,7 +20,7 @@ export type ReyBeamLedgerJournalListPort = Readonly<{
   listJournals: () => readonly {
     readonly postings: readonly {
       readonly direction: 'DEBIT' | 'CREDIT';
-      readonly amount: Readonly<{ readonly minorUnits: bigint }>;
+      readonly amount: Readonly<{ readonly minorUnits?: bigint; readonly scaledUnits?: bigint }>;
     }[];
   }[];
 }>;
@@ -32,10 +32,11 @@ export function checkReyBeamLedgerMonotonic(ledger: ReyBeamLedgerJournalListPort
   let credits = 0n;
   for (const journal of journals) {
     for (const posting of journal.postings) {
+      const minor = posting.amount.minorUnits ?? posting.amount.scaledUnits ?? 0n;
       if (posting.direction === 'DEBIT') {
-        debits += posting.amount.minorUnits;
+        debits += minor;
       } else {
-        credits += posting.amount.minorUnits;
+        credits += minor;
       }
     }
   }
