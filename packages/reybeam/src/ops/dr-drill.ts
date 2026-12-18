@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 
 import { asUtcInstant } from '@solstice/domain';
+import { Money } from '@solstice/money';
 
+import { createImmutableApplicationObject } from '../application/application-object.ts';
 import { allReyBeamWave1InvariantsHeld, checkReyBeamWave1Invariants } from '../durable/invariants.ts';
 import { ReyBeamDurableStore } from '../durable/store.ts';
 import {
@@ -11,7 +13,7 @@ import {
   EMPTY_REYBEAM_RELATIONAL_MEMORY_SNAPSHOT,
 } from '../durable/relational/memory-stores.ts';
 import { createInMemoryReyBeamDedupStore, tombstoneObjectKey } from '../durable/dedup.ts';
-import { asReyBeamEnvelopeDigest, asReyBeamObjectKey } from '../ids.ts';
+import { asReyBeamEnvelopeDigest, asReyBeamObjectId, asReyBeamObjectKey } from '../ids.ts';
 import { createMutableIdentityMailbox } from '../messaging/mailbox.ts';
 import {
   reybeamFixtureJournalsBalanced,
@@ -32,6 +34,7 @@ export type ReyBeamDrDrillResult = Readonly<{
   readonly relational_rows_restored: boolean;
   readonly mailbox_restored: boolean;
   readonly invented_journals: boolean;
+  readonly durable_sequence_restored: boolean;
   readonly notes: string;
 }>;
 
@@ -67,6 +70,28 @@ export async function buildReyBeamDrillFixture(): Promise<{
     tombstoned_at: NOW,
   });
   mailbox.dedup = dedup;
+
+  const drillObject = createImmutableApplicationObject({
+    object_id: asReyBeamObjectId('obj:drill-durable'),
+    object_key: OBJECT_KEY,
+    envelope_digest: DIGEST,
+    economic_terms: Object.freeze({
+      transfer: Money.fromMinorUnits(2500n, 'USD'),
+      memo: 'drill-durable',
+    }),
+    recipient_authority: Object.freeze({
+      recipient_ref: 'identity:drill-user',
+      authority_digest: 'auth:drill',
+    }),
+    lifetime_deadline: asUtcInstant('2027-01-01T00:00:00.000Z'),
+  });
+  const admitted = durable.mutate(
+    { kind: 'ADMIT_INBOX', input: { object: drillObject, admitted_at: NOW } },
+    NOW,
+  );
+  if (!admitted.ok) {
+    throw new Error(`drill durable admit failed: ${admitted.code}`);
+  }
 
   return { durable, relational, mailbox };
 }
@@ -128,6 +153,7 @@ export async function runReyBeamDisasterRecoveryDrill(
 
   const durableResults = checkReyBeamWave1Invariants(fixture.durable.exportSnapshot());
   const durableOk = allReyBeamWave1InvariantsHeld(durableResults);
+  const durableSequenceOk = fixture.durable.exportSnapshot().sequence === snapshot.durable.sequence;
   const relationalExport = await exportReyBeamRelationalMemorySnapshot(fixture.relational);
   const relationalOk = JSON.stringify(relationalExport) === JSON.stringify(snapshot.relational);
   const mailboxOk =
@@ -139,7 +165,13 @@ export async function runReyBeamDisasterRecoveryDrill(
   const inventedJournals = snapshot.ledger_fixture.some((row) => row.journalId.startsWith('jnl_invented_'));
 
   const pass =
-    durableOk && relationalOk && mailboxOk && ledgerBalanced && conservation && !inventedJournals;
+    durableOk &&
+    durableSequenceOk &&
+    relationalOk &&
+    mailboxOk &&
+    ledgerBalanced &&
+    conservation &&
+    !inventedJournals;
 
   return Object.freeze({
     drill_id: `reybeam_dr_${createHash('sha256').update(nowUtc).digest('hex').slice(0, 12)}`,
@@ -152,8 +184,9 @@ export async function runReyBeamDisasterRecoveryDrill(
     relational_rows_restored: relationalOk,
     mailbox_restored: mailboxOk,
     invented_journals: inventedJournals,
+    durable_sequence_restored: durableSequenceOk,
     notes: pass
-      ? 'Point-in-time restore matched backup. Wave 1 durable invariants and ledger fixture conservation held.'
+      ? 'Point-in-time restore matched backup. Wave 1 durable invariants, sequence, and ledger fixture conservation held.'
       : 'ReyBeam DR drill failed. Do not claim backup/restore readiness.',
   });
 }

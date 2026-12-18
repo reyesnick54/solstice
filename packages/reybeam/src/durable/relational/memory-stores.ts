@@ -494,15 +494,35 @@ export async function exportReyBeamRelationalMemorySnapshot(
   });
 }
 
+export type ReyBeamRelationalMemorySnapshotTable = keyof ReyBeamRelationalMemorySnapshot;
+
+export type ReyBeamRelationalImportHooks = Readonly<{
+  /** Simulation-only: invoked after each table restore step (for fault-injection tests). */
+  readonly afterTable?: (table: ReyBeamRelationalMemorySnapshotTable) => void;
+}>;
+
 export async function importReyBeamRelationalMemorySnapshot(
   stores: ReyBeamDurableStores,
   snapshot: ReyBeamRelationalMemorySnapshot,
+  hooks?: ReyBeamRelationalImportHooks,
 ): Promise<void> {
   const mem = assertInMemoryStores(stores);
-  mem.inbox.replaceAllForBackup(snapshot.inbox);
-  mem.outbox.replaceAllForBackup(snapshot.outbox);
-  mem.bundleStore.replaceAllForBackup(snapshot.bundle);
-  mem.dedup.replaceAllForBackup(snapshot.dedup);
-  mem.pendingReceipts.replaceAllForBackup(snapshot.pendingReceipts);
-  mem.quarantine.replaceAllForBackup(snapshot.quarantine);
+  const backup = await exportReyBeamRelationalMemorySnapshot(stores);
+  try {
+    mem.inbox.replaceAllForBackup(snapshot.inbox);
+    hooks?.afterTable?.('inbox');
+    mem.outbox.replaceAllForBackup(snapshot.outbox);
+    hooks?.afterTable?.('outbox');
+    mem.bundleStore.replaceAllForBackup(snapshot.bundle);
+    hooks?.afterTable?.('bundle');
+    mem.dedup.replaceAllForBackup(snapshot.dedup);
+    hooks?.afterTable?.('dedup');
+    mem.pendingReceipts.replaceAllForBackup(snapshot.pendingReceipts);
+    hooks?.afterTable?.('pendingReceipts');
+    mem.quarantine.replaceAllForBackup(snapshot.quarantine);
+    hooks?.afterTable?.('quarantine');
+  } catch (error) {
+    await importReyBeamRelationalMemorySnapshot(stores, backup);
+    throw error;
+  }
 }
