@@ -11,6 +11,7 @@ import type { SimulationRuntime } from '../../../services/accounts/src/runtime.t
 
 import { createImmutableApplicationObject } from '../src/application/application-object.ts';
 import { asReyBeamEnvelopeDigest, asReyBeamObjectId, asReyBeamObjectKey } from '../src/ids.ts';
+import { withDefaultReyBeamOfflinePolicyFacts } from '../src/policy/offline-transfer-limits.ts';
 import {
   CONTROL_PLANE_FORBIDDEN_CONTENT_KEYS,
   REYBEAM_RESIDENCY_VIOLATION,
@@ -120,7 +121,8 @@ function kernelFactsForRuntime(runtime: SimulationRuntime, actorId: string): Rey
   if (!customer) {
     throw new Error('expected sender customer');
   }
-  return Object.freeze({
+  const amount = Money.fromMinorUnits(99_999n, 'USD');
+  const base = Object.freeze({
     actor: Object.freeze({
       id: actorId,
       capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -130,8 +132,13 @@ function kernelFactsForRuntime(runtime: SimulationRuntime, actorId: string): Rey
     jurisdiction: customer.jurisdiction,
     product: PRODUCT_DEMAND_USD_GB,
     legalEntity: SOLSTICE_UK,
-    amount: Money.fromMinorUnits(99_999n, 'USD'),
+    amount,
   });
+  return withDefaultReyBeamOfflinePolicyFacts(
+    base as Record<string, unknown>,
+    amount,
+    'dev_privacy_leak',
+  ) as ReyBeamOfflineTransferSettlementFacts;
 }
 
 function createKernelBackedPorts(runtime: SimulationRuntime): ReyBeamOfflineTransferSettlementPorts {
