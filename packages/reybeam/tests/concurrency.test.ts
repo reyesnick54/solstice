@@ -114,6 +114,51 @@ describe('ReyBeam concurrency and idempotency hardening', () => {
     assert.equal(BigInt(snap.reserved_minor), 500n);
   });
 
+  it('allows retry after failed settlement once the in-progress reservation is aborted', async () => {
+    let settlementExecutions = 0;
+    const ports: ReyBeamOfflineTransferSettlementPorts = {
+      submitOfflineTransferSettlement: () => {
+        settlementExecutions += 1;
+        throw new Error('simulated settlement failure');
+      },
+      verifyExecutionAuthority: () => Object.freeze({ ok: true }),
+      postSettlementJournal: () => {
+        throw new Error('unexpected journal post');
+      },
+    };
+    const deps: ReyBeamCommandDependencies = Object.freeze({
+      now: () => NOW,
+      stampKey: 'stamp-abort',
+      idempotency: createInMemoryReyBeamCommandIdempotencyStore(),
+      messaging: createMessagingSimulator(),
+      settlementPorts: ports,
+      kernelFacts: () => Object.freeze({}),
+      moneyRequestPolicy: Object.freeze({ isApprovedSender: () => true }),
+      moneyRequestEvidence: Object.freeze({
+        seal: () => Object.freeze({ evidenceRecordId: 'ev_abort' }),
+      }),
+    });
+    const body = Object.freeze({
+      command: 'BEAM_PAYMENT' as const,
+      idempotencyKey: 'gateway_idem_abort_1',
+      actorId: 'operator_abort',
+      sender_account_id: 'acct_sender',
+      recipient_account_id: 'acct_receiver',
+      recipient_ref: 'identity:receiver',
+      amount_minor_units: '100',
+      currency: 'USD',
+      memo: 'abort',
+      object_id: 'obj_abort',
+      object_key: 'origin:sender|obj:abort',
+      envelope_digest: DIGEST,
+      lifetime_deadline: DEADLINE,
+      authority_digest: 'auth:abort',
+    });
+    await assert.rejects(() => executeReyBeamCommandAsync(deps, body));
+    assert.equal(settlementExecutions, 1);
+    assert.equal(deps.idempotency.size, 0);
+  });
+
   it('races identical gateway idempotency keys without double settlement', async () => {
     let settlementExecutions = 0;
     const ports: ReyBeamOfflineTransferSettlementPorts = {

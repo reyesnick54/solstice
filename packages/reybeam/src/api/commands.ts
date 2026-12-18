@@ -184,15 +184,32 @@ async function withMoneyIdempotencyAsync<T>(
   if (begin.kind === 'replay') {
     return Object.freeze({ kind: 'ok', result: begin.record.result as T, replay: true });
   }
-  await Promise.resolve();
-  const result = await execute();
-  await deps.idempotency.complete({
-    command: input.command,
-    idempotencyKey: input.idempotencyKey,
-    fingerprint,
-    result,
-  });
-  return Object.freeze({ kind: 'ok', result, replay: false });
+  if (begin.kind !== 'execute') {
+    return Object.freeze({
+      kind: 'validation_error',
+      message: 'unexpected idempotency begin outcome',
+    });
+  }
+  let completed = false;
+  try {
+    await Promise.resolve();
+    const result = await execute();
+    await deps.idempotency.complete({
+      command: input.command,
+      idempotencyKey: input.idempotencyKey,
+      fingerprint,
+      result,
+    });
+    completed = true;
+    return Object.freeze({ kind: 'ok', result, replay: false });
+  } finally {
+    if (!completed) {
+      await deps.idempotency.abortInProgress({
+        command: input.command,
+        idempotencyKey: input.idempotencyKey,
+      });
+    }
+  }
 }
 
 function withMoneyIdempotency<T>(
@@ -213,14 +230,31 @@ function withMoneyIdempotency<T>(
   if (begin.kind === 'replay') {
     return Object.freeze({ kind: 'ok', result: begin.record.result as T, replay: true });
   }
-  const result = execute();
-  deps.idempotency.complete({
-    command: input.command,
-    idempotencyKey: input.idempotencyKey,
-    fingerprint,
-    result,
-  });
-  return Object.freeze({ kind: 'ok', result, replay: false });
+  if (begin.kind !== 'execute') {
+    return Object.freeze({
+      kind: 'validation_error',
+      message: 'unexpected idempotency begin outcome',
+    });
+  }
+  let completed = false;
+  try {
+    const result = execute();
+    deps.idempotency.complete({
+      command: input.command,
+      idempotencyKey: input.idempotencyKey,
+      fingerprint,
+      result,
+    });
+    completed = true;
+    return Object.freeze({ kind: 'ok', result, replay: false });
+  } finally {
+    if (!completed) {
+      deps.idempotency.abortInProgress({
+        command: input.command,
+        idempotencyKey: input.idempotencyKey,
+      });
+    }
+  }
 }
 
 export function executeReyBeamCommand(

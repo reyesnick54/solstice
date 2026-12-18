@@ -20,6 +20,8 @@ export type ReyBeamCommandIdempotencyStore = Readonly<{
     readonly fingerprint: string;
   }): ReyBeamCommandIdempotencyBeginOutcome | Promise<ReyBeamCommandIdempotencyBeginOutcome>;
   complete<T>(record: ReyBeamCommandIdempotencyRecord<T>): void | Promise<void>;
+  /** Drops an IN_PROGRESS reservation when execution fails before {@link complete}. */
+  abortInProgress(input: { readonly command: string; readonly idempotencyKey: string }): void | Promise<void>;
 }>;
 
 type InMemoryCommandRow =
@@ -57,6 +59,14 @@ export function createInMemoryReyBeamCommandIdempotencyStore(): ReyBeamCommandId
     map.set(key, Object.freeze({ state: 'COMPLETED', record: record as ReyBeamCommandIdempotencyRecord<unknown> }));
   }
 
+  function abortInProgress(input: { readonly command: string; readonly idempotencyKey: string }): void {
+    const key = keyOf(input.command, input.idempotencyKey);
+    const row = map.get(key);
+    if (row?.state === 'IN_PROGRESS') {
+      map.delete(key);
+    }
+  }
+
   return Object.freeze({
     get size() {
       return map.size;
@@ -76,6 +86,7 @@ export function createInMemoryReyBeamCommandIdempotencyStore(): ReyBeamCommandId
     },
     begin,
     complete,
+    abortInProgress,
   });
 }
 
