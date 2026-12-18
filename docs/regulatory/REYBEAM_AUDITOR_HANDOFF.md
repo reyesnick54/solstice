@@ -147,5 +147,7 @@ BFF journal writes.
 
 ---
 
-*Pre-audit wave: consolidation and documentation only. No change to money,
-settlement, transport, or messaging semantics on `main`.*
+*Pre-audit wave: documentation plus simulation crypto/transport hardening
+(COSE profile, sealed-payload encoding, fragmentation limits, command
+idempotency reservation). Settlement path, Kernel gating, and ledger authority
+are unchanged on `main`.*
