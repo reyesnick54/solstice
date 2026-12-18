@@ -7,7 +7,7 @@ import {
 import type { UtcInstant } from '@solstice/domain';
 
 /** Default per-device offline transfer cap for simulation release (USD minor units). */
-export const REYBEAM_DEFAULT_PER_DEVICE_TRANSFER_CAP_MINOR = 50_000n;
+export const REYBEAM_DEFAULT_PER_DEVICE_TRANSFER_CAP_MINOR = 100_000n;
 
 export type ReyBeamPerDeviceCapCheck = Readonly<{
   readonly cap_minor_units: bigint;

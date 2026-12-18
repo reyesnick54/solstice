@@ -62,7 +62,7 @@ function baselineGateInput() {
       outbound_content_samples: Object.freeze([sealed]),
     }),
     transfer_minor_units: 100n,
-    per_device_cap_minor_units: 50_000n,
+    per_device_cap_minor_units: 100_000n,
     ledger_debited_minor: 100n,
     ledger_credited_minor: 100n,
     double_spend_probe: Object.freeze({

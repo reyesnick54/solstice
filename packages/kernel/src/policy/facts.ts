@@ -21,6 +21,16 @@ import type { CapabilityEnvironment, PolicyPackId } from './types.ts';
  * Typed policy facts. Identity fields are hashes/status codes, not raw PII.
  * Citizenship is optional and is never inferred.
  */
+export type ReyBeamOfflineKernelFacts = Readonly<{
+  readonly deviceId: string;
+  readonly deviceSpendMinorBeforeUnits: string;
+  readonly deviceSpendAfterMinorUnits: string;
+  readonly perDeviceCapMinorUnits: string;
+  readonly beamsInSyncWindow: number;
+  readonly maxBeamsPerSyncWindow: number;
+  readonly delegationActive: boolean;
+}>;
+
 export type PolicyIdentityFacts = {
   readonly kycState?: string;
   readonly kycRecordVersion?: number;
@@ -59,6 +69,7 @@ export type PolicyFactInput = {
   readonly corridorSimulationEnabled?: boolean;
   readonly beneficiaryStatus?: string;
   readonly compliance?: ComplianceFacts;
+  readonly reybeamOffline?: ReyBeamOfflineKernelFacts;
 };
 
 /**
@@ -141,6 +152,7 @@ export function policyFactsFromKernel(
       : {}),
     ...(facts.beneficiaryStatus ? { beneficiaryStatus: facts.beneficiaryStatus } : {}),
     ...(facts.compliance ? { compliance: facts.compliance } : {}),
+    ...(facts.reybeamOffline ? { reybeamOffline: facts.reybeamOffline } : {}),
   };
 }
 
@@ -197,6 +209,12 @@ export function toFactMap(input: PolicyFactInput): FactMap {
     'aml.riskCategory': input.compliance?.amlCategory ?? undefined,
     'fraud.outcome': input.compliance?.fraudOutcome ?? undefined,
     'velocity.triggered': input.compliance?.velocityTriggered,
+    'reybeam.offline.deviceSpendMinorBeforeUnits': input.reybeamOffline?.deviceSpendMinorBeforeUnits,
+    'reybeam.offline.deviceSpendAfterMinorUnits': input.reybeamOffline?.deviceSpendAfterMinorUnits,
+    'reybeam.offline.perDeviceCapMinorUnits': input.reybeamOffline?.perDeviceCapMinorUnits,
+    'reybeam.offline.beamsInSyncWindow': input.reybeamOffline?.beamsInSyncWindow,
+    'reybeam.offline.maxBeamsPerSyncWindow': input.reybeamOffline?.maxBeamsPerSyncWindow,
+    'reybeam.offline.delegationActive': input.reybeamOffline?.delegationActive,
   };
 }
 
@@ -239,5 +257,6 @@ export function hashPolicyFacts(input: PolicyFactInput): string {
     amlCategory: input.compliance?.amlCategory ?? null,
     fraudOutcome: input.compliance?.fraudOutcome ?? null,
     providerAvailable: input.compliance?.providerAvailable ?? null,
+    reybeamOffline: input.reybeamOffline ?? null,
   });
 }

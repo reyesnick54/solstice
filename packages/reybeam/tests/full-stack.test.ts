@@ -16,6 +16,7 @@ import { PRODUCT_DEMAND_USD_GB, SOLSTICE_UK } from '../../../services/accounts/s
 import {
   REYBEAM_WAVE2_CANONICAL_SETTLEMENT_PATH_ID,
   REYBEAM_DEFAULT_PER_DEVICE_TRANSFER_CAP_MINOR,
+  withReyBeamOfflinePolicyFacts,
   ReyBeamInfrastructureKillSwitchRegistry,
   ReyBeamMessagingConsentRegistry,
   ReyBeamOfflineGateway,
@@ -75,12 +76,16 @@ function fundAccount(runtime: SimulationRuntime, accountId: string, minor: bigin
   assert.equal(result.outcome, 'POSTED');
 }
 
-function kernelFactsForRuntime(runtime: SimulationRuntime, actorId: string): ReyBeamOfflineTransferSettlementFacts {
+function kernelFactsForRuntime(
+  runtime: SimulationRuntime,
+  actorId: string,
+  amount: Money = Money.fromMinorUnits(2_500n, 'USD'),
+): ReyBeamOfflineTransferSettlementFacts {
   const customer = runtime.customers.get(asCustomerId('cust_sender_fullstack'));
   if (!customer) {
     throw new Error('expected sender customer');
   }
-  return Object.freeze({
+  const base = Object.freeze({
     actor: Object.freeze({
       id: actorId,
       capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -90,8 +95,14 @@ function kernelFactsForRuntime(runtime: SimulationRuntime, actorId: string): Rey
     jurisdiction: customer.jurisdiction,
     product: PRODUCT_DEMAND_USD_GB,
     legalEntity: SOLSTICE_UK,
-    amount: Money.fromMinorUnits(2_500n, 'USD'),
+    amount,
   });
+  return withReyBeamOfflinePolicyFacts(base as Record<string, unknown>, amount, {
+    device_id: 'dev_full_stack',
+    device_spend_minor_before: 0n,
+    beams_in_sync_window: 0,
+    delegation_status: 'ACTIVE',
+  }) as ReyBeamOfflineTransferSettlementFacts;
 }
 
 function createKernelBackedPorts(runtime: SimulationRuntime): ReyBeamOfflineTransferSettlementPorts {
@@ -299,7 +310,8 @@ describe('ReyBeam Wave 5 full-stack conformance', () => {
       now: () => NOW,
       settlementPorts: createKernelBackedPorts(runtime),
       settlementStampKey: STAMP_KEY,
-      kernelFacts: (actorId) => kernelFactsForRuntime(runtime, actorId),
+      kernelFacts: (actorId) =>
+        kernelFactsForRuntime(runtime, actorId, Money.fromMinorUnits(amountMinor, 'USD')),
     });
 
     gateway.recordEnvelopeDigest(DIGEST);

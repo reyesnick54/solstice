@@ -192,6 +192,7 @@ export function reybeamWave5Posture(): ReyBeamWave5Posture {
 }
 
 export * from './experience/index.ts';
+export * from './policy/index.ts';
 export * from './wave5/index.ts';
 /** Alias for {@link reybeamWave1Posture}. */
 export const reybeamWavePosture = reybeamWave1Posture;

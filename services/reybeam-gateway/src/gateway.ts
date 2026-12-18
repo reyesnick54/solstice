@@ -15,6 +15,7 @@ import {
   type ReyBeamRequestMoneyEvidenceSealInput,
   type ReyBeamMessagingParticipantPolicy,
   type ReyBeamRequestMoneyMessage,
+  withReyBeamOfflinePolicyFacts,
 } from '@solstice/reybeam';
 import { PRODUCT_DEMAND_USD_GB, SOLSTICE_UK } from '../../accounts/src/catalog.ts';
 import { createReyBeamKernelSettlementPorts } from '../../accounts/src/reybeam-settlement-ports.ts';
@@ -98,7 +99,7 @@ export function buildReyBeamGatewayDependencies(options: ReyBeamGatewayOptions):
       if (!customer) {
         throw new Error(`expected customer ${customerKey} for kernel facts`);
       }
-      return Object.freeze({
+      const base = Object.freeze({
         actor: Object.freeze({
           id: actorId,
           capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -109,6 +110,12 @@ export function buildReyBeamGatewayDependencies(options: ReyBeamGatewayOptions):
         product: PRODUCT_DEMAND_USD_GB,
         legalEntity: SOLSTICE_UK,
         amount,
+      });
+      return withReyBeamOfflinePolicyFacts(base as Record<string, unknown>, amount, {
+        device_id: 'dev_reybeam_gateway_sim',
+        device_spend_minor_before: 0n,
+        beams_in_sync_window: 0,
+        delegation_status: 'ACTIVE',
       });
     },
     moneyRequestPolicy: Object.freeze({
