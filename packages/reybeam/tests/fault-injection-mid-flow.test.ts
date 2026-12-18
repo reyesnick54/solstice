@@ -37,6 +37,7 @@ import {
 } from '../src/ids.ts';
 import type { ReceiptIssuerKind } from '../src/receipt/scope.ts';
 import type { ScopedReceipt } from '../src/receipt/scoped-receipt.ts';
+import { withReyBeamOfflinePolicyFacts } from '../src/policy/offline-transfer-limits.ts';
 import {
   REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
   settleOfflineTransferThroughKernel,
@@ -104,7 +105,7 @@ function kernelFacts(runtime: ReturnType<typeof createTestRuntime>, customerId: 
   if (!customer) {
     throw new Error(`missing customer ${customerId}`);
   }
-  return Object.freeze({
+  const base = Object.freeze({
     actor: Object.freeze({
       id: actorId,
       capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -115,6 +116,12 @@ function kernelFacts(runtime: ReturnType<typeof createTestRuntime>, customerId: 
     product: PRODUCT_DEMAND_USD_GB,
     legalEntity: SOLSTICE_UK,
     amount,
+  });
+  return withReyBeamOfflinePolicyFacts(base as Record<string, unknown>, amount, {
+    device_id: 'dev_fault_injection',
+    device_spend_minor_before: 0n,
+    beams_in_sync_window: 0,
+    delegation_status: 'ACTIVE',
   });
 }
 

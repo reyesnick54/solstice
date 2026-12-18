@@ -50,6 +50,7 @@ import {
   type ReyBeamRecordedExecutionAuthority,
   REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE,
   REYBEAM_FORBIDDEN_TELEMETRY_KEYS,
+  withReyBeamOfflinePolicyFacts,
 } from '../src/index.ts';
 
 const DEADLINE = asUtcInstant('2026-12-31T23:59:59.000Z');
@@ -120,7 +121,8 @@ function kernelFactsForRuntime(runtime: SimulationRuntime, actorId: string): Rey
   if (!customer) {
     throw new Error('expected sender customer');
   }
-  return Object.freeze({
+  const amount = Money.fromMinorUnits(99_999n, 'USD');
+  const base = Object.freeze({
     actor: Object.freeze({
       id: actorId,
       capabilities: Object.freeze([REYBEAM_OFFLINE_TRANSFER_SETTLEMENT_ACTION_TYPE]),
@@ -130,8 +132,14 @@ function kernelFactsForRuntime(runtime: SimulationRuntime, actorId: string): Rey
     jurisdiction: customer.jurisdiction,
     product: PRODUCT_DEMAND_USD_GB,
     legalEntity: SOLSTICE_UK,
-    amount: Money.fromMinorUnits(99_999n, 'USD'),
+    amount,
   });
+  return withReyBeamOfflinePolicyFacts(base as Record<string, unknown>, amount, {
+    device_id: 'dev_privacy_obs',
+    device_spend_minor_before: 0n,
+    beams_in_sync_window: 0,
+    delegation_status: 'ACTIVE',
+  }) as ReyBeamOfflineTransferSettlementFacts;
 }
 
 function createKernelBackedPorts(runtime: SimulationRuntime): ReyBeamOfflineTransferSettlementPorts {
