@@ -42,7 +42,7 @@ function scopedReceipt(
   receiptId: string,
   sequence: string,
 ): ScopedReceipt {
-  return Object.freeze({
+  return {
     receipt_id: receiptId,
     object_key: objectKey,
     envelope_digest: DIGEST,
@@ -58,7 +58,7 @@ function scopedReceipt(
       public_key_id: 'key:sim',
       signature: 'sig:sim',
     },
-  });
+  };
 }
 
 describe('ReyBeam concurrency and idempotency hardening', () => {
@@ -106,7 +106,9 @@ describe('ReyBeam concurrency and idempotency hardening', () => {
     assert.equal(allocated.length, 5);
     const epochs = allocated.map((row) => (row.kind === 'allocated' ? row.purse_epoch : 0n));
     for (let index = 1; index < epochs.length; index += 1) {
-      assert.equal(epochs[index] > epochs[index - 1], true);
+      const prev = epochs[index - 1]!;
+      const curr = epochs[index]!;
+      assert.equal(curr > prev, true);
     }
     const snap = purse.snapshot();
     assert.equal(BigInt(snap.purse_epoch), 5n);
@@ -126,10 +128,11 @@ describe('ReyBeam concurrency and idempotency hardening', () => {
         throw new Error('unexpected journal post');
       },
     };
+    const idempotency = createInMemoryReyBeamCommandIdempotencyStore();
     const deps: ReyBeamCommandDependencies = Object.freeze({
       now: () => NOW,
       stampKey: 'stamp-abort',
-      idempotency: createInMemoryReyBeamCommandIdempotencyStore(),
+      idempotency,
       messaging: createMessagingSimulator(),
       settlementPorts: ports,
       kernelFacts: () => Object.freeze({}),
@@ -156,7 +159,7 @@ describe('ReyBeam concurrency and idempotency hardening', () => {
     });
     await assert.rejects(() => executeReyBeamCommandAsync(deps, body));
     assert.equal(settlementExecutions, 1);
-    assert.equal(deps.idempotency.size, 0);
+    assert.equal(idempotency.size, 0);
   });
 
   it('races identical gateway idempotency keys without double settlement', async () => {
@@ -178,10 +181,11 @@ describe('ReyBeam concurrency and idempotency hardening', () => {
         throw new Error('unexpected journal post in BLOCK scenario');
       },
     };
+    const idempotency = createInMemoryReyBeamCommandIdempotencyStore();
     const deps: ReyBeamCommandDependencies = Object.freeze({
       now: () => NOW,
       stampKey: 'stamp-conc',
-      idempotency: createInMemoryReyBeamCommandIdempotencyStore(),
+      idempotency,
       messaging: createMessagingSimulator(),
       settlementPorts: ports,
       kernelFacts: () => Object.freeze({}),
@@ -218,7 +222,7 @@ describe('ReyBeam concurrency and idempotency hardening', () => {
     if (replayed.kind === 'ok') {
       assert.equal(replayed.replay, true);
     }
-    assert.equal(deps.idempotency.size, 1);
+    assert.equal(idempotency.size, 1);
   });
 
   it('admits identical offline object delivery only once under concurrent handlers', async () => {
