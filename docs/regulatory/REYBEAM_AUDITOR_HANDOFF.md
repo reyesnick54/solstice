@@ -147,7 +147,10 @@ BFF journal writes.
 
 ---
 
-*Pre-audit package: H6 documentation plus concurrency/idempotency hardening in
+*Pre-audit wave (H6): documentation plus concurrency/idempotency hardening in
 `packages/reybeam` (command begin/complete/abort, dedup claim/release, offline
-reserve purse serialization). Settlement semantics remain Kernel → Execution
-Authority → Ledger; no new journal authority inside the ReyBeam domain package.*
+reserve purse serialization), automated negative-path Kernel gating for money
+mutators, transport fragmentation bounds, and simulation-only fault-injection
+coverage. Financial mutation still flows through `services/accounts` → Kernel →
+Execution Authority → Ledger; no new journal authority inside the ReyBeam domain
+package; production flags remain simulation-only.*
