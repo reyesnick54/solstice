@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.claim.proposed/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claimId",
+    "sourceId",
+    "subjectKind",
+    "subjectId",
+    "claimDigest",
+    "lensVersion",
+    "proposedAtUtc",
+    "proposerRole",
+    "legalReviewState"
+  ],
+  "properties": {
+    "claimId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subjectKind": {
+      "type": "string",
+      "enum": [
+        "PUBLIC_AUTHORITY",
+        "INSTITUTION",
+        "JURISDICTION"
+      ]
+    },
+    "subjectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claimDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "lensVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "proposedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "proposerRole": {
+      "type": "string",
+      "enum": [
+        "AI_PROPOSER",
+        "HUMAN_PROPOSER"
+      ]
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

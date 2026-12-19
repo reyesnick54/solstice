@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.sky.emission.computed/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "emissionId",
+    "epochId",
+    "workUnitsMinor",
+    "capMinor",
+    "phiPpm",
+    "emissionMinor",
+    "inputDigests",
+    "emissionDigest",
+    "computedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "emissionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epochId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workUnitsMinor": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "capMinor": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "phiPpm": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "emissionMinor": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "inputDigests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "emissionDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "computedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

@@ -997,12 +997,13 @@
       "kernelAuthorizationRequired": false,
       "allowedDependencies": [
         "packages/domain",
-        "packages/config"
+        "packages/config",
+        "packages/sunrey-chain"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts (L1–L4, I1–I7). SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
+      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts (L1–L4, I1–I7), versioned events, Evidence Vault payload schemas, and pinned civic wire formats. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
     },
     {
       "id": "packages/clean-room",
@@ -7371,7 +7372,7 @@
       "status": "IMPLEMENTED",
       "owner": "packages/civic-integrity",
       "protected": true,
-      "notes": "Civic Integrity Protocol (CIP) Wave 0 — verification gate contracts, institution subjects, CI-enforced invariants (ADR-0053). SkyRey native asset extends sunrey-chain in later waves. Not a mint or Exchange."
+      "notes": "Civic Integrity Protocol (CIP) Wave 0 — verification gate contracts, institution subjects, pinned event/wire schemas, CI-enforced invariants (ADR-0053). SkyRey native asset extends sunrey-chain in later waves. Not a mint or Exchange."
     },
     {
       "id": "agentic-capital-mesh",
@@ -7456,7 +7457,9 @@
       "status": "PLANNED",
       "owner": "packages/sunrey-chain",
       "protected": true,
-      "supersededBy": ["sunrey-local-node"],
+      "supersededBy": [
+        "sunrey-local-node"
+      ],
       "notes": "Chunk 168 classification: obsolete planned placeholder. SUPERSEDED by sunrey-local-node. Do not create a second node package. Production public node operations remain externally gated."
     },
     {
@@ -7472,7 +7475,9 @@
       "status": "PLANNED",
       "owner": "packages/sunrey-chain",
       "protected": true,
-      "supersededBy": ["sunrey-p2p"],
+      "supersededBy": [
+        "sunrey-p2p"
+      ],
       "notes": "Chunk 168 classification: obsolete planned placeholder. SUPERSEDED by sunrey-p2p. Do not create packages/p2p or packages/sunrey-p2p."
     },
     {
@@ -7494,7 +7499,10 @@
       "status": "PLANNED",
       "owner": null,
       "protected": true,
-      "supersededBy": ["sunrey-native-assets", "moonrey-issuance-engine"],
+      "supersededBy": [
+        "sunrey-native-assets",
+        "moonrey-issuance-engine"
+      ],
       "notes": "Chunk 168 classification A: obsolete public-product placeholder. SUPERSEDED by sunrey-native-assets (protocol-native MOONREY_COIN) and moonrey-issuance-engine. Do not create packages/moonrey-coin. The MoonRey native-asset path is implemented on SunRey Chain. Public ticker remains NOT_ASSIGNED (human decision). Production issuance remains externally gated. Not a missing software owner."
     },
     {
