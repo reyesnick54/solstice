@@ -531,6 +531,30 @@ def check_no_float_in_money_path(path: Path, source: str) -> list[Violation]:
     return violations
 
 
+CIP_CLAIM_ENGINE_GATE_IMPORT_RE = re.compile(
+    r"""from\s+['"]([^'"]*(?:/gate/|\.\./gate/)[^'"]*)['"]"""
+)
+
+
+def check_cip_claim_engine_gate_boundary(path: Path, raw_source: str) -> list[Violation]:
+    rel = path.relative_to(ROOT).as_posix()
+    if not rel.startswith("packages/civic-integrity/src/claim-engine/"):
+        return []
+    if path_is_test(path):
+        return []
+    violations: list[Violation] = []
+    for match in CIP_CLAIM_ENGINE_GATE_IMPORT_RE.finditer(raw_source):
+        violations.append(
+            Violation(
+                path,
+                line_number_at(raw_source, match.start()),
+                "CIP_CLAIM_ENGINE_GATE_BOUNDARY",
+                "claim-engine must not import from src/gate/ (I5 / P0.8)",
+            )
+        )
+    return violations
+
+
 def check_subsystem_boundary(path: Path, raw_source: str) -> list[Violation]:
     rel = path.relative_to(ROOT).as_posix()
     if not rel.startswith("packages/"):
@@ -591,6 +615,7 @@ def lint_file(path: Path) -> list[Violation]:
     violations: list[Violation] = []
     if not path_is_test(path) and path.name != "demo.ts":
         violations.extend(check_subsystem_boundary(path, raw))
+        violations.extend(check_cip_claim_engine_gate_boundary(path, raw))
     violations.extend(check_live_flag_assignment(path, stripped))
     if not path_is_test(path):
         violations.extend(check_account_requires_authority(path, stripped))

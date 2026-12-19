@@ -2773,7 +2773,7 @@
       "id": "civic-integrity-protocol",
       "name": "Civic Integrity Protocol",
       "canonicalOwner": "packages/civic-integrity",
-      "canonicalPath": "packages/civic-integrity/src/gate/gate-decision.ts",
+      "canonicalPath": "packages/civic-integrity/src/gate/decision.ts",
       "publicInterface": "packages/civic-integrity/src/index.ts",
       "status": "IMPLEMENTED",
       "protected": true,
@@ -2783,6 +2783,10 @@
       "protectedSymbols": [
         {
           "name": "GateDecision",
+          "kind": "type"
+        },
+        {
+          "name": "issueGateDecision",
           "kind": "function"
         }
       ],

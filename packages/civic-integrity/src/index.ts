@@ -83,3 +83,25 @@ export {
   type SkyreyCivicKernelFactMap,
   type SkyreyTradingProfile,
 } from './policy/facts.ts';
+
+export {
+  CLAIM_STATUSES,
+  claimId,
+  createProposedClaim,
+  type Claim,
+  type ClaimId,
+  type ClaimStatus,
+  type ClaimStatusRecord,
+} from './status/status.ts';
+
+export {
+  ALLOWED_TRANSITIONS,
+  applyTransition,
+  isAllowedTransition,
+  transitionRequiresGateDecision,
+  type ApplyTransitionArgs,
+  type TransitionRefusal,
+  type TransitionRefusalCode,
+} from './status/transitions.ts';
+
+export type { GateDecision, GateConditionResults } from './gate/decision.ts';
