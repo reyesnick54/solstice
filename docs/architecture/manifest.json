@@ -1002,7 +1002,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. ADR-0053."
+      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts including structural I5 claim status transitions. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. ADR-0053."
     },
     {
       "id": "packages/clean-room",
