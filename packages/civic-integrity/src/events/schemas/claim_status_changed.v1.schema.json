@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.claim.status.changed/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claimId",
+    "fromStatus",
+    "toStatus",
+    "gateDecisionDigest",
+    "changedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "claimId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fromStatus": {
+      "type": "string",
+      "minLength": 1
+    },
+    "toStatus": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gateDecisionDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "changedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

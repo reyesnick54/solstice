@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.lens.version.published/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lensId",
+    "lensVersion",
+    "parametersDigest",
+    "publishedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "lensId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lensVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parametersDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "publishedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

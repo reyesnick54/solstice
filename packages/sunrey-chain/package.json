@@ -18,7 +18,8 @@
     "./provider-runtime/universal/store": "./src/provider-runtime/universal/store.ts",
     "./chain-intelligence/catalog-entries": "./src/chain-intelligence/catalog-entries.ts",
     "./environmental/catalog-entries": "./src/environmental/catalog-entries.ts",
-    "./closed-native-economy": "./src/closed-native-economy/index.ts"
+    "./closed-native-economy": "./src/closed-native-economy/index.ts",
+    "./blocks": "./src/blocks/index.ts"
   },
   "files": [
     "src"

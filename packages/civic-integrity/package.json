@@ -1,0 +1,23 @@
+{
+  "name": "@solstice/civic-integrity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Civic Integrity Protocol (CIP) — SkyRey Wave 0 wire formats, events, and evidence schemas",
+  "exports": {
+    ".": "./src/index.ts",
+    "./events": "./src/events/index.ts",
+    "./codec": "./src/codec/index.ts",
+    "./evidence": "./src/evidence/records.ts"
+  },
+  "files": [
+    "src",
+    "tests"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/**/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
