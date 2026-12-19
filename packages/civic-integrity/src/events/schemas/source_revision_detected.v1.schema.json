@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.source.revision.detected/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sourceId",
+    "priorHeadDigest",
+    "newHeadDigest",
+    "detectedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "sourceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "priorHeadDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "newHeadDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "detectedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

@@ -43,7 +43,16 @@
     "packages/api-gateway",
     "packages/bff",
     "packages/sunrey-bff",
-    "services/platform-api"
+    "services/platform-api",
+    "packages/civic-integrity-v2",
+    "packages/civic-integrity-protocol",
+    "packages/cip",
+    "packages/cip-v2",
+    "packages/skyrey-coin",
+    "packages/skyrey-protocol",
+    "packages/civic-score",
+    "packages/civic-ranking",
+    "packages/institutional-reputation"
   ],
   "alternateLedgerOwners": [
     "packages/ledger-v2",

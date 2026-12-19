@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.sky.settlement.recorded/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "settlementId",
+    "epochId",
+    "settlementRootDigest",
+    "recordedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "settlementId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epochId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "settlementRootDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "recordedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}
