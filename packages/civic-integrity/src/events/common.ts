@@ -3,8 +3,9 @@
  * Verifier references are epoch pseudonyms or nullifiers only (I3).
  */
 
-export const CIVIC_SUBJECT_KINDS = ['PUBLIC_AUTHORITY', 'INSTITUTION', 'JURISDICTION'] as const;
-export type CivicSubjectKind = (typeof CIVIC_SUBJECT_KINDS)[number];
+import type { CivicSubjectKind } from '../graph/subject.ts';
+
+export { CIVIC_SUBJECT_KINDS, type CivicSubjectKind } from '../graph/subject.ts';
 
 export const CIVIC_LEGAL_REVIEW_STATE = 'RESEARCH_REQUIRED' as const;
 export type CivicLegalReviewState = typeof CIVIC_LEGAL_REVIEW_STATE;
@@ -39,7 +40,8 @@ export type NullifierRef = {
 
 export type VerifierReference = EpochPseudonymRef | NullifierRef;
 
-export type CivicInstitutionSubject = {
+/** Institution subject fields carried on CIP domain events (not the full graph record). */
+export type CivicEventSubjectRef = {
   readonly subjectKind: CivicSubjectKind;
   readonly subjectId: string;
 };

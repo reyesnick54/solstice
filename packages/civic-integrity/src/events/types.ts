@@ -1,7 +1,7 @@
 import type { UtcInstant } from '@solstice/domain';
 
 import type {
-  CivicInstitutionSubject,
+  CivicEventSubjectRef,
   CivicLegalReviewState,
   VerifierReference,
 } from './common.ts';
@@ -17,7 +17,7 @@ type CivicBase = {
   readonly legalReviewState: CivicLegalReviewState;
 };
 
-export type CivicSourceAdmittedPayloadV1 = CivicInstitutionSubject &
+export type CivicSourceAdmittedPayloadV1 = CivicEventSubjectRef &
   CivicBase & {
     readonly sourceId: string;
     readonly admissionPolicyVersion: string;
@@ -59,7 +59,7 @@ export type CommitmentRegisteredPayloadV1 = CivicBase & {
   readonly registeredAtUtc: UtcInstant;
 };
 
-export type ClaimProposedPayloadV1 = CivicInstitutionSubject &
+export type ClaimProposedPayloadV1 = CivicEventSubjectRef &
   CivicBase & {
     readonly claimId: string;
     readonly sourceId: string;
@@ -112,7 +112,7 @@ export type ClaimStatusChangedPayloadV1 = CivicBase & {
   readonly changedAtUtc: UtcInstant;
 };
 
-export type RebuttalFiledPayloadV1 = CivicInstitutionSubject &
+export type RebuttalFiledPayloadV1 = CivicEventSubjectRef &
   CivicBase & {
     readonly rebuttalId: string;
     readonly claimId: string;
