@@ -23,8 +23,8 @@ export type CapacityTradeMechanism = (typeof CAPACITY_TRADE_MECHANISMS)[number];
 
 /**
  * Permitted consideration kinds. Product configuration decides which are
- * enabled for an instrument. There is no fixed SunRey/MoonRey ratio, no third
- * currency, and entitlement capacity is not transferable money.
+ * enabled for an instrument. There is no fixed SunRey/MoonRey ratio, native coin
+ * legs must use registry-listed asset ids, and entitlement capacity is not transferable money.
  */
 export const CONSIDERATION_KINDS = [
   'FIAT',
@@ -155,7 +155,7 @@ export const ACCESS_FABRIC_POSTURE = Object.freeze({
   mintsSunReyCoin: false as const,
   mintsMoonReyCoin: false as const,
   fixedSunReyMoonReyRatio: false as const,
-  createsThirdCurrency: false as const,
+  introducesUnregisteredNativeAsset: false as const,
   entitlementIsTransferableMoney: false as const,
   entitlementRedeemableForMoney: false as const,
   storesCompetingBalanceLedger: false as const,

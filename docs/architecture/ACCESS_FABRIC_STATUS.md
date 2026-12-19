@@ -104,7 +104,7 @@ See `docs/architecture/ACCESS_PROVIDER_NETWORK.md`.
 | `PRODUCTION_READY` | **false** |
 | `LIVE_CONNECTIVITY_ENABLED` | **false** |
 
-Converts time-weighted SunRey + MoonRey participation into non-cash Access entitlements backed by verified capacity pools. No third token. No fixed goods per token.
+Converts time-weighted SunRey + MoonRey participation into non-cash Access entitlements backed by verified capacity pools. Does not mint protocol-native coins. No fixed goods per token.
 
 See `docs/economics/ACCESS_15_DUAL_TOKEN_ACCESS_ALLOCATION.md`.
 

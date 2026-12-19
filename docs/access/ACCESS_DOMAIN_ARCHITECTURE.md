@@ -25,7 +25,7 @@ numbers without unit context.
 
 Access is **not**:
 
-- A third currency
+- A protocol-native coin or cash-equivalent balance
 - Cash or a bank balance
 - A stablecoin
 - A user deposit

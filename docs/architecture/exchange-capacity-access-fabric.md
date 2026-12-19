@@ -79,7 +79,7 @@ Ledger idempotency suffix (`reserve`, `capture-principal`, `refund`).
   `commonNumeraire: null`.
 - No coin issuance. `ACCESS_FABRIC_POSTURE` pins `mintsSunReyCoin` and
   `mintsMoonReyCoin` to `false`; every receipt carries `mintsCoin: false`.
-- No third currency. A native leg whose declared asset id is not the
+- No unregistered native asset. A native leg whose declared asset id is not the
   canonical asset id for its kind is refused.
 - Entitlement capacity is not transferable money. The entitlement port has
   no transfer operation, and every entitlement or reward leg pins

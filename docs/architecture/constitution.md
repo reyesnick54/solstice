@@ -885,6 +885,8 @@ remain `NOT_ASSIGNED`. Application SunRey Coin supply is not
 imported. Do not create `packages/moonrey-coin` or a competing
 chain. See
 [`chunk-41-dual-native-assets.md`](./chunk-41-dual-native-assets.md).
+**Amendment (ADR-0052):** the registered protocol-native asset set is open;
+additional assets extend the same registry and monetary constitution paths.
 
 Chunk 42 implements deterministic native fees and resource
 metering at `packages/sunrey-chain` and
