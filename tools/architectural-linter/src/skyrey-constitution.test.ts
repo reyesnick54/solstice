@@ -53,6 +53,13 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     assert.ok(hit);
   });
 
+  it('CIP I5 rejects issueGateDecision outside gate/', () => {
+    const rel = 'packages/civic-integrity/src/claim-engine/bypass.ts';
+    const source = 'export function issueGateDecision() { return {}; }\n';
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i5-gate-decision-constructor');
+    assert.ok(hit);
+  });
+
   it('CIP I5 rejects claim-engine importing gate', () => {
     const rel = 'packages/civic-integrity/src/claim-engine/bypass.ts';
     const source = "import { GateDecision } from '../gate/index.ts';\nexport const x = GateDecision;\n";
