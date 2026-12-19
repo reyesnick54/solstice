@@ -93,6 +93,7 @@ not reused or silently changed.
 | 0050 | ReyBeam signature and post-quantum profile | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | no | legal + regulatory | no | [ADR-0050](./ADR-0050-reybeam-signature-pq-profile.md) |
 | 0051 | ReyBeam device custody and PQ/HSM provider (deferred) | PROPOSED | RESEARCH_REQUIRED | no | legal + security + regulatory | no | [ADR-0051](./ADR-0051-reybeam-device-custody-pq-hsm-provider.md) |
 | 0053 | Civic Integrity Protocol and SkyRey Coin | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | no | legal + regulatory | no | [ADR-0053](./ADR-0053-civic-integrity-protocol.md) |
+| 0054 | SkyRey / CIP open-source component selection | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | no | legal + regulatory | no | [ADR-0054](./ADR-0054-skyrey-open-source-components.md) |
 
 ## Notes on ADR-0007
 

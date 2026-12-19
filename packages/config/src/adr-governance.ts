@@ -771,6 +771,20 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     productionActivation: 'NOT_ALLOWED',
     externalApprovalState: 'RESEARCH_REQUIRED',
   },
+  {
+    number: '0054',
+    title: 'SkyRey and Civic Integrity Protocol open-source component selection',
+    file: 'ADR-0054-skyrey-open-source-components.md',
+    engineeringStatus: 'ACCEPTED_FOR_ENGINEERING',
+    legalConfidence: 'RESEARCH_REQUIRED',
+    implementationStatus: 'NOT_IMPLEMENTED',
+    referencedByProductionCode: false,
+    legalApprovalRequired: true,
+    externalProviderApprovalRequired: false,
+    regulatoryApprovalRequired: true,
+    productionActivation: 'NOT_ALLOWED',
+    externalApprovalState: 'RESEARCH_REQUIRED',
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {
