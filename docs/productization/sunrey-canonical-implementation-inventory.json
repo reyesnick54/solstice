@@ -772,6 +772,14 @@
       "publicApi": "demo"
     },
     {
+      "id": "packages/civic-integrity",
+      "canonicalStatus": "canonical",
+      "simulationOnly": true,
+      "productionCritical": false,
+      "persistence": "none",
+      "publicApi": "types-only"
+    },
+    {
       "id": "packages/economic-asset-registry",
       "canonicalStatus": "canonical",
       "simulationOnly": true,

@@ -1,0 +1,19 @@
+{
+  "name": "@solstice/civic-integrity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Civic Integrity Protocol (CIP) — Wave 0 domain contracts for institutional public-record verification (L1–L4). Not chain state, ledger, Kernel, Execution Authority, exchange, or SkyRey coin logic.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
