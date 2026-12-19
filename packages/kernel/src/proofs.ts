@@ -57,6 +57,7 @@ export type KernelFacts = {
   readonly corridorId?: string;
   readonly corridorSimulationEnabled?: boolean;
   readonly reybeamOffline?: import('./policy/facts.ts').ReyBeamOfflineKernelFacts;
+  readonly skyreyCivic?: import('./policy/facts.ts').SkyreyCivicKernelFacts;
   readonly beneficiaryStatus?: string;
   readonly investmentRisk?: {
     readonly assessmentId: string;

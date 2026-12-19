@@ -179,7 +179,8 @@
         "packages/domain",
         "packages/money",
         "packages/identity",
-        "packages/security"
+        "packages/security",
+        "packages/civic-integrity"
       ],
       "codeowners": [
         "@reyesnick54"
@@ -631,6 +632,26 @@
       "notes": "ReyBeam offline messaging and transfer observation — Wave 0 domain contracts (immutable application objects, envelope deduplication identity, canonical wire encoding, golden conformance vectors, scoped receipt evidence, mutable transport-attempt observations, canonical CBOR, constrained COSE profile, and pure posture helpers). Domain library only. No live transport, no Execution Authority, no ledger mutation. Admission capabilities stay LICENSE_REQUIRED and inactive."
     },
     {
+      "id": "packages/civic-integrity",
+      "npmName": "@solstice/civic-integrity",
+      "path": "packages/civic-integrity",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/config",
+        "packages/sunrey-chain"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts (L1–L4, I1–I7), versioned events, Evidence Vault payload schemas, pinned civic wire formats, and policy facts for eligibility, prohibited categories, and Kernel ActionIntent materialization. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
+    },
+    {
       "id": "packages/sff-shared-foundations",
       "npmName": "@solstice/sff-shared-foundations",
       "path": "packages/sff-shared-foundations",
@@ -984,26 +1005,6 @@
         "@reyesnick54"
       ],
       "notes": "Canonical Consent Ledger, Purpose Registry, Purpose Firewall, and short-lived DataUsePermits. Not a financial ledger and not Execution Authority. Simulation only. Not GDPR/CCPA/PDPL legal approval."
-    },
-    {
-      "id": "packages/civic-integrity",
-      "npmName": "@solstice/civic-integrity",
-      "path": "packages/civic-integrity",
-      "kind": "package",
-      "status": "IMPLEMENTED",
-      "protected": true,
-      "financialStateMutation": false,
-      "executionAuthorityRequired": false,
-      "kernelAuthorizationRequired": false,
-      "allowedDependencies": [
-        "packages/domain",
-        "packages/config",
-        "packages/sunrey-chain"
-      ],
-      "codeowners": [
-        "@reyesnick54"
-      ],
-      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts (L1–L4, I1–I7) including structural I5 claim status transitions, versioned events, Evidence Vault payload schemas, and pinned civic wire formats. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
     },
     {
       "id": "packages/clean-room",

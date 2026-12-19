@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "skyrey.civic-policy-facts.v1",
+  "product": "skyrey-civic-integrity-protocol",
+  "environment": "simulation",
+  "notes": "Policy-as-code fact declarations for Civic Integrity Protocol (CIP) Wave 0. Not legal advice. No fact is CONFIRMED_BY_COUNSEL.",
+  "companion": [
+    "docs/architecture/WAVE7_POLICY_AS_CODE.md",
+    "docs/architecture/WAVE7_JURISDICTION_AND_REGULATORY_CONTROLS.md",
+    "packages/civic-integrity/src/policy/facts.ts"
+  ],
+  "facts": [
+    {
+      "factId": "civic-verification-eligible",
+      "description": "Aged 18 or over and resident in a jurisdiction enabled for civic verification; every jurisdiction defaults to disabled; Saudi Arabia is explicitly disabled.",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "evaluator": "packages/civic-integrity/src/policy/facts.ts#evaluateCivicPolicyFacts",
+      "kernelFactPaths": ["civic.verification.eligible"]
+    },
+    {
+      "factId": "civic-data-category-prohibited",
+      "description": "Political opinion, voting behaviour, party membership, and religious or philosophical belief are prohibited for every civic purpose.",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "evaluator": "packages/civic-integrity/src/policy/facts.ts#evaluateCivicPolicyFacts",
+      "kernelFactPaths": ["civic.data.categoryProhibited"]
+    },
+    {
+      "factId": "civic-subject-type-allowed",
+      "description": "PUBLIC_AUTHORITY, INSTITUTION, and JURISDICTION are the only permitted civic subject types.",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "evaluator": "packages/civic-integrity/src/policy/facts.ts#evaluateCivicPolicyFacts",
+      "kernelFactPaths": ["civic.subject.typeAllowed"]
+    },
+    {
+      "factId": "skyrey-trading-eligible",
+      "description": "Testnet and simulation profiles are allowed; real-money trading requires skyrey-exchange-live-trading active and jurisdiction digital-asset trading rules.",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "evaluator": "packages/civic-integrity/src/policy/facts.ts#evaluateCivicPolicyFacts",
+      "kernelFactPaths": ["skyrey.trading.eligible", "capability.enabled", "capability.environment"]
+    }
+  ]
+}
