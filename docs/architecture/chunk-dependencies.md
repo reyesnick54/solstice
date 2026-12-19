@@ -108,6 +108,7 @@ Historical discussion remains below the table.
 | consent | IMPLEMENTED | packages/consent |
 | purpose-firewall | IMPLEMENTED | packages/consent |
 | clean-room | IMPLEMENTED | packages/clean-room |
+| sunrey-civic-integrity-protocol | IMPLEMENTED | packages/civic-integrity |
 | sunrey-coin | IMPLEMENTED | packages/sunrey-coin |
 | information-market | IMPLEMENTED | packages/information-market |
 | sunrey-chain | IMPLEMENTED | packages/sunrey-chain |
