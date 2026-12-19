@@ -120,6 +120,7 @@ never be two implementations of these systems.
 | HIN → SunRey Chain anchoring | `packages/information-market` | `packages/information-market/src/network/chain-anchor/adapter.ts` | IMPLEMENTED |
 | Human contribution monetary evidence bridge | `packages/sunrey-chain` | `packages/sunrey-chain/src/economics/human-contribution-bridge/gate.ts` | IMPLEMENTED |
 | SunRey Human Economic Contribution | `packages/human-economic-contribution` | `packages/human-economic-contribution/src/registry.ts` | IMPLEMENTED |
+| Civic Integrity Protocol | `packages/civic-integrity` | `packages/civic-integrity/src/index.ts` | IMPLEMENTED |
 | SunRey Dataset and Economic Asset Registry | `packages/economic-asset-registry` | `packages/economic-asset-registry/src/registry.ts` | IMPLEMENTED |
 | SunRey Access Fabric / Human Access Economy | `packages/access-economy` | `packages/access-economy/src/service.ts` | IMPLEMENTED |
 | MoonRey source-to-productive taxonomy | `packages/sunrey-chain` | `packages/sunrey-chain/src/productive/source-taxonomy/registry.ts` | IMPLEMENTED |
@@ -1495,6 +1496,19 @@ create `packages/human-contribution`,
 `packages/human-contribution-score`, or
 `packages/sunrey-contribution`. See
 [`chunk-104-human-contribution-ontology.md`](./chunk-104-human-contribution-ontology.md).
+ADR-0053 implements the Civic Integrity Protocol (CIP) at
+`packages/civic-integrity`. Capability `sunrey-civic-integrity-protocol`
+is `IMPLEMENTED` for Wave 0 scaffolding. It holds L1–L4 institutional
+public-record verification domain types and pure functions and binds
+invariants I1–I7 (no civic-score-linked coin amounts, institutional
+subjects only, no person–ballot–reward linkage, no composite rankings,
+AI proposes / gate decides, append-only reproducibility, right of reply).
+SkyRey Coin registry, issuance, transfer, and Exchange listing remain
+`packages/sunrey-chain` and `packages/sunrey-exchange`. It does not mint,
+post journals, store political opinions, or activate live SkyRey trading.
+Do not create `packages/civic-integrity-v2`, `packages/cip`,
+`packages/skyrey-coin`, `packages/civic-score`, or
+`packages/institutional-reputation`.
 Chunk 106 extends that same owner with the canonical verified
 contribution registry. Capability
 `sunrey-human-economic-contributions` remains singular. See

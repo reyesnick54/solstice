@@ -8,7 +8,26 @@ Canonical owner: `packages/civic-integrity`. Protocol-native SkyRey metadata
 extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 `packages/sunrey-exchange`.
 
-## CI-enforced invariants
+## Layers (L1–L4)
+
+| Layer | Role |
+| --- | --- |
+| **L1** | Institutional subject taxonomy and public-record claim ontology |
+| **L2** | Verification proposals (AI may propose only; cannot change claim status) |
+| **L3** | Verification gate rules (sole authority to change claim status) |
+| **L4** | Append-only, date-reproducible event projections |
+
+## Binding invariants (I1–I7)
+
+- **I1** — No coin amount, emission, reward, fee, price, or listed instrument may be computed from or reference any civic score, measure, or lens output.
+- **I2** — Subjects are public institutions (`PUBLIC_AUTHORITY`, `INSTITUTION`, `JURISDICTION`), never people.
+- **I3** — Nothing may store or derive a link between a person's identity and their verification ballots or rewards.
+- **I4** — No SunRey composite ranking of any country or institution.
+- **I5** — AI only proposes; only the verification gate may change a claim's status.
+- **I6** — Everything is append-only and reproducible as of any date.
+- **I7** — Every subject has a right of reply processed by the same gate.
+
+## CI-enforced guards
 
 | Rule ID | Invariant | Linter rule |
 | --- | --- | --- |
@@ -19,10 +38,10 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 | I6 | Integer quantities in gate/emission/settlement/clearing/reward paths | `cip-i6-no-float-or-random` |
 | — | ADR-0053 reserved paths | `cip-adr-0053-reserved-path` |
 | — | No native-asset count cap | `cip-no-native-asset-count-cap` |
+| — | Package import boundaries | `tools/architectural-linter/src/civic-integrity-guards.ts` |
 
-Guards live in `tools/architectural-linter/src/skyrey-constitution.ts` and run
-under `npm run lint:architecture`. Tests:
-`tools/architectural-linter/src/skyrey-constitution.test.ts`.
+`skyrey-constitution.ts` and `civic-integrity-guards.ts` both run under
+`npm run lint:architecture`.
 
 ## Layout
 
@@ -31,9 +50,17 @@ under `npm run lint:architecture`. Tests:
 - `src/gate/` — sole owner of `GateDecision` construction
 - `src/claim-engine/` — proposals only; does not import `src/gate/`
 - `src/emission/`, `src/reward/` — SkyRey scheduling placeholders (Wave 0)
+- `invariants.ts`, `layers.ts`, `subjects.ts`, `legal-review.ts`, `wave.ts` — documented L1–L4 and I1–I7 contracts
 
 ## Regulatory posture
 
-`legalReviewState: RESEARCH_REQUIRED` for jurisdictional activation. SkyRey
-mainnet issuance and real-money trading capabilities are `LICENSE_REQUIRED`
-and inactive in `packages/config/src/live-capabilities.ts`.
+`legalReviewState: RESEARCH_REQUIRED` for jurisdictional activation. Nothing in
+this package is `CONFIRMED_BY_COUNSEL`. SkyRey mainnet issuance and real-money
+trading capabilities are `LICENSE_REQUIRED` and inactive in
+`packages/config/src/live-capabilities.ts`.
+
+## Must never contain
+
+- Chain state, ledger journals, Compliance Kernel, or Execution Authority
+- Network, disk, or database access
+- Member political opinion, vote, party, affiliation, or belief fields
