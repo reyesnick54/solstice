@@ -40,3 +40,36 @@ export * from './claim-engine/index.ts';
 export { CIVIC_MEASURES_MODULE_PLACEHOLDER } from './measures/index.ts';
 export { SKYREY_EMISSION_MODULE_PLACEHOLDER } from './emission/index.ts';
 export { SKYREY_REWARD_MODULE_PLACEHOLDER } from './reward/index.ts';
+
+export {
+  CIVIC_POLICY_FACT_DEFINITIONS,
+  CIVIC_POLICY_FACT_IDS,
+  CIVIC_POLICY_FIXTURE_NOW,
+  CIVIC_POLICY_REASON_CODES,
+  CIVIC_PROHIBITED_DATA_CATEGORIES,
+  CIVIC_RIGHT_OF_REPLY_ACTION_TYPE,
+  CIVIC_SUBJECT_TYPES,
+  CIVIC_VERIFICATION_ACTION_TYPE,
+  SKYREY_EXCHANGE_ORDER_ACTION_TYPE,
+  SKYREY_LIVE_CAPABILITY_IDS,
+  civicKernelFactsFromProposedAction,
+  evaluateCivicPolicyFacts,
+  isCivicSubjectTypeAllowed,
+  isProhibitedCivicDataCategory,
+  jurisdictionCivicVerificationEnabled,
+  materializeCivicActionIntent,
+  skyreyCivicKernelFactsFromProposedAction,
+  type CivicKernelActionIntent,
+  type CivicLegalReviewState,
+  type CivicPolicyFactDefinition,
+  type CivicPolicyFactId,
+  type CivicProhibitedDataCategory,
+  type CivicSubjectType,
+  type EvaluatedCivicPolicyFacts,
+  type ProposedCivicAction,
+  type ProposedCivicRightOfReplyAction,
+  type ProposedCivicVerificationAction,
+  type ProposedSkyreyTradingAction,
+  type SkyreyCivicKernelFactMap,
+  type SkyreyTradingProfile,
+} from './policy/facts.ts';

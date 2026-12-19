@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./gate": "./src/gate/index.ts",
-    "./graph": "./src/graph/index.ts"
+    "./graph": "./src/graph/index.ts",
+    "./policy/facts": "./src/policy/facts.ts"
   },
   "files": [
     "src"

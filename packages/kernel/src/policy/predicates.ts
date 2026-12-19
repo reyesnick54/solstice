@@ -55,6 +55,10 @@ export const FACT_PATHS = [
   'reybeam.offline.beamsInSyncWindow',
   'reybeam.offline.maxBeamsPerSyncWindow',
   'reybeam.offline.delegationActive',
+  'civic.verification.eligible',
+  'civic.data.categoryProhibited',
+  'civic.subject.typeAllowed',
+  'skyrey.trading.eligible',
 ] as const;
 
 export type FactPath = (typeof FACT_PATHS)[number];
