@@ -1,16 +1,82 @@
 /**
- * Exported civic-integrity types must not declare these fields (CIP I2).
+ * Political-data field denylist for CIP invariant I2/I7.
+ * Exported for architectural linters (see tools/architectural-linter/src/skyrey-constitution.ts).
  */
-export const CIVIC_GRAPH_FIELD_DENYLIST = Object.freeze([
-  'politicalOpinion',
-  'politicalAffiliation',
+export const CIVIC_POLITICAL_DATA_FIELD_DENYLIST = Object.freeze([
+  'affiliation',
+  'ballotPreference',
+  'belief',
+  'campaignDonation',
+  'ideology',
+  'opinion',
+  'party',
   'partyAffiliation',
   'partyId',
-  'voteChoice',
-  'ballotPreference',
+  'party_affiliation',
+  'politicalAffiliation',
+  'political_affiliation',
+  'politicalBelief',
+  'political_belief',
+  'politicalOpinion',
+  'political_opinion',
+  'politicalParty',
+  'political_party',
+  'politicalView',
+  'political_view',
+  'politicalVote',
+  'political_vote',
   'religiousBelief',
-  'ideology',
-  'campaignDonation',
+  'vote',
+  'voteChoice',
+  'votedFor',
+  'voted_for',
+  'voterIntent',
+  'voter_intent',
+  'worldview',
 ] as const);
 
-export type CivicGraphDeniedField = (typeof CIVIC_GRAPH_FIELD_DENYLIST)[number];
+/** Historical export name used by `@solstice/civic-integrity/graph` and CI guards. */
+export const CIVIC_GRAPH_FIELD_DENYLIST = CIVIC_POLITICAL_DATA_FIELD_DENYLIST;
+
+export type CivicPoliticalDataField = (typeof CIVIC_POLITICAL_DATA_FIELD_DENYLIST)[number];
+export type CivicGraphDeniedField = CivicPoliticalDataField;
+
+/**
+ * Field names that identify a natural person as a civic graph subject (I2).
+ */
+export const CIVIC_NATURAL_PERSON_SUBJECT_FIELD_DENYLIST = Object.freeze([
+  'citizenId',
+  'citizen_id',
+  'dateOfBirth',
+  'date_of_birth',
+  'fullName',
+  'full_name',
+  'givenName',
+  'given_name',
+  'humanId',
+  'human_id',
+  'individualId',
+  'individual_id',
+  'legalName',
+  'legal_name',
+  'naturalPerson',
+  'natural_person',
+  'nationalId',
+  'national_id',
+  'personId',
+  'person_id',
+  'personalName',
+  'personal_name',
+  'surname',
+  'voterId',
+  'voter_id',
+] as const);
+
+export const CIVIC_FORBIDDEN_SUBJECT_TYPES = Object.freeze([
+  'PERSON',
+  'NATURAL_PERSON',
+  'INDIVIDUAL',
+  'HUMAN',
+  'CITIZEN',
+  'VOTER',
+] as const);

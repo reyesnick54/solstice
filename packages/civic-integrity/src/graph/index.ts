@@ -1,6 +1,70 @@
-export { CIVIC_GRAPH_FIELD_DENYLIST, type CivicGraphDeniedField } from './denylist.ts';
+export {
+  CIVIC_FORBIDDEN_SUBJECT_TYPES,
+  CIVIC_GRAPH_FIELD_DENYLIST,
+  CIVIC_NATURAL_PERSON_SUBJECT_FIELD_DENYLIST,
+  CIVIC_POLITICAL_DATA_FIELD_DENYLIST,
+  type CivicGraphDeniedField,
+  type CivicPoliticalDataField,
+} from './denylist.ts';
+export type {
+  CegBindsEdge,
+  CegConcernsEdge,
+  CegCreatesEdge,
+  CegEdge,
+  CegEdgeKind,
+  CegEdgeStore,
+  CegEvidencesEdge,
+  CegRepliesToEdge,
+  CegSupersedesEdge,
+} from './edges.ts';
+export { createCegEdgeStore } from './edges.ts';
+export type {
+  CegByteSpanRef,
+  CegClaimNode,
+  CegCommitmentNode,
+  CegEventNode,
+  CegEvidenceNode,
+  CegInstrumentKind,
+  CegInstrumentNode,
+  CegNode,
+  CegNodeKind,
+  CegNodeStore,
+  CegPredicateRef,
+  CegRebuttalNode,
+  CegSubjectNode,
+  CegSubjectType,
+  CegUnitRef,
+} from './nodes.ts';
+export { createCegNodeStore, supersedeCegNode } from './nodes.ts';
 export {
   CIVIC_SUBJECT_KINDS,
   type CivicInstitutionSubject,
   type CivicSubjectKind,
 } from './subject.ts';
+export type {
+  CegBitemporalTimes,
+  CegRevisionMetadata,
+  CegVersion,
+} from './time.ts';
+export {
+  asCegVersion,
+  compareUtcInstant,
+  extractBitemporalTimes,
+  parseCegBitemporalTimes,
+  recordedAtNotBeforeKnowableAt,
+} from './time.ts';
+export type {
+  CegValidationCode,
+  CegValidationIssue,
+  CegValidationResult,
+} from './validate.ts';
+export {
+  collectPoliticalDataFieldViolations,
+  validateBitemporalRecord,
+  validateCegClaimNode,
+  validateCegEdge,
+  validateCegNode,
+  validateCegNodeDeterministic,
+  validateCegSubjectNode,
+  validationResultSignature,
+} from './validate.ts';
