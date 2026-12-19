@@ -11,7 +11,8 @@
     "./evidence": "./src/evidence/records.ts",
     "./gate": "./src/gate/index.ts",
     "./graph": "./src/graph/index.ts",
-    "./graph/denylist": "./src/graph/denylist.ts"
+    "./graph/denylist": "./src/graph/denylist.ts",
+    "./policy/facts": "./src/policy/facts.ts"
   },
   "files": [
     "src",
