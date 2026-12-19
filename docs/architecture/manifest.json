@@ -5250,7 +5250,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "ACCESS-09 dual-economy clearing at packages/sunrey-exchange/src/access-fabric/clearing.ts. Fiat settles on the canonical Ledger under a scoped Execution Authority. SunRey Coin and MoonRey Coin move only on canonical custody or native chain rails. Entitlement and reward credit are consumed at the owning port and are neither transferable nor redeemable for money. No fixed SunRey/MoonRey ratio, no coin issuance, no third currency, no competing balance ledger. Production activation remains off."
+      "notes": "ACCESS-09 dual-economy clearing at packages/sunrey-exchange/src/access-fabric/clearing.ts. Fiat settles on the canonical Ledger under a scoped Execution Authority. SunRey Coin and MoonRey Coin move only on canonical custody or native chain rails. Entitlement and reward credit are consumed at the owning port and are neither transferable nor redeemable for money. No fixed SunRey/MoonRey ratio, no coin issuance; native coin legs use registry-listed asset ids; no competing balance ledger. Production activation remains off."
     },
     {
       "id": "sunrey-exchange-capacity-market-engine",
@@ -7941,7 +7941,7 @@
       "status": "IMPLEMENTED",
       "owner": "packages/sunrey-exchange",
       "protected": true,
-      "notes": "ACCESS-09 productive capacity markets and dual-economy clearing at packages/sunrey-exchange/src/access-fabric. Extends the canonical Exchange families; delegates batch clearing to the canonical clearAuction. Fiat on the canonical Ledger, native coin on custody or chain rails, entitlement and reward credit consumed at the owning port. No second exchange, matching engine, or balance ledger. No fixed SunRey/MoonRey ratio, no coin issuance, no third currency. Do not create packages/access-fabric, packages/capacity-exchange, packages/capacity-market, packages/dual-economy-clearing, packages/clearing-house, packages/entitlements, or packages/access-ledger."
+      "notes": "ACCESS-09 productive capacity markets and dual-economy clearing at packages/sunrey-exchange/src/access-fabric. Extends the canonical Exchange families; delegates batch clearing to the canonical clearAuction. Fiat on the canonical Ledger, native coin on custody or chain rails, entitlement and reward credit consumed at the owning port. No second exchange, matching engine, or balance ledger. No fixed SunRey/MoonRey ratio, no coin issuance; native coin legs use registry-listed asset ids. Do not create packages/access-fabric, packages/capacity-exchange, packages/capacity-market, packages/dual-economy-clearing, packages/clearing-house, packages/entitlements, or packages/access-ledger."
     },
     {
       "id": "sunrey-human-information-network",

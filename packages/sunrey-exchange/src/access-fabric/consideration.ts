@@ -66,8 +66,8 @@ export function considerationDenominations(
 
 /**
  * Compose consideration terms. Refuses a leg whose declared asset is not the
- * canonical native asset id for its kind, which is how a third currency or a
- * renamed coin would otherwise enter.
+ * canonical native asset id for its kind, which is how an unregistered native
+ * asset or renamed coin would otherwise enter.
  */
 export function considerationTerms(input: {
   readonly legs: readonly ConsiderationLeg[];

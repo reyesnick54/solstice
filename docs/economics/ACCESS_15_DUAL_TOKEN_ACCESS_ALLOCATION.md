@@ -12,7 +12,7 @@ SUNREY_COIN + MOONREY_COIN + VERIFIED PRODUCTIVE CAPACITY = RECURRING HUMAN ACCE
 
 ACCESS-15 does **not**:
 
-- create a third token or Access Coin
+- mint a protocol-native coin or Access Coin
 - promise fixed goods per token
 - treat Access as a cash-equivalent balance
 - use market price or fiat to normalize participation
