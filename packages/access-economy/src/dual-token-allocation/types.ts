@@ -2,7 +2,7 @@
  * ACCESS-15 Dual-Token Access Allocation Protocol types.
  *
  * Converts SunRey + MoonRey participation into non-cash, non-transferable
- * Access entitlements backed by verified capacity. No third token.
+ * Access entitlements backed by verified capacity. Does not mint protocol-native coins; SunRey/MoonRey participation only in this protocol version.
  */
 
 import type { UtcInstant } from '../../../domain/src/time.ts';

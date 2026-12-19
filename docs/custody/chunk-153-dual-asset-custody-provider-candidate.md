@@ -1,6 +1,7 @@
 # Chunk 153 — Dual-native-asset custody hardening
 
-SunRey Chain has two native assets: `SUNREY_COIN` and `MOONREY_COIN`.
+SunRey Chain's native-asset registry currently includes `SUNREY_COIN` and
+`MOONREY_COIN` (ADR-0052; additional assets register without a fixed count cap).
 Institutional custody must support both without a second custody stack.
 
 ## Owners

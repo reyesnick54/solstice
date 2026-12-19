@@ -41,7 +41,7 @@ import { compensationIntentFor } from './refunds.ts';
  *
  * The adapter holds no balances. It records journal ids, provider transaction
  * references, chain transaction ids, and consumption ids. It never mints either
- * coin, never converts between them, and never introduces a third currency.
+ * coin, never converts between them, and never settles an unregistered native asset id.
  * Legs commit together: if a later leg fails after an earlier one committed, the
  * receipt reports REQUIRES_COMPENSATION and carries compensating intents rather
  * than editing a posting.
