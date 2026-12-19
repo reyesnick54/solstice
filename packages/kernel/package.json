@@ -11,5 +11,8 @@
   ],
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@solstice/civic-integrity": "0.1.0"
   }
 }

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.civic.source.admitted/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sourceId",
+    "subjectKind",
+    "subjectId",
+    "admissionPolicyVersion",
+    "admittedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "sourceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subjectKind": {
+      "type": "string",
+      "enum": [
+        "PUBLIC_AUTHORITY",
+        "INSTITUTION",
+        "JURISDICTION"
+      ]
+    },
+    "subjectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "admissionPolicyVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "admittedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

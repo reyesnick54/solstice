@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.source.absence.attested/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sourceId",
+    "absenceReasonCode",
+    "attestedAtUtc",
+    "attesterId",
+    "legalReviewState"
+  ],
+  "properties": {
+    "sourceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "absenceReasonCode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attestedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "attesterId": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "EPOCH_PSEUDONYM"
+            },
+            "epochPseudonym": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "epochPseudonym"
+          ]
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "NULLIFIER"
+            },
+            "nullifier": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "nullifier"
+          ]
+        }
+      ]
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

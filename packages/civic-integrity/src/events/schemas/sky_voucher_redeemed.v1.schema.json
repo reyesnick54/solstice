@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.sky.voucher.redeemed/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "voucherId",
+    "redemptionDigest",
+    "redeemedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "voucherId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "redemptionDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "redeemedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

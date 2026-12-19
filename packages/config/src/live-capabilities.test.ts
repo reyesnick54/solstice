@@ -47,6 +47,39 @@ describe('Live Capability Registry (ADR-0048)', () => {
     }
   });
 
+  it('SkyRey capabilities are registered and inactive (Wave 0)', () => {
+    const skyreyIds = [
+      'skyrey-native-asset-mainnet',
+      'skyrey-exchange-live-trading',
+      'skyrey-custody-live',
+      'skyrey-civic-source-connectors',
+      'skyrey-integrity-api-paid-access',
+      'skyrey-testimony-vault',
+    ];
+    for (const id of skyreyIds) {
+      const row = LIVE_CAPABILITY_REGISTRY.find((c) => c.id === id);
+      assert.ok(row, id);
+      assert.equal(row.status, 'LICENSE_REQUIRED', id);
+      assert.deepEqual(row.adapterFiles, [], id);
+    }
+    const publicData = LIVE_CAPABILITY_REGISTRY.find((c) => c.id === 'helios.data.public');
+    assert.ok(publicData);
+    const civicConnectors = LIVE_CAPABILITY_REGISTRY.find((c) => c.id === 'skyrey-civic-source-connectors');
+    assert.ok(civicConnectors);
+    assert.equal(civicConnectors.fundsClass, publicData.fundsClass);
+    assert.equal(publicData.status, 'ACTIVATABLE');
+
+    const env = {
+      SUNREY_LIVE_CAPABILITIES: skyreyIds.join(','),
+      SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+    };
+    const resolution = resolveLiveCapabilities(env);
+    assert.equal(resolution.active.size, 0);
+    for (const id of skyreyIds) {
+      assert.equal(isLiveCapabilityActive(id, env), false);
+    }
+  });
+
   it('ReyBeam offline capabilities are registered and cannot be activated (Wave 0)', () => {
     const transfer = LIVE_CAPABILITY_REGISTRY.find((c) => c.id === 'reybeam-offline-transfer');
     const messaging = LIVE_CAPABILITY_REGISTRY.find((c) => c.id === 'reybeam-offline-messaging');

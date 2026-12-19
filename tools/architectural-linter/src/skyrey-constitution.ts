@@ -1,0 +1,550 @@
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+import type { Finding } from './linter.ts';
+
+const SKIP_DIR = new Set(['node_modules', '.git', 'dist', 'coverage', 'vendor']);
+const CIVIC_PKG = 'packages/civic-integrity';
+const DENYLIST_REL = `${CIVIC_PKG}/src/graph/denylist.ts`;
+const ADR_0053_REL = 'docs/architecture/ADR-0053-skyrey-civic-integrity-protocol.md';
+
+const RESERVED_WORKSPACE_ROOTS = [
+  'packages/skyrey-coin',
+  'packages/skyrey-mint',
+  'packages/skyrey-ledger',
+  'packages/civic-integrity-v2',
+  'packages/civic-score',
+  'packages/civic-ranking',
+  'packages/civic-oracle',
+  'packages/cip-ledger',
+  'packages/civic-ledger',
+  'packages/institutional-score',
+  'packages/skyrey-exchange-coin',
+  'packages/civic-mint',
+] as const;
+
+const ALLOWED_SUBJECT_KINDS = new Set(['PUBLIC_AUTHORITY', 'INSTITUTION', 'JURISDICTION']);
+
+const CIVIC_INSTRUMENT_FIELD_RE =
+  /\b(civicMeasure|lensOutput|subjectScore|countryScore|civic_score|country_score|measureRef|lensRef|scoreRef|civicLens|institutionScore)\s*[?!]?\s*:/;
+
+const DISALLOWED_SUBJECT_KIND_RE = /\b(PERSON|HUMAN|INDIVIDUAL|CITIZEN|PRIVATE_PERSON)\b/;
+
+const IDENTITY_FIELD_RE =
+  /\b(actorId|personId|userId|humanId|identityId|sunreyIdentity|customerId|principalId|identityRef)\b/;
+
+const BALLOT_REWARD_FIELD_RE =
+  /\b(ballotId|ballotRef|rewardId|rewardRef|verificationBallot|skyreyReward|rewardAllocation|ballotHash)\b/;
+
+const ASSET_COUNT_CAP_RE =
+  /\b(MAX_NATIVE_ASSETS|MAX_PROTOCOL_NATIVE|NATIVE_ASSET_COUNT_CAP|ONLY_TWO_NATIVE_COINS|THREE_NATIVE_ASSETS_FORBIDDEN)\b/;
+
+const ASSET_COUNT_CAP_PHRASE_RE =
+  /only\s+(two|2)\s+(protocol[- ]?)?native\s+(asset|coin)s?|no\s+more\s+than\s+(two|2)\s+native|maximum\s+of\s+(two|2)\s+protocol[- ]?native/i;
+
+const IMPORT_SPEC_RE =
+  /(?:from\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|require\s*\(\s*['"]([^'"]+)['"]\s*\))/;
+
+function walk(dir: string, out: string[] = []): string[] {
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+    return out;
+  }
+  for (const entry of readdirSync(dir)) {
+    if (SKIP_DIR.has(entry)) {
+      continue;
+    }
+    const full = join(dir, entry);
+    const stat = statSync(full);
+    if (stat.isDirectory()) {
+      walk(full, out);
+    } else if (entry.endsWith('.ts') && !entry.endsWith('.d.ts')) {
+      out.push(full);
+    } else if (entry.endsWith('.rs')) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+function finding(rule: string, file: string, line: number, message: string): Finding {
+  return { rule, file, line, message };
+}
+
+function stripComments(line: string): string {
+  return line.replace(/\/\/.*$/, '');
+}
+
+function isTestOrFixture(rel: string): boolean {
+  return (
+    /\.test\.ts$/.test(rel) ||
+    /\/__tests__\//.test(rel) ||
+    rel.startsWith('tools/architectural-linter/fixtures/') ||
+    /fixtures\.ts$/.test(rel)
+  );
+}
+
+function isScoreBlindnessPath(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (p.startsWith('packages/sunrey-exchange/')) {
+    return true;
+  }
+  if (p.startsWith('packages/custody/')) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/src/wallet/')) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/src/native-assets/')) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/src/economics/')) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/rust/crates/native-assets/')) {
+    return true;
+  }
+  if (p.includes('/emission/') && p.startsWith('packages/sunrey-chain/')) {
+    return true;
+  }
+  return false;
+}
+
+const QUANTITY_PATH_SEGMENTS =
+  /\/(gate|emission|settlement|clearing|reward)(\/|$)/;
+
+function isCipQuantitySensitivePath(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (p.startsWith(CIVIC_PKG) && QUANTITY_PATH_SEGMENTS.test(p)) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/src/economics/') && QUANTITY_PATH_SEGMENTS.test(p)) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/src/native-assets/') && QUANTITY_PATH_SEGMENTS.test(p)) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-exchange/') && QUANTITY_PATH_SEGMENTS.test(p)) {
+    return true;
+  }
+  if (p.startsWith('packages/custody/') && QUANTITY_PATH_SEGMENTS.test(p)) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/rust/crates/native-assets/') && QUANTITY_PATH_SEGMENTS.test(p)) {
+    return true;
+  }
+  return false;
+}
+
+function isExchangeInstrumentPath(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (!p.startsWith('packages/sunrey-exchange/')) {
+    return false;
+  }
+  return /listing|instrument|market/i.test(p);
+}
+
+function importViolatesScoreBlindness(spec: string): boolean {
+  const normalized = spec.replaceAll('\\', '/');
+  if (normalized.includes('civic-integrity') && normalized.includes('/measures')) {
+    return true;
+  }
+  if (/@solstice\/civic-integrity\/measures/.test(normalized)) {
+    return true;
+  }
+  const segments = normalized.split('/');
+  for (const segment of segments) {
+    if (segment === 'lens' || segment === 'measure' || segment === 'score') {
+      return true;
+    }
+    if (/^(lens|measure|score)\.(ts|js)$/.test(segment)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function loadDenylist(root: string): readonly string[] {
+  const abs = join(root, DENYLIST_REL);
+  if (!existsSync(abs)) {
+    return [];
+  }
+  const source = readFileSync(abs, 'utf8');
+  const fields: string[] = [];
+  for (const match of source.matchAll(/'([a-zA-Z][a-zA-Z0-9]*)'/g)) {
+    const name = match[1]!;
+    if (name !== 'as' && name !== 'const') {
+      fields.push(name);
+    }
+  }
+  return fields;
+}
+
+function parseImportSpecs(line: string): string[] {
+  const specs: string[] = [];
+  let match: RegExpExecArray | null;
+  const re = new RegExp(IMPORT_SPEC_RE.source, 'g');
+  while ((match = re.exec(line)) !== null) {
+    const spec = match[1] ?? match[2] ?? match[3];
+    if (spec) {
+      specs.push(spec);
+    }
+  }
+  return specs;
+}
+
+function gateDecisionConstructorLine(line: string): boolean {
+  const trimmed = stripComments(line).trim();
+  return (
+    /\bexport\s+function\s+GateDecision\s*\(/.test(trimmed) ||
+    /\bfunction\s+GateDecision\s*\(/.test(trimmed) ||
+    /\bexport\s+function\s+issueGateDecision\s*\(/.test(trimmed) ||
+    /\bfunction\s+issueGateDecision\s*\(/.test(trimmed) ||
+    /\bclass\s+GateDecision\b/.test(trimmed)
+  );
+}
+
+export function lintSkyReyCipSource(rel: string, source: string, root: string): Finding[] {
+  const posix = rel.replaceAll('\\', '/');
+  if (isTestOrFixture(posix)) {
+    return [];
+  }
+
+  const findings: Finding[] = [];
+  const denylist = loadDenylist(root);
+  const lines = source.split(/\r?\n/);
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const lineNo = i + 1;
+    const raw = lines[i] ?? '';
+    const trimmed = raw.trim();
+    if (
+      trimmed.startsWith('*') ||
+      trimmed.startsWith('//') ||
+      trimmed.startsWith('/*') ||
+      trimmed.startsWith('*/')
+    ) {
+      continue;
+    }
+    const line = stripComments(raw);
+
+    if (isScoreBlindnessPath(posix) && (line.includes('import ') || line.includes('require('))) {
+      for (const spec of parseImportSpecs(line)) {
+        if (importViolatesScoreBlindness(spec)) {
+          findings.push(
+            finding(
+              'cip-i1-score-blindness-import',
+              posix,
+              lineNo,
+              `CIP I1: score-blind path must not import civic measures, lens, measure, or score modules ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+
+    if (isExchangeInstrumentPath(posix) && CIVIC_INSTRUMENT_FIELD_RE.test(line)) {
+      findings.push(
+        finding(
+          'cip-i1-score-blindness-instrument-field',
+          posix,
+          lineNo,
+          'CIP I1: Exchange listing/instrument/market types must not reference civic measures or scores',
+        ),
+      );
+    }
+
+    if (posix.startsWith(`${CIVIC_PKG}/src/`) && !posix.endsWith('/denylist.ts')) {
+      for (const field of denylist) {
+        const fieldPat = new RegExp(`\\b${field}\\s*[?!]?\\s*:`);
+        if (fieldPat.test(line)) {
+          findings.push(
+            finding(
+              'cip-i2-political-field-denylist',
+              posix,
+              lineNo,
+              `CIP I2: exported civic graph must not declare denylisted field '${field}'`,
+            ),
+          );
+        }
+      }
+      if (/type\s+\w*Subject\w*\s*=/.test(line) && DISALLOWED_SUBJECT_KIND_RE.test(line)) {
+        findings.push(
+          finding(
+            'cip-i2-subject-kind',
+            posix,
+            lineNo,
+            'CIP I2: civic subjects must be PUBLIC_AUTHORITY, INSTITUTION, or JURISDICTION only',
+          ),
+        );
+      }
+      const kindLiteral = line.match(/'([A-Z_]+)'/g);
+      if (kindLiteral && /Subject|SUBJECT|kind/i.test(line)) {
+        for (const lit of kindLiteral) {
+          const value = lit.slice(1, -1);
+          if (
+            value.includes('SUBJECT') ||
+            value === 'PUBLIC_AUTHORITY' ||
+            value === 'INSTITUTION' ||
+            value === 'JURISDICTION'
+          ) {
+            if (!ALLOWED_SUBJECT_KINDS.has(value) && /_/.test(value) && value.length > 3) {
+              if (DISALLOWED_SUBJECT_KIND_RE.test(value)) {
+                findings.push(
+                  finding(
+                    'cip-i2-subject-kind',
+                    posix,
+                    lineNo,
+                    `CIP I2: disallowed civic subject kind '${value}'`,
+                  ),
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (
+      posix.startsWith(`${CIVIC_PKG}/src/`) &&
+      !posix.includes('/src/gate/') &&
+      gateDecisionConstructorLine(line)
+    ) {
+      findings.push(
+        finding(
+          'cip-i5-gate-decision-constructor',
+          posix,
+          lineNo,
+          'CIP I5: GateDecision constructor is allowed only under packages/civic-integrity/src/gate/',
+        ),
+      );
+    }
+
+    if (posix.startsWith(`${CIVIC_PKG}/src/claim-engine/`) && line.includes('import ')) {
+      for (const spec of parseImportSpecs(line)) {
+        if (spec.includes('/gate') || spec.endsWith('/gate') || spec.includes('@solstice/civic-integrity/gate')) {
+          findings.push(
+            finding(
+              'cip-i5-claim-engine-gate-import',
+              posix,
+              lineNo,
+              'CIP I5: claim-engine must not import from src/gate/',
+            ),
+          );
+        }
+      }
+    }
+
+    if (isCipQuantitySensitivePath(posix)) {
+      if (/\bparseFloat\s*\(/.test(line) || /\bMath\.random\s*\(/.test(line)) {
+        findings.push(
+          finding(
+            'cip-i6-no-float-or-random',
+            posix,
+            lineNo,
+            'CIP I6: gate/emission/settlement/clearing/reward paths forbid parseFloat and Math.random',
+          ),
+        );
+      }
+      if (/(?<![.\w])\d+\.\d+(?![.\w])/.test(line) && !/schemaVersion|version\s*[=:]/.test(line)) {
+        findings.push(
+          finding(
+            'cip-i6-no-float-or-random',
+            posix,
+            lineNo,
+            'CIP I6: quantity paths forbid floating-point literals',
+          ),
+        );
+      }
+      if (
+        /\bNumber\s*\(/.test(line) &&
+        /amount|quantity|minor|reward|fee|price|clearing|settlement/i.test(line)
+      ) {
+        findings.push(
+          finding(
+            'cip-i6-no-float-or-random',
+            posix,
+            lineNo,
+            'CIP I6: quantity paths forbid Number() coercion on amounts',
+          ),
+        );
+      }
+    }
+
+    if (
+      !posix.startsWith('docs/architecture/chunk-41') &&
+      !posix.endsWith('chunk-41-dual-native-assets.md')
+    ) {
+      if (ASSET_COUNT_CAP_RE.test(line)) {
+        findings.push(
+          finding(
+            'cip-no-native-asset-count-cap',
+            posix,
+            lineNo,
+            'CIP: native asset count must not be capped in code or docs',
+          ),
+        );
+      }
+      if (ASSET_COUNT_CAP_PHRASE_RE.test(line) && !posix.startsWith('docs/architecture/historical/')) {
+        findings.push(
+          finding(
+            'cip-no-native-asset-count-cap',
+            posix,
+            lineNo,
+            'CIP: prose must not limit protocol-native asset cardinality',
+          ),
+        );
+      }
+    }
+  }
+
+  if (posix.startsWith(`${CIVIC_PKG}/src/`)) {
+    findings.push(...lintCivicUnlinkability(posix, source));
+  }
+
+  return findings;
+}
+
+function lintCivicUnlinkability(rel: string, source: string): Finding[] {
+  const findings: Finding[] = [];
+  const blocks = source.split(/export\s+(?:type|interface)\s+/);
+  for (let i = 1; i < blocks.length; i += 1) {
+    const block = blocks[i]!;
+    const nameEnd = block.indexOf('=');
+    const braceEnd = block.indexOf('{');
+    const splitAt = nameEnd >= 0 ? nameEnd : braceEnd;
+    if (splitAt < 0) {
+      continue;
+    }
+    const body = block.slice(splitAt);
+    const close = body.indexOf('};');
+    const slice = close >= 0 ? body.slice(0, close + 2) : body.slice(0, 400);
+    const hasIdentity = IDENTITY_FIELD_RE.test(slice);
+    const hasBallot = BALLOT_REWARD_FIELD_RE.test(slice);
+    if (hasIdentity && hasBallot) {
+      const typeName = block.slice(0, splitAt).trim().split(/[<{]/)[0]?.trim() ?? 'type';
+      findings.push(
+        finding(
+          'cip-i3-identity-ballot-unlinkability',
+          rel,
+          1,
+          `CIP I3: '${typeName}' must not combine SunRey identity and ballot/reward references`,
+        ),
+      );
+    }
+  }
+  return findings;
+}
+
+export function lintSkyReyCipBoundary(root: string): Finding[] {
+  const findings: Finding[] = [];
+
+  for (const rel of RESERVED_WORKSPACE_ROOTS) {
+    if (existsSync(join(root, rel))) {
+      findings.push(
+        finding(
+          'cip-adr-0053-reserved-path',
+          rel,
+          1,
+          `ADR-0053 reserved path '${rel}' must not exist; extend canonical owners`,
+        ),
+      );
+    }
+  }
+
+  if (!existsSync(join(root, ADR_0053_REL))) {
+    findings.push(
+      finding('cip-adr-0053-reserved-path', ADR_0053_REL, 1, 'ADR-0053 SkyRey / CIP architecture decision record is missing'),
+    );
+  }
+
+  const civicRoot = join(root, CIVIC_PKG, 'src');
+  if (existsSync(civicRoot)) {
+    for (const file of walk(civicRoot)) {
+      const rel = relative(root, file).replaceAll('\\', '/');
+      const source = readFileSync(file, 'utf8');
+      findings.push(...lintSkyReyCipSource(rel, source, root));
+    }
+  }
+
+  const scanRoots = [
+    join(root, 'packages/sunrey-exchange'),
+    join(root, 'packages/custody'),
+    join(root, 'packages/sunrey-chain/src/wallet'),
+    join(root, 'packages/sunrey-chain/src/native-assets'),
+    join(root, 'packages/sunrey-chain/src/economics'),
+    join(root, 'packages/sunrey-chain/rust/crates/native-assets'),
+  ];
+  for (const dir of scanRoots) {
+    if (!existsSync(dir)) {
+      continue;
+    }
+    for (const file of walk(dir)) {
+      const rel = relative(root, file).replaceAll('\\', '/');
+      const source = readFileSync(file, 'utf8');
+      findings.push(...lintSkyReyCipSource(rel, source, root));
+    }
+  }
+
+  for (const file of walk(join(root, 'packages/sunrey-chain/src'))) {
+    const rel = relative(root, file).replaceAll('\\', '/');
+    if (!rel.includes('/emission/')) {
+      continue;
+    }
+    const source = readFileSync(file, 'utf8');
+    findings.push(...lintSkyReyCipSource(rel, source, root));
+  }
+
+  const assetCapScanRoots = [
+    join(root, 'packages/sunrey-chain'),
+    join(root, 'packages/sunrey-exchange'),
+    join(root, 'docs/architecture'),
+    join(root, 'docs/economics'),
+  ];
+  for (const dir of assetCapScanRoots) {
+    if (!existsSync(dir)) {
+      continue;
+    }
+    for (const file of walk(dir)) {
+      const rel = relative(root, file).replaceAll('\\', '/');
+      if (isTestOrFixture(rel) || rel.endsWith('ADR-0053-skyrey-civic-integrity-protocol.md')) {
+        continue;
+      }
+      if (!rel.endsWith('.ts') && !rel.endsWith('.md') && !rel.endsWith('.rs')) {
+        continue;
+      }
+      const source = readFileSync(file, 'utf8');
+      for (let i = 0; i < source.split(/\r?\n/).length; i += 1) {
+        const line = source.split(/\r?\n/)[i] ?? '';
+        if (rel.endsWith('chunk-41-dual-native-assets.md') || rel.includes('chunk-41')) {
+          continue;
+        }
+        if (ASSET_COUNT_CAP_RE.test(line)) {
+          findings.push(
+            finding(
+              'cip-no-native-asset-count-cap',
+              rel,
+              i + 1,
+              'CIP: native asset count must not be capped in code or docs',
+            ),
+          );
+        }
+        if (
+          ASSET_COUNT_CAP_PHRASE_RE.test(line) &&
+          !rel.startsWith('docs/architecture/historical/') &&
+          !rel.endsWith('ADR-0053-skyrey-civic-integrity-protocol.md')
+        ) {
+          findings.push(
+            finding(
+              'cip-no-native-asset-count-cap',
+              rel,
+              i + 1,
+              'CIP: prose must not limit protocol-native asset cardinality',
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  return findings;
+}

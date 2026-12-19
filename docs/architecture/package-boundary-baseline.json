@@ -2,7 +2,7 @@
   "version": 1,
   "generatedAt": "2026-12-17T14:56:14.902518+00:00",
   "inventory": {
-    "totalPackages": 52,
+    "totalPackages": 53,
     "packageNames": [
       "access-economy",
       "access-fabric",
@@ -10,6 +10,7 @@
       "agentic-capital-mesh",
       "ai-runtime",
       "cards",
+      "civic-integrity",
       "clean-room",
       "config",
       "consent",
@@ -112,6 +113,9 @@
         "personal-data-vault",
         "personal-economic-graph",
         "security"
+      ],
+      "civic-integrity": [
+        "domain"
       ],
       "config": [
         "domain"
@@ -512,7 +516,7 @@
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5783
+      "total": 5784
     }
   },
   "violations": [

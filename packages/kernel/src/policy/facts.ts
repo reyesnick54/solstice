@@ -21,6 +21,15 @@ import type { CapabilityEnvironment, PolicyPackId } from './types.ts';
  * Typed policy facts. Identity fields are hashes/status codes, not raw PII.
  * Citizenship is optional and is never inferred.
  */
+export type SkyreyCivicKernelFacts = Readonly<{
+  readonly verificationEligible: boolean;
+  readonly prohibitedDataCategoryRequested: boolean;
+  readonly subjectTypeAllowed: boolean;
+  readonly skyreyTradingEligible: boolean;
+  readonly skyreyExchangeLiveActive: boolean;
+  readonly tradingProfile: 'simulation' | 'testnet' | 'live';
+}>;
+
 export type ReyBeamOfflineKernelFacts = Readonly<{
   readonly deviceId: string;
   readonly deviceSpendMinorBeforeUnits: string;
@@ -70,6 +79,7 @@ export type PolicyFactInput = {
   readonly beneficiaryStatus?: string;
   readonly compliance?: ComplianceFacts;
   readonly reybeamOffline?: ReyBeamOfflineKernelFacts;
+  readonly skyreyCivic?: SkyreyCivicKernelFacts;
 };
 
 /**
@@ -153,6 +163,7 @@ export function policyFactsFromKernel(
     ...(facts.beneficiaryStatus ? { beneficiaryStatus: facts.beneficiaryStatus } : {}),
     ...(facts.compliance ? { compliance: facts.compliance } : {}),
     ...(facts.reybeamOffline ? { reybeamOffline: facts.reybeamOffline } : {}),
+    ...(facts.skyreyCivic ? { skyreyCivic: facts.skyreyCivic } : {}),
   };
 }
 
@@ -187,8 +198,8 @@ export function toFactMap(input: PolicyFactInput): FactMap {
     serviceLocation: input.serviceLocation,
     transactionOrigin: input.transactionOrigin,
     transactionDestination: input.transactionDestination,
-    'capability.enabled': input.capabilityEnabled,
-    'capability.environment': input.capabilityEnvironment,
+    'capability.enabled': input.skyreyCivic?.skyreyExchangeLiveActive ?? input.capabilityEnabled,
+    'capability.environment': input.skyreyCivic?.tradingProfile ?? input.capabilityEnvironment,
     offeringMode: input.offeringMode,
     'screening.sanctionsHit': input.screening?.sanctionsHit,
     'screening.pepHit': input.screening?.pepHit,
@@ -215,6 +226,10 @@ export function toFactMap(input: PolicyFactInput): FactMap {
     'reybeam.offline.beamsInSyncWindow': input.reybeamOffline?.beamsInSyncWindow,
     'reybeam.offline.maxBeamsPerSyncWindow': input.reybeamOffline?.maxBeamsPerSyncWindow,
     'reybeam.offline.delegationActive': input.reybeamOffline?.delegationActive,
+    'civic.verification.eligible': input.skyreyCivic?.verificationEligible,
+    'civic.data.categoryProhibited': input.skyreyCivic?.prohibitedDataCategoryRequested,
+    'civic.subject.typeAllowed': input.skyreyCivic?.subjectTypeAllowed,
+    'skyrey.trading.eligible': input.skyreyCivic?.skyreyTradingEligible,
   };
 }
 
@@ -258,5 +273,6 @@ export function hashPolicyFacts(input: PolicyFactInput): string {
     fraudOutcome: input.compliance?.fraudOutcome ?? null,
     providerAvailable: input.compliance?.providerAvailable ?? null,
     reybeamOffline: input.reybeamOffline ?? null,
+    skyreyCivic: input.skyreyCivic ?? null,
   });
 }

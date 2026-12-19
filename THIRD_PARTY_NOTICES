@@ -6,7 +6,7 @@ ported into the Solstice repository. It does not grant operational permission to
 run upstream trading bots, store customer private keys, or bypass the Compliance
 Kernel or Execution Authority.
 
-Last updated: 2026-11-03 (HELIOS NATIVE02)
+Last updated: 2026-12-19 (SkyRey ADR-0054 planned pins)
 
 ---
 
@@ -135,7 +135,60 @@ Last updated: 2026-11-03 (HELIOS NATIVE02)
 
 ---
 
-4. Transitive runtime dependencies
+4. SkyRey / Civic Integrity Protocol — planned (ADR-0054, Wave 0)
+
+   No SkyRey component below is an operational dependency yet. Pins are binding
+   before any `package.json` or `Cargo.toml` entry is added. See
+   docs/architecture/adr/ADR-0054-skyrey-open-source-components.md.
+
+   ### X Community Notes (method reference only)
+
+   - Project: Community Notes (https://github.com/twitter/communitynotes)
+   - License: Apache-2.0
+   - Pin SHA: 2fd4b7f37488c465577aada358382dd04d79fcbd
+   - Solstice paths derived from upstream: none — algorithm reference only; no Python execution
+
+   ### zkryptium (planned Rust BBS+ / blind BBS)
+
+   - Project: zkryptium (https://github.com/Cybersecurity-LINKS/zkryptium)
+   - License: Apache-2.0
+   - Pin version: crates.io =0.9.0
+   - Solstice paths derived from upstream: none — planned
+
+   ### @digitalbazaar/bbs-signatures (planned client WASM)
+
+   - Project: https://github.com/digitalbazaar/bbs-signatures
+   - License: BSD-3-Clause
+   - Pin version: npm 3.1.0
+   - Solstice paths derived from upstream: none — planned
+
+   ### microsoft/bbs-node-reference (spec cross-check only)
+
+   - Project: https://github.com/microsoft/bbs-node-reference
+   - License: MIT
+   - Pin SHA: e43cce1d7c3174889dde33df9a1d2a6ba135bb52
+   - Solstice paths derived from upstream: none — specification cross-check only
+
+   ### secret_sharing_and_dkg (planned testimony vault)
+
+   - Project: https://github.com/docknetwork/crypto (crate secret_sharing_and_dkg)
+   - License: Apache-2.0
+   - Pin version: crates.io =0.16.0
+   - Solstice paths derived from upstream: none — planned
+
+   ### opendp (planned offline analytics only)
+
+   - Project: https://github.com/opendp/opendp
+   - License: MIT
+   - Pin version: crates.io =0.17.0 (target)
+   - Solstice paths derived from upstream: none — planned; not in consensus paths
+
+   Fallbacks and reuse pins (@noble/post-quantum, sha2, ed25519-dalek) are
+   documented in ADR-0054 and existing notices for packages/security.
+
+---
+
+5. Transitive runtime dependencies
 
    npm, pnpm, and other package-manager dependencies retain their licenses in
    each package's metadata. This file does not duplicate those notices unless
