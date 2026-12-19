@@ -1,9 +1,18 @@
-import { asUtcInstant } from '@solstice/domain';
+import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
+import type {
+  CivicClaimRecordV1,
+  CivicEmissionRecordV1,
+  CivicEvidenceRecordV1,
+  CivicGateDecisionRecordV1,
+  CivicRebuttalAnchorRecordV1,
+  CivicStatusTransitionRecordV1,
+} from '../codec/records.ts';
 import { CIVIC_LEGAL_REVIEW_STATE } from './common.ts';
 import type { CivicEventTypeName } from './common.ts';
 
-const NOW = asUtcInstant('2026-08-14T12:00:00.000Z');
+const NOW: UtcInstant = asUtcInstant('2026-08-14T12:00:00.000Z');
+const NOW_ISO = NOW as string;
 const DIGEST_A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const DIGEST_B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
@@ -201,17 +210,17 @@ export const CIVIC_WIRE_FIXTURES = {
     evidenceId: 'civic.evidence.fixture.001',
     sourceId: 'civic.src.fixture.parliament_hansard',
     snapshotDigest: DIGEST_A,
-    recordedAtUtc: NOW,
-  },
+    recordedAtUtc: NOW_ISO,
+  } satisfies CivicEvidenceRecordV1,
   claim: {
     schemaVersion: 'cip.claim.v1',
     claimId: 'civic.claim.fixture.001',
     sourceId: 'civic.src.fixture.parliament_hansard',
-    subjectKind: 'PUBLIC_AUTHORITY' as const,
+    subjectKind: 'PUBLIC_AUTHORITY',
     subjectId: 'inst.fixture.uk.parliament',
     claimDigest: DIGEST_A,
     lensVersion: 'cip.lens.fixture.v1',
-  },
+  } satisfies CivicClaimRecordV1,
   gateDecision: {
     schemaVersion: 'cip.gate_decision.v1',
     claimId: 'civic.claim.fixture.001',
@@ -220,24 +229,24 @@ export const CIVIC_WIRE_FIXTURES = {
     bridgingModelDigest: DIGEST_B,
     parameterVersion: 'cip.gate.params.v1',
     criteria: { c1: true, c2: true, c3: true, c4: true, c5: true, c6: true },
-  },
+  } satisfies CivicGateDecisionRecordV1,
   statusTransition: {
     schemaVersion: 'cip.status_transition.v1',
     claimId: 'civic.claim.fixture.001',
     fromStatus: 'PROPOSED',
     toStatus: 'VERIFIED',
     gateDecisionDigest: DIGEST_A,
-    transitionedAtUtc: NOW,
-  },
+    transitionedAtUtc: NOW_ISO,
+  } satisfies CivicStatusTransitionRecordV1,
   rebuttalAnchor: {
     schemaVersion: 'cip.rebuttal_anchor.v1',
     rebuttalId: 'civic.rebuttal.fixture.001',
     claimId: 'civic.claim.fixture.001',
-    subjectKind: 'JURISDICTION' as const,
+    subjectKind: 'JURISDICTION',
     subjectId: 'jur.fixture.uk',
     bodyDigest: DIGEST_B,
-    filedAtUtc: NOW,
-  },
+    filedAtUtc: NOW_ISO,
+  } satisfies CivicRebuttalAnchorRecordV1,
   emissionRecord: {
     schemaVersion: 'cip.emission_record.v1',
     emissionId: 'civic.emission.fixture.001',
@@ -247,13 +256,13 @@ export const CIVIC_WIRE_FIXTURES = {
     phiPpm: '500000',
     emissionMinor: '500000',
     inputDigests: [DIGEST_A, DIGEST_B],
-  },
+  } satisfies CivicEmissionRecordV1,
   sourceVersion: {
     prevHeadDigest: '0'.repeat(64),
     sourceId: 'civic.src.fixture.parliament_hansard',
     sequence: 1n,
     snapshotDigest: DIGEST_A,
-    fetchedAtUtc: NOW,
+    fetchedAtUtc: NOW_ISO,
     fetcherId: 'ver.epo.2026w33.pseudonym.fixture.a',
   },
   ballotCommitment: {
