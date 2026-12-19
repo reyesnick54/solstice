@@ -649,7 +649,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts (L1–L4, I1–I7), versioned events, evidence payloads, policy facts, and Kernel ActionIntent materialization. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, or Exchange."
+      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts (L1–L4, I1–I7), versioned events, Evidence Vault payload schemas, pinned civic wire formats, and policy facts for eligibility, prohibited categories, and Kernel ActionIntent materialization. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
     },
     {
       "id": "packages/sff-shared-foundations",
