@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.civic.source.suspended/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sourceId",
+    "suspensionReasonCode",
+    "suspendedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "sourceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "suspensionReasonCode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "suspendedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.rebuttal.filed/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rebuttalId",
+    "claimId",
+    "subjectKind",
+    "subjectId",
+    "rebuttalAnchorDigest",
+    "filedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "rebuttalId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claimId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subjectKind": {
+      "type": "string",
+      "enum": [
+        "PUBLIC_AUTHORITY",
+        "INSTITUTION",
+        "JURISDICTION"
+      ]
+    },
+    "subjectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rebuttalAnchorDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "filedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

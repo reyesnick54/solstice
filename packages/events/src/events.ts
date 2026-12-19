@@ -3,6 +3,8 @@ import type { AccountId } from '../../domain/src/account.ts';
 import type { CustomerId, CustomerStatus } from '../../domain/src/customer.ts';
 import type { UtcInstant } from '../../domain/src/time.ts';
 
+import { CIVIC_IMPLEMENTED_EVENT_TYPES, type CivicImplementedEventTypeName } from './taxonomy.ts';
+
 import {
   sealEnvelope,
   type DurableEventEnvelope,
@@ -25,6 +27,11 @@ export type VersionedEvent<T extends string, V extends number, P> = {
   readonly occurredAt: UtcInstant;
   readonly payload: P;
 } & EnvelopeHints;
+
+/** CIP durable events (payload contract owned by packages/civic-integrity). */
+export type CivicDomainEvent = {
+  readonly [K in CivicImplementedEventTypeName]: VersionedEvent<K, 1, Record<string, unknown>>;
+}[CivicImplementedEventTypeName];
 
 export type AccountOpenedV1 = VersionedEvent<
   'AccountOpened',
@@ -1536,7 +1543,8 @@ export type DomainEvent =
   | OperationsProviderDisabledV1
   | OperationsMarketHaltedV1
   | OperationsAccountRestrictedV1
-  | OperationsSupportViewOpenedV1;
+  | OperationsSupportViewOpenedV1
+  | CivicDomainEvent;
 
 export type SealedDomainEvent = DomainEvent & DurableEventEnvelope<DomainEvent['eventType'], DomainEvent['schemaVersion']>;
 

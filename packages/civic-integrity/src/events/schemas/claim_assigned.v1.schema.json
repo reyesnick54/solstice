@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.claim.assigned/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claimId",
+    "assigneeId",
+    "assignedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "claimId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assigneeId": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "EPOCH_PSEUDONYM"
+            },
+            "epochPseudonym": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "epochPseudonym"
+          ]
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "NULLIFIER"
+            },
+            "nullifier": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "nullifier"
+          ]
+        }
+      ]
+    },
+    "assignedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

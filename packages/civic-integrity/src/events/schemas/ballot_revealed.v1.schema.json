@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.ballot.revealed/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claimId",
+    "nullifier",
+    "ratingMinorUnits",
+    "confidencePpm",
+    "salt",
+    "revealedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "claimId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nullifier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ratingMinorUnits": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "confidencePpm": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "salt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revealedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}
