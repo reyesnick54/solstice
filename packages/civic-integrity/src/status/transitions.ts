@@ -1,5 +1,5 @@
 import { err, ok, type Result, type UtcInstant } from '@solstice/domain';
-import { gateDecisionRef, type GateDecision } from '../gate/decision.ts';
+import { gateDecisionRef, isSealedGateDecision, type GateDecision } from '../gate/decision.ts';
 import type { Claim, ClaimStatus, ClaimStatusRecord } from './status.ts';
 
 /**
@@ -52,6 +52,12 @@ function validateGateDecision(
   to: ClaimStatus,
   decision: GateDecision,
 ): TransitionRefusal | null {
+  if (!isSealedGateDecision(decision)) {
+    return {
+      code: 'GATE_DECISION_MISMATCH',
+      message: 'GateDecision is not gate-sealed (I5)',
+    };
+  }
   if (decision.claimId !== claim.claimId) {
     return {
       code: 'GATE_DECISION_MISMATCH',

@@ -45,6 +45,14 @@ function assertAllConditionsMet(conditions: GateConditionResults): void {
  * Internal gate constructor — not re-exported from the package index.
  * Wave 0 simulation only; production verification uses the governed gate runtime.
  */
+export function isSealedGateDecision(value: unknown): value is GateDecision {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as GateDecision)[gateDecisionBrand] === true
+  );
+}
+
 export function issueGateDecision(input: IssueGateDecisionInput): GateDecision {
   if (input.bridgingModelDigest.length === 0) {
     throw new TypeError('bridgingModelDigest required');

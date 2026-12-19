@@ -85,6 +85,24 @@ describe('CIP claim status transitions (I5)', () => {
     }
   });
 
+  it('rejects forged GateDecision objects without a gate seal', () => {
+    const under = claimAtStatus('UNDER_VERIFICATION') as Claim & { readonly status: 'UNDER_VERIFICATION' };
+    const forged = {
+      claimId: under.claimId,
+      from: 'UNDER_VERIFICATION' as const,
+      to: 'CORROBORATED' as const,
+      conditions: { C1: true, C2: true, C3: true, C4: true, C5: true, C6: true },
+      bridgingModelDigest: 'forged',
+      epochReference: 'forged',
+      parameterSetVersion: 'forged',
+    } as ReturnType<typeof issueGateDecision>;
+    const refused = applyTransition(under, 'CORROBORATED', forged, T2);
+    assert.equal(refused.ok, false);
+    if (!refused.ok) {
+      assert.equal(refused.error.code, 'GATE_DECISION_MISMATCH');
+    }
+  });
+
   it('requires GateDecision at runtime when leaving UNDER_VERIFICATION', () => {
     const under = claimAtStatus('UNDER_VERIFICATION') as Claim & { readonly status: 'UNDER_VERIFICATION' };
     // @ts-expect-error intentional missing GateDecision for runtime enforcement test
