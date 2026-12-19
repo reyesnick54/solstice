@@ -67,6 +67,17 @@ describe('Live Capability Registry (ADR-0048)', () => {
     assert.equal(isLiveCapabilityActive('reybeam-offline-messaging', env), false);
   });
 
+  it('SkyRey capabilities are registered and cannot be activated (Wave 0)', () => {
+    const issuance = LIVE_CAPABILITY_REGISTRY.find((c) => c.id === 'skyrey-cip-mainnet-issuance');
+    const trading = LIVE_CAPABILITY_REGISTRY.find((c) => c.id === 'skyrey-exchange-real-money-trading');
+    assert.ok(issuance);
+    assert.ok(trading);
+    assert.equal(issuance.status, 'LICENSE_REQUIRED');
+    assert.equal(trading.status, 'LICENSE_REQUIRED');
+    assert.deepEqual(issuance.adapterFiles, []);
+    assert.deepEqual(trading.adapterFiles, []);
+  });
+
   it('the JSON mirror used by the deployment check matches the registry', () => {
     const mirror = JSON.parse(
       readFileSync(new URL('../../../docs/architecture/live-capability-registry.json', import.meta.url), 'utf8'),

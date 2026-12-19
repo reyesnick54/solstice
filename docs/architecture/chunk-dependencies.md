@@ -101,12 +101,14 @@ Historical discussion remains below the table.
 | model-registry | IMPLEMENTED | packages/model-registry |
 | regulatory-digital-twin | IMPLEMENTED | packages/regulatory-twin |
 | reybeam | IMPLEMENTED | packages/reybeam |
+| civic-integrity-protocol | IMPLEMENTED | packages/civic-integrity |
 | agentic-capital-mesh | IMPLEMENTED | packages/agentic-capital-mesh |
 | strategy-lab | IMPLEMENTED | packages/strategy-lab |
 | personal-data-vault | IMPLEMENTED | packages/personal-data-vault |
 | consent | IMPLEMENTED | packages/consent |
 | purpose-firewall | IMPLEMENTED | packages/consent |
 | clean-room | IMPLEMENTED | packages/clean-room |
+| sunrey-civic-integrity-protocol | IMPLEMENTED | packages/civic-integrity |
 | sunrey-coin | IMPLEMENTED | packages/sunrey-coin |
 | information-market | IMPLEMENTED | packages/information-market |
 | sunrey-chain | IMPLEMENTED | packages/sunrey-chain |

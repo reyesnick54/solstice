@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "cip.wire_vectors.v1",
+  "wireFormatVersion": 1,
+  "vectors": [
+    {
+      "id": "evidence",
+      "domain": "sunrey/civic/evidence/v1",
+      "digest": "9694a91d1a32859b90edead023a5eb78f1e4b2f266b1c08662290d497b07a865"
+    },
+    {
+      "id": "claim",
+      "domain": "sunrey/civic/claim/v1",
+      "digest": "82586250ba858ec363a0244eadcba5256bf87640510a07a73064c784dea5a428"
+    },
+    {
+      "id": "gate_decision",
+      "domain": "sunrey/civic/gate_decision/v1",
+      "digest": "91cf028fc3e6bab288d8b347dc097fb9bb5b1ac2b610df35c3e7e8f5155f8241"
+    },
+    {
+      "id": "evidence_batch_leaf",
+      "domain": "sunrey/civic/evidence_batch_leaf/v1",
+      "digest": "5cd9cc1c9288ee3ba06776cb63a3784c1fdbe60ce2fd4b14b42051cdd9cda6f6"
+    },
+    {
+      "id": "source_version",
+      "domain": "sunrey/civic/source_version/v1",
+      "digest": "bb6c314b94d986cb75e0b634797a0efa0679a791dc7e7d140a1d2e5ff476662e"
+    },
+    {
+      "id": "ballot_commitment",
+      "domain": "sunrey/civic/ballot_commitment/v1",
+      "digest": "3a3629771930822b501e0d409d9d1fc46ef176ad8512a784200d876ca2651b26"
+    },
+    {
+      "id": "verification_epoch_root",
+      "domain": "sunrey/civic/verification_epoch_root/v1",
+      "digest": "14ef570e4664becef0a708de1e213f3a8a728a9c488ee6133ab419bc43a1b543"
+    },
+    {
+      "id": "status_transition",
+      "domain": "sunrey/civic/status_transition/v1",
+      "digest": "74966d383583612cee1f4ab3a1cc1a731f5f9606b252e84340d4228ab07fc74b"
+    },
+    {
+      "id": "rebuttal_anchor",
+      "domain": "sunrey/civic/rebuttal_anchor/v1",
+      "digest": "f9b9e7eff57e23b07d5da25ab7f57b354ee1ab3e75c45633a51a8b3f2a46c4da"
+    },
+    {
+      "id": "emission_record",
+      "domain": "sunrey/civic/emission_record/v1",
+      "digest": "0168e7dfe6117229913440d65a622fcbffec06bf8b9d7ec2550b2bb62a6e06ef"
+    },
+    {
+      "id": "settlement_root",
+      "domain": "sunrey/civic/settlement_root/v1",
+      "digest": "736ef9ff07eafd38ea505fa30701550d9a3c75ff45f0f743e05430e0fd9609ae"
+    }
+  ]
+}

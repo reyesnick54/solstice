@@ -1,0 +1,52 @@
+/**
+ * Civic Integrity Protocol (CIP) — SkyRey Wave 0 scaffolding.
+ * L1–L4 institutional verification contracts, versioned events, evidence
+ * payloads, pinned wire formats, and graph/gate module placeholders.
+ */
+
+export {
+  assertAllCipInvariantsDocumented,
+  CIP_INVARIANT_IDS,
+  CIP_INVARIANTS,
+  isCipInvariantId,
+  type CipInvariantId,
+  type CipInvariantRecord,
+} from './invariants.ts';
+export {
+  CIP_DOMAIN_LAYERS,
+  CIP_LAYER_DESCRIPTORS,
+  layerOrdinal,
+  type CipDomainLayer,
+  type CipLayerDescriptor,
+} from './layers.ts';
+export {
+  asInstitutionalSubjectId,
+  assertInstitutionalSubject,
+  CIP_SUBJECT_KINDS,
+  isCipSubjectKind,
+  type CipInstitutionalSubject,
+  type CipInstitutionalSubjectId,
+  type CipSubjectKind,
+} from './subjects.ts';
+export {
+  DEFAULT_CIP_LEGAL_REVIEW,
+  defaultCipLegalReview,
+  CIP_LEGAL_REVIEW_STATES,
+  type CipLegalReviewEnvelope,
+  type CipLegalReviewState,
+} from './legal-review.ts';
+export {
+  CIP_WAVE,
+  civicIntegrityPackageManifest,
+  type CivicIntegrityPackageManifest,
+} from './wave.ts';
+
+export * from './graph/index.ts';
+export * from './claim-engine/index.ts';
+export { CIVIC_MEASURES_MODULE_PLACEHOLDER } from './measures/index.ts';
+export { SKYREY_EMISSION_MODULE_PLACEHOLDER } from './emission/index.ts';
+export { SKYREY_REWARD_MODULE_PLACEHOLDER } from './reward/index.ts';
+
+export * from './events/index.ts';
+export * from './evidence/records.ts';
+export * from './codec/index.ts';

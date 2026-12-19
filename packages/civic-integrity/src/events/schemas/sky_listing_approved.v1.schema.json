@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.sky.listing.approved/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "listingId",
+    "instrumentRef",
+    "approvedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "listingId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrumentRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approvedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

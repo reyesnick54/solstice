@@ -986,6 +986,26 @@
       "notes": "Canonical Consent Ledger, Purpose Registry, Purpose Firewall, and short-lived DataUsePermits. Not a financial ledger and not Execution Authority. Simulation only. Not GDPR/CCPA/PDPL legal approval."
     },
     {
+      "id": "packages/civic-integrity",
+      "npmName": "@solstice/civic-integrity",
+      "path": "packages/civic-integrity",
+      "kind": "package",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/domain",
+        "packages/config",
+        "packages/sunrey-chain"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts (L1–L4, I1–I7), versioned events, Evidence Vault payload schemas, and pinned civic wire formats. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
+    },
+    {
       "id": "packages/clean-room",
       "npmName": "@solstice/clean-room",
       "path": "packages/clean-room",
@@ -2749,6 +2769,41 @@
       "notes": "ReyBeam object envelope deduplication identity and canonical offline wire golden vectors. Wave 0 domain contracts only. Not a ledger, mint, Kernel, or Execution Authority."
     },
     {
+      "id": "civic-integrity-protocol",
+      "name": "Civic Integrity Protocol",
+      "canonicalOwner": "packages/civic-integrity",
+      "canonicalPath": "packages/civic-integrity/src/gate/gate-decision.ts",
+      "publicInterface": "packages/civic-integrity/src/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "GateDecision",
+          "kind": "function"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/civic-integrity-v2",
+        "packages/civic-score",
+        "packages/civic-ranking",
+        "packages/civic-oracle",
+        "packages/cip-ledger",
+        "packages/civic-ledger",
+        "packages/institutional-score",
+        "packages/civic-mint",
+        "packages/skyrey-coin",
+        "packages/skyrey-mint",
+        "packages/skyrey-ledger"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "Civic Integrity Protocol verification gate and institution-scoped graph. SkyRey Coin ties to verified work in later waves. CIP invariants enforced in architectural-linter skyrey-constitution guards. Not a second mint or chain."
+    },
+    {
       "id": "personal-data-vault",
       "name": "Personal Data Vault",
       "canonicalOwner": "packages/personal-data-vault",
@@ -2839,6 +2894,39 @@
         "@reyesnick54"
       ],
       "notes": "One Privacy Clean Room. Consent-gated constrained computation. Raw rows default DENY. Not a second Consent, PDV, Evidence Vault, or crypto system."
+    },
+    {
+      "id": "sunrey-civic-integrity-protocol",
+      "name": "Civic Integrity Protocol",
+      "canonicalOwner": "packages/civic-integrity",
+      "canonicalPath": "packages/civic-integrity/src/invariants.ts",
+      "publicInterface": "packages/civic-integrity/src/index.ts",
+      "status": "IMPLEMENTED",
+      "protected": true,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "protectedSymbols": [
+        {
+          "name": "assertAllCipInvariantsDocumented",
+          "kind": "function"
+        }
+      ],
+      "forbiddenAliases": [
+        "packages/civic-integrity-v2",
+        "packages/civic-integrity-protocol",
+        "packages/cip",
+        "packages/cip-v2",
+        "packages/skyrey-coin",
+        "packages/skyrey-protocol",
+        "packages/civic-score",
+        "packages/civic-ranking",
+        "packages/institutional-reputation"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "CIP Wave 0 domain contracts for institutional public-record verification (L1–L4) and invariants I1–I7. Not chain state, ledger, Kernel, Execution Authority, Exchange, or SkyRey coin logic. AI proposes only; verification gate decides. Simulation only."
     },
     {
       "id": "sunrey-coin",
@@ -6612,6 +6700,18 @@
     "packages/permissions-v2",
     "packages/purpose-firewall",
     "packages/consent-v2",
+    "packages/civic-integrity-v2",
+    "packages/civic-score",
+    "packages/civic-ranking",
+    "packages/civic-oracle",
+    "packages/cip-ledger",
+    "packages/civic-ledger",
+    "packages/institutional-score",
+    "packages/civic-mint",
+    "packages/skyrey-coin",
+    "packages/skyrey-mint",
+    "packages/skyrey-ledger",
+    "packages/skyrey-exchange-coin",
     "packages/rey-beam",
     "packages/reybeam-v2",
     "packages/offline-beam",
@@ -7268,6 +7368,13 @@
       "notes": "ReyBeam offline messaging, transfer object envelopes, and wire format (Wave 0). Live capabilities reybeam-offline-transfer and reybeam-offline-messaging remain LICENSE_REQUIRED and inactive. Not a second ledger or mint."
     },
     {
+      "id": "civic-integrity-protocol",
+      "status": "IMPLEMENTED",
+      "owner": "packages/civic-integrity",
+      "protected": true,
+      "notes": "Civic Integrity Protocol (CIP) Wave 0 — verification gate contracts, institution subjects, pinned event/wire schemas, CI-enforced invariants (ADR-0053). SkyRey native asset extends sunrey-chain in later waves. Not a mint or Exchange."
+    },
+    {
       "id": "agentic-capital-mesh",
       "status": "IMPLEMENTED",
       "owner": "packages/agentic-capital-mesh",
@@ -7310,6 +7417,13 @@
       "notes": "Canonical Privacy Clean Room. Chunk 25R. Simulation only. Not legal privacy-law approval, differential privacy, or confidential compute."
     },
     {
+      "id": "sunrey-civic-integrity-protocol",
+      "status": "IMPLEMENTED",
+      "owner": "packages/civic-integrity",
+      "protected": true,
+      "notes": "Civic Integrity Protocol (ADR-0053) Wave 0 — institutional verification domain only. SkyRey Coin native asset and trading remain sunrey-native-assets and sunrey-exchange. Live SkyRey issuance and real-money trading stay LICENSE_REQUIRED and inactive. Not a mint, ledger, or ranking engine."
+    },
+    {
       "id": "sunrey-coin",
       "status": "IMPLEMENTED",
       "owner": "packages/sunrey-coin",
@@ -7343,7 +7457,9 @@
       "status": "PLANNED",
       "owner": "packages/sunrey-chain",
       "protected": true,
-      "supersededBy": ["sunrey-local-node"],
+      "supersededBy": [
+        "sunrey-local-node"
+      ],
       "notes": "Chunk 168 classification: obsolete planned placeholder. SUPERSEDED by sunrey-local-node. Do not create a second node package. Production public node operations remain externally gated."
     },
     {
@@ -7359,7 +7475,9 @@
       "status": "PLANNED",
       "owner": "packages/sunrey-chain",
       "protected": true,
-      "supersededBy": ["sunrey-p2p"],
+      "supersededBy": [
+        "sunrey-p2p"
+      ],
       "notes": "Chunk 168 classification: obsolete planned placeholder. SUPERSEDED by sunrey-p2p. Do not create packages/p2p or packages/sunrey-p2p."
     },
     {
@@ -7381,7 +7499,10 @@
       "status": "PLANNED",
       "owner": null,
       "protected": true,
-      "supersededBy": ["sunrey-native-assets", "moonrey-issuance-engine"],
+      "supersededBy": [
+        "sunrey-native-assets",
+        "moonrey-issuance-engine"
+      ],
       "notes": "Chunk 168 classification A: obsolete public-product placeholder. SUPERSEDED by sunrey-native-assets (protocol-native MOONREY_COIN) and moonrey-issuance-engine. Do not create packages/moonrey-coin. The MoonRey native-asset path is implemented on SunRey Chain. Public ticker remains NOT_ASSIGNED (human decision). Production issuance remains externally gated. Not a missing software owner."
     },
     {
@@ -9086,6 +9207,15 @@
     "packages/human-contribution-valuation",
     "packages/human-valuation-engine",
     "packages/human-contribution-score",
+    "packages/civic-integrity-v2",
+    "packages/civic-integrity-protocol",
+    "packages/cip",
+    "packages/cip-v2",
+    "packages/skyrey-coin",
+    "packages/skyrey-protocol",
+    "packages/civic-score",
+    "packages/civic-ranking",
+    "packages/institutional-reputation",
     "packages/sunrey-contribution",
     "packages/human-contribution-registry",
     "packages/contribution-registry",

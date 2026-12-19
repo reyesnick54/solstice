@@ -241,6 +241,28 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     adapterFiles: Object.freeze([]),
     adr: 'ADR-0048',
   }),
+  Object.freeze({
+    id: 'skyrey-cip-mainnet-issuance',
+    owner: 'packages/civic-integrity',
+    description: 'SkyRey mainnet issuance from CIP verified work (Wave 0: declared only; inactive).',
+    fundsClass: 'CUSTOMER_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0053',
+  }),
+  Object.freeze({
+    id: 'skyrey-exchange-real-money-trading',
+    owner: 'packages/sunrey-exchange',
+    description: 'Real-money SkyRey Coin trading on SunRey Exchange (Wave 0: declared only; inactive).',
+    fundsClass: 'CUSTOMER_FUNDS',
+    status: 'LICENSE_REQUIRED',
+    licenseReference: null,
+    networkHosts: Object.freeze([]),
+    adapterFiles: Object.freeze([]),
+    adr: 'ADR-0053',
+  }),
 ]);
 
 export type LiveCapabilityRefusalReason =

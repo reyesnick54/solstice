@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+
+import { lintSkyReyCipBoundary, lintSkyReyCipSource } from './skyrey-constitution.ts';
+
+const REPO_ROOT = join(import.meta.dirname, '../../..');
+
+describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
+  it('passes on the real repository tree', () => {
+    assert.deepEqual(lintSkyReyCipBoundary(REPO_ROOT), []);
+  });
+
+  it('CIP I1 score-blindness rejects civic measures import', () => {
+    const rel = 'packages/sunrey-exchange/src/product/settlement.ts';
+    const source = "import { x } from '../../civic-integrity/src/measures/index.ts';\n";
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i1-score-blindness-import');
+    assert.ok(hit, 'expected cip-i1-score-blindness-import');
+  });
+
+  it('CIP I1 instruments reject civic score fields on listings', () => {
+    const rel = 'packages/sunrey-exchange/src/consumer/listing-types.ts';
+    const source = 'export type Bad = { readonly countryScore: number };\n';
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'cip-i1-score-blindness-instrument-field',
+    );
+    assert.ok(hit);
+  });
+
+  it('CIP I2 rejects denylisted political fields', () => {
+    const rel = 'packages/civic-integrity/src/graph/evil.ts';
+    const source = 'export type Evil = { readonly politicalOpinion: string };\n';
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i2-political-field-denylist');
+    assert.ok(hit);
+  });
+
+  it('CIP I3 rejects joint identity and ballot fields', () => {
+    const rel = 'packages/civic-integrity/src/graph/bad-link.ts';
+    const source = 'export type Bad = { readonly actorId: string; readonly ballotId: string };\n';
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'cip-i3-identity-ballot-unlinkability',
+    );
+    assert.ok(hit);
+  });
+
+  it('CIP I5 rejects GateDecision outside gate/', () => {
+    const rel = 'packages/civic-integrity/src/claim-engine/bypass.ts';
+    const source = 'export function GateDecision() { return {}; }\n';
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i5-gate-decision-constructor');
+    assert.ok(hit);
+  });
+
+  it('CIP I5 rejects claim-engine importing gate', () => {
+    const rel = 'packages/civic-integrity/src/claim-engine/bypass.ts';
+    const source = "import { GateDecision } from '../gate/index.ts';\nexport const x = GateDecision;\n";
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i5-claim-engine-gate-import');
+    assert.ok(hit);
+  });
+
+  it('CIP I6 rejects floats in reward paths', () => {
+    const rel = 'packages/civic-integrity/src/reward/bad.ts';
+    const source = 'export const fee = 1.5;\n';
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i6-no-float-or-random');
+    assert.ok(hit);
+  });
+
+  it('CIP ADR-0053 rejects reserved workspace roots', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'solstice-cip-reserved-'));
+    mkdirSync(join(dir, 'packages/civic-integrity/src/graph'), { recursive: true });
+    mkdirSync(join(dir, 'docs/architecture'), { recursive: true });
+    writeFileSync(join(dir, 'packages/civic-integrity/src/graph/denylist.ts'), readFileSync(join(REPO_ROOT, DENYLIST), 'utf8'));
+    writeFileSync(join(dir, 'docs/architecture/ADR-0053-skyrey-civic-integrity-protocol.md'), '# adr\n');
+    mkdirSync(join(dir, 'packages/skyrey-coin'), { recursive: true });
+    writeFileSync(join(dir, 'packages/skyrey-coin/index.ts'), 'export {};\n');
+    const hit = lintSkyReyCipBoundary(dir).find((r) => r.rule === 'cip-adr-0053-reserved-path');
+    rmSync(dir, { recursive: true, force: true });
+    assert.ok(hit);
+  });
+
+  it('CIP rejects native asset count caps', () => {
+    const rel = 'packages/sunrey-chain/src/native-assets/registry.ts';
+    const source = 'export const MAX_NATIVE_ASSETS = 2;\n';
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-no-native-asset-count-cap');
+    assert.ok(hit);
+  });
+
+  it('registers SkyRey guards in lint:architecture', () => {
+    const cliSource = readFileSync(join(REPO_ROOT, 'tools/architectural-linter/src/cli.ts'), 'utf8');
+    assert.match(cliSource, /lintSkyReyCipBoundary/);
+    const result = spawnSync('npm', ['run', 'lint:architecture'], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      shell: true,
+    });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+  });
+});
+
+const DENYLIST = 'packages/civic-integrity/src/graph/denylist.ts';
