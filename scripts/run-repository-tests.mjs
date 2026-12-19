@@ -28,7 +28,7 @@ export const REPOSITORY_TEST_GLOBS = [
   "packages/cards/src/*.test.ts",
   "packages/clean-room/src/*.test.ts",
   "packages/civic-integrity/tests/**/*.test.ts",
-  "packages/civic-integrity/src/*.test.ts",
+  "packages/civic-integrity/src/**/*.test.ts",
   "packages/config/src/*.test.ts",
   "packages/consent/src/*.test.ts",
   "packages/consent/src/product/*.test.ts",

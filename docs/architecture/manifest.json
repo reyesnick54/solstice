@@ -1003,7 +1003,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts (L1–L4, I1–I7), versioned events, Evidence Vault payload schemas, and pinned civic wire formats. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
+      "notes": "Civic Integrity Protocol (CIP) — Wave 0 institutional verification contracts (L1–L4, I1–I7) including structural I5 claim status transitions, versioned events, Evidence Vault payload schemas, and pinned civic wire formats. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
     },
     {
       "id": "packages/clean-room",
@@ -2772,7 +2772,7 @@
       "id": "civic-integrity-protocol",
       "name": "Civic Integrity Protocol",
       "canonicalOwner": "packages/civic-integrity",
-      "canonicalPath": "packages/civic-integrity/src/gate/gate-decision.ts",
+      "canonicalPath": "packages/civic-integrity/src/gate/decision.ts",
       "publicInterface": "packages/civic-integrity/src/index.ts",
       "status": "IMPLEMENTED",
       "protected": true,
@@ -2782,6 +2782,10 @@
       "protectedSymbols": [
         {
           "name": "GateDecision",
+          "kind": "type"
+        },
+        {
+          "name": "issueGateDecision",
           "kind": "function"
         }
       ],

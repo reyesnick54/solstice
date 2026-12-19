@@ -50,3 +50,25 @@ export { SKYREY_REWARD_MODULE_PLACEHOLDER } from './reward/index.ts';
 export * from './events/index.ts';
 export * from './evidence/records.ts';
 export * from './codec/index.ts';
+
+export {
+  CLAIM_STATUSES,
+  claimId,
+  createProposedClaim,
+  type Claim,
+  type ClaimId,
+  type ClaimStatus,
+  type ClaimStatusRecord,
+} from './status/status.ts';
+
+export {
+  ALLOWED_TRANSITIONS,
+  applyTransition,
+  isAllowedTransition,
+  transitionRequiresGateDecision,
+  type ApplyTransitionArgs,
+  type TransitionRefusal,
+  type TransitionRefusalCode,
+} from './status/transitions.ts';
+
+export type { GateDecision, GateConditionResults } from './gate/decision.ts';

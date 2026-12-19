@@ -17,7 +17,7 @@ export type GateDecisionRecord = {
   readonly evidenceRef: string;
 };
 
-export function GateDecision(input: {
+export function recordGateDecisionOutcome(input: {
   readonly claimId: string;
   readonly outcome: GateDecisionOutcome;
   readonly decidedAt: UtcInstant;

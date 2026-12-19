@@ -114,6 +114,9 @@
         "personal-economic-graph",
         "security"
       ],
+      "civic-integrity": [
+        "domain"
+      ],
       "config": [
         "domain"
       ],
