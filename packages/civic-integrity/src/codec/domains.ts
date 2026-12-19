@@ -1,0 +1,25 @@
+/** Domain-separation tags for CIP canonical wire formats (Wave 0, version 1). */
+
+export const CIVIC_WIRE_FORMAT_VERSION = 1 as const;
+
+export const CIVIC_HASH_DOMAINS = [
+  'sunrey/civic/evidence/v1',
+  'sunrey/civic/claim/v1',
+  'sunrey/civic/gate_decision/v1',
+  'sunrey/civic/evidence_batch_leaf/v1',
+  'sunrey/civic/source_version/v1',
+  'sunrey/civic/ballot_commitment/v1',
+  'sunrey/civic/verification_epoch_root/v1',
+  'sunrey/civic/status_transition/v1',
+  'sunrey/civic/rebuttal_anchor/v1',
+  'sunrey/civic/emission_record/v1',
+  'sunrey/civic/settlement_root/v1',
+] as const;
+
+export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];
+
+export function assertCivicHashDomain(domain: string): asserts domain is CivicHashDomain {
+  if (!(CIVIC_HASH_DOMAINS as readonly string[]).includes(domain)) {
+    throw new TypeError(`unknown CIP hash domain ${domain}`);
+  }
+}

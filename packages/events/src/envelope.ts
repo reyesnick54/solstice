@@ -432,13 +432,62 @@ export function inferAggregate(eventType: string, payload: unknown): AggregateRe
   if (eventType === 'FactVerified') {
     return { type: 'data', id: String(body.factId ?? 'unknown') };
   }
-  if (eventType.startsWith('Claim')) {
+  if (eventType === 'ClaimCreated' || eventType === 'ClaimChallenged' || eventType === 'ClaimResolved') {
     return { type: 'data', id: String(body.claimId ?? 'unknown') };
   }
   if (eventType.startsWith('Agent')) {
     return {
       type: 'agent',
       id: String(body.agentId ?? body.conversationId ?? body.memoryId ?? body.mandateId ?? 'unknown'),
+    };
+  }
+  if (
+    eventType.startsWith('Civic') ||
+    eventType.startsWith('Sky') ||
+    eventType === 'EvidenceSnapshotRecorded' ||
+    eventType === 'SourceRevisionDetected' ||
+    eventType === 'SourceAbsenceAttested' ||
+    eventType === 'CommitmentRegistered' ||
+    eventType === 'ClaimProposed' ||
+    eventType === 'ClaimStatusChanged' ||
+    eventType === 'ClaimAbstained' ||
+    eventType === 'ClaimAssigned' ||
+    eventType === 'BallotCommitted' ||
+    eventType === 'BallotRevealed' ||
+    eventType === 'VerificationEpochSettled' ||
+    eventType === 'RebuttalFiled' ||
+    eventType === 'ChallengeResolved' ||
+    eventType === 'VerifierLevelChanged' ||
+    eventType === 'LensVersionPublished'
+  ) {
+    if (eventType === 'ClaimProposed' || eventType === 'ClaimStatusChanged') {
+      return { type: 'civic_claim', id: String(body.claimId ?? 'unknown') };
+    }
+    if (eventType.startsWith('Sky')) {
+      return {
+        type: 'civic_sky',
+        id: String(
+          body.emissionId ??
+            body.settlementId ??
+            body.reversalId ??
+            body.voucherId ??
+            body.listingId ??
+            'unknown',
+        ),
+      };
+    }
+    return {
+      type: 'civic_integrity',
+      id: String(
+        body.sourceId ??
+          body.snapshotId ??
+          body.claimId ??
+          body.commitmentId ??
+          body.epochId ??
+          body.challengeId ??
+          body.lensId ??
+          'unknown',
+      ),
     };
   }
   if (eventType.startsWith('Operations')) {

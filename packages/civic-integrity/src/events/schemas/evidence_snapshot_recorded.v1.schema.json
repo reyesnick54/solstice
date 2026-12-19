@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.evidence.snapshot.recorded/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "snapshotId",
+    "sourceId",
+    "snapshotDigest",
+    "fetchedAtUtc",
+    "fetcherId",
+    "legalReviewState"
+  ],
+  "properties": {
+    "snapshotId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshotDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fetchedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "fetcherId": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "EPOCH_PSEUDONYM"
+            },
+            "epochPseudonym": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "epochPseudonym"
+          ]
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "NULLIFIER"
+            },
+            "nullifier": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "nullifier"
+          ]
+        }
+      ]
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

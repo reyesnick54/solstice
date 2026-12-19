@@ -1,3 +1,9 @@
+/**
+ * Civic Integrity Protocol (CIP) — SkyRey Wave 0 scaffolding.
+ * L1–L4 institutional verification contracts, versioned events, evidence
+ * payloads, pinned wire formats, and graph/gate module placeholders.
+ */
+
 export {
   assertAllCipInvariantsDocumented,
   CIP_INVARIANT_IDS,
@@ -40,6 +46,10 @@ export * from './claim-engine/index.ts';
 export { CIVIC_MEASURES_MODULE_PLACEHOLDER } from './measures/index.ts';
 export { SKYREY_EMISSION_MODULE_PLACEHOLDER } from './emission/index.ts';
 export { SKYREY_REWARD_MODULE_PLACEHOLDER } from './reward/index.ts';
+
+export * from './events/index.ts';
+export * from './evidence/records.ts';
+export * from './codec/index.ts';
 
 export {
   CIVIC_POLICY_FACT_DEFINITIONS,

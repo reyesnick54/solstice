@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.challenge.resolved/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "challengeId",
+    "claimId",
+    "resolutionCode",
+    "resolvedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "challengeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claimId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolutionCode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolvedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

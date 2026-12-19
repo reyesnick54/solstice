@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.commitment.registered/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "commitmentId",
+    "claimId",
+    "commitmentDigest",
+    "registeredAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "commitmentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claimId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commitmentDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registeredAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}
