@@ -89,7 +89,7 @@ describe('ACCESS-09 exchange capacity access constitution', () => {
       'mintsSunReyCoin: false as const',
       'mintsMoonReyCoin: false as const',
       'fixedSunReyMoonReyRatio: false as const',
-      'createsThirdCurrency: false as const',
+      'introducesUnregisteredNativeAsset: false as const',
       'entitlementIsTransferableMoney: false as const',
       'storesCompetingBalanceLedger: false as const',
     ]) {

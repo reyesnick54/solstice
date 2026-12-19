@@ -30,15 +30,22 @@ export function proveNativeAssetPaths(): {
   readonly sunrey: true;
   readonly moonrey: true;
   readonly bothNative: true;
+  readonly allRegisteredPathsComplete: true;
 } {
+  const constitution = nativeAssetConstitution();
+  for (const assetId of NATIVE_ASSET_IDS) {
+    const row = constitution.assets.find((entry) => entry.assetId === assetId);
+    if (!row) {
+      throw new Error(`Chunk 71 must own native-asset constitution for ${assetId}`);
+    }
+  }
   if (!NATIVE_ASSET_IDS.includes('SUNREY_COIN') || !NATIVE_ASSET_IDS.includes('MOONREY_COIN')) {
     throw new Error('native asset registry must include SUNREY_COIN and MOONREY_COIN');
   }
-  const constitution = nativeAssetConstitution();
-  const sunrey = constitution.assets.find((row) => row.assetId === 'SUNREY_COIN');
-  const moonrey = constitution.assets.find((row) => row.assetId === 'MOONREY_COIN');
-  if (!sunrey || !moonrey) {
-    throw new Error('Chunk 71 must own both native-asset constitutions');
-  }
-  return Object.freeze({ sunrey: true, moonrey: true, bothNative: true });
+  return Object.freeze({
+    sunrey: true,
+    moonrey: true,
+    bothNative: true,
+    allRegisteredPathsComplete: true,
+  });
 }

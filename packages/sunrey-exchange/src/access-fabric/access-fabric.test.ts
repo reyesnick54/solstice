@@ -360,7 +360,7 @@ describe('ACCESS-09 MoonRey productive settlement simulation', () => {
     );
     assert.equal(new Set(denominations.map((row) => row.denomination)).size, 3);
     assert.equal(ACCESS_FABRIC_POSTURE.fixedSunReyMoonReyRatio, false);
-    assert.equal(ACCESS_FABRIC_POSTURE.createsThirdCurrency, false);
+    assert.equal(ACCESS_FABRIC_POSTURE.introducesUnregisteredNativeAsset, false);
   });
 });
 
