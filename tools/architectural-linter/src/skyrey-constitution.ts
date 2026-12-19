@@ -197,6 +197,8 @@ function gateDecisionConstructorLine(line: string): boolean {
   return (
     /\bexport\s+function\s+GateDecision\s*\(/.test(trimmed) ||
     /\bfunction\s+GateDecision\s*\(/.test(trimmed) ||
+    /\bexport\s+function\s+issueGateDecision\s*\(/.test(trimmed) ||
+    /\bfunction\s+issueGateDecision\s*\(/.test(trimmed) ||
     /\bclass\s+GateDecision\b/.test(trimmed)
   );
 }
