@@ -1009,8 +1009,8 @@ engine, or balance ledger. Fiat consideration settles through
 MoonRey Coin move only on canonical custody or native chain rails;
 access entitlement and permitted reward credit are consumed at the
 owning port and are neither transferable nor redeemable for money.
-There is no fixed SunRey/MoonRey ratio, no coin issuance, and no third
-currency. Corrections are compensating refund intents. Production
+There is no fixed SunRey/MoonRey ratio and no coin issuance; native coin legs
+use registry-listed asset ids. Corrections are compensating refund intents. Production
 activation remains off. Do not create `packages/access-fabric`,
 `packages/capacity-exchange`, `packages/capacity-market`,
 `packages/dual-economy-clearing`, `packages/clearing-house`,

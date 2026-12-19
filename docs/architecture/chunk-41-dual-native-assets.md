@@ -1,5 +1,10 @@
 # Chunk 41 — SunRey and MoonRey native asset protocol
 
+> **Amendment (ADR-0052):** The protocol-native asset set is **open**. SunRey
+> Coin and MoonRey Coin were the first registered assets; additional native
+> assets join through native-asset governance without replacing this chunk’s owner
+> or creating a second chain.
+
 Implemented on latest `main` after Chunks 32R–40. The deterministic
 node, P2P plane, BFT finality, validators, governance, and
 accountability already exist on `packages/sunrey-chain`. This chunk
