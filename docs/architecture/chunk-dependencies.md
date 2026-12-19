@@ -101,6 +101,7 @@ Historical discussion remains below the table.
 | model-registry | IMPLEMENTED | packages/model-registry |
 | regulatory-digital-twin | IMPLEMENTED | packages/regulatory-twin |
 | reybeam | IMPLEMENTED | packages/reybeam |
+| civic-integrity-protocol | IMPLEMENTED | packages/civic-integrity |
 | agentic-capital-mesh | IMPLEMENTED | packages/agentic-capital-mesh |
 | strategy-lab | IMPLEMENTED | packages/strategy-lab |
 | personal-data-vault | IMPLEMENTED | packages/personal-data-vault |

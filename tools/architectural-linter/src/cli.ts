@@ -15,6 +15,7 @@ import { lintConsentBoundary } from './consent-guards.ts';
 import { lintCleanRoomBoundary } from './clean-room-guards.ts';
 import { lintReyBeamBoundary } from './reybeam-guards.ts';
 import { lintCivicIntegrityBoundary } from './civic-integrity-guards.ts';
+import { lintSkyReyCipBoundary } from './skyrey-constitution.ts';
 import { lintInformationMarketBoundary } from './information-market-guards.ts';
 import { lintSunReyChainBoundary } from './sunrey-chain-guards.ts';
 import { lintSunReyBlockchainArchitecture } from './sunrey-blockchain-architecture-guards.ts';
@@ -50,6 +51,7 @@ const findings = [
   ...lintCleanRoomBoundary(root),
   ...lintReyBeamBoundary(root),
   ...lintCivicIntegrityBoundary(root),
+  ...lintSkyReyCipBoundary(root),
   ...lintInformationMarketBoundary(root),
   ...lintSunReyChainBoundary(root),
   ...lintSunReyBlockchainArchitecture(root),

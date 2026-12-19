@@ -1,10 +1,12 @@
-# `@solstice/civic-integrity`
+# Civic Integrity Protocol (CIP)
 
-Canonical **Civic Integrity Protocol (CIP)** domain library (ADR-0053, Wave 0). SkyRey Coin issuance, native-asset registry entries, Exchange listing, and chain transfer live in their canonical owners (`packages/sunrey-chain`, `packages/sunrey-exchange`). This package holds **pure institutional verification domain logic only**.
+Wave 0 domain contracts for verifying public institutional records. SkyRey Coin
+rewards verification work; amounts are **score-blind** and never derived from
+civic measures or lenses.
 
-## Purpose
-
-Model verification work on **public institutional records**: claim structure, reproducible append-only history, verification-gate transitions, and institutional right-of-reply. Wave 0 exports types and pure functions only — no persistence, network, or monetary side effects.
+Canonical owner: `packages/civic-integrity`. Protocol-native SkyRey metadata
+extends `packages/sunrey-chain` native-assets in later waves. Trading extends
+`packages/sunrey-exchange`.
 
 ## Layers (L1–L4)
 
@@ -25,11 +27,40 @@ Model verification work on **public institutional records**: claim structure, re
 - **I6** — Everything is append-only and reproducible as of any date.
 - **I7** — Every subject has a right of reply processed by the same gate.
 
-Regulatory-facing artifacts use `legalReviewState: RESEARCH_REQUIRED` until counsel review. Nothing in this package is `CONFIRMED_BY_COUNSEL`.
+## CI-enforced guards
+
+| Rule ID | Invariant | Linter rule |
+| --- | --- | --- |
+| I1 | Score-blind economics and instruments | `cip-i1-score-blindness-import`, `cip-i1-score-blindness-instrument-field` |
+| I2 | Institution subjects only; no political fields | `cip-i2-political-field-denylist`, `cip-i2-subject-kind` |
+| I3 | Identity unlinkable from ballots/rewards | `cip-i3-identity-ballot-unlinkability` |
+| I5 | Gate isolation | `cip-i5-gate-decision-constructor`, `cip-i5-claim-engine-gate-import` |
+| I6 | Integer quantities in gate/emission/settlement/clearing/reward paths | `cip-i6-no-float-or-random` |
+| — | ADR-0053 reserved paths | `cip-adr-0053-reserved-path` |
+| — | No native-asset count cap | `cip-no-native-asset-count-cap` |
+| — | Package import boundaries | `tools/architectural-linter/src/civic-integrity-guards.ts` |
+
+`skyrey-constitution.ts` and `civic-integrity-guards.ts` both run under
+`npm run lint:architecture`.
+
+## Layout
+
+- `src/graph/` — institution subject kinds and political-field denylist
+- `src/measures/` — Wave 0 placeholder (must not be imported by Exchange or native-asset code)
+- `src/gate/` — sole owner of `GateDecision` construction
+- `src/claim-engine/` — proposals only; does not import `src/gate/`
+- `src/emission/`, `src/reward/` — SkyRey scheduling placeholders (Wave 0)
+- `invariants.ts`, `layers.ts`, `subjects.ts`, `legal-review.ts`, `wave.ts` — documented L1–L4 and I1–I7 contracts
+
+## Regulatory posture
+
+`legalReviewState: RESEARCH_REQUIRED` for jurisdictional activation. Nothing in
+this package is `CONFIRMED_BY_COUNSEL`. SkyRey mainnet issuance and real-money
+trading capabilities are `LICENSE_REQUIRED` and inactive in
+`packages/config/src/live-capabilities.ts`.
 
 ## Must never contain
 
 - Chain state, ledger journals, Compliance Kernel, or Execution Authority
-- SkyRey (or any) coin mint, transfer, emission, or Exchange trading logic
 - Network, disk, or database access
 - Member political opinion, vote, party, affiliation, or belief fields

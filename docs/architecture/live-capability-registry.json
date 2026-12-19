@@ -1,6 +1,5 @@
 {
-  "adr": "ADR-0048",
-  "source": "packages/config/src/live-capabilities.ts",
+  "schemaVersion": 1,
   "capabilities": [
     {
       "id": "ai.provider.internal_testing",
@@ -228,6 +227,28 @@
       "networkHosts": [],
       "adapterFiles": [],
       "adr": "ADR-0048"
+    },
+    {
+      "id": "skyrey-cip-mainnet-issuance",
+      "owner": "packages/civic-integrity",
+      "description": "SkyRey mainnet issuance from CIP verified work (Wave 0: declared only; inactive).",
+      "fundsClass": "CUSTOMER_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0053"
+    },
+    {
+      "id": "skyrey-exchange-real-money-trading",
+      "owner": "packages/sunrey-exchange",
+      "description": "Real-money SkyRey Coin trading on SunRey Exchange (Wave 0: declared only; inactive).",
+      "fundsClass": "CUSTOMER_FUNDS",
+      "status": "LICENSE_REQUIRED",
+      "licenseReference": null,
+      "networkHosts": [],
+      "adapterFiles": [],
+      "adr": "ADR-0053"
     }
   ]
 }
