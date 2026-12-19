@@ -9,7 +9,7 @@ export const GATE_DECISION_OUTCOMES = Object.freeze([
 
 export type GateDecisionOutcome = (typeof GATE_DECISION_OUTCOMES)[number];
 
-export type GateDecision = {
+export type GateDecisionRecord = {
   readonly claimId: string;
   readonly outcome: GateDecisionOutcome;
   readonly decidedAt: UtcInstant;
@@ -23,7 +23,7 @@ export function GateDecision(input: {
   readonly decidedAt: UtcInstant;
   readonly policyVersion: string;
   readonly evidenceRef: string;
-}): GateDecision {
+}): GateDecisionRecord {
   return Object.freeze({
     claimId: input.claimId,
     outcome: input.outcome,
