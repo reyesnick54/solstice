@@ -3,24 +3,27 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Civic Integrity Protocol (CIP) — SkyRey Wave 0 wire formats, events, and evidence schemas",
+  "description": "Civic Integrity Protocol (CIP) — Wave 0 domain contracts, wire formats, and institutional record verification scaffolding for SkyRey. Not a mint, ledger, Kernel, or Exchange.",
   "exports": {
     ".": "./src/index.ts",
     "./events": "./src/events/index.ts",
     "./codec": "./src/codec/index.ts",
-    "./evidence": "./src/evidence/records.ts"
+    "./evidence": "./src/evidence/records.ts",
+    "./gate": "./src/gate/index.ts",
+    "./graph": "./src/graph/index.ts"
   },
   "files": [
     "src",
     "tests"
   ],
   "scripts": {
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/**/*.test.ts"
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/**/*.test.ts tests/**/*.test.ts"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
+    "@solstice/config": "0.1.0",
     "@solstice/domain": "0.1.0",
     "@solstice/sunrey-chain": "0.1.0"
   }

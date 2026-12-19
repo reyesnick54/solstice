@@ -3,7 +3,7 @@
   "architectureSchemaVersion": 1,
   "canonicalPackageCount": 66,
   "canonicalCapabilityCount": 225,
-  "canonicalComponentCount": 151,
+  "canonicalComponentCount": 152,
   "chunkDeclarationCount": 225,
   "singleTestScriptInvariant": true
 }
