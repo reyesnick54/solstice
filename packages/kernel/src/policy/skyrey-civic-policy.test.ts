@@ -75,7 +75,7 @@ describe('SkyRey / Civic Integrity kernel policy pack rules', () => {
       requestedAt: NOW,
       idempotencyKey: 'kernel_u18',
     };
-    const result = evaluateCivicAtJurisdiction(proposed, 'GB');
+    const result = evaluateCivicAtJurisdiction(proposed, asJurisdiction('GB'));
     assert.equal(result.decision, 'BLOCK');
     assert.equal(result.decision, 'BLOCK');
     assert.equal(
@@ -112,7 +112,7 @@ describe('SkyRey / Civic Integrity kernel policy pack rules', () => {
       jurisdiction: asJurisdiction('GB'),
       idempotencyKey: 'kernel_gb_disabled',
     };
-    const result = evaluateCivicAtJurisdiction(proposedGb, 'GB');
+    const result = evaluateCivicAtJurisdiction(proposedGb, asJurisdiction('GB'));
     assert.equal(result.decision, 'BLOCK');
   });
 
@@ -130,7 +130,7 @@ describe('SkyRey / Civic Integrity kernel policy pack rules', () => {
       requestedAt: NOW,
       idempotencyKey: 'kernel_prohibited',
     };
-    const result = evaluateCivicAtJurisdiction(proposed, 'GB');
+    const result = evaluateCivicAtJurisdiction(proposed, asJurisdiction('GB'));
     assert.equal(result.decision, 'BLOCK');
     assert.equal(
       result.reasonCodes.includes(SKYREY_CIVIC_POLICY_REASON_CODES.PROHIBITED_DATA_CATEGORY),
@@ -152,12 +152,13 @@ describe('SkyRey / Civic Integrity kernel policy pack rules', () => {
     };
     const engine = createSimulationPolicyEngine();
     const intent = materializeCivicActionIntent(proposed);
+    const gb = asJurisdiction('GB');
     const decision = engine.evaluateFacts(
       {
         actor: { id: proposed.actorId, capabilities: [SKYREY_EXCHANGE_ORDER_ACTION_TYPE] },
         actionType: intent.actionType,
-        jurisdiction: 'GB',
-        ...simulationCatalog('GB'),
+        jurisdiction: gb,
+        ...simulationCatalog(gb),
         skyreyCivic: skyreyCivicKernelFactsFromProposedAction(proposed),
       },
       NOW,
