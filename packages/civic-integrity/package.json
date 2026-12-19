@@ -1,0 +1,25 @@
+{
+  "name": "@solstice/civic-integrity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Civic Integrity Protocol (CIP) — Wave 0 domain contracts for institutional record verification. SkyRey rewards are score-blind and institution-scoped. Not a mint, ledger, Kernel, or Exchange.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./gate": "./src/gate/index.ts",
+    "./graph": "./src/graph/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'src/**/*.test.ts'"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@solstice/config": "0.1.0",
+    "@solstice/domain": "0.1.0"
+  }
+}
