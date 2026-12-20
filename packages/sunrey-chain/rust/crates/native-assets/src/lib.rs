@@ -43,7 +43,7 @@ pub use issuance::{
     DevelopmentSunReyIssuanceAuthority, EconomicAuthorizationArtifact, IssuanceAuthorization,
     IssuanceVerifyCtx, MoonReyIssuanceAuthorityPort, SkyReyEmissionAuthorityPort,
     SunReyNativeIssuanceAuthority, DEVELOPMENT_FAUCET_POLICY, DEV_FAUCET_ISSUER,
-    MOONREY_ISSUANCE_POLICY, SUNREY_ISSUANCE_POLICY,
+    MOONREY_ISSUANCE_POLICY, SKYREY_EMIT_EPOCH_ISSUANCE_POLICY, SUNREY_ISSUANCE_POLICY,
 };
 pub use migration::AssetMigrationManifest;
 pub use monetary::{

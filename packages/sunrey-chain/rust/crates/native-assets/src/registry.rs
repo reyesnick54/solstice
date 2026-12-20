@@ -189,6 +189,36 @@ fn skyrey_definition() -> NativeAssetDefinition {
     }
 }
 
+/// ADR-0052 registry contract: SkyRey is not a network fee asset.
+pub fn skyrey_descriptor_fee_eligibility() -> FeeEligibility {
+    FeeEligibility::NotEligible
+}
+
+/// Descriptor `fee_eligibility` for known registry asset ids (including pre-registration SkyRey).
+pub fn descriptor_fee_eligibility_for_asset_id(asset_id: &str) -> Option<FeeEligibility> {
+    match asset_id {
+        SUNREY_COIN_ID => Some(FeeEligibility::EligibleAfterChunk42),
+        MOONREY_COIN_ID => Some(FeeEligibility::NotEligible),
+        SKYREY_COIN_ID => Some(skyrey_descriptor_fee_eligibility()),
+        _ => None,
+    }
+}
+
+/// Keeps the native-asset descriptor and fee crate aligned: eligible descriptors map to payable ids.
+pub fn fee_eligibility_implies_fee_asset_payable(
+    eligibility: FeeEligibility,
+    asset_id: &str,
+    moonrey_fee_enabled: bool,
+) -> bool {
+    if asset_id == SKYREY_COIN_ID {
+        return false;
+    }
+    match eligibility {
+        FeeEligibility::EligibleAfterChunk42 => asset_id == SUNREY_COIN_ID,
+        FeeEligibility::NotEligible => asset_id == MOONREY_COIN_ID && moonrey_fee_enabled,
+    }
+}
+
 fn moonrey_definition() -> NativeAssetDefinition {
     NativeAssetDefinition {
         asset_id: NativeAssetId::MoonReyCoin,

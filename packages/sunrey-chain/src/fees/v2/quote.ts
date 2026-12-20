@@ -93,6 +93,19 @@ export function quoteFeeV2(input: QuoteInput): QuoteResult {
   }
 }
 
+/** Governed quote when the wire still carries a native registry asset id (e.g. `SKYREY_COIN`). */
+export function quoteFeeV2ForProposedAssetId(
+  input: Omit<QuoteInput, 'feeAsset'> & { readonly feeAsset: string },
+): QuoteResult {
+  if (input.feeAsset === 'SKYREY_COIN') {
+    return { ok: false, code: 'UNSUPPORTED_FEE_ASSET', detail: 'SkyRey is not a fee asset' };
+  }
+  if (input.feeAsset !== 'SUNREY_COIN' && input.feeAsset !== 'MOONREY_COIN') {
+    return { ok: false, code: 'UNSUPPORTED_FEE_ASSET', detail: `${input.feeAsset} is not a fee asset` };
+  }
+  return quoteFeeV2({ ...input, feeAsset: input.feeAsset });
+}
+
 export function quoteInputForTransaction(
   policy: FeePolicyV2,
   tx: ExecutableTransaction & V2TransactionExtras,
