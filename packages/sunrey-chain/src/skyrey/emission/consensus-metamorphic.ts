@@ -15,6 +15,7 @@ import {
 import {
   SKYREY_TESTNET_EMISSION_PARAMS_V3,
   wiseEmissionTotal,
+  wiseParameterSetForEpoch,
   wiseSplit,
   workMinorToWQ32,
 } from '../../native-assets/wise.ts';
@@ -96,7 +97,11 @@ export function buildMetamorphicEmitPayload(anchor: SkyReySettlementAnchorPayloa
   for (const row of anchor.contributions) {
     wQ32 += workMinorToWQ32(row.deltaRMinor);
   }
-  const emissionTotal = wiseEmissionTotal(wQ32, SKYREY_TESTNET_EMISSION_PARAMS_V3);
+  const epochParams = wiseParameterSetForEpoch(
+    anchor.parameterSetVersion,
+    anchor.settlementEpoch,
+  );
+  const emissionTotal = wiseEmissionTotal(wQ32, epochParams);
   const shares = wiseSplit(anchor.contributions, emissionTotal);
   const byAddress = new Map<string, bigint>();
   for (const share of shares) {
