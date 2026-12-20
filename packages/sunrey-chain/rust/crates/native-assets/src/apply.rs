@@ -127,6 +127,7 @@ pub fn apply_emit_epoch(
             parameter_set_version: payload.parameter_set_version.clone(),
         },
     );
+    ledger.reconcile_all()?;
     Ok(())
 }
 
