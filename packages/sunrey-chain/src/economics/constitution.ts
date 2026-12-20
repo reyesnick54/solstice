@@ -16,6 +16,7 @@ import {
   MOONREY_ISSUANCE_CLASSES,
   NATIVE_ASSET_IDS,
   PRODUCTION_PARAMETER_UNCONFIGURED,
+  SKYREY_BURN_CLASSES,
   SKYREY_ISSUANCE_CLASSES,
   SUNREY_ISSUANCE_CLASSES,
   TICKER_STATUS_NOT_ASSIGNED,
@@ -137,12 +138,12 @@ function assetPolicy(
     issuancePolicy,
     burnPolicy: Object.freeze({
       policyVersion: `sunrey.burn.${assetId.toLowerCase()}.v1`,
-      permittedClasses: BURN_CLASSES,
+      permittedClasses: skyrey ? SKYREY_BURN_CLASSES : BURN_CLASSES,
       validatorMisconductCannotBurnCustomerAssets: true,
       onlyImplementedAuthorizedClassesActive: true,
     }),
     permittedIssuanceClasses: issuancePolicy.permittedClasses,
-    permittedBurnClasses: BURN_CLASSES,
+    permittedBurnClasses: skyrey ? SKYREY_BURN_CLASSES : BURN_CLASSES,
     feeEligibility: sunrey ? 'ELIGIBLE' : 'POLICY_DISABLED',
     governanceAuthority: 'SUNREY_PROTOCOL_GOVERNANCE',
     supplyConstraints: Object.freeze({

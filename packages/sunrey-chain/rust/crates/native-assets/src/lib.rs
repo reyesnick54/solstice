@@ -19,6 +19,8 @@ pub mod policy;
 pub mod quantity;
 pub mod registry;
 pub mod settlement;
+pub mod skyrey_burn;
+pub mod skyrey_supply_report;
 pub mod state;
 pub mod transaction;
 
@@ -63,7 +65,10 @@ pub use settlement::{
     MAX_BATCH_BYTES, MAX_BATCH_EXECUTION_UNITS, MAX_BATCH_LEGS, MAX_BATCH_TRADES,
     SETTLEMENT_TX_VERSION,
 };
+pub use skyrey_burn::{validate_skyrey_burn, SKYREY_PROTOCOL_SINK_ACCOUNT};
+pub use skyrey_supply_report::SkyReyEpochSupplyReport;
 pub use state::ExchangeSettlementRecord;
+pub use state::SkyReyBurnCategory;
 pub use state::{
     AssetBurnRecord, AssetHolding, AssetIssuanceRecord, AssetLock, AssetSupplyState,
     AssetTransferRecord, LockPurpose, LockStatus, NativeAssetLedger, SkyReyEpochIssuanceRecord,
@@ -1114,7 +1119,7 @@ mod tests {
                             authorized_releaser: String::new(),
                             authorization_id: String::new(),
                             issuance_policy: String::new(),
-                            proof_reference: String::new(),
+                            proof_reference: "HOLDER_BURN".to_string(),
                             economic_unit_label: String::new(),
                         };
                         let crypto = TestCrypto;
@@ -1165,5 +1170,104 @@ mod tests {
         for id in ids {
             assert!(ledger.supplies.contains_key(&id));
         }
+    }
+
+    #[test]
+    fn skyrey_burn_categories_recorded_and_epoch_reports_reconcile() {
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        let crypto = TestCrypto;
+        let policy = policy();
+        let ctx_net = |h| ApplyContext {
+            height: h,
+            network_id: "net_sunrey_testnet_1",
+            chain_id: "chain_test",
+            environment: "testnet",
+            production_network_enabled: false,
+            protocol_version: 1,
+            crypto: &crypto as &dyn AssetCrypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+
+        let e1 = sample_emit_payload(
+            1,
+            300,
+            vec![
+                DistributionEntry { recipient: "alice".into(), quantity: 200 },
+                DistributionEntry { recipient: "bob".into(), quantity: 100 },
+            ],
+        );
+        apply_emit_epoch(&mut ledger, &e1, &ctx_net(1)).unwrap();
+
+        let holder_burn = NativeAssetPayload {
+            version: 1,
+            op: NativeAssetOp::Burn,
+            actor_id: "alice".to_string(),
+            asset_id: NativeAssetId::SkyReyCoin,
+            quantity: 50,
+            counterparty: String::new(),
+            lock_id: String::new(),
+            lock_purpose: None,
+            expiration_height: None,
+            authorized_releaser: String::new(),
+            authorization_id: String::new(),
+            issuance_policy: String::new(),
+            proof_reference: "HOLDER_BURN".to_string(),
+            economic_unit_label: String::new(),
+        };
+        apply_native_asset(&mut ledger, &holder_burn, &ctx_net(2)).unwrap();
+
+        apply_skyrey_transfer(&mut ledger, "alice", SKYREY_PROTOCOL_SINK_ACCOUNT, 10, 2);
+        let sink_burn = NativeAssetPayload {
+            proof_reference: "PROTOCOL_SINK".to_string(),
+            actor_id: SKYREY_PROTOCOL_SINK_ACCOUNT.to_string(),
+            quantity: 10,
+            ..holder_burn.clone()
+        };
+        apply_native_asset(&mut ledger, &sink_burn, &ctx_net(3)).unwrap();
+
+        let e2 = sample_emit_payload(
+            2,
+            200,
+            vec![DistributionEntry { recipient: "alice".into(), quantity: 200 }],
+        );
+        apply_emit_epoch(&mut ledger, &e2, &ctx_net(4)).unwrap();
+
+        let reversal_burn = NativeAssetPayload {
+            actor_id: "bob".to_string(),
+            quantity: 25,
+            proof_reference: "REVERSAL".to_string(),
+            authorization_id: "civic.reversal.p2_8.fixture".to_string(),
+            ..holder_burn.clone()
+        };
+        apply_native_asset(&mut ledger, &reversal_burn, &ctx_net(5)).unwrap();
+
+        let supply = ledger.supply(NativeAssetId::SkyReyCoin);
+        let burned_recorded: u128 = ledger
+            .burns
+            .values()
+            .filter(|b| b.asset_id == NativeAssetId::SkyReyCoin)
+            .map(|b| b.quantity)
+            .sum();
+        assert_eq!(supply.burned, burned_recorded);
+        assert_eq!(supply.burned, 85);
+        assert_eq!(supply.issued, 500);
+
+        let reports = ledger.skyrey_epoch_supply_reports();
+        assert_eq!(reports.len(), 2);
+        assert_eq!(reports[0].burned_holder, "50");
+        assert_eq!(reports[0].burned_protocol_sink, "10");
+        assert_eq!(reports[1].burned_reversal, "25");
+
+        let epoch_burn_sum: u128 = reports
+            .iter()
+            .map(|r| {
+                r.burned_holder.parse::<u128>().unwrap()
+                    + r.burned_reversal.parse::<u128>().unwrap()
+                    + r.burned_protocol_sink.parse::<u128>().unwrap()
+            })
+            .sum();
+        assert_eq!(epoch_burn_sum, supply.burned);
+        ledger.reconcile_all().unwrap();
     }
 }
