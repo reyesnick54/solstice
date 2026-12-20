@@ -7,7 +7,8 @@ use crate::emit_epoch::{
     skyrey_network_allows_emission, skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set,
     EmitEpochPayload, EMIT_EPOCH_TX_VERSION, EMIT_EPOCH_TX_VERSION_V2,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
-    SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_PARAMETER_SET_VERSION,
+    is_testnet_wise_parameter_set, SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_MAX_EPOCHS_V3,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_V3_PARAMETER_SET_VERSION,
 };
 use crate::error::AssetError;
 use crate::quantity::AssetQuantity;
@@ -249,7 +250,7 @@ fn verify_emit_epoch_v2_router(
     current_height: u64,
 ) -> Result<(), AssetError> {
     match payload.parameter_set_version.as_str() {
-        SKYREY_TESTNET_PARAMETER_SET_VERSION => {
+        SKYREY_TESTNET_PARAMETER_SET_VERSION | SKYREY_TESTNET_V3_PARAMETER_SET_VERSION => {
             verify_emit_epoch_v2(payload, ledger, current_height)
         }
         SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 => {
@@ -298,7 +299,12 @@ fn verify_emit_epoch_v2(
     ledger: &NativeAssetLedger,
     current_height: u64,
 ) -> Result<(), AssetError> {
-    if payload.parameter_set_version != SKYREY_TESTNET_PARAMETER_SET_VERSION {
+    if !is_testnet_wise_parameter_set(&payload.parameter_set_version) {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
+    if payload.parameter_set_version == SKYREY_TESTNET_V3_PARAMETER_SET_VERSION
+        && payload.epoch > SKYREY_TESTNET_MAX_EPOCHS_V3
+    {
         return Err(AssetError::UnauthorizedIssuance);
     }
     let params = wise_parameter_set(&payload.parameter_set_version)?;

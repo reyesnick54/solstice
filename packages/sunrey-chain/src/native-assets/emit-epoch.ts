@@ -18,6 +18,10 @@ export const NATIVE_ASSET_EMIT_EPOCH_OP = 'NATIVE_ASSET_EMIT_EPOCH' as const;
 export const SKYREY_COIN_ID = 'SKYREY_COIN' as const;
 export const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION = 'skyrey.emission.params.development.v1' as const;
 export const SKYREY_TESTNET_PARAMETER_SET_VERSION = 'skyrey.emission.params.testnet.v2' as const;
+export const SKYREY_TESTNET_V3_PARAMETER_SET_VERSION = 'skyrey.emission.params.testnet.v3' as const;
+export const SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS = 10n;
+export const SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3 = 6n;
+export const SKYREY_TESTNET_MAX_EPOCHS_V3 = 520n;
 export const SKYREY_EPOCH_CAP_DEVELOPMENT = 10_000_000_000_000n;
 
 export const DISTRIBUTION_LEAF_DOMAIN = 'sunrey/civic/distribution_leaf/v1' as const;

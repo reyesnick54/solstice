@@ -140,17 +140,16 @@ pub fn apply_civic_settlement_reversal(
         .get(&payload.epoch)
         .cloned()
         .ok_or(AssetError::StatefulInvalid)?;
+    let params = crate::emit_epoch::wise_parameter_set(&issuance.parameter_set_version)?;
     if issuance.parameter_set_version
         != crate::emit_epoch::SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+        && !crate::emit_epoch::is_testnet_wise_parameter_set(&issuance.parameter_set_version)
     {
         return Err(AssetError::StatefulInvalid);
     }
     let release_height = issuance
         .height
-        .checked_add(crate::emit_epoch::skyrey_challenge_window_blocks(
-            ctx.network_id,
-            ctx.production_network_enabled,
-        ))
+        .checked_add(params.challenge_window_blocks)
         .ok_or(AssetError::Overflow)?;
     if ctx.height >= release_height {
         return Err(AssetError::ReversalWindowClosed);
