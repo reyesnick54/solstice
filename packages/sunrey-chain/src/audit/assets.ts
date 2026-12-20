@@ -103,6 +103,6 @@ export const PROTECTED_ASSETS: readonly ProtectedAsset[] = Object.freeze([
     classification: 'artifact',
     ownerPath: 'packages/sunrey-chain/src/testnet/genesis.ts',
     trustBoundary: 'release_authority',
-    notes: 'Fixture genesis hash cb31243a83383bd6b2d31ad50757b28da06c487c293aeade8b1cb1ffa3e1fbd6. Test-only keys.',
+    notes: 'Fixture genesis hash d1f499f441a87141ae553b5bd08067dc4e776e8b7cb00da27742cd3e0785726c. Test-only keys.',
   },
 ]);
