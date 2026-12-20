@@ -1227,7 +1227,6 @@ mod tests {
         use crate::emit_epoch::{
             EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
         };
-        use crate::skyrey_emission_schedule::wise_parameter_set_for_epoch;
         use crate::skyrey_settlement::{
             PseudonymAddressMapping, SettlementContribution, SkyReySettlementAnchorPayload,
         };
@@ -1377,8 +1376,8 @@ mod tests {
     fn skyrey_testnet_v3_cap_declines_and_rejects_parameter_mismatch() {
         use crate::emit_epoch::EMIT_EPOCH_TX_VERSION_V2;
         use crate::skyrey_emission_schedule::{
-            skyrey_testnet_v3_epoch_cap, wise_parameter_set_for_epoch,
-            SKYREY_TESTNET_PARAMETER_SET_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+            skyrey_testnet_v3_epoch_cap, SKYREY_TESTNET_PARAMETER_SET_VERSION_V2,
+            SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
         };
         use crate::skyrey_settlement::{
             PseudonymAddressMapping, SettlementContribution, SkyReySettlementAnchorPayload,
