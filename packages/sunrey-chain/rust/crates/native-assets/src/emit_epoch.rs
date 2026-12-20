@@ -81,6 +81,7 @@ pub fn profile_from_network_id(network_id: &str) -> NativeAssetNetworkProfile {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn apply_emit_epoch(
     ledger: &mut NativeAssetLedger,
     payload: &NativeAssetPayload,
