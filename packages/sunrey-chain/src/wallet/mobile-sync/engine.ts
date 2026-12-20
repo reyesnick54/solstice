@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 
 import { PROTOCOL_CHAIN_ID, PROTOCOL_NETWORK_ID } from '../../protocol/constants.ts';
 import { nativeAssetBalanceDisplayLabel } from '../../protocol/native-asset-display.ts';
+import { networkClassOf } from '../address.ts';
 import { descriptorRegistryPrecision, PROTOCOL_NATIVE_ASSET_IDS } from '../../skyrey/registry.ts';
 import { evaluateClientCompatibility } from './compatibility.ts';
 import { CanonicalChainSource } from './chain-source.ts';
@@ -361,8 +362,7 @@ export class MobileWalletSyncEngine {
 
   private nativeBalances(walletId: string, accountId: string): readonly NativeBalanceProjection[] {
     const chainRow = this.chain.balance(accountId);
-    const networkClass =
-      this.networkId.includes('testnet') ? 'TESTNET' : this.networkId.includes('mainnet') ? 'MAINNET' : 'DEVELOPMENT';
+    const networkClass = networkClassOf(this.networkId) ?? 'DEVELOPMENT';
     return Object.freeze(
       PROTOCOL_NATIVE_ASSET_IDS.map((assetId) => {
         const active = chainRow && chainRow.assetId === assetId;
