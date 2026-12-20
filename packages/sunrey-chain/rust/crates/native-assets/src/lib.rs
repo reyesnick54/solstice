@@ -770,7 +770,13 @@ mod tests {
         assert_eq!(b.available("bob", NativeAssetId::MoonReyCoin), 25);
     }
 
-    fn apply_skyrey_transfer(ledger: &mut NativeAssetLedger, from: &str, to: &str, amount: u128, height: u64) {
+    fn apply_skyrey_transfer(
+        ledger: &mut NativeAssetLedger,
+        from: &str,
+        to: &str,
+        amount: u128,
+        height: u64,
+    ) {
         let crypto = TestCrypto;
         let policy = policy();
         let payload = NativeAssetPayload {
@@ -789,12 +795,7 @@ mod tests {
             proof_reference: String::new(),
             economic_unit_label: String::new(),
         };
-        apply_native_asset(
-            ledger,
-            &payload,
-            &ctx(height, &crypto, &policy, None),
-        )
-        .unwrap();
+        apply_native_asset(ledger, &payload, &ctx(height, &crypto, &policy, None)).unwrap();
     }
 
     #[test]
@@ -822,7 +823,14 @@ mod tests {
                     if ledger.available("pool", NativeAssetId::SkyReyCoin) > 0 {
                         let max = ledger.available("pool", NativeAssetId::SkyReyCoin);
                         let amount = u128::from((seed % 15) + 1).min(max);
-                        lock_for(&mut ledger, "pool", NativeAssetId::SkyReyCoin, amount, &format!("lk-{height}"), height);
+                        lock_for(
+                            &mut ledger,
+                            "pool",
+                            NativeAssetId::SkyReyCoin,
+                            amount,
+                            &format!("lk-{height}"),
+                            height,
+                        );
                         height += 1;
                     }
                 }
@@ -830,7 +838,9 @@ mod tests {
                     if !ledger.locks.is_empty() {
                         let lock_id = ledger.locks.keys().next().cloned().unwrap();
                         let lock = ledger.locks.get(&lock_id).unwrap().clone();
-                        if lock.asset_id == NativeAssetId::SkyReyCoin && lock.status == LockStatus::Locked {
+                        if lock.asset_id == NativeAssetId::SkyReyCoin
+                            && lock.status == LockStatus::Locked
+                        {
                             let crypto = TestCrypto;
                             let policy = policy();
                             let payload = NativeAssetPayload {
@@ -849,8 +859,12 @@ mod tests {
                                 proof_reference: String::new(),
                                 economic_unit_label: String::new(),
                             };
-                            apply_native_asset(&mut ledger, &payload, &ctx(height, &crypto, &policy, None))
-                                .unwrap();
+                            apply_native_asset(
+                                &mut ledger,
+                                &payload,
+                                &ctx(height, &crypto, &policy, None),
+                            )
+                            .unwrap();
                             height += 1;
                         }
                     }

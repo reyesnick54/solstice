@@ -80,10 +80,12 @@ impl MonetarySupplyIdentity {
 
     pub fn reconciles_with_class(&self, class: AssetSupplyIdentityClass) -> bool {
         match class {
-            AssetSupplyIdentityClass::GenesisPostGenesis => match (self.expected_total(), self.observed_total()) {
-                (Some(expected), Some(observed)) => expected == observed,
-                _ => false,
-            },
+            AssetSupplyIdentityClass::GenesisPostGenesis => {
+                match (self.expected_total(), self.observed_total()) {
+                    (Some(expected), Some(observed)) => expected == observed,
+                    _ => false,
+                }
+            }
             AssetSupplyIdentityClass::EmissionOnly => {
                 if self.genesis_allocated != 0 || self.escrowed != 0 || self.fee_reserved != 0 {
                     return false;

@@ -8,9 +8,9 @@ use sunrey_protocol::{
 use crate::authority::{ECONOMIC_UNIT_LABEL_DEVELOPMENT, ECONOMIC_UNIT_LABEL_TEST};
 use crate::error::AssetError;
 use crate::monetary::{supply_identity_class, AssetSupplyIdentityClass};
-use crate::registry::NativeAssetRegistry;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
+use crate::registry::NativeAssetRegistry;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -335,8 +335,7 @@ impl NativeAssetLedger {
         self.registry.require_active(asset, 0)?;
         let mut supply = self.supply(asset);
         supply.issued = supply.issued.checked_add(amount).ok_or(AssetError::Overflow)?;
-        supply.circulating =
-            supply.circulating.checked_add(amount).ok_or(AssetError::Overflow)?;
+        supply.circulating = supply.circulating.checked_add(amount).ok_or(AssetError::Overflow)?;
         self.supplies.insert(asset, supply);
         self.credit_available(recipient, asset, amount)
     }
