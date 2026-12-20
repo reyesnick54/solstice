@@ -89,7 +89,8 @@ function isRustScoreBlindEmissionCrate(rel: string): boolean {
   return (
     p.startsWith('packages/sunrey-chain/rust/crates/native-assets/') ||
     p.startsWith('packages/sunrey-chain/rust/crates/fees/') ||
-    p.startsWith('packages/sunrey-chain/rust/crates/rpc/')
+    p.startsWith('packages/sunrey-chain/rust/crates/rpc/') ||
+    p.startsWith('packages/sunrey-chain/rust/crates/execution/')
   );
 }
 
@@ -156,10 +157,16 @@ function isRustI1IdentifierPath(rel: string): boolean {
   if (p.includes('/native-assets/src/emission/')) {
     return true;
   }
+  if (p.includes('/native-assets/src/') && /skyrey_settlement|emit_epoch|civic_settlement/i.test(p)) {
+    return true;
+  }
   if (p.includes('/fees/src/') && /skyrey/i.test(p)) {
     return true;
   }
   if (p.includes('/rpc/') && /skyrey|emit_epoch|emit-epoch/i.test(p)) {
+    return true;
+  }
+  if (p.includes('/execution/src/') && /skyrey|emit_epoch|settlement/i.test(p)) {
     return true;
   }
   return false;

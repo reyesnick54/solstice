@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 
 import { domainPayload, encodeString, encodeU32, encodeU64 } from '../blocks/codec.ts';
+import type { WithoutI1ForbiddenFieldNames } from '../skyrey/emission/i1-type-guard.ts';
 
 export const EMIT_EPOCH_PAYLOAD_TAG = 'NativeAssetEmitEpochV1' as const;
 export const EMIT_EPOCH_PAYLOAD_TAG_V2 = 'NativeAssetEmitEpochV2' as const;
@@ -18,6 +19,7 @@ export const NATIVE_ASSET_EMIT_EPOCH_OP = 'NATIVE_ASSET_EMIT_EPOCH' as const;
 export const SKYREY_COIN_ID = 'SKYREY_COIN' as const;
 export const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION = 'skyrey.emission.params.development.v1' as const;
 export const SKYREY_TESTNET_PARAMETER_SET_VERSION = 'skyrey.emission.params.testnet.v2' as const;
+export const SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 = 'skyrey.emission.params.testnet.v3' as const;
 export const SKYREY_EPOCH_CAP_DEVELOPMENT = 10_000_000_000_000n;
 
 export const DISTRIBUTION_LEAF_DOMAIN = 'sunrey/civic/distribution_leaf/v1' as const;
@@ -33,7 +35,7 @@ export type SettlementContribution = {
   readonly deltaRMinor: bigint;
 };
 
-export type EmitEpochPayload = {
+export type EmitEpochPayload = WithoutI1ForbiddenFieldNames<{
   readonly version: number;
   readonly assetId: typeof SKYREY_COIN_ID;
   readonly epoch: bigint;
@@ -44,7 +46,7 @@ export type EmitEpochPayload = {
   readonly distribution: readonly DistributionEntry[];
   readonly contributions: readonly SettlementContribution[];
   readonly parameterSetVersion: string;
-};
+}>;
 
 function encodeU128(value: bigint): Buffer {
   const out = Buffer.alloc(16);
@@ -146,15 +148,20 @@ export function validateEmitEpochPayload(payload: EmitEpochPayload): EmitEpochVa
   if (payload.emissionRecordDigest.length !== 32) {
     return { ok: false, code: 'SCHEMA_INVALID' };
   }
+  const testnetParameterSet =
+    payload.parameterSetVersion === SKYREY_TESTNET_PARAMETER_SET_VERSION ||
+    payload.parameterSetVersion === SKYREY_TESTNET_PARAMETER_SET_VERSION_V3;
   if (
     payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION &&
-    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 &&
+    !testnetParameterSet
   ) {
     return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
   }
   if (
     payload.version === EMIT_EPOCH_TX_VERSION_V2 &&
-    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 &&
+    !testnetParameterSet
   ) {
     return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
   }

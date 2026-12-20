@@ -11,6 +11,21 @@ pub const SETTLEMENT_CONTRIBUTION_LEAF_DOMAIN: &str =
 pub const SETTLEMENT_MERKLE_DOMAIN: &str = "sunrey.merkle.v1";
 pub const SETTLEMENT_ANCHOR_TAG: &str = "SkyReySettlementAnchorV1";
 
+/// # I1 compile-time guard (`SkyReySettlementAnchorV1` wire body)
+///
+/// ```compile_fail
+/// use sunrey_native_assets::skyrey_settlement::SkyReySettlementAnchorPayload;
+/// let _ = SkyReySettlementAnchorPayload {
+///     settlement_epoch: 1,
+///     settlement_id: String::new(),
+///     recorded_at_utc: String::new(),
+///     emission_record_digest: [0u8; 32],
+///     parameter_set_version: String::new(),
+///     contributions: vec![],
+///     mappings: vec![],
+///     lens_output: String::new(),
+/// };
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SettlementContribution {
     pub epoch_pseudonym: String,
