@@ -1,6 +1,7 @@
 use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
-use crate::emit_epoch::EmitEpochPayload;
+use crate::emit_epoch::{skyrey_network_allows_emission, wise_parameter_set, EmitEpochPayload};
+use crate::skyrey_settlement::SkyReySettlementAnchorPayload;
 use crate::error::AssetError;
 use crate::faucet::{require_faucet_environment, FAUCET_ACTOR};
 use crate::issuance::{
@@ -76,6 +77,30 @@ fn apply_transfer(
     Ok(())
 }
 
+pub fn apply_skyrey_settlement_anchor(
+    ledger: &mut NativeAssetLedger,
+    payload: &SkyReySettlementAnchorPayload,
+    ctx: &ApplyContext<'_>,
+) -> Result<(), AssetError> {
+    if !skyrey_network_allows_emission(ctx.network_id, ctx.production_network_enabled) {
+        return Err(AssetError::PolicyDenied);
+    }
+    if !ledger.registry.skyrey_active_in_registry() {
+        return Err(AssetError::AssetInactive);
+    }
+    if ledger.skyrey_settlements.contains_key(&payload.settlement_epoch) {
+        return Err(AssetError::SettlementReplay);
+    }
+    let params = wise_parameter_set(&payload.parameter_set_version)?;
+    let mut anchored = payload.verify_body(&params)?;
+    anchored.anchor_height = ctx.height;
+    ledger
+        .skyrey_settlements
+        .insert(payload.settlement_epoch, anchored);
+    ledger.reconcile_all()?;
+    Ok(())
+}
+
 pub fn apply_emit_epoch(
     ledger: &mut NativeAssetLedger,
     payload: &EmitEpochPayload,
@@ -91,6 +116,7 @@ pub fn apply_emit_epoch(
         ledger,
         ctx.network_id,
         ctx.production_network_enabled,
+        ctx.height,
     )?;
     let qty = AssetQuantity::new(payload.asset_id, payload.total_quantity)?;
     let mut supply = ledger.supply(qty.asset_id);

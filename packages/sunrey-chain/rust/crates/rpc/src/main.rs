@@ -1140,10 +1140,12 @@ fn run_asset(command: AssetCommand) -> Result<(), Box<dyn std::error::Error>> {
                 version: EMIT_EPOCH_TX_VERSION,
                 asset_id: NativeAssetId::SkyReyCoin,
                 epoch: file_json.epoch,
+                settlement_root_digest: None,
                 emission_record_digest: digest,
                 total_quantity: total,
                 distribution_root,
                 distribution: entries,
+                contributions: Vec::new(),
                 parameter_set_version: SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION.to_string(),
             };
             let bytes = emit_payload.encode();

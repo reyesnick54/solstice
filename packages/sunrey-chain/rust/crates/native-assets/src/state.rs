@@ -210,6 +210,8 @@ pub struct NativeAssetLedger {
     pub settlement_records: BTreeMap<String, ExchangeSettlementRecord>,
     pub skyrey_last_emitted_epoch: u64,
     pub skyrey_epoch_issuances: BTreeMap<u64, SkyReyEpochIssuanceRecord>,
+    #[serde(skip)]
+    pub skyrey_settlements: BTreeMap<u64, crate::skyrey_settlement::SkyReyAnchoredSettlement>,
 }
 
 impl Default for NativeAssetLedger {
@@ -248,6 +250,7 @@ impl NativeAssetLedger {
             settlement_records: BTreeMap::new(),
             skyrey_last_emitted_epoch: 0,
             skyrey_epoch_issuances: BTreeMap::new(),
+            skyrey_settlements: BTreeMap::new(),
         }
     }
 
@@ -484,6 +487,10 @@ impl NativeAssetLedger {
                 encode_u64(&mut out, rec.height);
                 encode_string(&mut out, &rec.parameter_set_version);
             }
+            encode_u32(&mut out, self.skyrey_settlements.len() as u32);
+            for rec in self.skyrey_settlements.values() {
+                encode_skyrey_anchored_settlement(&mut out, rec);
+            }
         }
         out
     }
@@ -682,6 +689,7 @@ impl NativeAssetLedger {
         }
         let mut skyrey_last_emitted_epoch = 0u64;
         let mut skyrey_epoch_issuances = BTreeMap::new();
+        let mut skyrey_settlements = BTreeMap::new();
         if registry.skyrey_active_in_registry() {
             if input.is_empty() {
                 return Err(AssetError::SchemaInvalid);
@@ -720,6 +728,14 @@ impl NativeAssetLedger {
                     },
                 );
             }
+            if !input.is_empty() {
+                let settlement_count =
+                    decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+                for _ in 0..settlement_count {
+                    let rec = decode_skyrey_anchored_settlement(&mut input)?;
+                    skyrey_settlements.insert(rec.settlement_epoch, rec);
+                }
+            }
         }
         if !input.is_empty() {
             return Err(AssetError::SchemaInvalid);
@@ -740,6 +756,7 @@ impl NativeAssetLedger {
             settlement_records,
             skyrey_last_emitted_epoch,
             skyrey_epoch_issuances,
+            skyrey_settlements,
         })
     }
 
@@ -830,6 +847,95 @@ impl NativeAssetLedger {
 
 fn encode_u128_local(out: &mut Vec<u8>, value: u128) {
     sunrey_protocol::encode_u128(out, value);
+}
+
+fn encode_i128_local(out: &mut Vec<u8>, value: i128) {
+    let bytes = value.to_be_bytes();
+    sunrey_protocol::encode_bytes(out, &bytes);
+}
+
+fn decode_i128_local(input: &mut &[u8]) -> Result<i128, AssetError> {
+    let bytes = sunrey_protocol::decode_bytes(input).map_err(|_| AssetError::DecodeFailed)?;
+    if bytes.len() != 16 {
+        return Err(AssetError::SchemaInvalid);
+    }
+    let mut arr = [0u8; 16];
+    arr.copy_from_slice(&bytes);
+    Ok(i128::from_be_bytes(arr))
+}
+
+fn encode_skyrey_anchored_settlement(
+    out: &mut Vec<u8>,
+    rec: &crate::skyrey_settlement::SkyReyAnchoredSettlement,
+) {
+    encode_u64(out, rec.settlement_epoch);
+    sunrey_protocol::encode_bytes(out, &rec.settlement_root_digest);
+    sunrey_protocol::encode_bytes(out, &rec.contributions_merkle_root);
+    encode_i128_local(out, rec.w_q32);
+    encode_u64(out, rec.anchor_height);
+    encode_string(out, &rec.parameter_set_version);
+    encode_u32(out, rec.contributions.len() as u32);
+    for c in &rec.contributions {
+        encode_string(out, &c.epoch_pseudonym);
+        encode_u128_local(out, c.delta_r_minor);
+    }
+    encode_u32(out, rec.mappings.len() as u32);
+    for m in &rec.mappings {
+        encode_string(out, &m.epoch_pseudonym);
+        encode_string(out, &m.testnet_address);
+    }
+}
+
+fn decode_skyrey_anchored_settlement(
+    input: &mut &[u8],
+) -> Result<crate::skyrey_settlement::SkyReyAnchoredSettlement, AssetError> {
+    let settlement_epoch = decode_u64(input).map_err(|_| AssetError::DecodeFailed)?;
+    let settlement_root_digest = decode_digest32_local(input)?;
+    let contributions_merkle_root = decode_digest32_local(input)?;
+    let w_q32 = decode_i128_local(input)?;
+    let anchor_height = decode_u64(input).map_err(|_| AssetError::DecodeFailed)?;
+    let parameter_set_version =
+        decode_string(input).map_err(|_| AssetError::DecodeFailed)?;
+    let ccount = decode_u32(input).map_err(|_| AssetError::DecodeFailed)? as usize;
+    let mut contributions = Vec::with_capacity(ccount);
+    for _ in 0..ccount {
+        let epoch_pseudonym = decode_string(input).map_err(|_| AssetError::DecodeFailed)?;
+        let delta_r_minor = decode_u128(input).map_err(|_| AssetError::DecodeFailed)?;
+        contributions.push(crate::skyrey_settlement::SettlementContribution {
+            epoch_pseudonym,
+            delta_r_minor,
+        });
+    }
+    let mcount = decode_u32(input).map_err(|_| AssetError::DecodeFailed)? as usize;
+    let mut mappings = Vec::with_capacity(mcount);
+    for _ in 0..mcount {
+        let epoch_pseudonym = decode_string(input).map_err(|_| AssetError::DecodeFailed)?;
+        let testnet_address = decode_string(input).map_err(|_| AssetError::DecodeFailed)?;
+        mappings.push(crate::skyrey_settlement::PseudonymAddressMapping {
+            epoch_pseudonym,
+            testnet_address,
+        });
+    }
+    Ok(crate::skyrey_settlement::SkyReyAnchoredSettlement {
+        settlement_epoch,
+        settlement_root_digest,
+        contributions_merkle_root,
+        w_q32,
+        contributions,
+        mappings,
+        parameter_set_version,
+        anchor_height,
+    })
+}
+
+fn decode_digest32_local(input: &mut &[u8]) -> Result<[u8; 32], AssetError> {
+    let bytes = sunrey_protocol::decode_bytes(input).map_err(|_| AssetError::DecodeFailed)?;
+    if bytes.len() != 32 {
+        return Err(AssetError::SchemaInvalid);
+    }
+    let mut out = [0u8; 32];
+    out.copy_from_slice(&bytes);
+    Ok(out)
 }
 
 pub fn decode_optional_u64(input: &mut &[u8]) -> Result<Option<u64>, AssetError> {

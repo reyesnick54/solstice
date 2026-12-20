@@ -4,9 +4,16 @@ use sunrey_protocol::{decode_string, decode_u64, encode_string, encode_u64};
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
 use crate::distribution::{distribution_merkle_root, validate_distribution};
 use crate::emit_epoch::{
-    skyrey_network_allows_emission, EmitEpochPayload, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
-    SKYREY_EPOCH_CAP_DEVELOPMENT,
+    skyrey_network_allows_emission, skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set,
+    EmitEpochPayload, EMIT_EPOCH_TX_VERSION, EMIT_EPOCH_TX_VERSION_V2,
+    SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_EPOCH_CAP_DEVELOPMENT,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION,
 };
+use crate::skyrey_settlement::{
+    aggregate_w_q32, contributions_merkle_root, settlement_distribution_root_digest,
+    SkyReyAnchoredSettlement,
+};
+use crate::wise::{wise_emission_total, wise_split};
 use crate::error::AssetError;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
@@ -159,6 +166,7 @@ pub trait SkyReyEmissionAuthorityPort {
         ledger: &NativeAssetLedger,
         network_id: &str,
         production_network_enabled: bool,
+        current_height: u64,
     ) -> Result<(), AssetError>;
 }
 
@@ -202,6 +210,7 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
         ledger: &NativeAssetLedger,
         network_id: &str,
         production_network_enabled: bool,
+        current_height: u64,
     ) -> Result<(), AssetError> {
         if payload.asset_id != NativeAssetId::SkyReyCoin {
             return Err(AssetError::WrongAsset);
@@ -212,14 +221,7 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
         if !ledger.registry.skyrey_active_in_registry() {
             return Err(AssetError::AssetInactive);
         }
-        if payload.epoch <= ledger.skyrey_last_emitted_epoch {
-            return Err(AssetError::IssuanceReplay);
-        }
-        let expected_epoch =
-            ledger.skyrey_last_emitted_epoch.checked_add(1).ok_or(AssetError::Overflow)?;
-        if payload.epoch != expected_epoch {
-            return Err(AssetError::StatefulInvalid);
-        }
+        verify_epoch_order(payload, ledger)?;
         let sum = validate_distribution(&payload.distribution)?;
         if sum != payload.total_quantity {
             return Err(AssetError::SupplyInconsistency);
@@ -228,17 +230,130 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
         if root != payload.distribution_root {
             return Err(AssetError::StatelessInvalid);
         }
-        if payload.total_quantity > SKYREY_EPOCH_CAP_DEVELOPMENT {
-            return Err(AssetError::UnauthorizedIssuance);
-        }
         if payload.emission_record_digest.iter().all(|b| *b == 0) {
             return Err(AssetError::StatelessInvalid);
         }
-        if payload.parameter_set_version != SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION {
-            return Err(AssetError::UnauthorizedIssuance);
+        match payload.version {
+            EMIT_EPOCH_TX_VERSION => verify_emit_epoch_v1(payload, network_id),
+            EMIT_EPOCH_TX_VERSION_V2 => verify_emit_epoch_v2(payload, ledger, current_height),
+            _ => Err(AssetError::SchemaInvalid),
         }
-        Ok(())
     }
+}
+
+fn verify_epoch_order(
+    payload: &EmitEpochPayload,
+    ledger: &NativeAssetLedger,
+) -> Result<(), AssetError> {
+    if payload.epoch <= ledger.skyrey_last_emitted_epoch {
+        return Err(AssetError::IssuanceReplay);
+    }
+    let expected_epoch =
+        ledger.skyrey_last_emitted_epoch.checked_add(1).ok_or(AssetError::Overflow)?;
+    if payload.epoch != expected_epoch {
+        return Err(AssetError::StatefulInvalid);
+    }
+    Ok(())
+}
+
+fn verify_emit_epoch_v1(payload: &EmitEpochPayload, network_id: &str) -> Result<(), AssetError> {
+    if !skyrey_network_allows_v1_arbitrary_emit(network_id) {
+        return Err(AssetError::PolicyDenied);
+    }
+    if payload.parameter_set_version != SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
+    if payload.total_quantity > SKYREY_EPOCH_CAP_DEVELOPMENT {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
+    if payload.settlement_root_digest.is_some() || !payload.contributions.is_empty() {
+        return Err(AssetError::SchemaInvalid);
+    }
+    Ok(())
+}
+
+fn verify_emit_epoch_v2(
+    payload: &EmitEpochPayload,
+    ledger: &NativeAssetLedger,
+    current_height: u64,
+) -> Result<(), AssetError> {
+    if payload.parameter_set_version != SKYREY_TESTNET_PARAMETER_SET_VERSION {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
+    let params = wise_parameter_set(&payload.parameter_set_version)?;
+    let settlement_root_digest = payload
+        .settlement_root_digest
+        .ok_or(AssetError::SchemaInvalid)?;
+    let anchored: &SkyReyAnchoredSettlement = ledger
+        .skyrey_settlements
+        .get(&payload.epoch)
+        .ok_or(AssetError::UnauthorizedIssuance)?;
+    if current_height
+        < anchored
+            .anchor_height
+            .saturating_add(params.emission_delay_blocks)
+    {
+        return Err(AssetError::StatefulInvalid);
+    }
+    if anchored.settlement_root_digest != settlement_root_digest {
+        return Err(AssetError::StatelessInvalid);
+    }
+    if anchored.parameter_set_version != payload.parameter_set_version {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
+    if payload.contributions != anchored.contributions {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let contributions_root = contributions_merkle_root(&payload.contributions)?;
+    if contributions_root != anchored.contributions_merkle_root {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let w_q32 = aggregate_w_q32(&payload.contributions)?;
+    if w_q32 != anchored.w_q32 {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let expected_total = wise_emission_total(w_q32, &params)?;
+    if payload.total_quantity != expected_total {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
+    let pairs: Vec<(String, u128)> = payload
+        .contributions
+        .iter()
+        .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
+        .collect();
+    let shares = wise_split(&pairs, expected_total)?;
+    let share_pairs: Vec<(String, u128)> = shares
+        .iter()
+        .map(|s| (s.epoch_pseudonym.clone(), s.quantity))
+        .collect();
+    let expected_distribution_root =
+        settlement_distribution_root_digest(&anchored.mappings, &share_pairs)?;
+    if expected_distribution_root != payload.distribution_root {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let mut by_address: std::collections::BTreeMap<String, u128> =
+        std::collections::BTreeMap::new();
+    for share in shares {
+        let mapped = anchored
+            .mappings
+            .iter()
+            .find(|m| m.epoch_pseudonym == share.epoch_pseudonym)
+            .ok_or(AssetError::StatelessInvalid)?;
+        let entry = by_address.entry(mapped.testnet_address.clone()).or_insert(0);
+        *entry = entry
+            .checked_add(share.quantity)
+            .ok_or(AssetError::Overflow)?;
+    }
+    if by_address.len() != payload.distribution.len() {
+        return Err(AssetError::StatelessInvalid);
+    }
+    for entry in &payload.distribution {
+        let expected = by_address.get(&entry.recipient).copied();
+        if expected != Some(entry.quantity) {
+            return Err(AssetError::StatelessInvalid);
+        }
+    }
+    Ok(())
 }
 
 #[derive(Debug, Default, Clone)]
