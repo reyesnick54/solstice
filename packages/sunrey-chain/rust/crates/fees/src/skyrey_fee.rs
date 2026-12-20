@@ -48,7 +48,9 @@ mod tests {
         descriptor_fee_eligibility_for_asset_id, fee_eligibility_implies_fee_asset_payable,
         FeeEligibility, SKYREY_COIN_ID,
     };
-    use sunrey_native_assets::{DEVELOPMENT_FAUCET_POLICY, SUNREY_ISSUANCE_POLICY};
+    use sunrey_native_assets::{
+        NativeAssetId, NativeAssetRegistry, DEVELOPMENT_FAUCET_POLICY, SUNREY_ISSUANCE_POLICY,
+    };
 
     #[test]
     fn paying_fee_in_skyrey_is_rejected() {
