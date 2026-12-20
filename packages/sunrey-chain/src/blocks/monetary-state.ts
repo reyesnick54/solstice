@@ -32,7 +32,7 @@ export class MonetaryStateStore {
   private readonly supply = new Map<NativeAssetId, AssetSupplySnapshot>();
 
   constructor() {
-    for (const assetId of ['SUNREY_COIN', 'MOONREY_COIN'] as const) {
+    for (const assetId of NATIVE_ASSET_IDS) {
       this.supply.set(assetId, {
         assetId,
         issued: 0n,
