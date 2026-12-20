@@ -3,7 +3,6 @@ import {
   wiseEmissionTotal,
   wiseSplit,
   workMinorToWQ32,
-  SKYREY_TESTNET_EMISSION_PARAMS_V3,
 } from '../../native-assets/wise.ts';
 import type { WithoutI1ForbiddenFieldNames } from './i1-type-guard.ts';
 import { totalSettledWorkMinor, type SettledWork } from './settled-work.ts';
@@ -38,7 +37,8 @@ export function computeEmissionMinor(input: {
   return wiseEmissionTotal(wQ32, {
     capEMinor: input.capMinor,
     phiMinorPpm: input.phiPpm,
-    emissionDelayBlocks: SKYREY_TESTNET_EMISSION_PARAMS_V3.emissionDelayBlocks,
+    // Delay blocks are enforced at epoch settlement; not part of the WISE total formula.
+    emissionDelayBlocks: 1n,
   });
 }
 
