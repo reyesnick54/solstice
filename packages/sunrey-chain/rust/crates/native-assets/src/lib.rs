@@ -5,9 +5,9 @@
 //! `NATIVE_BLOCKCHAIN_AUTHORITY` and does not import application supply.
 
 pub mod apply;
-pub mod emit_epoch;
 pub mod authority;
 pub mod crypto_policy;
+pub mod emit_epoch;
 pub mod error;
 pub mod exchange;
 pub mod faucet;
@@ -24,6 +24,7 @@ pub mod transaction;
 pub use apply::{apply_native_asset, ApplyContext};
 pub use authority::{AssetAuthority, AuthorityBoundary};
 pub use crypto_policy::{AssetCrypto, CryptoClass, CryptoPolicy};
+pub use emit_epoch::{EmitEpochDistribution, EpochAllocation};
 pub use error::AssetError;
 pub use exchange::{
     NativeAssetSettlementAdapter, NativeAssetSettlementPort, SettlementDvp, SettlementHold,
@@ -38,6 +39,7 @@ pub use issuance::{
     MoonReyIssuanceAuthorityPort, SunReyNativeIssuanceAuthority, DEVELOPMENT_FAUCET_POLICY,
     DEV_FAUCET_ISSUER, MOONREY_ISSUANCE_POLICY, SUNREY_ISSUANCE_POLICY,
 };
+pub use issuance::{SKYREY_EMIT_EPOCH_POLICY, SKYREY_EPOCH_ISSUER};
 pub use migration::AssetMigrationManifest;
 pub use monetary::{
     MonetaryPolicyState, MonetarySupplyIdentity, MONETARY_POLICY_VERSION,
@@ -45,12 +47,10 @@ pub use monetary::{
 };
 pub use policy::{AssetPolicy, PolicyDecision, PolicyReason};
 pub use quantity::AssetQuantity;
-pub use emit_epoch::{EmitEpochDistribution, EpochAllocation};
 pub use registry::{
     NativeAssetDefinition, NativeAssetId, NativeAssetNetworkProfile, NativeAssetRegistry,
     TICKER_STATUS_NOT_ASSIGNED,
 };
-pub use issuance::{SKYREY_EMIT_EPOCH_POLICY, SKYREY_EPOCH_ISSUER};
 pub use settlement::{
     apply_exchange_settlement, apply_settlement_batch, BatchApplyResult, BatchMode,
     ExchangeSettlementAuthority, ExchangeSettlementPayload, SettlementApplyContext,
@@ -204,7 +204,13 @@ mod tests {
         let mut ledger = NativeAssetLedger::development();
         let crypto = TestCrypto;
         let policy = policy();
-        let faucet_auth = signed_auth("sky-faucet", NativeAssetId::SkyReyCoin, "alice", 10, DEVELOPMENT_FAUCET_POLICY);
+        let faucet_auth = signed_auth(
+            "sky-faucet",
+            NativeAssetId::SkyReyCoin,
+            "alice",
+            10,
+            DEVELOPMENT_FAUCET_POLICY,
+        );
         let faucet_payload = NativeAssetPayload {
             version: 1,
             op: NativeAssetOp::Issue,
@@ -222,8 +228,12 @@ mod tests {
             economic_unit_label: ECONOMIC_UNIT_LABEL_DEVELOPMENT.to_string(),
         };
         assert_eq!(
-            apply_native_asset(&mut ledger, &faucet_payload, &ctx(1, &crypto, &policy, Some(&faucet_auth)))
-                .unwrap_err(),
+            apply_native_asset(
+                &mut ledger,
+                &faucet_payload,
+                &ctx(1, &crypto, &policy, Some(&faucet_auth))
+            )
+            .unwrap_err(),
             AssetError::UnauthorizedIssuance
         );
         let distribution = r#"{"epoch_id":"epoch-dev-1","allocations":[{"recipient":"verifier_a","quantity":"30"},{"recipient":"verifier_b","quantity":"20"}]}"#;

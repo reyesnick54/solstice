@@ -1,6 +1,6 @@
 use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
-use crate::emit_epoch::{apply_emit_epoch, EmitEpochDistribution};
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
+use crate::emit_epoch::{apply_emit_epoch, EmitEpochDistribution};
 use crate::error::AssetError;
 use crate::faucet::{require_faucet_environment, FAUCET_ACTOR};
 use crate::issuance::{

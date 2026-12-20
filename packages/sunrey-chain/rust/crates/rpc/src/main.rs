@@ -11,14 +11,12 @@ use sunrey_consensus::{
 use sunrey_crypto::{development_fixture_secret, CryptoSuite, DevEd25519Sha256Suite};
 use sunrey_execution::encode_issue_bytes;
 use sunrey_governance::VoteChoice;
-use sunrey_native_assets::{
-    emit_epoch::emit_epoch_payload,
-    emit_epoch::require_emit_epoch_environment,
-    faucet_notice, AssetQuantity, IssuanceAuthorization, NativeAssetId, NativeAssetOp,
-    NativeAssetPayload, SKYREY_EMIT_EPOCH_POLICY, SKYREY_EPOCH_ISSUER, DEVELOPMENT_FAUCET_POLICY,
-    DEV_FAUCET_ISSUER,
-};
 use sunrey_native_assets::state::LockPurpose;
+use sunrey_native_assets::{
+    emit_epoch::emit_epoch_payload, emit_epoch::require_emit_epoch_environment, faucet_notice,
+    AssetQuantity, IssuanceAuthorization, NativeAssetId, NativeAssetOp, NativeAssetPayload,
+    DEVELOPMENT_FAUCET_POLICY, DEV_FAUCET_ISSUER, SKYREY_EMIT_EPOCH_POLICY, SKYREY_EPOCH_ISSUER,
+};
 use sunrey_node::{LocalNode, DEV_BLOCK_PRODUCER, NODE_ROLE};
 use sunrey_oracle::{
     development_compute_feed, development_energy_feed, seed_secret, sign_observation,
@@ -1031,10 +1029,7 @@ fn run_asset(command: AssetCommand) -> Result<(), Box<dyn std::error::Error>> {
             println!(
                 "{}",
                 serde_json::to_string_pretty(&submit_native_payload(
-                    &mut node,
-                    payload,
-                    None,
-                    "lock",
+                    &mut node, payload, None, "lock",
                 )?)?
             );
         }
@@ -1060,10 +1055,7 @@ fn run_asset(command: AssetCommand) -> Result<(), Box<dyn std::error::Error>> {
             println!(
                 "{}",
                 serde_json::to_string_pretty(&submit_native_payload(
-                    &mut node,
-                    payload,
-                    None,
-                    "unlock",
+                    &mut node, payload, None, "unlock",
                 )?)?
             );
         }

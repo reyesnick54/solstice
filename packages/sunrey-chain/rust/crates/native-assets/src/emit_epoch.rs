@@ -7,7 +7,8 @@ use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
 use crate::crypto_policy::AssetCrypto;
 use crate::error::AssetError;
 use crate::issuance::{
-    verify_common, IssuanceAuthorization, IssuanceVerifyCtx, SKYREY_EMIT_EPOCH_POLICY, SKYREY_EPOCH_ISSUER,
+    verify_common, IssuanceAuthorization, IssuanceVerifyCtx, SKYREY_EMIT_EPOCH_POLICY,
+    SKYREY_EPOCH_ISSUER,
 };
 use crate::quantity::AssetQuantity;
 use crate::registry::{NativeAssetId, NativeAssetNetworkProfile};
@@ -96,20 +97,16 @@ pub fn apply_emit_epoch(
     if payload.op != NativeAssetOp::EmitEpoch || payload.asset_id != NativeAssetId::SkyReyCoin {
         return Err(AssetError::SchemaInvalid);
     }
-    if distribution.epoch_id != payload.proof_reference || distribution.epoch_id != auth.proof_reference {
+    if distribution.epoch_id != payload.proof_reference
+        || distribution.epoch_id != auth.proof_reference
+    {
         return Err(AssetError::UnauthorizedIssuance);
     }
     let total = distribution.total_quantity()?;
     if payload.quantity != total || auth.quantity != total {
         return Err(AssetError::UnauthorizedIssuance);
     }
-    let ctx = IssuanceVerifyCtx {
-        crypto,
-        policy,
-        height,
-        network_id,
-        chain_id,
-    };
+    let ctx = IssuanceVerifyCtx { crypto, policy, height, network_id, chain_id };
     verify_common(auth, &ctx)?;
     if auth.asset_id != NativeAssetId::SkyReyCoin
         || auth.issuance_policy != SKYREY_EMIT_EPOCH_POLICY
@@ -127,8 +124,7 @@ pub fn apply_emit_epoch(
         AssetQuantity::new(NativeAssetId::SkyReyCoin, qty)?;
         let mut supply = ledger.supply(NativeAssetId::SkyReyCoin);
         supply.issued = supply.issued.checked_add(qty).ok_or(AssetError::Overflow)?;
-        supply.circulating =
-            supply.circulating.checked_add(qty).ok_or(AssetError::Overflow)?;
+        supply.circulating = supply.circulating.checked_add(qty).ok_or(AssetError::Overflow)?;
         ledger.supplies.insert(NativeAssetId::SkyReyCoin, supply);
         ledger.credit_available(&row.recipient, NativeAssetId::SkyReyCoin, qty)?;
         ledger.issuances.insert(
@@ -148,7 +144,10 @@ pub fn apply_emit_epoch(
     Ok(())
 }
 
-pub fn emit_epoch_payload(distribution_json: &str, authorization_id: &str) -> Result<NativeAssetPayload, AssetError> {
+pub fn emit_epoch_payload(
+    distribution_json: &str,
+    authorization_id: &str,
+) -> Result<NativeAssetPayload, AssetError> {
     let distribution = EmitEpochDistribution::parse_json(distribution_json.as_bytes())?;
     let total = distribution.total_quantity()?;
     Ok(NativeAssetPayload {

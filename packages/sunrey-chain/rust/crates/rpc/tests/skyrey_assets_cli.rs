@@ -1,12 +1,14 @@
 //! SkyRey Wave 1 — registry profiles and operator surfaces.
 
 use sunrey_native_assets::{
-    apply_native_asset, emit_epoch::require_emit_epoch_environment,
+    apply_native_asset,
+    emit_epoch::require_emit_epoch_environment,
     emit_epoch::{apply_emit_epoch, emit_epoch_payload, EmitEpochDistribution},
     issuance::{IssuanceAuthorization, SKYREY_EMIT_EPOCH_POLICY, SKYREY_EPOCH_ISSUER},
     registry::{AssetStatus, NativeAssetId, NativeAssetNetworkProfile, NativeAssetRegistry},
     transaction::{NativeAssetOp, NativeAssetPayload},
-    ApplyContext, AssetCrypto, AssetError, CryptoPolicy, NativeAssetLedger, NativeAssetRegistry as _,
+    ApplyContext, AssetCrypto, AssetError, CryptoPolicy, NativeAssetLedger,
+    NativeAssetRegistry as _,
 };
 use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
 
@@ -19,7 +21,12 @@ impl AssetCrypto for TestCrypto {
     fn algorithm_id(&self) -> &str {
         "TEST_ALG"
     }
-    fn verify(&self, public_key: &[u8], message: &[u8], signature: &[u8]) -> Result<(), AssetError> {
+    fn verify(
+        &self,
+        public_key: &[u8],
+        message: &[u8],
+        signature: &[u8],
+    ) -> Result<(), AssetError> {
         if public_key == signature && !message.is_empty() {
             Ok(())
         } else {
