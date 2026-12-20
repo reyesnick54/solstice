@@ -11,9 +11,10 @@ import { enforceEconomicSeparation, fiatSettlementConsideration } from './separa
 import { NATIVE_TRADING_ALLOWLIST_IDS } from './types.ts';
 
 describe('closed-native-economy', () => {
-  it('allowlists only SUNREY_COIN and MOONREY_COIN', () => {
-    assert.deepEqual([...NATIVE_TRADING_ALLOWLIST_IDS], ['SUNREY_COIN', 'MOONREY_COIN']);
+  it('allowlists registered protocol-native assets only', () => {
+    assert.deepEqual([...NATIVE_TRADING_ALLOWLIST_IDS], ['SUNREY_COIN', 'MOONREY_COIN', 'SKYREY_COIN']);
     assert.equal(isNativeTradingAllowlisted('SUNREY_COIN'), true);
+    assert.equal(isNativeTradingAllowlisted('SKYREY_COIN'), true);
     assert.equal(isNativeTradingAllowlisted('BTC'), false);
   });
 
