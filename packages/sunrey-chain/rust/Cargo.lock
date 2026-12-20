@@ -790,7 +790,9 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "sunrey-crypto",
  "sunrey-protocol",
+ "sunrey-state",
  "thiserror",
 ]
 

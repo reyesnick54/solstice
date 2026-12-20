@@ -13,7 +13,6 @@ use crate::emit_epoch::{
 use crate::error::AssetError;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
-use crate::skyrey_emission_schedule::is_skyrey_testnet_emission_parameter_set;
 use crate::skyrey_settlement::{
     aggregate_w_q32, contributions_merkle_root, settlement_distribution_root_digest,
     SkyReyAnchoredSettlement,
@@ -302,7 +301,7 @@ fn verify_emit_epoch_v2(
     ledger: &NativeAssetLedger,
     current_height: u64,
 ) -> Result<(), AssetError> {
-    if !is_skyrey_testnet_emission_parameter_set(&payload.parameter_set_version) {
+    if !crate::emit_epoch::is_skyrey_testnet_emission_parameter_set(&payload.parameter_set_version) {
         return Err(AssetError::UnauthorizedIssuance);
     }
     let params = wise_parameter_set(&payload.parameter_set_version, payload.epoch)?;

@@ -1,35 +1,29 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { runWorkIndexedEmission } from '@solstice/sunrey-chain/skyrey/emission';
+import {
+  buildMetamorphicEmitPayload,
+  consensusEmissionFingerprint,
+  sampleMetamorphicAnchorPayload,
+} from '@solstice/sunrey-chain/skyrey/emission';
 
 import { lintSkyReyCipSource } from '../tools/architectural-linter/src/skyrey-constitution.ts';
 
 const REPO_ROOT = new URL('../', import.meta.url).pathname;
 
 describe('CIP invariant I1 — no measure-to-money', () => {
-  it('emission ignores decoy civic digests (fixture graph)', () => {
-    const settled = Object.freeze({
-      epochId: 'epoch-fixture',
-      settlementRootDigest: new Uint8Array(32),
-      claims: Object.freeze([
-        Object.freeze({
-          claimId: 'claim-1',
-          verifiers: Object.freeze([Object.freeze({ verifierPseudonym: 'ver-1', workMinor: 10n })]),
-        }),
-      ]),
-    });
-    const params = Object.freeze({ settled, capMinor: 1000n, phiPpm: 1_000_000n, decoyOutputs: Object.freeze([]) });
+  it('consensus wire builders ignore decoy civic digests', () => {
+    const anchor = sampleMetamorphicAnchorPayload();
+    const emit = buildMetamorphicEmitPayload(anchor);
+    const baseline = Object.freeze({ anchor, emit, decoyOutputs: Object.freeze([]) });
     const withDecoy = Object.freeze({
-      ...params,
+      anchor,
+      emit,
       decoyOutputs: Object.freeze([
         Object.freeze({ outputId: 'd1', digest: 'abc', polarity: 'inverted' as const }),
       ]),
     });
-    const a = runWorkIndexedEmission(params);
-    const b = runWorkIndexedEmission(withDecoy);
-    assert.equal(a.emissionMinor, b.emissionMinor);
-    assert.deepEqual(a.shares, b.shares);
+    assert.equal(consensusEmissionFingerprint(baseline), consensusEmissionFingerprint(withDecoy));
   });
 
   it('linter fixture: measures import on emission path names I1', () => {

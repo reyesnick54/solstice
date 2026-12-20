@@ -37,6 +37,25 @@ pub const SKYREY_TESTNET_PHI_MINOR_PPM: u64 =
 pub const SKYREY_TESTNET_EMISSION_DELAY_BLOCKS: u64 =
     crate::skyrey_emission_schedule::SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS;
 
+/// # I1 compile-time guard (consensus `EMIT_EPOCH` payload)
+///
+/// ```compile_fail
+/// use sunrey_native_assets::emit_epoch::EmitEpochPayload;
+/// use sunrey_native_assets::registry::NativeAssetId;
+/// let _ = EmitEpochPayload {
+///     version: 2,
+///     asset_id: NativeAssetId::SkyReyCoin,
+///     epoch: 1,
+///     settlement_root_digest: None,
+///     emission_record_digest: [0u8; 32],
+///     total_quantity: 1,
+///     distribution_root: [0u8; 32],
+///     distribution: vec![],
+///     contributions: vec![],
+///     parameter_set_version: String::new(),
+///     civic_measure: 1u128,
+/// };
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmitEpochPayload {
     pub version: u32,
@@ -71,7 +90,8 @@ pub fn skyrey_testnet_parameter_sets() -> [&'static str; 2] {
 }
 
 pub use crate::skyrey_emission_schedule::{
-    skyrey_testnet_cumulative_caps_through, skyrey_testnet_epoch_cap,
+    is_skyrey_testnet_emission_parameter_set, skyrey_testnet_cumulative_caps_through,
+    skyrey_testnet_epoch_cap,
     SKYREY_TESTNET_ACTIVE_PARAMETER_SET_VERSION as SKYREY_TESTNET_PARAMETER_SET_VERSION_CURRENT,
 };
 

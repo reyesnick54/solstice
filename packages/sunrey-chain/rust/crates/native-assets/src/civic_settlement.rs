@@ -34,6 +34,21 @@ pub const SKYREY_CIVIC_SETTLEMENT_ISSUER: &str = "skyrey.civic.settlement.author
 pub const SKYREY_CIVIC_SETTLEMENT_ISSUER_TESTNET: &str =
     "skyrey.civic.settlement.authority.testnet";
 
+/// # I1 compile-time guard (`CivicSettlementReversalV1` wire body)
+///
+/// ```compile_fail
+/// use sunrey_native_assets::civic_settlement::CivicSettlementReversalPayload;
+/// let _ = CivicSettlementReversalPayload {
+///     version: 1,
+///     reversal_id: String::new(),
+///     epoch: 1,
+///     reason_code: String::new(),
+///     corrected_contributions: vec![],
+///     settlement_authority: String::new(),
+///     evidence_digest: [0u8; 32],
+///     institution_rank: 1u32,
+/// };
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CivicSettlementReversalPayload {
     pub version: u32,
