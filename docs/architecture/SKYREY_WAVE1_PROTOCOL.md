@@ -41,7 +41,7 @@ later waves.
 
 | Wave | Adds |
 | --- | --- |
-| **Wave 2** | WISE emission arithmetic, work-indexed \(E_e=\min(Cap_e,\phi\cdot W_e)\), issuance-authority integration with civic settlement |
+| **Wave 2** | Categorized burns and epoch supply reports (#1103); `EMIT_EPOCH` v2 `CHALLENGE_HOLD` + `CIVIC_SETTLEMENT_REVERSAL` compensating burns |
 | **Wave 3** | SunRey Exchange listing governance, custody, and simulation trading rails |
 | **Waves 4–6** | Civic sources, verification gate, institutional subjects |
 

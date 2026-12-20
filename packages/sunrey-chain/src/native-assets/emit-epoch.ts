@@ -8,7 +8,12 @@ import { createHash } from 'node:crypto';
 import { domainPayload, encodeString, encodeU32, encodeU64 } from '../blocks/codec.ts';
 
 export const EMIT_EPOCH_PAYLOAD_TAG = 'NativeAssetEmitEpochV1' as const;
+export const EMIT_EPOCH_PAYLOAD_TAG_V2 = 'NativeAssetEmitEpochV2' as const;
 export const EMIT_EPOCH_TX_VERSION = 1 as const;
+export const EMIT_EPOCH_TX_VERSION_V2 = 2 as const;
+export const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 =
+  'skyrey.emission.params.development.v2' as const;
+export const SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET = 14n * 24n * 60n * 60n;
 export const NATIVE_ASSET_EMIT_EPOCH_OP = 'NATIVE_ASSET_EMIT_EPOCH' as const;
 export const SKYREY_COIN_ID = 'SKYREY_COIN' as const;
 export const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION = 'skyrey.emission.params.development.v1' as const;

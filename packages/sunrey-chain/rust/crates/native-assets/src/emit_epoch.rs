@@ -9,8 +9,15 @@ use crate::error::AssetError;
 use crate::registry::NativeAssetId;
 
 pub const EMIT_EPOCH_PAYLOAD_TAG: &str = "NativeAssetEmitEpochV1";
+pub const EMIT_EPOCH_PAYLOAD_TAG_V2: &str = "NativeAssetEmitEpochV2";
 pub const EMIT_EPOCH_TX_VERSION: u32 = 1;
+pub const EMIT_EPOCH_TX_VERSION_V2: u32 = 2;
 pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.development.v1";
+pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2: &str = "skyrey.emission.params.development.v2";
+pub const SKYREY_CHALLENGE_WINDOW_DAYS: u64 = 14;
+pub const SKYREY_TESTNET_BLOCK_INTERVAL_MS: u64 = 1_000;
+pub const SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET: u64 =
+    SKYREY_CHALLENGE_WINDOW_DAYS * 24 * 60 * 60 * (1_000 / SKYREY_TESTNET_BLOCK_INTERVAL_MS);
 /// Fixed development epoch cap (scaled units, precision 6). Declining schedule is Wave 2.
 pub const SKYREY_EPOCH_CAP_DEVELOPMENT: u128 = 10_000_000_000_000;
 
@@ -28,9 +35,10 @@ pub struct EmitEpochPayload {
 
 impl EmitEpochPayload {
     pub fn encode(&self) -> Vec<u8> {
+        let (tag, version) = self.encode_tag_and_version();
         let mut out = Vec::new();
-        encode_string(&mut out, EMIT_EPOCH_PAYLOAD_TAG);
-        encode_u32(&mut out, self.version);
+        encode_string(&mut out, tag);
+        encode_u32(&mut out, version);
         encode_string(&mut out, "NATIVE_ASSET_EMIT_EPOCH");
         encode_string(&mut out, self.asset_id.as_str());
         encode_u64(&mut out, self.epoch);
@@ -57,11 +65,14 @@ impl EmitEpochPayload {
     pub fn decode_prefix(bytes: &[u8]) -> Result<(Self, &[u8]), AssetError> {
         let mut input = bytes;
         let tag = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-        if tag != EMIT_EPOCH_PAYLOAD_TAG {
+        if tag != EMIT_EPOCH_PAYLOAD_TAG && tag != EMIT_EPOCH_PAYLOAD_TAG_V2 {
             return Err(AssetError::SchemaInvalid);
         }
         let version = decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-        if version != EMIT_EPOCH_TX_VERSION {
+        if tag == EMIT_EPOCH_PAYLOAD_TAG && version != EMIT_EPOCH_TX_VERSION {
+            return Err(AssetError::SchemaInvalid);
+        }
+        if tag == EMIT_EPOCH_PAYLOAD_TAG_V2 && version != EMIT_EPOCH_TX_VERSION_V2 {
             return Err(AssetError::SchemaInvalid);
         }
         let op = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
@@ -103,7 +114,21 @@ impl EmitEpochPayload {
 
     pub fn looks_like(bytes: &[u8]) -> bool {
         let mut input = bytes;
-        decode_string(&mut input).ok().is_some_and(|tag| tag == EMIT_EPOCH_PAYLOAD_TAG)
+        decode_string(&mut input).ok().is_some_and(|tag| {
+            tag == EMIT_EPOCH_PAYLOAD_TAG || tag == EMIT_EPOCH_PAYLOAD_TAG_V2
+        })
+    }
+
+    pub fn is_v2(&self) -> bool {
+        self.version == EMIT_EPOCH_TX_VERSION_V2
+    }
+
+    pub fn encode_tag_and_version(&self) -> (&'static str, u32) {
+        if self.is_v2() {
+            (EMIT_EPOCH_PAYLOAD_TAG_V2, EMIT_EPOCH_TX_VERSION_V2)
+        } else {
+            (EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION)
+        }
     }
 
     pub fn recomputed_distribution_root(&self) -> Result<[u8; 32], AssetError> {
@@ -119,6 +144,11 @@ fn decode_digest32(input: &mut &[u8]) -> Result<[u8; 32], AssetError> {
     let mut out = [0u8; 32];
     out.copy_from_slice(&bytes);
     Ok(out)
+}
+
+pub fn skyrey_challenge_window_blocks(network_id: &str, production_network_enabled: bool) -> u64 {
+    let _ = (network_id, production_network_enabled);
+    SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET
 }
 
 pub fn skyrey_network_allows_emission(network_id: &str, production_network_enabled: bool) -> bool {

@@ -6,6 +6,7 @@
 
 pub mod apply;
 pub mod authority;
+pub mod civic_settlement;
 pub mod crypto_policy;
 pub mod distribution;
 pub mod emit_epoch;
@@ -25,12 +26,20 @@ pub mod state;
 pub mod transaction;
 
 pub use apply::{apply_emit_epoch, apply_native_asset, ApplyContext};
+pub use civic_settlement::{
+    apply_civic_settlement_reversal, CivicSettlementApplyContext, CivicSettlementReversalPayload,
+    CIVIC_SETTLEMENT_REVERSAL_OP, CIVIC_SETTLEMENT_REVERSAL_TAG, CIVIC_SETTLEMENT_REVERSAL_TX_VERSION,
+    SKYREY_CIVIC_SETTLEMENT_ISSUER,
+};
 pub use authority::{AssetAuthority, AuthorityBoundary};
 pub use crypto_policy::{AssetCrypto, CryptoClass, CryptoPolicy};
 pub use distribution::{distribution_leaf_hash, distribution_merkle_root, DistributionEntry};
 pub use emit_epoch::{
-    skyrey_network_allows_emission, EmitEpochPayload, EMIT_EPOCH_PAYLOAD_TAG,
-    EMIT_EPOCH_TX_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_EPOCH_CAP_DEVELOPMENT,
+    skyrey_challenge_window_blocks, skyrey_network_allows_emission, EmitEpochPayload,
+    EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_PAYLOAD_TAG_V2, EMIT_EPOCH_TX_VERSION,
+    EMIT_EPOCH_TX_VERSION_V2, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
+    SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
+    SKYREY_EPOCH_CAP_DEVELOPMENT,
 };
 pub use error::AssetError;
 pub use exchange::{
@@ -1269,5 +1278,80 @@ mod tests {
             .sum();
         assert_eq!(epoch_burn_sum, supply.burned);
         ledger.reconcile_all().unwrap();
+    }
+
+    fn sample_emit_v2_payload(
+        epoch: u64,
+        total: u128,
+        entries: Vec<DistributionEntry>,
+    ) -> EmitEpochPayload {
+        let root = distribution_merkle_root(&entries).unwrap();
+        EmitEpochPayload {
+            version: EMIT_EPOCH_TX_VERSION_V2,
+            asset_id: NativeAssetId::SkyReyCoin,
+            epoch,
+            emission_record_digest: [0xcd; 32],
+            total_quantity: total,
+            distribution_root: root,
+            distribution: entries,
+            parameter_set_version: SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2.to_string(),
+        }
+    }
+
+    #[test]
+    fn skyrey_v2_challenge_hold_release_and_reversal() {
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        let emission_height = 100u64;
+        let window = skyrey_challenge_window_blocks("net_sunrey_testnet_1", false);
+        let release_height = emission_height + window;
+        emit_at(
+            &mut ledger,
+            sample_emit_v2_payload(
+                1,
+                150,
+                vec![
+                    DistributionEntry { recipient: "alice".to_string(), quantity: 100 },
+                    DistributionEntry { recipient: "bob".to_string(), quantity: 50 },
+                ],
+            ),
+            emission_height,
+        );
+        assert_eq!(ledger.available("alice", NativeAssetId::SkyReyCoin), 0);
+        ledger.release_mature_challenge_holds(release_height).unwrap();
+        assert_eq!(ledger.available("alice", NativeAssetId::SkyReyCoin), 100);
+
+        let mut ledger2 = NativeAssetLedger::with_skyrey();
+        emit_at(
+            &mut ledger2,
+            sample_emit_v2_payload(
+                1,
+                100,
+                vec![DistributionEntry { recipient: "alice".to_string(), quantity: 100 }],
+            ),
+            10,
+        );
+        apply_civic_settlement_reversal(
+            &mut ledger2,
+            &CivicSettlementReversalPayload {
+                version: CIVIC_SETTLEMENT_REVERSAL_TX_VERSION,
+                reversal_id: "rev-1".to_string(),
+                epoch: 1,
+                reason_code: "OVER_PAYMENT_CORRECTION".to_string(),
+                corrected_contributions: vec![DistributionEntry {
+                    recipient: "alice".to_string(),
+                    quantity: 60,
+                }],
+                settlement_authority: SKYREY_CIVIC_SETTLEMENT_ISSUER.to_string(),
+                evidence_digest: [0xee; 32],
+            },
+            &CivicSettlementApplyContext {
+                height: 11,
+                network_id: "net_sunrey_testnet_1",
+                production_network_enabled: false,
+            },
+        )
+        .unwrap();
+        assert_eq!(ledger2.supply(NativeAssetId::SkyReyCoin).burned, 40);
+        ledger2.reconcile_all().unwrap();
     }
 }

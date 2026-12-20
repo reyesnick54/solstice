@@ -5,7 +5,7 @@ use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
 use crate::distribution::{distribution_merkle_root, validate_distribution};
 use crate::emit_epoch::{
     skyrey_network_allows_emission, EmitEpochPayload, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
-    SKYREY_EPOCH_CAP_DEVELOPMENT,
+    SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2, SKYREY_EPOCH_CAP_DEVELOPMENT,
 };
 use crate::error::AssetError;
 use crate::quantity::AssetQuantity;
@@ -234,7 +234,19 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
         if payload.emission_record_digest.iter().all(|b| *b == 0) {
             return Err(AssetError::StatelessInvalid);
         }
-        if payload.parameter_set_version != SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION {
+        if payload.parameter_set_version != SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION
+            && payload.parameter_set_version != SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+        {
+            return Err(AssetError::UnauthorizedIssuance);
+        }
+        if payload.is_v2()
+            && payload.parameter_set_version != SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+        {
+            return Err(AssetError::UnauthorizedIssuance);
+        }
+        if !payload.is_v2()
+            && payload.parameter_set_version != SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION
+        {
             return Err(AssetError::UnauthorizedIssuance);
         }
         Ok(())

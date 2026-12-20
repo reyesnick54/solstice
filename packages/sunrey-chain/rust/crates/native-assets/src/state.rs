@@ -49,6 +49,7 @@ pub enum LockPurpose {
     MachineCommerce,
     Settlement,
     ValidatorBond,
+    ChallengeHold,
 }
 
 impl LockPurpose {
@@ -61,6 +62,7 @@ impl LockPurpose {
             Self::MachineCommerce => "MACHINE_COMMERCE",
             Self::Settlement => "SETTLEMENT",
             Self::ValidatorBond => "VALIDATOR_BOND",
+            Self::ChallengeHold => "CHALLENGE_HOLD",
         }
     }
 
@@ -73,6 +75,7 @@ impl LockPurpose {
             "MACHINE_COMMERCE" => Ok(Self::MachineCommerce),
             "SETTLEMENT" => Ok(Self::Settlement),
             "VALIDATOR_BOND" => Ok(Self::ValidatorBond),
+            "CHALLENGE_HOLD" => Ok(Self::ChallengeHold),
             _ => Err(AssetError::SchemaInvalid),
         }
     }
@@ -219,6 +222,26 @@ pub struct SkyReyEpochAggregate {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DistributionReversalEvidence {
+    pub reversal_id: String,
+    pub epoch: u64,
+    pub reason_code: String,
+    pub evidence_digest: [u8; 32],
+    pub burns_total: u128,
+    pub height: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SkyReyDistributionReversalRecord {
+    pub reversal_id: String,
+    pub epoch: u64,
+    pub reason_code: String,
+    pub burns_total: u128,
+    pub height: u64,
+    pub evidence_digest: [u8; 32],
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AssetTransferRecord {
     pub record_id: String,
     pub asset_id: NativeAssetId,
@@ -253,6 +276,9 @@ pub struct NativeAssetLedger {
     pub skyrey_last_emitted_epoch: u64,
     pub skyrey_epoch_issuances: BTreeMap<u64, SkyReyEpochIssuanceRecord>,
     pub skyrey_epoch_aggregates: BTreeMap<u64, SkyReyEpochAggregate>,
+    pub skyrey_challenge_lock_index: BTreeMap<(u64, String), String>,
+    pub skyrey_distribution_reversals: BTreeMap<String, SkyReyDistributionReversalRecord>,
+    pub skyrey_reversal_evidence: BTreeMap<String, DistributionReversalEvidence>,
 }
 
 impl Default for NativeAssetLedger {
@@ -292,6 +318,9 @@ impl NativeAssetLedger {
             skyrey_last_emitted_epoch: 0,
             skyrey_epoch_issuances: BTreeMap::new(),
             skyrey_epoch_aggregates: BTreeMap::new(),
+            skyrey_challenge_lock_index: BTreeMap::new(),
+            skyrey_distribution_reversals: BTreeMap::new(),
+            skyrey_reversal_evidence: BTreeMap::new(),
         }
     }
 
@@ -545,6 +574,30 @@ impl NativeAssetLedger {
                 encode_u128_local(&mut out, aggregate.released);
                 encode_u128_local(&mut out, aggregate.circulating);
             }
+            encode_u32(&mut out, self.skyrey_challenge_lock_index.len() as u32);
+            for ((epoch, recipient), lock_id) in &self.skyrey_challenge_lock_index {
+                encode_u64(&mut out, *epoch);
+                encode_string(&mut out, recipient);
+                encode_string(&mut out, lock_id);
+            }
+            encode_u32(&mut out, self.skyrey_distribution_reversals.len() as u32);
+            for rec in self.skyrey_distribution_reversals.values() {
+                encode_string(&mut out, &rec.reversal_id);
+                encode_u64(&mut out, rec.epoch);
+                encode_string(&mut out, &rec.reason_code);
+                encode_u128_local(&mut out, rec.burns_total);
+                encode_u64(&mut out, rec.height);
+                sunrey_protocol::encode_bytes(&mut out, &rec.evidence_digest);
+            }
+            encode_u32(&mut out, self.skyrey_reversal_evidence.len() as u32);
+            for ev in self.skyrey_reversal_evidence.values() {
+                encode_string(&mut out, &ev.reversal_id);
+                encode_u64(&mut out, ev.epoch);
+                encode_string(&mut out, &ev.reason_code);
+                sunrey_protocol::encode_bytes(&mut out, &ev.evidence_digest);
+                encode_u128_local(&mut out, ev.burns_total);
+                encode_u64(&mut out, ev.height);
+            }
         }
         out
     }
@@ -767,6 +820,9 @@ impl NativeAssetLedger {
         let mut skyrey_last_emitted_epoch = 0u64;
         let mut skyrey_epoch_issuances = BTreeMap::new();
         let mut skyrey_epoch_aggregates = BTreeMap::new();
+        let mut skyrey_challenge_lock_index = BTreeMap::new();
+        let mut skyrey_distribution_reversals = BTreeMap::new();
+        let mut skyrey_reversal_evidence = BTreeMap::new();
         if registry.skyrey_active_in_registry() {
             if input.is_empty() {
                 return Err(AssetError::SchemaInvalid);
@@ -830,6 +886,82 @@ impl NativeAssetLedger {
                     );
                 }
             }
+            if !input.is_empty() {
+                let idx_count =
+                    decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+                for _ in 0..idx_count {
+                    let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let recipient =
+                        decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let lock_id =
+                        decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    skyrey_challenge_lock_index.insert((epoch, recipient), lock_id);
+                }
+            }
+            if !input.is_empty() {
+                let rev_count =
+                    decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+                for _ in 0..rev_count {
+                    let reversal_id =
+                        decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let reason_code =
+                        decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let burns_total =
+                        decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let height = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let digest = sunrey_protocol::decode_bytes(&mut input)
+                        .map_err(|_| AssetError::DecodeFailed)?;
+                    if digest.len() != 32 {
+                        return Err(AssetError::SchemaInvalid);
+                    }
+                    let mut evidence_digest = [0u8; 32];
+                    evidence_digest.copy_from_slice(&digest);
+                    skyrey_distribution_reversals.insert(
+                        reversal_id.clone(),
+                        SkyReyDistributionReversalRecord {
+                            reversal_id,
+                            epoch,
+                            reason_code,
+                            burns_total,
+                            height,
+                            evidence_digest,
+                        },
+                    );
+                }
+            }
+            if !input.is_empty() {
+                let ev_count =
+                    decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+                for _ in 0..ev_count {
+                    let reversal_id =
+                        decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let reason_code =
+                        decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let digest = sunrey_protocol::decode_bytes(&mut input)
+                        .map_err(|_| AssetError::DecodeFailed)?;
+                    if digest.len() != 32 {
+                        return Err(AssetError::SchemaInvalid);
+                    }
+                    let mut evidence_digest = [0u8; 32];
+                    evidence_digest.copy_from_slice(&digest);
+                    let burns_total =
+                        decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let height = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    skyrey_reversal_evidence.insert(
+                        reversal_id.clone(),
+                        DistributionReversalEvidence {
+                            reversal_id,
+                            epoch,
+                            reason_code,
+                            evidence_digest,
+                            burns_total,
+                            height,
+                        },
+                    );
+                }
+            }
         }
         if !input.is_empty() {
             return Err(AssetError::SchemaInvalid);
@@ -851,6 +983,9 @@ impl NativeAssetLedger {
             skyrey_last_emitted_epoch,
             skyrey_epoch_issuances,
             skyrey_epoch_aggregates,
+            skyrey_challenge_lock_index,
+            skyrey_distribution_reversals,
+            skyrey_reversal_evidence,
         })
     }
 
@@ -860,6 +995,158 @@ impl NativeAssetLedger {
 
     pub fn locks_for(&self, actor: &str) -> Vec<AssetLock> {
         self.locks.values().filter(|l| l.owner == actor).cloned().collect()
+    }
+
+    pub fn skyrey_challenge_lock_id(epoch: u64, recipient: &str) -> String {
+        format!("skyrey-challenge-{epoch}-{recipient}")
+    }
+
+    pub fn credit_challenge_hold(
+        &mut self,
+        epoch: u64,
+        recipient: &str,
+        asset: NativeAssetId,
+        quantity: u128,
+        emission_height: u64,
+        release_height: u64,
+    ) -> Result<(), AssetError> {
+        if quantity == 0 {
+            return Err(AssetError::QuantityZero);
+        }
+        let lock_id = Self::skyrey_challenge_lock_id(epoch, recipient);
+        if self.locks.contains_key(&lock_id) {
+            return Err(AssetError::StatefulInvalid);
+        }
+        let mut holding = self.holding(recipient, asset);
+        holding.locked = holding.locked.checked_add(quantity).ok_or(AssetError::Overflow)?;
+        self.set_holding(holding);
+        let mut supply = self.supply(asset);
+        supply.locked = supply.locked.checked_add(quantity).ok_or(AssetError::Overflow)?;
+        self.supplies.insert(asset, supply);
+        self.locks.insert(
+            lock_id.clone(),
+            AssetLock {
+                lock_id: lock_id.clone(),
+                owner: recipient.to_string(),
+                asset_id: asset,
+                quantity,
+                purpose: LockPurpose::ChallengeHold,
+                created_height: emission_height,
+                expiration_height: Some(release_height),
+                authorized_releaser: "sunrey.skyrey.challenge.protocol".to_string(),
+                status: LockStatus::Locked,
+            },
+        );
+        self.skyrey_challenge_lock_index
+            .insert((epoch, recipient.to_string()), lock_id);
+        Ok(())
+    }
+
+    pub fn release_mature_challenge_holds(&mut self, height: u64) -> Result<(), AssetError> {
+        let mut ids: Vec<String> = self
+            .locks
+            .iter()
+            .filter(|(_, lock)| {
+                lock.status == LockStatus::Locked
+                    && lock.purpose == LockPurpose::ChallengeHold
+                    && lock.expiration_height.is_some_and(|exp| height >= exp)
+            })
+            .map(|(id, _)| id.clone())
+            .collect();
+        ids.sort();
+        for lock_id in ids {
+            self.release_challenge_hold_at_height(&lock_id, height)?;
+        }
+        Ok(())
+    }
+
+    fn release_challenge_hold_at_height(
+        &mut self,
+        lock_id: &str,
+        height: u64,
+    ) -> Result<(), AssetError> {
+        let lock = self.locks.get(lock_id).cloned().ok_or(AssetError::LockNotFound)?;
+        if lock.status != LockStatus::Locked || lock.purpose != LockPurpose::ChallengeHold {
+            return Err(AssetError::StatefulInvalid);
+        }
+        if lock.expiration_height.is_none_or(|exp| height < exp) {
+            return Err(AssetError::StatefulInvalid);
+        }
+        let mut holding = self.holding(&lock.owner, lock.asset_id);
+        if holding.locked < lock.quantity {
+            return Err(AssetError::SupplyInconsistency);
+        }
+        holding.locked -= lock.quantity;
+        holding.available =
+            holding.available.checked_add(lock.quantity).ok_or(AssetError::Overflow)?;
+        self.set_holding(holding);
+        let mut supply = self.supply(lock.asset_id);
+        supply.locked =
+            supply.locked.checked_sub(lock.quantity).ok_or(AssetError::SupplyInconsistency)?;
+        supply.circulating =
+            supply.circulating.checked_add(lock.quantity).ok_or(AssetError::Overflow)?;
+        self.supplies.insert(lock.asset_id, supply);
+        let mut updated = lock;
+        updated.status = LockStatus::Released;
+        self.locks.insert(lock_id.to_string(), updated);
+        self.refresh_skyrey_epoch_supply_snapshot();
+        Ok(())
+    }
+
+    pub fn burn_challenge_hold_remainder(
+        &mut self,
+        epoch: u64,
+        recipient: &str,
+        corrected_quantity: u128,
+        height: u64,
+    ) -> Result<u128, AssetError> {
+        let lock_id = self
+            .skyrey_challenge_lock_index
+            .get(&(epoch, recipient.to_string()))
+            .cloned()
+            .ok_or(AssetError::ChallengeHoldNotFound)?;
+        let lock = self.locks.get(&lock_id).cloned().ok_or(AssetError::LockNotFound)?;
+        if lock.status != LockStatus::Locked || lock.purpose != LockPurpose::ChallengeHold {
+            return Err(AssetError::ReversalWindowClosed);
+        }
+        if corrected_quantity > lock.quantity {
+            return Err(AssetError::StatelessInvalid);
+        }
+        let burn_amount = lock.quantity - corrected_quantity;
+        if burn_amount == 0 {
+            return Ok(0);
+        }
+        let asset = lock.asset_id;
+        let owner = lock.owner.clone();
+        let mut holding = self.holding(&owner, asset);
+        if holding.locked < burn_amount {
+            return Err(AssetError::SupplyInconsistency);
+        }
+        holding.locked -= burn_amount;
+        self.set_holding(holding);
+        let mut supply = self.supply(asset);
+        supply.locked =
+            supply.locked.checked_sub(burn_amount).ok_or(AssetError::SupplyInconsistency)?;
+        supply.burned = supply.burned.checked_add(burn_amount).ok_or(AssetError::Overflow)?;
+        self.supplies.insert(asset, supply);
+        self.record_skyrey_burn(SkyReyBurnCategory::Reversal, burn_amount, epoch);
+        let mut updated = lock;
+        updated.quantity = corrected_quantity;
+        self.locks.insert(lock_id.clone(), updated);
+        let record_id = format!("brn-reversal-{epoch}-{recipient}");
+        self.burns.insert(
+            record_id.clone(),
+            AssetBurnRecord {
+                record_id: record_id.clone(),
+                asset_id: asset,
+                holder: owner,
+                quantity: burn_amount,
+                height,
+                skyrey_burn_category: Some(SkyReyBurnCategory::Reversal),
+                skyrey_emission_epoch: Some(epoch),
+            },
+        );
+        Ok(burn_amount)
     }
 
     pub fn register_exchange_authority(

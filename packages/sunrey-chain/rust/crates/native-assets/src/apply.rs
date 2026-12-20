@@ -1,6 +1,6 @@
 use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
-use crate::emit_epoch::EmitEpochPayload;
+use crate::emit_epoch::{self, EmitEpochPayload};
 use crate::error::AssetError;
 use crate::faucet::{require_faucet_environment, FAUCET_ACTOR};
 use crate::issuance::{
@@ -39,6 +39,7 @@ pub fn apply_native_asset(
 ) -> Result<(), AssetError> {
     AssetPolicy::operation_available(payload.op, ctx.protocol_version).require()?;
     ledger.registry.require_active(payload.asset_id, ctx.height)?;
+    ledger.release_mature_challenge_holds(ctx.height)?;
     let result = match payload.op {
         NativeAssetOp::Transfer => apply_transfer(ledger, payload, ctx),
         NativeAssetOp::Issue => apply_issue(ledger, payload, ctx),
@@ -83,6 +84,7 @@ pub fn apply_emit_epoch(
     ctx: &ApplyContext<'_>,
 ) -> Result<(), AssetError> {
     AssetPolicy::operation_available(NativeAssetOp::EmitEpoch, ctx.protocol_version).require()?;
+    ledger.release_mature_challenge_holds(ctx.height)?;
     if payload.asset_id != NativeAssetId::SkyReyCoin {
         return Err(AssetError::WrongAsset);
     }
@@ -96,11 +98,31 @@ pub fn apply_emit_epoch(
     let qty = AssetQuantity::new(payload.asset_id, payload.total_quantity)?;
     let mut supply = ledger.supply(qty.asset_id);
     supply.issued = supply.issued.checked_add(qty.scaled_units).ok_or(AssetError::Overflow)?;
-    supply.circulating =
-        supply.circulating.checked_add(qty.scaled_units).ok_or(AssetError::Overflow)?;
+    if !payload.is_v2() {
+        supply.circulating =
+            supply.circulating.checked_add(qty.scaled_units).ok_or(AssetError::Overflow)?;
+    }
     ledger.supplies.insert(qty.asset_id, supply);
+    let release_height = ctx
+        .height
+        .checked_add(emit_epoch::skyrey_challenge_window_blocks(
+            ctx.network_id,
+            ctx.production_network_enabled,
+        ))
+        .ok_or(AssetError::Overflow)?;
     for entry in &payload.distribution {
-        ledger.credit_available(&entry.recipient, qty.asset_id, entry.quantity)?;
+        if payload.is_v2() {
+            ledger.credit_challenge_hold(
+                payload.epoch,
+                &entry.recipient,
+                qty.asset_id,
+                entry.quantity,
+                ctx.height,
+                release_height,
+            )?;
+        } else {
+            ledger.credit_available(&entry.recipient, qty.asset_id, entry.quantity)?;
+        }
     }
     ledger.skyrey_last_emitted_epoch = payload.epoch;
     let record_id = format!("skyrey-epoch-{}", payload.epoch);

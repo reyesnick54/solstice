@@ -64,7 +64,7 @@ impl NativeAssetLedger {
         let supply = self.supply(NativeAssetId::SkyReyCoin);
         let aggregate = SkyReyEpochAggregate {
             emitted,
-            released: emitted,
+            released: supply.circulating,
             held: supply.locked,
             circulating: supply.circulating,
             ..SkyReyEpochAggregate::default()
