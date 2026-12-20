@@ -3,9 +3,11 @@
  */
 
 import { SKYREY_TESTNET_MAX_EPOCHS_V3 } from '../native-assets/emit-epoch.ts';
-import { skyreyTestnetCumulativeCapsThrough } from '../native-assets/skyrey-emission-schedule.ts';
 import {
+  skyreyTestnetCumulativeCapsThrough,
   SKYREY_TESTNET_EMISSION_PARAMS_V3,
+} from '../native-assets/skyrey-emission-schedule.ts';
+import {
   wiseEmissionTotal,
   wiseParameterSetForEpoch,
   wiseSplit,

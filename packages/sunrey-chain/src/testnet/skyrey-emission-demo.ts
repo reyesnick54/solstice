@@ -2,8 +2,8 @@
  * Offline SkyRey WISE emission walkthrough for testnet.v3 (test coins only).
  */
 
+import { SKYREY_TESTNET_EMISSION_PARAMS_V3 } from '../native-assets/skyrey-emission-schedule.ts';
 import {
-  SKYREY_TESTNET_EMISSION_PARAMS_V3,
   wiseEmissionTotal,
   wiseParameterSetForEpoch,
   wiseSplit,

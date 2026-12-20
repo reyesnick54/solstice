@@ -16,6 +16,9 @@ export const SKYREY_TESTNET_V3_DECAY_PERIOD_EPOCHS = 52n;
 export const SKYREY_TESTNET_V3_PHI_MINOR_PPM = 500_000n;
 export const SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS = 1n;
 export const SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS = 14n * 24n * 60n * 60n;
+export const SKYREY_TESTNET_V3_QUAL_CHALLENGE_WINDOW_BLOCKS = 10n;
+export const SKYREY_TESTNET_V3_BLOCKS_PER_EPOCH = 6n;
+export const SKYREY_TESTNET_V3_MAX_EPOCHS = 520n;
 
 export const SKYREY_TESTNET_V3_EMIT_EPOCH_TX_VERSION = 2;
 export const SKYREY_TESTNET_V3_EMIT_EPOCH_PAYLOAD_TAG = 'NativeAssetEmitEpochV2' as const;
@@ -94,11 +97,31 @@ export const SKYREY_TESTNET_EMISSION_PARAMS_V3 = Object.freeze({
 export function wiseParameterSetForEpoch(
   parameterSetVersion: string,
   epoch: bigint,
-): { readonly capEMinor: bigint; readonly phiMinorPpm: bigint; readonly emissionDelayBlocks: bigint } {
+): {
+  readonly capEMinor: bigint;
+  readonly phiMinorPpm: bigint;
+  readonly emissionDelayBlocks: bigint;
+  readonly challengeWindowBlocks: bigint;
+  readonly blocksPerEpoch: bigint;
+} {
   const capEMinor = skyreyTestnetEpochCap(parameterSetVersion, epoch);
-  return Object.freeze({
-    capEMinor,
-    phiMinorPpm: SKYREY_TESTNET_V3_PHI_MINOR_PPM,
-    emissionDelayBlocks: SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS,
-  });
+  if (parameterSetVersion === SKYREY_TESTNET_PARAMETER_SET_VERSION_V2) {
+    return Object.freeze({
+      capEMinor,
+      phiMinorPpm: SKYREY_TESTNET_V3_PHI_MINOR_PPM,
+      emissionDelayBlocks: SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS,
+      challengeWindowBlocks: SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS,
+      blocksPerEpoch: 0n,
+    });
+  }
+  if (parameterSetVersion === SKYREY_TESTNET_PARAMETER_SET_VERSION_V3) {
+    return Object.freeze({
+      capEMinor,
+      phiMinorPpm: SKYREY_TESTNET_V3_PHI_MINOR_PPM,
+      emissionDelayBlocks: SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS,
+      challengeWindowBlocks: SKYREY_TESTNET_V3_QUAL_CHALLENGE_WINDOW_BLOCKS,
+      blocksPerEpoch: SKYREY_TESTNET_V3_BLOCKS_PER_EPOCH,
+    });
+  }
+  throw new TypeError('unauthorized parameter set');
 }
