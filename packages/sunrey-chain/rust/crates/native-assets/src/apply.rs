@@ -95,7 +95,19 @@ pub fn apply_skyrey_settlement_anchor(
     if ledger.skyrey_settlements.contains_key(&payload.settlement_epoch) {
         return Err(AssetError::SettlementReplay);
     }
+    if !emit_epoch::is_testnet_wise_parameter_set(&payload.parameter_set_version) {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
     let params = wise_parameter_set(&payload.parameter_set_version, payload.settlement_epoch)?;
+    if params.blocks_per_epoch > 0 {
+        let epoch_end = payload
+            .settlement_epoch
+            .checked_mul(params.blocks_per_epoch)
+            .ok_or(AssetError::Overflow)?;
+        if ctx.height < epoch_end {
+            return Err(AssetError::StatefulInvalid);
+        }
+    }
     let mut anchored = payload.verify_body(&params)?;
     anchored.anchor_height = ctx.height;
     ledger.skyrey_settlements.insert(payload.settlement_epoch, anchored);
@@ -129,13 +141,13 @@ pub fn apply_emit_epoch(
             supply.circulating.checked_add(qty.scaled_units).ok_or(AssetError::Overflow)?;
     }
     ledger.supplies.insert(qty.asset_id, supply);
-    let release_height = ctx
-        .height
-        .checked_add(emit_epoch::skyrey_challenge_window_blocks(
-            ctx.network_id,
-            ctx.production_network_enabled,
-        ))
-        .ok_or(AssetError::Overflow)?;
+    let release_height = if payload.is_v2() {
+        let challenge_window =
+            emit_epoch::skyrey_challenge_window_for_parameter_set(&payload.parameter_set_version)?;
+        ctx.height.checked_add(challenge_window).ok_or(AssetError::Overflow)?
+    } else {
+        ctx.height
+    };
     for entry in &payload.distribution {
         if payload.is_v2() {
             ledger.credit_challenge_hold(

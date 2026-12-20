@@ -112,7 +112,13 @@ pub fn wise_parameter_set_for_epoch(
         }
         _ => return Err(AssetError::UnauthorizedIssuance),
     };
-    Ok(WiseParameterSet { cap_e, phi_minor_ppm, emission_delay_blocks })
+    Ok(WiseParameterSet {
+        cap_e,
+        phi_minor_ppm,
+        emission_delay_blocks,
+        challenge_window_blocks: 0,
+        blocks_per_epoch: 0,
+    })
 }
 
 #[cfg(test)]

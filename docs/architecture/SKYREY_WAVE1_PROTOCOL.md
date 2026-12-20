@@ -14,11 +14,12 @@ evidence.
 | Area | Owner | Change |
 | --- | --- | --- |
 | Registry | `packages/sunrey-chain/rust/crates/native-assets` | `SKYREY_COIN` row; registry-driven asset iteration; local dev unchanged (SunRey/MoonRey only) |
-| Operations | same | `EMIT_EPOCH` payload + `SkyReyEpochAuthorizationV1`; transfer/lock/unlock/burn |
+| Operations | same | `EMIT_EPOCH` payload + transfer/lock/unlock/burn |
 | Genesis | `packages/sunrey-chain/rust/crates/protocol` | Testnet 1 genesis includes `SKYREY_COIN` with zero supply |
-| Execution | `packages/sunrey-chain/rust/crates/execution` | `ledger_for_genesis`, `encode_emit_epoch_bytes` |
+| Execution | `packages/sunrey-chain/rust/crates/execution` | Native-asset application paths |
 | Qualification | `crates/native-assets` (`skyrey_*` unit tests) | EMIT_EPOCH replay/gap/cap rejects, faucet/generic-issue refuses, ledger round-trip |
-| Demo | `npm run demo:skyrey-testnet` | Offline harness echo (test coins; runs `cargo test -p sunrey-native-assets skyrey_`) |
+| Four-validator (S4) | `crates/node/tests/skyrey_protocol.rs` | WISE v3 epoch emission, holds, reversals, burns, attacks, determinism |
+| Demo | `npm run demo:skyrey-testnet`, `npm run demo:skyrey-emission` | Offline qualification echo / epoch emission walkthrough |
 | Golden | `crates/node/tests/genesis_golden.rs` | Local dev ledger SHA-256 unchanged |
 
 ## Golden roots (local development — SunRey/MoonRey consensus safety)
@@ -27,21 +28,15 @@ evidence.
 | --- | --- |
 | Dual-asset ledger encoding | `610d4306d35be6b8debbf474174f037a1a7d650e37f1992412d9b9b28288cda5` |
 
-Four-validator consensus integration tests for SkyRey epoch emission are not yet
-a dedicated node test target; Wave 1 qualification is the `skyrey_*` native-assets
-suite plus `genesis_golden` for local-development ledger stability.
+## CIP binding
 
-## CIP binding (unchanged from Wave 0)
-
-Emission uses fixed epoch distribution files and caps in Wave 1; **no WISE
-arithmetic** (no \(W_e\), \(\phi\), or civic scores). I1–I7 remain binding for
-later waves.
+Emission is score-blind (I1). Subjects are institutions (I2). Wave 2+ adds WISE on testnet; Wave 6 adds the verification gate.
 
 ## Out of scope (later waves)
 
 | Wave | Adds |
 | --- | --- |
-| **Wave 2** | Categorized burns and epoch supply reports (#1103); `EMIT_EPOCH` v2 `CHALLENGE_HOLD` + `CIVIC_SETTLEMENT_REVERSAL` compensating burns |
+| **Wave 2** | WISE v2, challenge holds, settlement reversal, categorized burns, epoch supply reports (see `SKYREY_WAVE2_PROTOCOL.md`) |
 | **Wave 3** | SunRey Exchange listing governance, custody, and simulation trading rails |
 | **Waves 4–6** | Civic sources, verification gate, institutional subjects |
 
@@ -49,6 +44,8 @@ later waves.
 
 ```bash
 cd packages/sunrey-chain/rust && cargo test -p sunrey-native-assets skyrey_
+cd packages/sunrey-chain/rust && cargo test --test skyrey_protocol
 cd packages/sunrey-chain/rust && cargo test --test genesis_golden
 npm run demo:skyrey-testnet
+npm run demo:skyrey-emission
 ```

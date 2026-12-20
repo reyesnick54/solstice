@@ -5,16 +5,27 @@
 Wave 2 binds `EMIT_EPOCH` **payload version 2** to an **anchored civic settlement root**. No SkyRey
 enters circulation except the deterministic **WISE** result for that settlement.
 
-## Parameters
+## Formulas (I1 — score-blind)
 
-### Historical replay (`skyrey.emission.params.testnet.v2`)
+For epoch \(e\) with settled work \(W_e\) in minor units (precision 6):
 
-| Field | Value |
+- \(E_e = \min(Cap_e, \lfloor \phi \cdot W_e \rfloor)\) with \(\phi\) in ppm (`phi_minor_ppm`)
+- Shares: proportional split on sorted `epoch_pseudonym` with largest-remainder (see `packages/sunrey-chain/rust/crates/native-assets/src/wise.rs`)
+
+## Parameter sets
+
+| Set | Use |
 | --- | --- |
-| `parameter_set_version` | `skyrey.emission.params.testnet.v2` |
-| `Cap_e` | Fixed `10_000_000_000_000` scaled units (precision 6) for every epoch |
-| `phi_minor` (ppm) | `500_000` (50%) |
-| P2.1 delay | `1` block after settlement anchor before matching `EMIT_EPOCH` |
+| `skyrey.emission.params.testnet.v2` | History replay only (14-day challenge window; no epoch boundary rule) |
+| `skyrey.emission.params.testnet.v3` | Current testnet qualification (S4): 10-block challenge window, 6 blocks/epoch boundary, max epoch 520 |
+
+| Field | v2 | v3 (consensus / S4) |
+| --- | --- | --- |
+| `Cap_e` | Fixed `10_000_000_000_000` | Declining schedule (see below); epoch 1 matches v2 |
+| `phi_minor` (ppm) | `500_000` (50%) | same |
+| P2.1 delay | `1` block | same |
+| Challenge window | `1_209_600` blocks | `10` blocks (qualification profile) |
+| `blocks_per_epoch` | `0` (disabled) | `6` |
 
 Already-accepted testnet transactions that cite v2 **must** continue to validate unchanged.
 
@@ -29,7 +40,7 @@ Already-accepted testnet transactions that cite v2 **must** continue to validate
 | `decay_period_epochs` | `52` |
 | `phi_minor_ppm` | `500_000` |
 | P2.1 delay | `1` block |
-| Challenge window | `1_209_600` blocks (14 days at 1s testnet block interval) |
+| Challenge window (frozen metadata) | `1_209_600` blocks (14 days at 1s testnet block interval) |
 | WISE split | `skyrey.wise.split.largest_remainder_by_pseudonym.v1` |
 | Payloads | `NativeAssetEmitEpochV2`, `SkyReySettlementAnchorV1` |
 
@@ -55,9 +66,27 @@ WISE verification, supply reports, and RPC expose `Cap_e` from this schedule.
 
 ## Settlement → emission
 
-1. Development settlement authority anchors `SkyReySettlementAnchorV1` (contributions + pseudonym→testnet-address mappings). **Never** a SunRey ID (I3). Wave 7 replaces direct address crediting with blind vouchers.
-2. `EMIT_EPOCH` v2 cites the settlement header digest, replays contributions, and credits **mapped testnet addresses** exactly per WISE split.
+1. Development settlement authority anchors `SkyReySettlementAnchorV1`. **Wave 6** replaces this with the verification gate.
+2. `EMIT_EPOCH` v2 cites the settlement header digest (permissionless relayer on testnet).
+3. v3 requires `height >= epoch * blocks_per_epoch` before anchoring.
+
+## Challenge window (v2/v3)
+
+- v2: `CHALLENGE_HOLD` for `SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET`; `CIVIC_SETTLEMENT_REVERSAL` inside the window.
+- v3: shorter window for qualification; same reversal semantics on testnet parameter sets.
+
+## Qualification (S4)
+
+- Four-validator harness: `packages/sunrey-chain/rust/crates/node/tests/skyrey_protocol.rs`
+- Stress lab: `packages/sunrey-chain/src/economics/skyrey-stress.ts`
+- Demo: `npm run demo:skyrey-emission`
+
+Threat model (rejected uniformly on all validators): development v1/v2 arbitrary emit on testnet, bad settlement anchor, early epoch anchor, early/over-cap/tampered `EMIT_EPOCH`, unauthorized reversal, SkyRey faucet/issue, SkyRey fees, mainnet-profile operations.
+
+## Wave 6 boundary
+
+The **development settlement authority** is replaced by the **Civic verification gate**; settlement roots then come from gate output, not direct testnet address maps.
 
 ## Out of scope
 
-Exchange listing (Wave 3), civic sources/claims/gate (Waves 4–6). Settlement roots are submitted by the development settlement authority standing in for the Wave 6 gate.
+Exchange listing (Wave 3), civic sources/claims/gate implementation (Waves 4–6).

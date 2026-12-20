@@ -53,6 +53,8 @@ pub fn compute_emission_minor(
         cap_e: cap_minor,
         phi_minor_ppm: phi_ppm as u64,
         emission_delay_blocks: 0,
+        challenge_window_blocks: 0,
+        blocks_per_epoch: 0,
     };
     wise_emission_total(w_q32, &params)
 }

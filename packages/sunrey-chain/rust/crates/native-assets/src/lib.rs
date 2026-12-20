@@ -50,13 +50,16 @@ pub use emission::{
     EMIT_EPOCH_TX_VERSION_V2,
 };
 pub use emit_epoch::{
-    skyrey_challenge_window_blocks, skyrey_network_allows_emission,
+    is_testnet_wise_parameter_set, skyrey_challenge_window_blocks,
+    skyrey_challenge_window_for_parameter_set, skyrey_network_allows_emission,
     skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set, EmitEpochPayload,
     EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
-    SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_EMISSION_DELAY_BLOCKS, SKYREY_TESTNET_EPOCH_CAP,
-    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_CURRENT,
-    SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, SKYREY_TESTNET_PHI_MINOR_PPM,
+    SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3,
+    SKYREY_TESTNET_EMISSION_DELAY_BLOCKS, SKYREY_TESTNET_EPOCH_CAP, SKYREY_TESTNET_MAX_EPOCHS_V3,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+    SKYREY_TESTNET_PHI_MINOR_PPM, SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS,
+    SKYREY_TESTNET_V3_PARAMETER_SET_VERSION,
 };
 pub use error::AssetError;
 pub use exchange::{
@@ -1245,7 +1248,7 @@ mod tests {
             authorization: None,
         };
         let params =
-            wise_parameter_set_for_epoch(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
+            wise_parameter_set(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
         let contributions = vec![
             SettlementContribution {
                 epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
@@ -1278,7 +1281,9 @@ mod tests {
         };
         let anchored_template = anchor_payload.verify_body(&params).unwrap();
         let mut ledger = NativeAssetLedger::with_skyrey();
-        apply_skyrey_settlement_anchor(&mut ledger, &anchor_payload, &testnet_ctx(1)).unwrap();
+        let anchor_height = params.blocks_per_epoch.saturating_mul(anchor_payload.settlement_epoch);
+        apply_skyrey_settlement_anchor(&mut ledger, &anchor_payload, &testnet_ctx(anchor_height))
+            .unwrap();
         let w_q32 = crate::skyrey_settlement::aggregate_w_q32(&contributions).unwrap();
         let emission_total = wise_emission_total(w_q32, &params).unwrap();
         assert_eq!(emission_total, 500_000);
@@ -1314,18 +1319,23 @@ mod tests {
             contributions: contributions.clone(),
             parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION_V3.to_string(),
         };
+        let emit_height = anchor_height.saturating_add(params.emission_delay_blocks);
         let mut bad_contribution = emit_payload.clone();
         bad_contribution.contributions[0].delta_r_minor += 1;
         assert_eq!(
             DevelopmentSkyReyEmissionAuthority
-                .verify_epoch_emission(&bad_contribution, &ledger, TESTNET_1_NETWORK_ID, false, 2)
+                .verify_epoch_emission(
+                    &bad_contribution,
+                    &ledger,
+                    TESTNET_1_NETWORK_ID,
+                    false,
+                    emit_height,
+                )
                 .unwrap_err(),
             AssetError::StatelessInvalid
         );
-
-        apply_emit_epoch(&mut ledger, &emit_payload, &testnet_ctx(2)).unwrap(); // P2.1: anchor height 1 + delay 1
-        let release_height =
-            2 + crate::emit_epoch::skyrey_challenge_window_blocks(TESTNET_1_NETWORK_ID, false);
+        apply_emit_epoch(&mut ledger, &emit_payload, &testnet_ctx(emit_height)).unwrap();
+        let release_height = emit_height.saturating_add(params.challenge_window_blocks);
         ledger.release_mature_challenge_holds(release_height).unwrap();
         assert_eq!(ledger.available("tn1_addr_alice", NativeAssetId::SkyReyCoin), 300_000);
         assert_eq!(ledger.available("tn1_addr_bob", NativeAssetId::SkyReyCoin), 200_000);
@@ -1413,11 +1423,11 @@ mod tests {
             contributions: contributions.clone(),
             mappings: mappings.clone(),
         };
-        let params_v3 =
-            wise_parameter_set_for_epoch(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
+        let params_v3 = wise_parameter_set(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
         let anchored = anchor_v3.verify_body(&params_v3).unwrap();
         let mut ledger = NativeAssetLedger::with_skyrey();
-        apply_skyrey_settlement_anchor(&mut ledger, &anchor_v3, &testnet_ctx(1)).unwrap();
+        let anchor_height = params_v3.blocks_per_epoch.saturating_mul(anchor_v3.settlement_epoch);
+        apply_skyrey_settlement_anchor(&mut ledger, &anchor_v3, &testnet_ctx(anchor_height)).unwrap();
 
         let w_q32 = crate::skyrey_settlement::aggregate_w_q32(&contributions).unwrap();
         let emission_total = crate::wise::wise_emission_total(w_q32, &params_v3).unwrap();
@@ -1450,9 +1460,16 @@ mod tests {
             contributions: contributions.clone(),
             parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION_V2.to_string(),
         };
+        let emit_height = anchor_height.saturating_add(params_v3.emission_delay_blocks);
         assert_eq!(
             DevelopmentSkyReyEmissionAuthority
-                .verify_epoch_emission(&emit_v2_mismatch, &ledger, TESTNET_1_NETWORK_ID, false, 2)
+                .verify_epoch_emission(
+                    &emit_v2_mismatch,
+                    &ledger,
+                    TESTNET_1_NETWORK_ID,
+                    false,
+                    emit_height,
+                )
                 .unwrap_err(),
             AssetError::UnauthorizedIssuance
         );
@@ -1731,8 +1748,7 @@ mod tests {
                 parameter_set.to_string()
             },
         };
-        let emit_height =
-            emission_height.max(anchored_template.anchor_height + params.emission_delay_blocks);
+        let emit_height = emission_height.max(ctx.height + params.emission_delay_blocks);
         let emit_ctx = ApplyContext {
             height: emit_height,
             network_id: ctx.network_id,
@@ -1807,7 +1823,7 @@ mod tests {
 
         let mut ledger_a = NativeAssetLedger::with_skyrey();
         let mut anchor_ctx = base_ctx;
-        anchor_ctx.height = 1;
+        anchor_ctx.height = crate::emit_epoch::SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3;
         let emit_payload = apply_testnet_v3_emit(
             &mut ledger_a,
             &anchor_ctx,
