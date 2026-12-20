@@ -8,6 +8,7 @@ pub mod apply;
 pub mod authority;
 pub mod crypto_policy;
 pub mod distribution;
+pub mod emission;
 pub mod emit_epoch;
 pub mod error;
 pub mod exchange;
@@ -26,6 +27,13 @@ pub use apply::{apply_emit_epoch, apply_native_asset, ApplyContext};
 pub use authority::{AssetAuthority, AuthorityBoundary};
 pub use crypto_policy::{AssetCrypto, CryptoClass, CryptoPolicy};
 pub use distribution::{distribution_leaf_hash, distribution_merkle_root, DistributionEntry};
+pub use emission::{
+    compute_emission_computation, compute_emission_minor, field_name_violates_i1,
+    AssertEmitEpochV2Payload, CivicSettlementRootPayload, EmissionComputation, EmissionShare,
+    EmitEpochV2Payload, SettledClaimWork, SettledVerifierWork, SettledWork,
+    CIVIC_SETTLEMENT_ROOT_DOMAIN, CIVIC_SETTLEMENT_ROOT_PAYLOAD_TAG, EMIT_EPOCH_PAYLOAD_TAG_V2,
+    EMIT_EPOCH_TX_VERSION_V2,
+};
 pub use emit_epoch::{
     skyrey_network_allows_emission, EmitEpochPayload, EMIT_EPOCH_PAYLOAD_TAG,
     EMIT_EPOCH_TX_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_EPOCH_CAP_DEVELOPMENT,

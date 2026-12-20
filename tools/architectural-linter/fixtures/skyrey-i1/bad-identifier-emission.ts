@@ -1,0 +1,1 @@
+export const civicScoreHook = 'must-not-exist-on-emission-path';

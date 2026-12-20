@@ -19,6 +19,39 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     const source = "import { x } from '../../civic-integrity/src/measures/index.ts';\n";
     const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i1-score-blindness-import');
     assert.ok(hit, 'expected cip-i1-score-blindness-import');
+    assert.match(hit!.message, /I1/);
+  });
+
+  it('CIP I1 rejects measures import on SkyRey emission module (fixture file)', () => {
+    const rel = 'packages/sunrey-chain/src/skyrey/emission/bad-import.ts';
+    const source = readFileSync(
+      join(REPO_ROOT, 'tools/architectural-linter/fixtures/skyrey-i1/bad-measures-import.source.txt'),
+      'utf8',
+    );
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i1-score-blindness-import');
+    assert.ok(hit);
+    assert.match(hit!.message, /I1/);
+  });
+
+  it('CIP I1 rejects civic score identifiers on emission modules (fixture)', () => {
+    const rel = 'packages/sunrey-chain/src/skyrey/emission/bad-identifier.ts';
+    const source = readFileSync(
+      join(REPO_ROOT, 'tools/architectural-linter/fixtures/skyrey-i1/bad-identifier-emission.ts'),
+      'utf8',
+    );
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'cip-i1-score-blindness-identifier',
+    );
+    assert.ok(hit);
+    assert.match(hit!.message, /I1/);
+  });
+
+  it('CIP I1 rejects measures import in native-assets Rust (inline fixture)', () => {
+    const rel = 'packages/sunrey-chain/rust/crates/native-assets/src/emission/bad.rs';
+    const source = 'use packages::civic_integrity::measures::LensOutput;\n';
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i1-score-blindness-import');
+    assert.ok(hit);
+    assert.match(hit!.message, /I1/);
   });
 
   it('CIP I1 instruments reject civic score fields on listings', () => {
