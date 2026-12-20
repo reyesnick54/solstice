@@ -2,8 +2,8 @@
  * SkyRey WISE stress lab (engineering simulation only).
  */
 
+import { SKYREY_EPOCH_CAP_DEVELOPMENT } from '../native-assets/emit-epoch.ts';
 import {
-  SKYREY_EPOCH_CAP_DEVELOPMENT,
   SKYREY_TESTNET_EMISSION_PARAMS_V3,
   wiseEmissionTotal,
   wiseSplit,

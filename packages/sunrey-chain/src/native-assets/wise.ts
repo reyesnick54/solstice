@@ -5,12 +5,15 @@
 export const WISE_PHI_SCALE_PPM = 1_000_000n;
 export const Q32_SCALE = 1n << 32n;
 
+/** Matches `SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET` in emit-epoch.ts (not imported — circular). */
+const TESTNET_V2_CHALLENGE_WINDOW_BLOCKS = 14n * 24n * 60n * 60n;
+
 export const SKYREY_TESTNET_EMISSION_PARAMS_V2 = Object.freeze({
   parameterSetVersion: 'skyrey.emission.params.testnet.v2',
   capEMinor: 10_000_000_000_000n,
   phiMinorPpm: 500_000n,
   emissionDelayBlocks: 1n,
-  challengeWindowBlocks: SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
+  challengeWindowBlocks: TESTNET_V2_CHALLENGE_WINDOW_BLOCKS,
   blocksPerEpoch: 0n,
 } as const);
 
