@@ -988,6 +988,7 @@ dependencies = [
  "hex",
  "serde",
  "serde_json",
+ "sha2",
  "sunrey-protocol",
  "thiserror 1.0.69",
 ]

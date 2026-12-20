@@ -189,7 +189,8 @@ impl AssetPolicy {
             | NativeAssetOp::Issue
             | NativeAssetOp::Burn
             | NativeAssetOp::Lock
-            | NativeAssetOp::Unlock => PolicyDecision::allow(PolicyReason::OperationAvailable),
+            | NativeAssetOp::Unlock
+            | NativeAssetOp::EmitEpoch => PolicyDecision::allow(PolicyReason::OperationAvailable),
         }
     }
 }

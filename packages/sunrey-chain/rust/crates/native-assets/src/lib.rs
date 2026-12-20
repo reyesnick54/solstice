@@ -7,6 +7,8 @@
 pub mod apply;
 pub mod authority;
 pub mod crypto_policy;
+pub mod distribution;
+pub mod emit_epoch;
 pub mod error;
 pub mod exchange;
 pub mod faucet;
@@ -20,9 +22,14 @@ pub mod settlement;
 pub mod state;
 pub mod transaction;
 
-pub use apply::{apply_native_asset, ApplyContext};
+pub use apply::{apply_emit_epoch, apply_native_asset, ApplyContext};
 pub use authority::{AssetAuthority, AuthorityBoundary};
 pub use crypto_policy::{AssetCrypto, CryptoClass, CryptoPolicy};
+pub use distribution::{distribution_leaf_hash, distribution_merkle_root, DistributionEntry};
+pub use emit_epoch::{
+    skyrey_network_allows_emission, EmitEpochPayload, EMIT_EPOCH_PAYLOAD_TAG,
+    EMIT_EPOCH_TX_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_EPOCH_CAP_DEVELOPMENT,
+};
 pub use error::AssetError;
 pub use exchange::{
     NativeAssetSettlementAdapter, NativeAssetSettlementPort, SettlementDvp, SettlementHold,
@@ -32,15 +39,16 @@ pub use faucet::{
     faucet_notice, faucet_payload, faucet_permitted, require_faucet_environment, FaucetRequest,
 };
 pub use issuance::{
-    DevelopmentMoonReyIssuanceAuthority, DevelopmentSunReyIssuanceAuthority,
-    EconomicAuthorizationArtifact, IssuanceAuthorization, IssuanceVerifyCtx,
-    MoonReyIssuanceAuthorityPort, SunReyNativeIssuanceAuthority, DEVELOPMENT_FAUCET_POLICY,
-    DEV_FAUCET_ISSUER, MOONREY_ISSUANCE_POLICY, SUNREY_ISSUANCE_POLICY,
+    DevelopmentMoonReyIssuanceAuthority, DevelopmentSkyReyEmissionAuthority,
+    DevelopmentSunReyIssuanceAuthority, EconomicAuthorizationArtifact, IssuanceAuthorization,
+    IssuanceVerifyCtx, MoonReyIssuanceAuthorityPort, SkyReyEmissionAuthorityPort,
+    SunReyNativeIssuanceAuthority, DEVELOPMENT_FAUCET_POLICY, DEV_FAUCET_ISSUER,
+    MOONREY_ISSUANCE_POLICY, SUNREY_ISSUANCE_POLICY,
 };
 pub use migration::AssetMigrationManifest;
 pub use monetary::{
-    supply_identity_class, AssetSupplyIdentityClass, MonetaryPolicyState, MonetarySupplyIdentity,
-    SupplyClass, MONETARY_POLICY_VERSION, PRODUCTION_PARAMETER_UNCONFIGURED,
+    MonetaryPolicyState, MonetarySupplyIdentity, MONETARY_POLICY_VERSION,
+    PRODUCTION_PARAMETER_UNCONFIGURED,
 };
 pub use policy::{AssetPolicy, PolicyDecision, PolicyReason};
 pub use quantity::AssetQuantity;
@@ -58,7 +66,7 @@ pub use settlement::{
 pub use state::ExchangeSettlementRecord;
 pub use state::{
     AssetBurnRecord, AssetHolding, AssetIssuanceRecord, AssetLock, AssetSupplyState,
-    AssetTransferRecord, LockPurpose, LockStatus, NativeAssetLedger,
+    AssetTransferRecord, LockPurpose, LockStatus, NativeAssetLedger, SkyReyEpochIssuanceRecord,
 };
 pub use transaction::{NativeAssetOp, NativeAssetPayload};
 
@@ -178,17 +186,13 @@ mod tests {
     #[test]
     fn sunrey_and_moonrey_are_distinct_and_tickers_unassigned() {
         let registry = NativeAssetRegistry::development();
-        assert_eq!(registry.assets.len(), 3);
         let sun = registry.get(NativeAssetId::SunReyCoin).unwrap();
         let moon = registry.get(NativeAssetId::MoonReyCoin).unwrap();
-        let sky = registry.get(NativeAssetId::SkyReyCoin).unwrap();
         assert_ne!(sun.asset_id, moon.asset_id);
         assert_eq!(sun.ticker_status, TICKER_STATUS_NOT_ASSIGNED);
         assert_eq!(moon.ticker_status, TICKER_STATUS_NOT_ASSIGNED);
-        assert_eq!(sky.ticker_status, TICKER_STATUS_NOT_ASSIGNED);
         assert_eq!(sun.display_name, "SunRey Coin");
         assert_eq!(moon.display_name, "MoonRey Coin");
-        assert_eq!(sky.display_name, "SkyRey Coin");
         assert_eq!(sun.precision, 6);
         assert_eq!(moon.precision, 6);
     }
@@ -770,6 +774,230 @@ mod tests {
         assert_eq!(b.available("bob", NativeAssetId::MoonReyCoin), 25);
     }
 
+    fn sample_emit_payload(
+        epoch: u64,
+        total: u128,
+        entries: Vec<DistributionEntry>,
+    ) -> EmitEpochPayload {
+        let root = distribution_merkle_root(&entries).unwrap();
+        EmitEpochPayload {
+            version: EMIT_EPOCH_TX_VERSION,
+            asset_id: NativeAssetId::SkyReyCoin,
+            epoch,
+            emission_record_digest: [0xab; 32],
+            total_quantity: total,
+            distribution_root: root,
+            distribution: entries,
+            parameter_set_version: SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION.to_string(),
+        }
+    }
+
+    fn emit_at(ledger: &mut NativeAssetLedger, payload: EmitEpochPayload, height: u64) {
+        let crypto = TestCrypto;
+        let policy = policy();
+        apply_emit_epoch(ledger, &payload, &ctx(height, &crypto, &policy, None)).unwrap();
+    }
+
+    #[test]
+    fn skyrey_epoch_one_emission_credits_supply() {
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        let payload = sample_emit_payload(
+            1,
+            300,
+            vec![
+                DistributionEntry { recipient: "alice".to_string(), quantity: 100 },
+                DistributionEntry { recipient: "bob".to_string(), quantity: 200 },
+            ],
+        );
+        emit_at(&mut ledger, payload, 1);
+        assert_eq!(ledger.available("alice", NativeAssetId::SkyReyCoin), 100);
+        assert_eq!(ledger.available("bob", NativeAssetId::SkyReyCoin), 200);
+        assert_eq!(ledger.supply(NativeAssetId::SkyReyCoin).issued, 300);
+        assert_eq!(ledger.skyrey_last_emitted_epoch, 1);
+    }
+
+    #[test]
+    fn skyrey_emit_epoch_replay_gap_and_distribution_rejected() {
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        let good = sample_emit_payload(
+            1,
+            50,
+            vec![DistributionEntry { recipient: "alice".to_string(), quantity: 50 }],
+        );
+        emit_at(&mut ledger, good.clone(), 1);
+        let crypto = TestCrypto;
+        let policy = policy();
+        assert_eq!(
+            apply_emit_epoch(&mut ledger, &good, &ctx(2, &crypto, &policy, None)).unwrap_err(),
+            AssetError::IssuanceReplay
+        );
+        let gap = sample_emit_payload(
+            3,
+            50,
+            vec![DistributionEntry { recipient: "alice".to_string(), quantity: 50 }],
+        );
+        assert_eq!(
+            apply_emit_epoch(&mut ledger, &gap, &ctx(3, &crypto, &policy, None)).unwrap_err(),
+            AssetError::StatefulInvalid
+        );
+        let mut sum_bad = good.clone();
+        sum_bad.epoch = 2;
+        sum_bad.total_quantity = 60;
+        assert_eq!(
+            apply_emit_epoch(&mut ledger, &sum_bad, &ctx(4, &crypto, &policy, None)).unwrap_err(),
+            AssetError::SupplyInconsistency
+        );
+        let mut root_bad = sample_emit_payload(
+            2,
+            50,
+            vec![DistributionEntry { recipient: "alice".to_string(), quantity: 50 }],
+        );
+        root_bad.distribution_root = [0u8; 32];
+        assert_eq!(
+            apply_emit_epoch(&mut ledger, &root_bad, &ctx(5, &crypto, &policy, None)).unwrap_err(),
+            AssetError::StatelessInvalid
+        );
+        let dup = sample_emit_payload(
+            2,
+            60,
+            vec![
+                DistributionEntry { recipient: "alice".to_string(), quantity: 30 },
+                DistributionEntry { recipient: "alice".to_string(), quantity: 30 },
+            ],
+        );
+        assert_eq!(
+            apply_emit_epoch(&mut ledger, &dup, &ctx(6, &crypto, &policy, None)).unwrap_err(),
+            AssetError::StatelessInvalid
+        );
+    }
+
+    #[test]
+    fn skyrey_emit_over_cap_and_mainnet_network_rejected() {
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        let over = sample_emit_payload(
+            1,
+            SKYREY_EPOCH_CAP_DEVELOPMENT + 1,
+            vec![DistributionEntry {
+                recipient: "alice".to_string(),
+                quantity: SKYREY_EPOCH_CAP_DEVELOPMENT + 1,
+            }],
+        );
+        let crypto = TestCrypto;
+        let policy = policy();
+        assert_eq!(
+            apply_emit_epoch(&mut ledger, &over, &ctx(1, &crypto, &policy, None)).unwrap_err(),
+            AssetError::UnauthorizedIssuance
+        );
+        let payload = sample_emit_payload(
+            1,
+            10,
+            vec![DistributionEntry { recipient: "alice".to_string(), quantity: 10 }],
+        );
+        let mainnet_ctx = ApplyContext {
+            height: 1,
+            network_id: "net_sunrey_mainnet",
+            chain_id: "chn_sunrey_mainnet",
+            environment: "MAINNET",
+            production_network_enabled: false,
+            protocol_version: 1,
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        assert_eq!(
+            apply_emit_epoch(&mut ledger, &payload, &mainnet_ctx).unwrap_err(),
+            AssetError::PolicyDenied
+        );
+    }
+
+    #[test]
+    fn skyrey_faucet_and_generic_issue_refused() {
+        assert_eq!(
+            faucet_payload(&FaucetRequest {
+                asset_id: NativeAssetId::SkyReyCoin,
+                recipient: "alice".to_string(),
+                quantity: 1,
+                authorization_id: "f".to_string(),
+            })
+            .unwrap_err(),
+            AssetError::FaucetForbidden
+        );
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        let crypto = TestCrypto;
+        let policy = policy();
+        let auth = signed_auth("s1", NativeAssetId::SkyReyCoin, "alice", 1, SUNREY_ISSUANCE_POLICY);
+        let payload = NativeAssetPayload {
+            version: 1,
+            op: NativeAssetOp::Issue,
+            actor_id: "issuer".to_string(),
+            asset_id: NativeAssetId::SkyReyCoin,
+            quantity: 1,
+            counterparty: "alice".to_string(),
+            lock_id: String::new(),
+            lock_purpose: None,
+            expiration_height: None,
+            authorized_releaser: String::new(),
+            authorization_id: "s1".to_string(),
+            issuance_policy: SUNREY_ISSUANCE_POLICY.to_string(),
+            proof_reference: "p".to_string(),
+            economic_unit_label: ECONOMIC_UNIT_LABEL_DEVELOPMENT.to_string(),
+        };
+        assert_eq!(
+            apply_native_asset(&mut ledger, &payload, &ctx(1, &crypto, &policy, Some(&auth)))
+                .unwrap_err(),
+            AssetError::UnauthorizedIssuance
+        );
+        let mut wrong_asset = sample_emit_payload(
+            1,
+            1,
+            vec![DistributionEntry { recipient: "alice".to_string(), quantity: 1 }],
+        );
+        wrong_asset.asset_id = NativeAssetId::SunReyCoin;
+        assert_eq!(
+            apply_emit_epoch(&mut ledger, &wrong_asset, &ctx(2, &crypto, &policy, None))
+                .unwrap_err(),
+            AssetError::WrongAsset
+        );
+    }
+
+    #[test]
+    fn mainnet_ledger_canonical_bytes_unchanged_without_skyrey() {
+        let mut dual = NativeAssetLedger::development();
+        issue(&mut dual, NativeAssetId::SunReyCoin, "alice", 70, "r1", 1);
+        let golden = dual.canonical_bytes();
+        let round = NativeAssetLedger::decode(&golden).unwrap().canonical_bytes();
+        assert_eq!(golden, round);
+        let skyrey = NativeAssetLedger::with_skyrey();
+        assert_ne!(dual.canonical_bytes(), skyrey.canonical_bytes());
+    }
+
+    #[test]
+    fn skyrey_ledger_round_trip_with_canonical_extension() {
+        let ledger = NativeAssetLedger::for_network("net_sunrey_local_dev");
+        let bytes = ledger.canonical_bytes();
+        let decoded = NativeAssetLedger::decode(&bytes).unwrap();
+        assert!(decoded.registry.skyrey_active_in_registry());
+        assert_eq!(decoded.canonical_bytes(), bytes);
+    }
+
+    #[test]
+    fn emit_epoch_encoding_round_trip_matches_vector() {
+        const ROOT_HEX: &str = "6d409519b61dd0b8dc55efa9fa15ab3f9712fb8c06db5d4730aa4aa4893a19b6";
+        const GOLDEN_HEX: &str = "000000164e61746976654173736574456d697445706f6368563100000001000000174e41544956455f41535345545f454d49545f45504f43480000000b534b595245595f434f494e000000000000000100000020abababababababababababababababababababababababababababababababab0000000000000000000000000000012c000000206d409519b61dd0b8dc55efa9fa15ab3f9712fb8c06db5d4730aa4aa4893a19b60000000200000005616c6963650000000000000000000000000000006400000003626f62000000000000000000000000000000c800000025736b797265792e656d697373696f6e2e706172616d732e646576656c6f706d656e742e7631";
+        let entries = vec![
+            DistributionEntry { recipient: "alice".to_string(), quantity: 100 },
+            DistributionEntry { recipient: "bob".to_string(), quantity: 200 },
+        ];
+        let payload = sample_emit_payload(1, 300, entries);
+        let encoded = payload.encode();
+        let decoded = EmitEpochPayload::decode(&encoded).unwrap();
+        assert_eq!(payload, decoded);
+        assert_eq!(hex::encode(&encoded), GOLDEN_HEX);
+        assert_eq!(hex::encode(payload.distribution_root), ROOT_HEX);
+        assert!(EmitEpochPayload::looks_like(&encoded));
+        assert!(!NativeAssetPayload::looks_like(&encoded));
+    }
+
     fn apply_skyrey_transfer(
         ledger: &mut NativeAssetLedger,
         from: &str,
@@ -800,7 +1028,7 @@ mod tests {
 
     #[test]
     fn skyrey_emit_epoch_supply_identity_property_and_planted_credit_fails() {
-        let mut ledger = NativeAssetLedger::development();
+        let mut ledger = NativeAssetLedger::with_skyrey();
         let mut seed: u64 = 0xC1A0_C0DE;
         let mut height = 1u64;
         for _ in 0..120 {
@@ -930,7 +1158,7 @@ mod tests {
 
     #[test]
     fn reconcile_all_covers_every_registered_asset() {
-        let ledger = NativeAssetLedger::development();
+        let ledger = NativeAssetLedger::with_skyrey();
         ledger.reconcile_all().unwrap();
         let ids: Vec<_> = ledger.registry.registered_asset_ids().collect();
         assert_eq!(ids.len(), 3);
