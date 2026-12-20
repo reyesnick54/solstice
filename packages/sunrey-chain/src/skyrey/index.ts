@@ -25,3 +25,4 @@ export {
   walletHoldingAssetId,
   type WalletNativeHoldingsResponse,
 } from './wallet.ts';
+export * from './emission/index.ts';
