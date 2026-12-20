@@ -17,8 +17,8 @@ evidence.
 | Operations | same | `EMIT_EPOCH` payload + `SkyReyEpochAuthorizationV1`; transfer/lock/unlock/burn |
 | Genesis | `packages/sunrey-chain/rust/crates/protocol` | Testnet 1 genesis includes `SKYREY_COIN` with zero supply |
 | Execution | `packages/sunrey-chain/rust/crates/execution` | `ledger_for_genesis`, `encode_emit_epoch_bytes` |
-| Qualification | `crates/node/tests/skyrey_protocol.rs` | Four-validator quad execution, restart replay, adversarial matrix, determinism |
-| Demo | `npm run demo:skyrey-testnet` | Offline harness echo (test coins) |
+| Qualification | `crates/native-assets` (`skyrey_*` unit tests) | EMIT_EPOCH replay/gap/cap rejects, faucet/generic-issue refuses, ledger round-trip |
+| Demo | `npm run demo:skyrey-testnet` | Offline harness echo (test coins; runs `cargo test -p sunrey-native-assets skyrey_`) |
 | Golden | `crates/node/tests/genesis_golden.rs` | Local dev ledger SHA-256 unchanged |
 
 ## Golden roots (local development — SunRey/MoonRey consensus safety)
@@ -27,8 +27,9 @@ evidence.
 | --- | --- |
 | Dual-asset ledger encoding | `610d4306d35be6b8debbf474174f037a1a7d650e37f1992412d9b9b28288cda5` |
 
-Testnet SkyRey roots are asserted in `skyrey_protocol` determinism tests (two
-independent runs must produce identical per-height validator root vectors).
+Four-validator consensus integration tests for SkyRey epoch emission are not yet
+a dedicated node test target; Wave 1 qualification is the `skyrey_*` native-assets
+suite plus `genesis_golden` for local-development ledger stability.
 
 ## CIP binding (unchanged from Wave 0)
 
@@ -47,6 +48,7 @@ later waves.
 ## How to run
 
 ```bash
-cd packages/sunrey-chain/rust && cargo test --test skyrey_protocol
+cd packages/sunrey-chain/rust && cargo test -p sunrey-native-assets skyrey_
+cd packages/sunrey-chain/rust && cargo test --test genesis_golden
 npm run demo:skyrey-testnet
 ```
