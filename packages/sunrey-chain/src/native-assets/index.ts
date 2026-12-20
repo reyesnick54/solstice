@@ -118,9 +118,20 @@ export {
   SKYREY_COIN_ID,
   SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
   SKYREY_EPOCH_CAP_DEVELOPMENT,
+  SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
   skyEmissionComputedEvent,
   validateEmitEpochPayload,
 } from './emit-epoch.ts';
+export {
+  CIVIC_SETTLEMENT_REVERSAL_OP,
+  CIVIC_SETTLEMENT_REVERSAL_TAG_V2,
+  decodeCivicSettlementReversalWithTrailer,
+  encodeCivicSettlementReversalPayload,
+  SKYREY_CIVIC_SETTLEMENT_REVERSAL_POLICY,
+  validateCivicSettlementReversalPayload,
+} from './civic-settlement-reversal.ts';
+export type { CivicSettlementReversalPayload } from './civic-settlement-reversal.ts';
+export { SKYREY_TESTNET_EMISSION_PARAMS_V3 } from './wise.ts';
 export type {
   DistributionEntry,
   EmitEpochPayload,

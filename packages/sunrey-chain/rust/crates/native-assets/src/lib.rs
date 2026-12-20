@@ -33,9 +33,11 @@ pub use apply::{
 };
 pub use authority::{AssetAuthority, AuthorityBoundary};
 pub use civic_settlement::{
-    apply_civic_settlement_reversal, CivicSettlementApplyContext, CivicSettlementReversalPayload,
-    CIVIC_SETTLEMENT_REVERSAL_OP, CIVIC_SETTLEMENT_REVERSAL_TAG,
-    CIVIC_SETTLEMENT_REVERSAL_TX_VERSION, SKYREY_CIVIC_SETTLEMENT_ISSUER,
+    apply_civic_settlement_reversal, verify_civic_settlement_reversal_authorization,
+    CivicSettlementApplyContext, CivicSettlementReversalPayload, CIVIC_SETTLEMENT_REVERSAL_OP,
+    CIVIC_SETTLEMENT_REVERSAL_TAG, CIVIC_SETTLEMENT_REVERSAL_TAG_V2,
+    CIVIC_SETTLEMENT_REVERSAL_TX_VERSION, CIVIC_SETTLEMENT_REVERSAL_TX_VERSION_V2,
+    SKYREY_CIVIC_SETTLEMENT_ISSUER, SKYREY_CIVIC_SETTLEMENT_ISSUER_TESTNET,
 };
 pub use crypto_policy::{AssetCrypto, CryptoClass, CryptoPolicy};
 pub use distribution::{distribution_leaf_hash, distribution_merkle_root, DistributionEntry};
@@ -52,7 +54,8 @@ pub use emit_epoch::{
     EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
     SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_EMISSION_DELAY_BLOCKS, SKYREY_TESTNET_EPOCH_CAP,
-    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PHI_MINOR_PPM,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+    SKYREY_TESTNET_PHI_MINOR_PPM,
 };
 pub use error::AssetError;
 pub use exchange::{
@@ -67,7 +70,8 @@ pub use issuance::{
     DevelopmentSunReyIssuanceAuthority, EconomicAuthorizationArtifact, IssuanceAuthorization,
     IssuanceVerifyCtx, MoonReyIssuanceAuthorityPort, SkyReyEmissionAuthorityPort,
     SunReyNativeIssuanceAuthority, DEVELOPMENT_FAUCET_POLICY, DEV_FAUCET_ISSUER,
-    MOONREY_ISSUANCE_POLICY, SKYREY_EMIT_EPOCH_ISSUANCE_POLICY, SUNREY_ISSUANCE_POLICY,
+    MOONREY_ISSUANCE_POLICY, SKYREY_CIVIC_SETTLEMENT_REVERSAL_POLICY,
+    SKYREY_EMIT_EPOCH_ISSUANCE_POLICY, SUNREY_ISSUANCE_POLICY,
 };
 pub use migration::AssetMigrationManifest;
 pub use monetary::{
@@ -1491,6 +1495,8 @@ mod tests {
             ),
             10,
         );
+        let crypto = TestCrypto;
+        let policy = policy();
         apply_civic_settlement_reversal(
             &mut ledger2,
             &CivicSettlementReversalPayload {
@@ -1498,21 +1504,427 @@ mod tests {
                 reversal_id: "rev-1".to_string(),
                 epoch: 1,
                 reason_code: "OVER_PAYMENT_CORRECTION".to_string(),
-                corrected_contributions: vec![DistributionEntry {
+                corrected_distribution: vec![DistributionEntry {
                     recipient: "alice".to_string(),
                     quantity: 60,
                 }],
+                corrected_settlement_contributions: Vec::new(),
                 settlement_authority: SKYREY_CIVIC_SETTLEMENT_ISSUER.to_string(),
                 evidence_digest: [0xee; 32],
             },
+            None,
             &CivicSettlementApplyContext {
                 height: 11,
-                network_id: "net_sunrey_testnet_1",
+                network_id: "net_sunrey_local_dev",
+                chain_id: "chn_sunrey_local_dev",
                 production_network_enabled: false,
+                crypto: &crypto,
+                crypto_policy: &policy,
             },
         )
         .unwrap();
         assert_eq!(ledger2.supply(NativeAssetId::SkyReyCoin).burned, 40);
         ledger2.reconcile_all().unwrap();
+    }
+
+    fn signed_reversal_auth(
+        reversal_id: &str,
+        epoch: u64,
+        network_id: &str,
+        chain_id: &str,
+    ) -> IssuanceAuthorization {
+        let mut auth = IssuanceAuthorization {
+            authorization_id: reversal_id.to_string(),
+            asset_id: NativeAssetId::SkyReyCoin,
+            recipient: format!("epoch:{epoch}"),
+            quantity: 1,
+            issuance_policy: SKYREY_CIVIC_SETTLEMENT_REVERSAL_POLICY.to_string(),
+            proof_reference: format!("civic.reversal.epoch:{epoch}"),
+            governance_policy_reference: "gov.civic.reversal.testnet.v2".to_string(),
+            expiration_height: 10_000_000,
+            issuer: SKYREY_CIVIC_SETTLEMENT_ISSUER_TESTNET.to_string(),
+            suite_id: "TEST_SUITE".to_string(),
+            algorithm_id: "TEST_ALG".to_string(),
+            public_key: vec![0x11; 32],
+            signature: vec![0x11; 32],
+            network_id: network_id.to_string(),
+            chain_id: chain_id.to_string(),
+        };
+        auth.signature = auth.public_key.clone();
+        auth
+    }
+
+    fn apply_testnet_v3_emit(
+        ledger: &mut NativeAssetLedger,
+        ctx: &ApplyContext<'_>,
+        parameter_set: &str,
+        contributions: &[SettlementContribution],
+        mappings: &[PseudonymAddressMapping],
+        emission_height: u64,
+    ) -> EmitEpochPayload {
+        use crate::emit_epoch::{
+            EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+        };
+
+        let params = wise_parameter_set(parameter_set).unwrap();
+        let emission_record_digest = [0x21; 32];
+        let anchor_payload = SkyReySettlementAnchorPayload {
+            settlement_epoch: ledger.skyrey_last_emitted_epoch + 1,
+            settlement_id: format!(
+                "civic.settlement.test.{}",
+                ledger.skyrey_last_emitted_epoch + 1
+            ),
+            recorded_at_utc: "2026-12-20T12:00:00.000Z".into(),
+            emission_record_digest,
+            parameter_set_version: parameter_set.to_string(),
+            contributions: contributions.to_vec(),
+            mappings: mappings.to_vec(),
+        };
+        let anchored_template = anchor_payload.verify_body(&params).unwrap();
+        apply_skyrey_settlement_anchor(ledger, &anchor_payload, ctx).unwrap();
+        let w_q32 = crate::skyrey_settlement::aggregate_w_q32(contributions).unwrap();
+        let emission_total = wise_emission_total(w_q32, &params).unwrap();
+        let share_pairs: Vec<(String, u128)> = wise_split(
+            &contributions
+                .iter()
+                .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
+                .collect::<Vec<_>>(),
+            emission_total,
+        )
+        .unwrap()
+        .into_iter()
+        .map(|s| (s.epoch_pseudonym, s.quantity))
+        .collect();
+        let distribution_root =
+            crate::skyrey_settlement::settlement_distribution_root_digest(mappings, &share_pairs)
+                .unwrap();
+        let mut distribution: Vec<DistributionEntry> = mappings
+            .iter()
+            .map(|m| {
+                let qty = share_pairs
+                    .iter()
+                    .find(|(p, _)| *p == m.epoch_pseudonym)
+                    .map(|(_, q)| *q)
+                    .unwrap_or(0);
+                DistributionEntry { recipient: m.testnet_address.clone(), quantity: qty }
+            })
+            .collect();
+        distribution.sort_by(|a, b| a.recipient.cmp(&b.recipient));
+        let emit_payload = EmitEpochPayload {
+            version: EMIT_EPOCH_TX_VERSION_V2,
+            asset_id: NativeAssetId::SkyReyCoin,
+            epoch: ledger.skyrey_last_emitted_epoch + 1,
+            settlement_root_digest: Some(anchored_template.settlement_root_digest),
+            emission_record_digest,
+            total_quantity: emission_total,
+            distribution_root,
+            distribution: distribution.clone(),
+            contributions: contributions.to_vec(),
+            parameter_set_version: if parameter_set == SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 {
+                SKYREY_TESTNET_PARAMETER_SET_VERSION_V3.to_string()
+            } else {
+                parameter_set.to_string()
+            },
+        };
+        let emit_height =
+            emission_height.max(anchored_template.anchor_height + params.emission_delay_blocks);
+        let emit_ctx = ApplyContext {
+            height: emit_height,
+            network_id: ctx.network_id,
+            chain_id: ctx.chain_id,
+            environment: ctx.environment,
+            production_network_enabled: ctx.production_network_enabled,
+            protocol_version: ctx.protocol_version,
+            crypto: ctx.crypto,
+            crypto_policy: ctx.crypto_policy,
+            authorization: ctx.authorization,
+        };
+        apply_emit_epoch(ledger, &emit_payload, &emit_ctx).unwrap();
+        emit_payload
+    }
+
+    #[test]
+    fn skyrey_testnet_v3_reversals_burn_overpays_and_replay_roots_stable() {
+        use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
+
+        let crypto = TestCrypto;
+        let policy = policy();
+        let base_ctx = ApplyContext {
+            height: 0,
+            network_id: TESTNET_1_NETWORK_ID,
+            chain_id: TESTNET_1_CHAIN_ID,
+            environment: "simulation",
+            production_network_enabled: false,
+            protocol_version: 1,
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        let civic_ctx = |height: u64| CivicSettlementApplyContext {
+            height,
+            network_id: TESTNET_1_NETWORK_ID,
+            chain_id: TESTNET_1_CHAIN_ID,
+            production_network_enabled: false,
+            crypto: &crypto,
+            crypto_policy: &policy,
+        };
+
+        let original_contributions = vec![
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                delta_r_minor: 600_000,
+            },
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.beta".into(),
+                delta_r_minor: 400_000,
+            },
+        ];
+        let mappings = vec![
+            PseudonymAddressMapping {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                testnet_address: "tn1_addr_alice".into(),
+            },
+            PseudonymAddressMapping {
+                epoch_pseudonym: "ver.epo.pseudonym.beta".into(),
+                testnet_address: "tn1_addr_bob".into(),
+            },
+        ];
+        let corrected_contributions = vec![
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                delta_r_minor: 300_000,
+            },
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.beta".into(),
+                delta_r_minor: 400_000,
+            },
+        ];
+
+        let mut ledger_a = NativeAssetLedger::with_skyrey();
+        let mut anchor_ctx = base_ctx;
+        anchor_ctx.height = 1;
+        let emit_payload = apply_testnet_v3_emit(
+            &mut ledger_a,
+            &anchor_ctx,
+            SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+            &original_contributions,
+            &mappings,
+            2,
+        );
+        assert_eq!(emit_payload.total_quantity, 500_000);
+        let supply_before = ledger_a.supply(NativeAssetId::SkyReyCoin);
+        use sha2::{Digest, Sha256};
+        let ledger_root = |ledger: &NativeAssetLedger| -> [u8; 32] {
+            Sha256::digest(ledger.canonical_bytes()).into()
+        };
+        let root_before = ledger_root(&ledger_a);
+
+        let reversal_payload = CivicSettlementReversalPayload {
+            version: CIVIC_SETTLEMENT_REVERSAL_TX_VERSION_V2,
+            reversal_id: "civic.reversal.test.001".into(),
+            epoch: 1,
+            reason_code: "OVER_PAYMENT_CORRECTION".into(),
+            corrected_distribution: Vec::new(),
+            corrected_settlement_contributions: corrected_contributions.clone(),
+            settlement_authority: String::new(),
+            evidence_digest: [0x42; 32],
+        };
+        let auth = signed_reversal_auth(
+            "civic.reversal.test.001",
+            1,
+            TESTNET_1_NETWORK_ID,
+            TESTNET_1_CHAIN_ID,
+        );
+        apply_civic_settlement_reversal(
+            &mut ledger_a,
+            &reversal_payload,
+            Some(&auth),
+            &civic_ctx(3),
+        )
+        .unwrap();
+        assert_eq!(ledger_a.supply(NativeAssetId::SkyReyCoin).burned, 150_000);
+        assert_eq!(
+            ledger_a.locks[&NativeAssetLedger::skyrey_challenge_lock_id(1, "tn1_addr_alice")]
+                .quantity,
+            150_000
+        );
+        assert_eq!(
+            ledger_a.locks[&NativeAssetLedger::skyrey_challenge_lock_id(1, "tn1_addr_bob")]
+                .quantity,
+            200_000
+        );
+        ledger_a.reconcile_all().unwrap();
+        let reports = ledger_a.skyrey_epoch_supply_reports();
+        assert_eq!(reports[0].burned_reversal, "150000");
+
+        let mut ledger_reject = ledger_a.clone();
+        let mut increase_share = reversal_payload.clone();
+        increase_share.reversal_id = "civic.reversal.test.bad-share".into();
+        increase_share.corrected_settlement_contributions = vec![
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                delta_r_minor: 900_000,
+            },
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.beta".into(),
+                delta_r_minor: 100_000,
+            },
+        ];
+        let bad_auth = signed_reversal_auth(
+            "civic.reversal.test.bad-share",
+            1,
+            TESTNET_1_NETWORK_ID,
+            TESTNET_1_CHAIN_ID,
+        );
+        assert_eq!(
+            apply_civic_settlement_reversal(
+                &mut ledger_reject,
+                &increase_share,
+                Some(&bad_auth),
+                &civic_ctx(4),
+            )
+            .unwrap_err(),
+            AssetError::StatelessInvalid
+        );
+
+        let mut ledger_replay_auth = ledger_a.clone();
+        assert_eq!(
+            apply_civic_settlement_reversal(
+                &mut ledger_replay_auth,
+                &reversal_payload,
+                Some(&auth),
+                &civic_ctx(4),
+            )
+            .unwrap_err(),
+            AssetError::ReversalReplay
+        );
+
+        let mut ledger_after_release = NativeAssetLedger::with_skyrey();
+        let emit2 = apply_testnet_v3_emit(
+            &mut ledger_after_release,
+            &anchor_ctx,
+            SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+            &original_contributions,
+            &mappings,
+            2,
+        );
+        let _ = emit2;
+        let release_height = 2 + skyrey_challenge_window_blocks(TESTNET_1_NETWORK_ID, false);
+        ledger_after_release.release_mature_challenge_holds(release_height).unwrap();
+        let auth_late = signed_reversal_auth(
+            "civic.reversal.test.late",
+            1,
+            TESTNET_1_NETWORK_ID,
+            TESTNET_1_CHAIN_ID,
+        );
+        let late_payload = CivicSettlementReversalPayload {
+            reversal_id: "civic.reversal.test.late".into(),
+            ..reversal_payload.clone()
+        };
+        assert_eq!(
+            apply_civic_settlement_reversal(
+                &mut ledger_after_release,
+                &late_payload,
+                Some(&auth_late),
+                &civic_ctx(release_height),
+            )
+            .unwrap_err(),
+            AssetError::ReversalWindowClosed
+        );
+
+        let mut ledger_unknown = NativeAssetLedger::with_skyrey();
+        let unknown_payload = CivicSettlementReversalPayload {
+            epoch: 99,
+            reversal_id: "civic.reversal.test.unknown-epoch".into(),
+            ..reversal_payload.clone()
+        };
+        let auth_unknown = signed_reversal_auth(
+            "civic.reversal.test.unknown-epoch",
+            99,
+            TESTNET_1_NETWORK_ID,
+            TESTNET_1_CHAIN_ID,
+        );
+        assert_eq!(
+            apply_civic_settlement_reversal(
+                &mut ledger_unknown,
+                &unknown_payload,
+                Some(&auth_unknown),
+                &civic_ctx(3),
+            )
+            .unwrap_err(),
+            AssetError::StatefulInvalid
+        );
+
+        let mut second_reversal_payload = reversal_payload.clone();
+        second_reversal_payload.reversal_id = "civic.reversal.test.002".into();
+        second_reversal_payload.corrected_settlement_contributions = vec![
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                delta_r_minor: 200_000,
+            },
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.beta".into(),
+                delta_r_minor: 400_000,
+            },
+        ];
+        let auth2 = signed_reversal_auth(
+            "civic.reversal.test.002",
+            1,
+            TESTNET_1_NETWORK_ID,
+            TESTNET_1_CHAIN_ID,
+        );
+        apply_civic_settlement_reversal(
+            &mut ledger_a,
+            &second_reversal_payload,
+            Some(&auth2),
+            &civic_ctx(4),
+        )
+        .unwrap();
+        assert_eq!(ledger_a.supply(NativeAssetId::SkyReyCoin).burned, 200_000);
+        ledger_a.reconcile_all().unwrap();
+
+        let supply_after = ledger_a.supply(NativeAssetId::SkyReyCoin);
+        let identity = MonetarySupplyIdentity {
+            asset_id: NativeAssetId::SkyReyCoin,
+            genesis_allocated: 0,
+            issued_post_genesis: supply_after.issued,
+            burned: supply_after.burned,
+            circulating: supply_after.circulating,
+            locked: supply_after.locked,
+            escrowed: 0,
+            fee_reserved: 0,
+        };
+        assert!(identity.reconciles());
+        assert_eq!(
+            supply_before.issued - supply_after.burned,
+            supply_after.circulating + supply_after.locked
+        );
+
+        let mut ledger_b = NativeAssetLedger::with_skyrey();
+        let _ = apply_testnet_v3_emit(
+            &mut ledger_b,
+            &anchor_ctx,
+            SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+            &original_contributions,
+            &mappings,
+            2,
+        );
+        apply_civic_settlement_reversal(
+            &mut ledger_b,
+            &reversal_payload,
+            Some(&auth),
+            &civic_ctx(3),
+        )
+        .unwrap();
+        apply_civic_settlement_reversal(
+            &mut ledger_b,
+            &second_reversal_payload,
+            Some(&auth2),
+            &civic_ctx(4),
+        )
+        .unwrap();
+        ledger_b.reconcile_all().unwrap();
+        assert_eq!(ledger_root(&ledger_a), ledger_root(&ledger_b));
+        assert_ne!(root_before, ledger_root(&ledger_a));
     }
 }
