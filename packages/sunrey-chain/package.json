@@ -20,7 +20,8 @@
     "./environmental/catalog-entries": "./src/environmental/catalog-entries.ts",
     "./closed-native-economy": "./src/closed-native-economy/index.ts",
     "./blocks": "./src/blocks/index.ts",
-    "./skyrey/emission": "./src/skyrey/emission/index.ts"
+    "./skyrey/emission": "./src/skyrey/emission/index.ts",
+    "./native-assets/wise": "./src/native-assets/wise.ts"
   },
   "files": [
     "src"

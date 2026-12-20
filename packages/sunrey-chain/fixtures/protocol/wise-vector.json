@@ -1,5 +1,6 @@
 {
   "codecId": "skyrey.wise.vector.v1",
+  "suitePath": "packages/sunrey-chain/tests/vectors/wise/suite.json",
   "contributions": [
     { "epochPseudonym": "ver.epo.pseudonym.alpha", "deltaRMinor": "600000" },
     { "epochPseudonym": "ver.epo.pseudonym.beta", "deltaRMinor": "400000" }
@@ -8,5 +9,6 @@
   "phiMinorPpm": "500000",
   "capEMinor": "10000000000000",
   "emissionMinor": "500000",
-  "sharesMinor": ["300000", "200000"]
+  "sharesMinor": ["300000", "200000"],
+  "parameterSetVersion": "skyrey.emission.params.testnet.v2"
 }

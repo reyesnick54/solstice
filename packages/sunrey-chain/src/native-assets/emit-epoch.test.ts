@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 
 import {
   wiseEmissionTotal,
-  wiseSplit,
+  wiseSplitForParameterSet,
   workMinorToWQ32,
   SKYREY_TESTNET_EMISSION_PARAMS_V2,
 } from './wise.ts';
@@ -74,7 +74,11 @@ describe('SkyRey EMIT_EPOCH encoding', () => {
       phiMinorPpm: SKYREY_TESTNET_EMISSION_PARAMS_V2.phiMinorPpm,
       emissionDelayBlocks: SKYREY_TESTNET_EMISSION_PARAMS_V2.emissionDelayBlocks,
     });
-    const shares = wiseSplit(contributions, emission);
+    const shares = wiseSplitForParameterSet(
+      SKYREY_TESTNET_EMISSION_PARAMS_V2.parameterSetVersion,
+      contributions,
+      emission,
+    );
     assert.equal(emission, BigInt(vector.emissionMinor));
     assert.deepEqual(
       shares.map((row) => row.quantity),

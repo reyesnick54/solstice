@@ -46,6 +46,18 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     assert.match(hit!.message, /I1/);
   });
 
+  it('WISE paths reject localeCompare for epoch ordering (fixture)', () => {
+    const rel = 'packages/sunrey-chain/src/native-assets/bad-locale.ts';
+    const source = readFileSync(
+      join(REPO_ROOT, 'tools/architectural-linter/fixtures/skyrey-i1/bad-locale-compare-wise.ts'),
+      'utf8',
+    );
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'skyrey-wise-deterministic-sort',
+    );
+    assert.ok(hit);
+  });
+
   it('CIP I1 rejects measures import in native-assets Rust (inline fixture)', () => {
     const rel = 'packages/sunrey-chain/rust/crates/native-assets/src/emission/bad.rs';
     const source = 'use packages::civic_integrity::measures::LensOutput;\n';

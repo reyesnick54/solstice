@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import {
   SKYREY_TESTNET_EMISSION_PARAMS_V2,
   wiseEmissionTotal,
-  wiseSplit,
+  wiseSplitForParameterSet,
   workMinorToWQ32,
 } from '../src/emission/index.ts';
 
@@ -36,7 +36,11 @@ describe('WISE emission (Wave 2)', () => {
       emissionDelayBlocks: 1n,
     });
     assert.equal(emission, BigInt(vector.emissionMinor));
-    const shares = wiseSplit(contributions, emission);
+    const shares = wiseSplitForParameterSet(
+      SKYREY_TESTNET_EMISSION_PARAMS_V2.parameterSetVersion,
+      contributions,
+      emission,
+    );
     assert.deepEqual(
       shares.map((row) => row.quantity),
       vector.sharesMinor.map((value) => BigInt(value)),
@@ -55,7 +59,11 @@ describe('WISE emission (Wave 2)', () => {
       emissionDelayBlocks: SKYREY_TESTNET_EMISSION_PARAMS_V2.emissionDelayBlocks,
     });
     assert.equal(emission, 500_000n);
-    const shares = wiseSplit(contributions, emission);
+    const shares = wiseSplitForParameterSet(
+      SKYREY_TESTNET_EMISSION_PARAMS_V2.parameterSetVersion,
+      contributions,
+      emission,
+    );
     assert.equal(shares[0]?.quantity, 300_000n);
     assert.equal(shares[1]?.quantity, 200_000n);
     assert.equal(shares.reduce((sum, row) => sum + row.quantity, 0n), emission);

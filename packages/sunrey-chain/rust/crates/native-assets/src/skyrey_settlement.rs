@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use sunrey_protocol::{domain_payload, encode_string, encode_u128, encode_u64};
 
 use crate::error::AssetError;
-use crate::wise::{work_minor_to_w_q32, WiseParameterSet};
+use crate::wise::{validate_ascii_epoch_label, wise_split_for_parameter_set, work_minor_to_w_q32, WiseParameterSet};
 
 pub const SETTLEMENT_CONTRIBUTION_LEAF_DOMAIN: &str =
     "sunrey/civic/settlement_contribution_leaf/v1";
@@ -72,6 +72,7 @@ pub fn contributions_merkle_root(
         if !seen.insert(entry.epoch_pseudonym.clone()) {
             return Err(AssetError::StatelessInvalid);
         }
+        validate_ascii_epoch_label(&entry.epoch_pseudonym)?;
         if entry.delta_r_minor == 0 {
             return Err(AssetError::StatelessInvalid);
         }
@@ -108,6 +109,8 @@ pub fn settlement_distribution_root_digest(
 ) -> Result<[u8; 32], AssetError> {
     let mut map: std::collections::BTreeMap<&str, &str> = std::collections::BTreeMap::new();
     for m in mappings {
+        validate_ascii_epoch_label(&m.epoch_pseudonym)?;
+        validate_ascii_epoch_label(&m.testnet_address)?;
         if m.epoch_pseudonym.is_empty()
             || m.testnet_address.is_empty()
             || map.insert(&m.epoch_pseudonym, &m.testnet_address).is_some()
@@ -248,7 +251,8 @@ impl SkyReySettlementAnchorPayload {
             .iter()
             .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
             .collect();
-        let shares = crate::wise::wise_split(&contrib_pairs, emission_total)?;
+        let shares =
+            wise_split_for_parameter_set(&self.parameter_set_version, &contrib_pairs, emission_total)?;
         let share_pairs: Vec<(String, u128)> =
             shares.iter().map(|s| (s.epoch_pseudonym.clone(), s.quantity)).collect();
         let distribution_root = settlement_distribution_root_digest(&self.mappings, &share_pairs)?;

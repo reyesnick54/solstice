@@ -23,6 +23,7 @@ pub struct EmissionMetamorphicContext<'a> {
 pub fn run_work_indexed_emission(ctx: &EmissionMetamorphicContext<'_>) -> EmissionComputation {
     let _ = ctx.decoy_outputs;
     compute_emission_computation(ctx.settled, ctx.cap_minor, ctx.phi_ppm)
+        .expect("fixture emission")
 }
 
 #[allow(dead_code)]

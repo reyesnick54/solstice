@@ -93,6 +93,20 @@ function isRustScoreBlindEmissionCrate(rel: string): boolean {
   );
 }
 
+function isWiseDeterministicSortPath(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (p.startsWith('packages/sunrey-chain/src/native-assets/')) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/src/skyrey/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/emission/')) {
+    return true;
+  }
+  return false;
+}
+
 function isTypeScriptEmissionSettlementModule(rel: string): boolean {
   const p = rel.replaceAll('\\', '/');
   if (p.startsWith('packages/sunrey-chain/src/skyrey/emission/')) {
@@ -421,6 +435,27 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           );
         }
       }
+    }
+
+    if (isWiseDeterministicSortPath(posix) && /\.localeCompare\s*\(/.test(line)) {
+      findings.push(
+        finding(
+          'skyrey-wise-deterministic-sort',
+          posix,
+          lineNo,
+          'WISE paths must compare ASCII epoch labels with < and >, not localeCompare',
+        ),
+      );
+    }
+    if (isWiseDeterministicSortPath(posix) && /\bIntl\.Collator\b/.test(line)) {
+      findings.push(
+        finding(
+          'skyrey-wise-deterministic-sort',
+          posix,
+          lineNo,
+          'WISE paths must not use Intl.Collator (use byte-order ASCII comparisons)',
+        ),
+      );
     }
 
     if (isCipQuantitySensitivePath(posix)) {
