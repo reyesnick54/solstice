@@ -58,15 +58,6 @@ pub use emit_epoch::{
     SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_CURRENT,
     SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, SKYREY_TESTNET_PHI_MINOR_PPM,
 };
-pub use skyrey_emission_schedule::{
-    skyrey_testnet_cumulative_caps_through, skyrey_testnet_epoch_cap, skyrey_testnet_v3_epoch_cap,
-    SKYREY_TESTNET_PARAMETER_SET_VERSION_V2, SKYREY_TESTNET_V3_CAP_FLOOR_MINOR,
-    SKYREY_TESTNET_V3_CAP_INITIAL_MINOR, SKYREY_TESTNET_V3_DECAY_DEN, SKYREY_TESTNET_V3_DECAY_NUM,
-    SKYREY_TESTNET_V3_DECAY_PERIOD_EPOCHS, SKYREY_TESTNET_V3_EMIT_EPOCH_PAYLOAD_TAG,
-    SKYREY_TESTNET_V3_EMIT_EPOCH_TX_VERSION, SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS,
-    SKYREY_TESTNET_V3_FROZEN_CONTENT_SHA256, SKYREY_TESTNET_V3_PHI_MINOR_PPM,
-    SKYREY_TESTNET_V3_SETTLEMENT_ANCHOR_TAG, SKYREY_TESTNET_V3_WISE_SPLIT_RULE_ID,
-};
 pub use error::AssetError;
 pub use exchange::{
     NativeAssetSettlementAdapter, NativeAssetSettlementPort, SettlementDvp, SettlementHold,
@@ -102,6 +93,15 @@ pub use settlement::{
     SETTLEMENT_TX_VERSION,
 };
 pub use skyrey_burn::{validate_skyrey_burn, SKYREY_PROTOCOL_SINK_ACCOUNT};
+pub use skyrey_emission_schedule::{
+    skyrey_testnet_cumulative_caps_through, skyrey_testnet_epoch_cap, skyrey_testnet_v3_epoch_cap,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION_V2, SKYREY_TESTNET_V3_CAP_FLOOR_MINOR,
+    SKYREY_TESTNET_V3_CAP_INITIAL_MINOR, SKYREY_TESTNET_V3_DECAY_DEN, SKYREY_TESTNET_V3_DECAY_NUM,
+    SKYREY_TESTNET_V3_DECAY_PERIOD_EPOCHS, SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS,
+    SKYREY_TESTNET_V3_EMIT_EPOCH_PAYLOAD_TAG, SKYREY_TESTNET_V3_EMIT_EPOCH_TX_VERSION,
+    SKYREY_TESTNET_V3_FROZEN_CONTENT_SHA256, SKYREY_TESTNET_V3_PHI_MINOR_PPM,
+    SKYREY_TESTNET_V3_SETTLEMENT_ANCHOR_TAG, SKYREY_TESTNET_V3_WISE_SPLIT_RULE_ID,
+};
 pub use skyrey_settlement::{
     PseudonymAddressMapping, SettlementContribution, SkyReyAnchoredSettlement,
     SkyReySettlementAnchorPayload,
@@ -1221,7 +1221,9 @@ mod tests {
 
     #[test]
     fn skyrey_wise_emit_epoch_v2_matches_settlement_and_rejects_tampering() {
-        use crate::emit_epoch::{EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3};
+        use crate::emit_epoch::{
+            EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+        };
         use crate::skyrey_emission_schedule::wise_parameter_set_for_epoch;
         use crate::skyrey_settlement::{
             PseudonymAddressMapping, SettlementContribution, SkyReySettlementAnchorPayload,
@@ -1242,7 +1244,8 @@ mod tests {
             crypto_policy: &policy,
             authorization: None,
         };
-        let params = wise_parameter_set_for_epoch(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
+        let params =
+            wise_parameter_set_for_epoch(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
         let contributions = vec![
             SettlementContribution {
                 epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
@@ -1377,10 +1380,7 @@ mod tests {
             skyrey_testnet_v3_epoch_cap(1).unwrap(),
             skyrey_testnet_v3_epoch_cap(52).unwrap()
         );
-        assert_eq!(
-            skyrey_testnet_v3_epoch_cap(53).unwrap(),
-            9_900_000_000_000u128
-        );
+        assert_eq!(skyrey_testnet_v3_epoch_cap(53).unwrap(), 9_900_000_000_000u128);
 
         let crypto = TestCrypto;
         let policy = policy();
@@ -1452,13 +1452,7 @@ mod tests {
         };
         assert_eq!(
             DevelopmentSkyReyEmissionAuthority
-                .verify_epoch_emission(
-                    &emit_v2_mismatch,
-                    &ledger,
-                    TESTNET_1_NETWORK_ID,
-                    false,
-                    2
-                )
+                .verify_epoch_emission(&emit_v2_mismatch, &ledger, TESTNET_1_NETWORK_ID, false, 2)
                 .unwrap_err(),
             AssetError::UnauthorizedIssuance
         );
@@ -1676,7 +1670,8 @@ mod tests {
             EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
         };
 
-        let params = wise_parameter_set(parameter_set).unwrap();
+        let epoch = ledger.skyrey_last_emitted_epoch + 1;
+        let params = wise_parameter_set(parameter_set, epoch).unwrap();
         let emission_record_digest = [0x21; 32];
         let anchor_payload = SkyReySettlementAnchorPayload {
             settlement_epoch: ledger.skyrey_last_emitted_epoch + 1,

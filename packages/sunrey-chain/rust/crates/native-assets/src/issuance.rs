@@ -10,10 +10,10 @@ use crate::emit_epoch::{
     SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_PARAMETER_SET_VERSION,
     SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
 };
-use crate::skyrey_emission_schedule::is_skyrey_testnet_emission_parameter_set;
 use crate::error::AssetError;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
+use crate::skyrey_emission_schedule::is_skyrey_testnet_emission_parameter_set;
 use crate::skyrey_settlement::{
     aggregate_w_q32, contributions_merkle_root, settlement_distribution_root_digest,
     SkyReyAnchoredSettlement,

@@ -7,11 +7,11 @@ use sunrey_protocol::{
 use crate::distribution::{distribution_merkle_root, DistributionEntry};
 use crate::error::AssetError;
 use crate::registry::NativeAssetId;
-use crate::skyrey_settlement::SettlementContribution;
 use crate::skyrey_emission_schedule::{
     is_skyrey_testnet_emission_parameter_set, wise_parameter_set_for_epoch,
     SKYREY_TESTNET_PARAMETER_SET_VERSION_V2, SKYREY_TESTNET_V2_EPOCH_CAP,
 };
+use crate::skyrey_settlement::SettlementContribution;
 use crate::wise::WiseParameterSet;
 
 pub const EMIT_EPOCH_PAYLOAD_TAG: &str = "NativeAssetEmitEpochV1";

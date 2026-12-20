@@ -7,7 +7,8 @@ pub const SKYREY_TESTNET_PARAMETER_SET_VERSION_V2: &str = "skyrey.emission.param
 pub const SKYREY_TESTNET_PARAMETER_SET_VERSION_V3: &str = "skyrey.emission.params.testnet.v3";
 
 /// Active testnet emission parameters for new settlements and epochs.
-pub const SKYREY_TESTNET_ACTIVE_PARAMETER_SET_VERSION: &str = SKYREY_TESTNET_PARAMETER_SET_VERSION_V3;
+pub const SKYREY_TESTNET_ACTIVE_PARAMETER_SET_VERSION: &str =
+    SKYREY_TESTNET_PARAMETER_SET_VERSION_V3;
 
 pub const SKYREY_TESTNET_V3_CAP_INITIAL_MINOR: u128 = 10_000_000_000_000;
 pub const SKYREY_TESTNET_V3_CAP_FLOOR_MINOR: u128 = 100_000_000_000;
@@ -43,10 +44,9 @@ pub fn skyrey_testnet_v3_epoch_cap(epoch: u64) -> Result<u128, AssetError> {
     let steps = (epoch - 1) / SKYREY_TESTNET_V3_DECAY_PERIOD_EPOCHS;
     let mut cap = SKYREY_TESTNET_V3_CAP_INITIAL_MINOR;
     for _ in 0..steps {
-        cap = cap
-            .checked_mul(u128::from(SKYREY_TESTNET_V3_DECAY_NUM))
-            .ok_or(AssetError::Overflow)?
-            / u128::from(SKYREY_TESTNET_V3_DECAY_DEN);
+        cap =
+            cap.checked_mul(u128::from(SKYREY_TESTNET_V3_DECAY_NUM)).ok_or(AssetError::Overflow)?
+                / u128::from(SKYREY_TESTNET_V3_DECAY_DEN);
     }
     Ok(core::cmp::max(cap, SKYREY_TESTNET_V3_CAP_FLOOR_MINOR))
 }
@@ -58,16 +58,16 @@ pub fn skyrey_testnet_cumulative_epoch_caps_through(epoch: u64) -> Result<u128, 
     let mut sum = 0u128;
     for e in 1..=epoch {
         sum = sum
-            .checked_add(skyrey_testnet_epoch_cap(
-                SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
-                e,
-            )?)
+            .checked_add(skyrey_testnet_epoch_cap(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, e)?)
             .ok_or(AssetError::Overflow)?;
     }
     Ok(sum)
 }
 
-pub fn skyrey_testnet_epoch_cap(parameter_set_version: &str, epoch: u64) -> Result<u128, AssetError> {
+pub fn skyrey_testnet_epoch_cap(
+    parameter_set_version: &str,
+    epoch: u64,
+) -> Result<u128, AssetError> {
     match parameter_set_version {
         SKYREY_TESTNET_PARAMETER_SET_VERSION_V2 => {
             if epoch == 0 {
@@ -107,17 +107,12 @@ pub fn wise_parameter_set_for_epoch(
 ) -> Result<WiseParameterSet, AssetError> {
     let cap_e = skyrey_testnet_epoch_cap(parameter_set_version, epoch)?;
     let (phi_minor_ppm, emission_delay_blocks) = match parameter_set_version {
-        SKYREY_TESTNET_PARAMETER_SET_VERSION_V2 | SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 => (
-            SKYREY_TESTNET_V3_PHI_MINOR_PPM,
-            SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS,
-        ),
+        SKYREY_TESTNET_PARAMETER_SET_VERSION_V2 | SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 => {
+            (SKYREY_TESTNET_V3_PHI_MINOR_PPM, SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS)
+        }
         _ => return Err(AssetError::UnauthorizedIssuance),
     };
-    Ok(WiseParameterSet {
-        cap_e,
-        phi_minor_ppm,
-        emission_delay_blocks,
-    })
+    Ok(WiseParameterSet { cap_e, phi_minor_ppm, emission_delay_blocks })
 }
 
 #[cfg(test)]
@@ -144,27 +139,17 @@ mod tests {
         for row in schedule {
             let epoch = row[0].as_u64().unwrap();
             let cap = row[1].as_str().unwrap().parse::<u128>().unwrap();
-            assert_eq!(
-                skyrey_testnet_v3_epoch_cap(epoch).unwrap(),
-                cap,
-                "epoch {epoch}"
-            );
+            assert_eq!(skyrey_testnet_v3_epoch_cap(epoch).unwrap(), cap, "epoch {epoch}");
         }
-        let cumulative: u128 = parsed["cumulativeCapThrough520"]
-            .as_str()
-            .unwrap()
-            .parse()
-            .unwrap();
-        assert_eq!(
-            skyrey_testnet_cumulative_epoch_caps_through(520).unwrap(),
-            cumulative
-        );
+        let cumulative: u128 = parsed["cumulativeCapThrough520"].as_str().unwrap().parse().unwrap();
+        assert_eq!(skyrey_testnet_cumulative_epoch_caps_through(520).unwrap(), cumulative);
     }
 
     #[test]
     fn emit_above_cap_e_rejected_via_wise() {
         use crate::wise::{wise_emission_total, work_minor_to_w_q32};
-        let params = wise_parameter_set_for_epoch(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
+        let params =
+            wise_parameter_set_for_epoch(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
         let huge_work = work_minor_to_w_q32(params.cap_e * 4).unwrap();
         let emission = wise_emission_total(huge_work, &params).unwrap();
         assert_eq!(emission, params.cap_e);

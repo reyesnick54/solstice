@@ -366,7 +366,7 @@ fn verify_civic_settlement_reversal_v2(
 
     let anchored =
         ledger.skyrey_settlements.get(&payload.epoch).ok_or(AssetError::StatefulInvalid)?;
-    let params = wise_parameter_set(&issuance.parameter_set_version)?;
+    let params = wise_parameter_set(&issuance.parameter_set_version, payload.epoch)?;
     let mut sorted = payload.corrected_settlement_contributions.clone();
     sorted.sort_by(|a, b| a.epoch_pseudonym.cmp(&b.epoch_pseudonym));
     let mut seen = std::collections::BTreeSet::new();
