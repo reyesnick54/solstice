@@ -17,16 +17,12 @@ export const SKYREY_TESTNET_EMISSION_PARAMS_V2 = Object.freeze({
   blocksPerEpoch: 0n,
 } as const);
 
-/** Same economics as v2; new stabilisation emission rules ship under v3 only. */
-export const SKYREY_TESTNET_EMISSION_PARAMS_V3 = Object.freeze({
-  parameterSetVersion: 'skyrey.emission.params.testnet.v3',
-  capEMinor: 10_000_000_000_000n,
-  phiMinorPpm: 500_000n,
-  emissionDelayBlocks: 1n,
-  challengeWindowBlocks: 10n,
-  blocksPerEpoch: 6n,
-  maxEpochs: 520n,
-} as const);
+import {
+  SKYREY_TESTNET_EMISSION_PARAMS_V3,
+  wiseParameterSetForEpoch,
+} from './skyrey-emission-schedule.ts';
+
+export { SKYREY_TESTNET_EMISSION_PARAMS_V3, wiseParameterSetForEpoch };
 
 export type WiseParameterSet = {
   readonly capEMinor: bigint;

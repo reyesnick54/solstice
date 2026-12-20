@@ -1,0 +1,18 @@
+{
+  "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+  "capInitialMinor": "10000000000000",
+  "capFloorMinor": "100000000000",
+  "decayNum": "99",
+  "decayDen": "100",
+  "decayPeriodEpochs": "52",
+  "phiMinorPpm": "500000",
+  "emissionDelayBlocks": "1",
+  "challengeWindowBlocks": "1209600",
+  "testnetBlockIntervalMs": "1000",
+  "emitEpochTxVersion": 2,
+  "emitEpochPayloadTag": "NativeAssetEmitEpochV2",
+  "settlementAnchorTag": "SkyReySettlementAnchorV1",
+  "wiseSplitRuleId": "skyrey.wise.split.largest_remainder_by_pseudonym.v1",
+  "frozen": true,
+  "contentSha256": "d546928760f1e64aeee35972c66ac392838f69e38e0a54068cd7b5785d92aaf6"
+}

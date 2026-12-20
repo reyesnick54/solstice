@@ -329,7 +329,7 @@ fn skyrey_testnet_v2_history_replay_parameter_set_still_valid() {
         authorization: None,
     };
     let v2_params =
-        sunrey_native_assets::wise_parameter_set(SKYREY_TESTNET_PARAMETER_SET_VERSION).unwrap();
+        sunrey_native_assets::wise_parameter_set(SKYREY_TESTNET_PARAMETER_SET_VERSION, 1).unwrap();
     let mut seed = DeterministicSeed::new(1);
     let (anchor, emit) = build_epoch_bundle(1, &mut seed, &v2_params);
     let mut ledger = sunrey_native_assets::NativeAssetLedger::with_skyrey();

@@ -137,8 +137,9 @@ describe('WISE (canonical)', () => {
   it('v3 cap binding via emission total helper', () => {
     const wQ32 = workMinorToWQ32(100n);
     const emission = wiseEmissionTotal(wQ32, {
-      ...SKYREY_TESTNET_EMISSION_PARAMS_V3,
       capEMinor: 40n,
+      phiMinorPpm: SKYREY_TESTNET_EMISSION_PARAMS_V3.phiMinorPpm,
+      emissionDelayBlocks: SKYREY_TESTNET_EMISSION_PARAMS_V3.emissionDelayBlocks,
     });
     assert.equal(emission, 40n);
   });

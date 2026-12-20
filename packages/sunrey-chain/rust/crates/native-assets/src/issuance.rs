@@ -310,7 +310,7 @@ fn verify_emit_epoch_v2(
     {
         return Err(AssetError::UnauthorizedIssuance);
     }
-    let params = wise_parameter_set(&payload.parameter_set_version)?;
+    let params = wise_parameter_set(&payload.parameter_set_version, payload.epoch)?;
     let settlement_root_digest = payload.settlement_root_digest.ok_or(AssetError::SchemaInvalid)?;
     let anchored: &SkyReyAnchoredSettlement =
         ledger.skyrey_settlements.get(&payload.epoch).ok_or(AssetError::UnauthorizedIssuance)?;

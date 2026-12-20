@@ -273,7 +273,8 @@ pub fn apply_civic_settlement_reversal(
         .get(&payload.epoch)
         .cloned()
         .ok_or(AssetError::StatefulInvalid)?;
-    let params = crate::emit_epoch::wise_parameter_set(&issuance.parameter_set_version)?;
+    let params =
+        crate::emit_epoch::wise_parameter_set(&issuance.parameter_set_version, issuance.epoch)?;
     if issuance.parameter_set_version
         != crate::emit_epoch::SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
         && !crate::emit_epoch::is_testnet_wise_parameter_set(&issuance.parameter_set_version)
@@ -383,7 +384,7 @@ fn verify_civic_settlement_reversal_v2(
 
     let anchored =
         ledger.skyrey_settlements.get(&payload.epoch).ok_or(AssetError::StatefulInvalid)?;
-    let params = wise_parameter_set(&issuance.parameter_set_version)?;
+    let params = wise_parameter_set(&issuance.parameter_set_version, payload.epoch)?;
     let mut sorted = payload.corrected_settlement_contributions.clone();
     sorted.sort_by(|a, b| a.epoch_pseudonym.cmp(&b.epoch_pseudonym));
     let mut seen = std::collections::BTreeSet::new();

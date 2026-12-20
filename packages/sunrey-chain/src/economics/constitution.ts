@@ -36,6 +36,20 @@ export const HISTORICAL_POLICY_REFERENCE = 'sunrey.monetary.constitution.v1.hist
 export const CATEGORY_FRAMEWORK_VERSION = 'sunrey.genesis.distribution.category.v1' as const;
 export const SKYREY_ADR_REFERENCE = 'docs/architecture/adr/ADR-0052-skyrey-third-native-asset.md' as const;
 
+/** SkyRey testnet emission parameter governance (testnet v3 frozen). */
+export const SKYREY_TESTNET_EMISSION_PARAMETER_GOVERNANCE = Object.freeze({
+  schemaVersion: 'skyrey.emission.governance.v1',
+  parameterSetId: 'skyrey.emission.params.testnet.v3',
+  legalReviewState: 'RESEARCH_REQUIRED' as const,
+  frozenParameterSetChangesRequire: 'skyrey.emission.params.testnet.v4',
+  monotonicTighteningWithoutUpgradePlan: Object.freeze([
+    'lower cap_initial_minor',
+    'lower cap_floor_minor',
+    'faster decay (higher decay_num/decay_den or shorter decay_period_epochs)',
+  ]),
+  anyOtherChangeRequires: 'authorized UpgradePlan (packages/sunrey-chain/src/governance)',
+});
+
 export function genesisSupplyPolicy(): GenesisSupplyPolicy {
   return Object.freeze({
     policyVersion: 'sunrey.genesis.supply.v1',
@@ -165,6 +179,7 @@ function assetPolicy(
       ? Object.freeze({
           legalReviewState: 'RESEARCH_REQUIRED' as const,
           adrReference: SKYREY_ADR_REFERENCE,
+          testnetEmissionParameterGovernance: SKYREY_TESTNET_EMISSION_PARAMETER_GOVERNANCE,
         })
       : {}),
   });

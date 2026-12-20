@@ -58,7 +58,7 @@ pub fn local_dev_genesis_for_attacks() -> GenesisV1 {
 }
 
 pub fn testnet_wise_v3_params() -> WiseParameterSet {
-    sunrey_native_assets::wise_parameter_set(SKYREY_TESTNET_V3_PARAMETER_SET_VERSION).unwrap()
+    sunrey_native_assets::wise_parameter_set(SKYREY_TESTNET_V3_PARAMETER_SET_VERSION, 1).unwrap()
 }
 
 pub struct TestnetCluster {

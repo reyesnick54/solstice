@@ -198,6 +198,14 @@ export type NativeAssetMonetaryPolicy = {
   readonly supplyModel: AssetSupplyModel;
   readonly scoreBlindIssuance: boolean;
   readonly adrReference?: string;
+  readonly testnetEmissionParameterGovernance?: Readonly<{
+    readonly schemaVersion: string;
+    readonly parameterSetId: string;
+    readonly legalReviewState: LegalReviewState;
+    readonly frozenParameterSetChangesRequire: string;
+    readonly monotonicTighteningWithoutUpgradePlan: readonly string[];
+    readonly anyOtherChangeRequires: string;
+  }>;
 };
 
 export type NativeAssetConstitution = {

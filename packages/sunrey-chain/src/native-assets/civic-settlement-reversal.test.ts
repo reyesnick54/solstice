@@ -11,12 +11,12 @@ import {
   validateCivicSettlementReversalPayload,
 } from './civic-settlement-reversal.ts';
 import {
+  SKYREY_TESTNET_EMISSION_PARAMS_V3,
   wiseEmissionTotal,
-  wiseSplit,
+  wiseParameterSetForEpoch,
   wiseSplitForParameterSet,
   workMinorToWQ32,
 } from './wise.ts';
-import { SKYREY_TESTNET_EMISSION_PARAMS_V3 } from './wise.ts';
 
 describe('civic settlement reversal wire (Rust parity)', () => {
   it('round-trips development v1 reversal payload', () => {
@@ -45,10 +45,11 @@ describe('civic settlement reversal wire (Rust parity)', () => {
       { epochPseudonym: 'ver.epo.pseudonym.alpha', deltaRMinor: 300_000n },
       { epochPseudonym: 'ver.epo.pseudonym.beta', deltaRMinor: 400_000n },
     ]);
-    const originalTotal = wiseEmissionTotal(
-      workMinorToWQ32(1_000_000n),
-      SKYREY_TESTNET_EMISSION_PARAMS_V3,
+    const epochParams = wiseParameterSetForEpoch(
+      SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion,
+      1n,
     );
+    const originalTotal = wiseEmissionTotal(workMinorToWQ32(1_000_000n), epochParams);
     assert.equal(originalTotal, 500_000n);
     const originalShares = wiseSplitForParameterSet(
       SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion,
@@ -59,7 +60,7 @@ describe('civic settlement reversal wire (Rust parity)', () => {
     assert.equal(originalShares[1]!.quantity, 200_000n);
 
     const correctedW = workMinorToWQ32(700_000n);
-    const correctedTotal = wiseEmissionTotal(correctedW, SKYREY_TESTNET_EMISSION_PARAMS_V3);
+    const correctedTotal = wiseEmissionTotal(correctedW, epochParams);
     const correctedShares = wiseSplitForParameterSet(
       SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion,
       corrected,

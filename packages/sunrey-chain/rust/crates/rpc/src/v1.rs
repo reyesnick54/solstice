@@ -51,6 +51,7 @@ pub fn dispatch_v1(
         ("GET", "/v1/explorer") => Some(("200 OK", explorer_projection(node))),
         ("GET", "/v1/monetary/burns") => Some(monetary_burns(node)),
         ("GET", "/v1/monetary/supply/skyrey/epochs") => Some(skyrey_epoch_supply(node)),
+        ("GET", "/v1/monetary/emission/skyrey/testnet") => Some(skyrey_testnet_emission_params()),
         _ if route.starts_with("/v1/") => {
             Some(("404 Not Found", json!({"error": "NOT_FOUND", "api": "v1"})))
         }
@@ -201,6 +202,47 @@ fn monetary_burns(node: &Mutex<LocalNode>) -> (&'static str, Value) {
         },
         Err(_) => ("500 Internal Server Error", json!({"error": "NOT_READY"})),
     }
+}
+
+fn skyrey_testnet_emission_params() -> (&'static str, Value) {
+    use sunrey_native_assets::{
+        skyrey_testnet_v3_epoch_cap, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
+        SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, SKYREY_TESTNET_V3_CAP_FLOOR_MINOR,
+        SKYREY_TESTNET_V3_CAP_INITIAL_MINOR, SKYREY_TESTNET_V3_DECAY_DEN,
+        SKYREY_TESTNET_V3_DECAY_NUM, SKYREY_TESTNET_V3_DECAY_PERIOD_EPOCHS,
+        SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS, SKYREY_TESTNET_V3_EMIT_EPOCH_PAYLOAD_TAG,
+        SKYREY_TESTNET_V3_EMIT_EPOCH_TX_VERSION, SKYREY_TESTNET_V3_FROZEN_CONTENT_SHA256,
+        SKYREY_TESTNET_V3_PHI_MINOR_PPM, SKYREY_TESTNET_V3_SETTLEMENT_ANCHOR_TAG,
+        SKYREY_TESTNET_V3_WISE_SPLIT_RULE_ID,
+    };
+
+    let mut schedule_preview: Vec<Value> = Vec::with_capacity(520);
+    for epoch in 1..=520u64 {
+        let cap = skyrey_testnet_v3_epoch_cap(epoch).unwrap_or(0);
+        schedule_preview.push(json!([epoch, cap.to_string()]));
+    }
+    (
+        "200 OK",
+        json!({
+            "parameter_set_version": SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+            "frozen": true,
+            "frozen_content_sha256": SKYREY_TESTNET_V3_FROZEN_CONTENT_SHA256,
+            "cap_initial_minor": SKYREY_TESTNET_V3_CAP_INITIAL_MINOR.to_string(),
+            "cap_floor_minor": SKYREY_TESTNET_V3_CAP_FLOOR_MINOR.to_string(),
+            "decay_num": SKYREY_TESTNET_V3_DECAY_NUM,
+            "decay_den": SKYREY_TESTNET_V3_DECAY_DEN,
+            "decay_period_epochs": SKYREY_TESTNET_V3_DECAY_PERIOD_EPOCHS,
+            "phi_minor_ppm": SKYREY_TESTNET_V3_PHI_MINOR_PPM,
+            "emission_delay_blocks": SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS,
+            "challenge_window_blocks": SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
+            "emit_epoch_tx_version": SKYREY_TESTNET_V3_EMIT_EPOCH_TX_VERSION,
+            "emit_epoch_payload_tag": SKYREY_TESTNET_V3_EMIT_EPOCH_PAYLOAD_TAG,
+            "settlement_anchor_tag": SKYREY_TESTNET_V3_SETTLEMENT_ANCHOR_TAG,
+            "wise_split_rule_id": SKYREY_TESTNET_V3_WISE_SPLIT_RULE_ID,
+            "cap_schedule_first_520_epochs": schedule_preview,
+            "legal_review_state": "RESEARCH_REQUIRED",
+        }),
+    )
 }
 
 fn skyrey_epoch_supply(node: &Mutex<LocalNode>) -> (&'static str, Value) {

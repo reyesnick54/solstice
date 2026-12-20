@@ -98,7 +98,7 @@ pub fn apply_skyrey_settlement_anchor(
     if !emit_epoch::is_testnet_wise_parameter_set(&payload.parameter_set_version) {
         return Err(AssetError::UnauthorizedIssuance);
     }
-    let params = wise_parameter_set(&payload.parameter_set_version)?;
+    let params = wise_parameter_set(&payload.parameter_set_version, payload.settlement_epoch)?;
     if params.blocks_per_epoch > 0 {
         let epoch_end = payload
             .settlement_epoch
