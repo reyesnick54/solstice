@@ -32,12 +32,14 @@ export type ProhibitedExternalCryptoSymbol = keyof typeof PROHIBITED_EXTERNAL_CR
 export const NATIVE_TRADING_ALLOWLIST_IDS: readonly NativeMonetaryAssetId[] = Object.freeze([
   'SUNREY_COIN',
   'MOONREY_COIN',
+  'SKYREY_COIN',
 ]);
 
 /** Simulation display aliases only. Public tickers remain NOT_ASSIGNED. */
 export const NATIVE_TRADING_SIMULATION_ALIASES = Object.freeze({
   SUNREY_COIN: ['SR', 'SRC'],
   MOONREY_COIN: ['MR', 'MRC'],
+  SKYREY_COIN: ['NOT_ASSIGNED'],
 } as const satisfies Readonly<Record<NativeMonetaryAssetId, readonly string[]>>);
 
 export const FORBIDDEN_NATIVE_EXCHANGE_ACTIONS = [

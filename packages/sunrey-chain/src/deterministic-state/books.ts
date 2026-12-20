@@ -2,7 +2,7 @@
  * Convert between in-memory AssetSupplyBook and canonical serializable form.
  */
 
-import { emptyBook, type AssetSupplyBook } from '../economics/supply.ts';
+import { emptyBook, emptyBooksForPolicyState, type AssetSupplyBook } from '../economics/supply.ts';
 import type { NativeMonetaryAssetId } from '../economics/types.ts';
 import type { CanonicalAccountPosition, CanonicalSupplyBook } from './types.ts';
 
@@ -85,8 +85,10 @@ export function booksFromCanonicalSupplies(
   if (sunrey.assetId !== 'SUNREY_COIN' || moonrey.assetId !== 'MOONREY_COIN') {
     throw new TypeError('canonical supplies must contain both native assets');
   }
+  const defaults = emptyBooksForPolicyState('DEVELOPMENT_ACTIVE');
   return {
     SUNREY_COIN: bookFromCanonical(sunrey),
     MOONREY_COIN: bookFromCanonical(moonrey),
+    SKYREY_COIN: defaults.SKYREY_COIN,
   };
 }

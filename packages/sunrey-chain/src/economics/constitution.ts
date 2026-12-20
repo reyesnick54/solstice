@@ -14,9 +14,12 @@ import {
   MONETARY_CONSTITUTION_TOOL_VERSION,
   MONETARY_POLICY_VERSION_ID,
   MOONREY_ISSUANCE_CLASSES,
+  NATIVE_ASSET_IDS,
   PRODUCTION_PARAMETER_UNCONFIGURED,
+  SKYREY_ISSUANCE_CLASSES,
   SUNREY_ISSUANCE_CLASSES,
   TICKER_STATUS_NOT_ASSIGNED,
+  type AssetSupplyModel,
   type GenesisSupplyPolicy,
   type IssuancePolicy,
   type MonetaryPolicyHistoryRecord,
@@ -30,6 +33,7 @@ import {
 export const GOVERNANCE_REFERENCE = 'gov.native.monetary.constitution.v1' as const;
 export const HISTORICAL_POLICY_REFERENCE = 'sunrey.monetary.constitution.v1.history' as const;
 export const CATEGORY_FRAMEWORK_VERSION = 'sunrey.genesis.distribution.category.v1' as const;
+export const SKYREY_ADR_REFERENCE = 'docs/architecture/adr/ADR-0052-skyrey-third-native-asset.md' as const;
 
 export function genesisSupplyPolicy(): GenesisSupplyPolicy {
   return Object.freeze({
@@ -72,6 +76,19 @@ export function moonreyIssuancePolicy(): IssuancePolicy {
   });
 }
 
+export function skyreyIssuancePolicy(): IssuancePolicy {
+  return Object.freeze({
+    policyVersion: 'sunrey.issuance.skyrey_coin.constitution.v1',
+    permittedClasses: SKYREY_ISSUANCE_CLASSES,
+    productionActivation: PRODUCTION_PARAMETER_UNCONFIGURED,
+    unrestrictedMintForbidden: true,
+    aiAuthorizationForbidden: true,
+    oracleObservationCannotMint: true,
+    verifiedFactAloneCannotMint: true,
+    pdvConsentCleanRoomCannotMint: true,
+  });
+}
+
 export function currentPolicyVersion(
   state: MonetaryPolicyVersion['state'] = 'DEVELOPMENT_ACTIVE',
 ): MonetaryPolicyVersion {
@@ -93,39 +110,62 @@ export function productionCandidatePolicyVersion(): MonetaryPolicyVersion {
   });
 }
 
+function supplyModelFor(assetId: NativeMonetaryAssetId): AssetSupplyModel {
+  return assetId === 'SKYREY_COIN' ? 'EMISSION_ONLY' : 'GENESIS_POST_GENESIS';
+}
+
 function assetPolicy(
   assetId: NativeMonetaryAssetId,
   version: MonetaryPolicyVersion,
 ): NativeAssetMonetaryPolicy {
   const sunrey = assetId === 'SUNREY_COIN';
+  const moonrey = assetId === 'MOONREY_COIN';
+  const skyrey = assetId === 'SKYREY_COIN';
+  const displayName = sunrey ? 'SunRey Coin' : moonrey ? 'MoonRey Coin' : 'SkyRey Coin';
+  const issuancePolicy = sunrey ? sunreyIssuancePolicy() : moonrey ? moonreyIssuancePolicy() : skyreyIssuancePolicy();
+  const postGenesisIssuanceEnabled =
+    version.state === 'DEVELOPMENT_ACTIVE' || version.state === 'TESTNET_ACTIVE';
   return Object.freeze({
     assetId,
     assetPurpose: ASSET_PURPOSES[assetId],
-    displayName: sunrey ? 'SunRey Coin' : 'MoonRey Coin',
+    displayName,
     precision: 6,
     tickerStatus: TICKER_STATUS_NOT_ASSIGNED,
     policyVersion: version,
     policyState: version.state,
     genesisPolicy: genesisSupplyPolicy(),
-    issuancePolicy: sunrey ? sunreyIssuancePolicy() : moonreyIssuancePolicy(),
+    issuancePolicy,
     burnPolicy: Object.freeze({
-      policyVersion: sunrey ? 'sunrey.burn.sunrey_coin.v1' : 'sunrey.burn.moonrey_coin.v1',
+      policyVersion: `sunrey.burn.${assetId.toLowerCase()}.v1`,
       permittedClasses: BURN_CLASSES,
       validatorMisconductCannotBurnCustomerAssets: true,
       onlyImplementedAuthorizedClassesActive: true,
     }),
-    permittedIssuanceClasses: sunrey ? SUNREY_ISSUANCE_CLASSES : MOONREY_ISSUANCE_CLASSES,
+    permittedIssuanceClasses: issuancePolicy.permittedClasses,
     permittedBurnClasses: BURN_CLASSES,
     feeEligibility: sunrey ? 'ELIGIBLE' : 'POLICY_DISABLED',
     governanceAuthority: 'SUNREY_PROTOCOL_GOVERNANCE',
     supplyConstraints: Object.freeze({
       maximumSupply: PRODUCTION_PARAMETER_UNCONFIGURED,
-      genesisSupply: version.state === 'PRODUCTION_CANDIDATE' ? PRODUCTION_PARAMETER_UNCONFIGURED : 0n,
-      postGenesisIssuanceEnabled: version.state === 'DEVELOPMENT_ACTIVE' || version.state === 'TESTNET_ACTIVE',
+      genesisSupply:
+        skyrey || version.state === 'PRODUCTION_CANDIDATE'
+          ? skyrey
+            ? 0n
+            : PRODUCTION_PARAMETER_UNCONFIGURED
+          : 0n,
+      postGenesisIssuanceEnabled,
       productionIssuanceActivated: false,
     }),
     policyActivationHeight: version.activationHeight,
     historicalPolicyReference: version.historicalPolicyReference,
+    supplyModel: supplyModelFor(assetId),
+    scoreBlindIssuance: skyrey,
+    ...(skyrey
+      ? Object.freeze({
+          legalReviewState: 'RESEARCH_REQUIRED' as const,
+          adrReference: SKYREY_ADR_REFERENCE,
+        })
+      : {}),
   });
 }
 
@@ -134,6 +174,7 @@ export function nativeAssetConstitution(
 ): NativeAssetConstitution {
   const version =
     state === 'PRODUCTION_CANDIDATE' ? productionCandidatePolicyVersion() : currentPolicyVersion(state);
+  const assets = NATIVE_ASSET_IDS.map((assetId) => assetPolicy(assetId, version));
   return Object.freeze({
     schemaVersion: MONETARY_CONSTITUTION_SCHEMA_VERSION,
     constitutionId: 'sunrey.native-asset-constitution.v1',
@@ -141,7 +182,7 @@ export function nativeAssetConstitution(
     tickerStatus: TICKER_STATUS_NOT_ASSIGNED,
     productionMainnetUnavailable: true,
     productionEconomicActivationUnavailable: true,
-    assets: Object.freeze([assetPolicy('SUNREY_COIN', version), assetPolicy('MOONREY_COIN', version)]),
+    assets: Object.freeze(assets),
   });
 }
 
@@ -157,10 +198,14 @@ export function policyFor(
 }
 
 export function requireKnownAsset(assetId: string): NativeMonetaryAssetId {
-  if (assetId === 'SUNREY_COIN' || assetId === 'MOONREY_COIN') {
-    return assetId;
+  if ((NATIVE_ASSET_IDS as readonly string[]).includes(assetId)) {
+    return assetId as NativeMonetaryAssetId;
   }
   throw new TypeError(`invented asset rejected: ${assetId}`);
+}
+
+export function registeredMonetaryAssetIds(): readonly NativeMonetaryAssetId[] {
+  return NATIVE_ASSET_IDS;
 }
 
 export function monetaryPolicyRegistry(
@@ -175,7 +220,7 @@ export function monetaryPolicyRegistry(
       recordedAtHeight: 0n,
       governanceReference: GOVERNANCE_REFERENCE,
       changeClass: 'GENESIS_POLICY',
-      note: `${ENGINEERING_SIMULATION}: initial dual-asset constitution. Production quantities UNCONFIGURED.`,
+      note: `${ENGINEERING_SIMULATION}: initial native-asset constitution (registry-backed set). Production quantities UNCONFIGURED.`,
     }),
   ]);
   return Object.freeze({

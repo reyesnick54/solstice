@@ -3,9 +3,10 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 
 use sunrey_native_assets::{
-    apply_exchange_settlement, apply_native_asset, ApplyContext, AssetCrypto, AssetError,
-    CryptoClass, CryptoPolicy, ExchangeSettlementAuthority, ExchangeSettlementPayload,
-    IssuanceAuthorization, NativeAssetLedger, NativeAssetPayload, SettlementApplyContext,
+    apply_emit_epoch, apply_exchange_settlement, apply_native_asset, ApplyContext, AssetCrypto,
+    AssetError, CryptoClass, CryptoPolicy, EmitEpochPayload, ExchangeSettlementAuthority,
+    ExchangeSettlementPayload, IssuanceAuthorization, NativeAssetLedger, NativeAssetPayload,
+    SettlementApplyContext,
 };
 
 use crate::chain::{Genesis, Transaction, DEV_CHAIN_ID, DEV_NETWORK_ID};
@@ -73,6 +74,31 @@ pub fn apply_payload(
     height: u64,
     genesis: &Genesis,
 ) -> NodeResult<()> {
+    if EmitEpochPayload::looks_like(&tx.payload) {
+        let payload = EmitEpochPayload::decode(&tx.payload)
+            .map_err(|e| NodeError::Validation(e.to_string()))?;
+        let crypto = NodeAssetCrypto;
+        let policy = development_policy();
+        let environment =
+            if genesis.network_id == DEV_NETWORK_ID && genesis.chain_id == DEV_CHAIN_ID {
+                "development"
+            } else {
+                "unknown"
+            };
+        let ctx = ApplyContext {
+            height,
+            network_id: &genesis.network_id,
+            chain_id: &genesis.chain_id,
+            environment,
+            production_network_enabled: false,
+            protocol_version: u32::from(genesis.protocol_version),
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        return apply_emit_epoch(ledger, &payload, &ctx)
+            .map_err(|e| NodeError::Validation(e.to_string()));
+    }
     if ExchangeSettlementPayload::looks_like(&tx.payload) {
         let payload = ExchangeSettlementPayload::decode(&tx.payload)
             .map_err(|e| NodeError::Validation(e.to_string()))?;

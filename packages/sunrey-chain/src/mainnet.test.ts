@@ -198,7 +198,7 @@ describe('Chunk 65 SunRey mainnet readiness', () => {
     const bad: GenesisAssetAllocationManifest = {
       ...emptyAllocationManifest(),
       lines: [line],
-      totalByAsset: { SUNREY_COIN: 1n, MOONREY_COIN: 0n },
+      totalByAsset: { SUNREY_COIN: 1n, MOONREY_COIN: 0n, SKYREY_COIN: 0n },
     };
     assert.throws(() => rejectUnapprovedAllocation(bad), /unapproved token allocation/);
   });

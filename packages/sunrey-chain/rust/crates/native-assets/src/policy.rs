@@ -128,6 +128,9 @@ impl AssetPolicy {
         if !Self::asset_active(ledger, payload.asset_id, height).allowed {
             return PolicyDecision::deny(PolicyReason::AssetInactive);
         }
+        if payload.asset_id == NativeAssetId::SkyReyCoin {
+            return PolicyDecision::deny(PolicyReason::IssuanceDenied);
+        }
         if !authorized {
             return PolicyDecision::deny(PolicyReason::IssuanceDenied);
         }
@@ -186,7 +189,8 @@ impl AssetPolicy {
             | NativeAssetOp::Issue
             | NativeAssetOp::Burn
             | NativeAssetOp::Lock
-            | NativeAssetOp::Unlock => PolicyDecision::allow(PolicyReason::OperationAvailable),
+            | NativeAssetOp::Unlock
+            | NativeAssetOp::EmitEpoch => PolicyDecision::allow(PolicyReason::OperationAvailable),
         }
     }
 }

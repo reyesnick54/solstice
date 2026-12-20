@@ -66,7 +66,7 @@ export function rehearseSunReyEconomy(): {
   const genesis = rehearsalAllocationManifest().totalByAsset.SUNREY_COIN;
   const simulator = new MonetaryPolicySimulator();
   const flow = simulator.run({
-    genesisAllocations: { SUNREY_COIN: genesis, MOONREY_COIN: 0n },
+    genesisAllocations: { SUNREY_COIN: genesis, MOONREY_COIN: 0n, SKYREY_COIN: 0n },
     events: [
       { kind: 'ISSUE_SUNREY', account: 'rehearsal.synthetic.alice', quantity: 1_000n, replay: 'econ-reh-sunrey' },
       { kind: 'TRANSFER', asset: 'SUNREY_COIN', from: 'rehearsal.synthetic.alice', to: 'rehearsal.synthetic.bob', quantity: 240n },

@@ -1,4 +1,5 @@
 import { commitCanonical } from '../hash.ts';
+import type { NativeAssetId } from '../protocol/assets.ts';
 import { NativeAssetAccounts } from './accounts.ts';
 import { declarationIsOversized, ResourceMeter, usageForOperation } from './meter.ts';
 import {
@@ -60,6 +61,13 @@ export const BURN_ACCOUNT = 'sunrey.fees.burn';
 export const TREASURY_ACCOUNT = 'sunrey.fees.treasury';
 export const REWARD_POOL_ACCOUNT = 'sunrey.fees.validator_reward_pool';
 export const FAUCET_ACCOUNT = 'sunrey.fees.development_faucet';
+
+function feeLedgerAsset(asset: NativeAssetId): FeeAssetId | null {
+  if (asset === 'SUNREY_COIN' || asset === 'MOONREY_COIN') {
+    return asset;
+  }
+  return null;
+}
 
 export type ValidatorDescriptor = {
   readonly validatorId: string;
@@ -370,8 +378,11 @@ export class FeeEngine {
     } else if (tx.applicationShouldFail) {
       outcome = 'CONTROLLED_FAILURE';
     } else if (tx.operation === 'NATIVE_TRANSFER' && tx.transfer) {
+      const feeAsset = feeLedgerAsset(tx.transfer.asset);
       const scratch = this.accounts.clone();
-      const moved = scratch.transfer(tx.transfer.from, tx.transfer.to, tx.transfer.asset, tx.transfer.amount);
+      const moved =
+        feeAsset !== null &&
+        scratch.transfer(tx.transfer.from, tx.transfer.to, feeAsset, tx.transfer.amount);
       if (!moved) {
         outcome = 'CONTROLLED_FAILURE';
       } else {
@@ -379,24 +390,31 @@ export class FeeEngine {
         applicationApplied = true;
       }
     } else if (tx.operation === 'NATIVE_LOCK' && tx.transfer) {
+      const feeAsset = feeLedgerAsset(tx.transfer.asset);
       const scratch = this.accounts.clone();
-      if (!scratch.lock(tx.transfer.from, tx.transfer.asset, tx.transfer.amount)) {
+      if (feeAsset === null || !scratch.lock(tx.transfer.from, feeAsset, tx.transfer.amount)) {
         outcome = 'CONTROLLED_FAILURE';
       } else {
         this.replaceAccounts(scratch);
         applicationApplied = true;
       }
     } else if (tx.operation === 'NATIVE_UNLOCK' && tx.transfer) {
+      const feeAsset = feeLedgerAsset(tx.transfer.asset);
       const scratch = this.accounts.clone();
-      if (!scratch.unlock(tx.transfer.from, tx.transfer.asset, tx.transfer.amount)) {
+      if (feeAsset === null || !scratch.unlock(tx.transfer.from, feeAsset, tx.transfer.amount)) {
         outcome = 'CONTROLLED_FAILURE';
       } else {
         this.replaceAccounts(scratch);
         applicationApplied = true;
       }
     } else if (tx.operation === 'DEVELOPMENT_FAUCET' && tx.transfer) {
-      this.faucet(tx.transfer.to, tx.transfer.amount, tx.transfer.asset);
-      applicationApplied = true;
+      const feeAsset = feeLedgerAsset(tx.transfer.asset);
+      if (feeAsset === null) {
+        outcome = 'CONTROLLED_FAILURE';
+      } else {
+        this.faucet(tx.transfer.to, tx.transfer.amount, feeAsset);
+        applicationApplied = true;
+      }
     } else {
       applicationApplied = true;
     }

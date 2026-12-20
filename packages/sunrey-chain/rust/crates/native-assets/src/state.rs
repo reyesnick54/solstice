@@ -7,8 +7,10 @@ use sunrey_protocol::{
 
 use crate::authority::{ECONOMIC_UNIT_LABEL_DEVELOPMENT, ECONOMIC_UNIT_LABEL_TEST};
 use crate::error::AssetError;
+use crate::monetary::{supply_identity_class, AssetSupplyIdentityClass};
 use crate::quantity::AssetQuantity;
-use crate::registry::{NativeAssetId, NativeAssetRegistry};
+use crate::registry::NativeAssetId;
+use crate::registry::NativeAssetRegistry;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -98,11 +100,18 @@ impl AssetSupplyState {
         }
     }
 
-    pub fn reconcile(&self) -> Result<(), AssetError> {
+    pub fn reconcile(&self, registry: &NativeAssetRegistry) -> Result<(), AssetError> {
+        let class = supply_identity_class(self.asset_id);
+        if registry.get(self.asset_id).is_err() {
+            return Err(AssetError::AssetUnknown);
+        }
         let left = self.issued.checked_sub(self.burned).ok_or(AssetError::SupplyInconsistency)?;
         let right =
             self.circulating.checked_add(self.locked).ok_or(AssetError::SupplyInconsistency)?;
         if left != right {
+            return Err(AssetError::SupplyInconsistency);
+        }
+        if class == AssetSupplyIdentityClass::EmissionOnly && self.issued < self.burned {
             return Err(AssetError::SupplyInconsistency);
         }
         Ok(())
@@ -149,6 +158,16 @@ pub struct AssetIssuanceRecord {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SkyReyEpochIssuanceRecord {
+    pub epoch: u64,
+    pub emission_record_digest: [u8; 32],
+    pub distribution_root: [u8; 32],
+    pub total_quantity: u128,
+    pub height: u64,
+    pub parameter_set_version: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AssetBurnRecord {
     pub record_id: String,
     pub asset_id: NativeAssetId,
@@ -189,6 +208,8 @@ pub struct NativeAssetLedger {
     pub used_settlement_nonces: BTreeMap<(String, u64), String>,
     pub settled_trades: BTreeMap<String, u128>,
     pub settlement_records: BTreeMap<String, ExchangeSettlementRecord>,
+    pub skyrey_last_emitted_epoch: u64,
+    pub skyrey_epoch_issuances: BTreeMap<u64, SkyReyEpochIssuanceRecord>,
 }
 
 impl Default for NativeAssetLedger {
@@ -199,9 +220,16 @@ impl Default for NativeAssetLedger {
 
 impl NativeAssetLedger {
     pub fn development() -> Self {
-        let registry = NativeAssetRegistry::development();
+        Self::with_registry(NativeAssetRegistry::development())
+    }
+
+    pub fn with_skyrey() -> Self {
+        Self::with_registry(NativeAssetRegistry::with_skyrey())
+    }
+
+    pub fn with_registry(registry: NativeAssetRegistry) -> Self {
         let mut supplies = BTreeMap::new();
-        for id in NativeAssetId::all() {
+        for id in registry.registered_asset_ids() {
             supplies.insert(id, AssetSupplyState::zero(id));
         }
         Self {
@@ -218,7 +246,21 @@ impl NativeAssetLedger {
             used_settlement_nonces: BTreeMap::new(),
             settled_trades: BTreeMap::new(),
             settlement_records: BTreeMap::new(),
+            skyrey_last_emitted_epoch: 0,
+            skyrey_epoch_issuances: BTreeMap::new(),
         }
+    }
+
+    pub fn for_network(network_id: &str) -> Self {
+        if crate::emit_epoch::skyrey_network_allows_emission(network_id, false) {
+            Self::with_skyrey()
+        } else {
+            Self::development()
+        }
+    }
+
+    pub fn include_skyrey_canonical_extension(&self) -> bool {
+        self.registry.skyrey_active_in_registry()
     }
 
     pub fn holding(&self, actor: &str, asset: NativeAssetId) -> AssetHolding {
@@ -280,9 +322,9 @@ impl NativeAssetLedger {
     }
 
     pub fn reconcile_all(&self) -> Result<(), AssetError> {
-        for asset in NativeAssetId::all() {
+        for asset in self.registry.registered_asset_ids() {
             let supply = self.supply(asset);
-            supply.reconcile()?;
+            supply.reconcile(&self.registry)?;
             let mut held_available = 0u128;
             let mut held_locked = 0u128;
             for holding in self.holdings.values() {
@@ -307,7 +349,28 @@ impl NativeAssetLedger {
                 return Err(AssetError::SupplyInconsistency);
             }
         }
+        for asset_id in self.supplies.keys() {
+            if self.registry.get(*asset_id).is_err() {
+                return Err(AssetError::SupplyInconsistency);
+            }
+        }
         Ok(())
+    }
+
+    #[cfg(test)]
+    pub fn credit_emit_epoch_for_test(
+        &mut self,
+        recipient: &str,
+        amount: u128,
+    ) -> Result<(), AssetError> {
+        use crate::registry::NativeAssetId;
+        let asset = NativeAssetId::SkyReyCoin;
+        self.registry.require_active(asset, 0)?;
+        let mut supply = self.supply(asset);
+        supply.issued = supply.issued.checked_add(amount).ok_or(AssetError::Overflow)?;
+        supply.circulating = supply.circulating.checked_add(amount).ok_or(AssetError::Overflow)?;
+        self.supplies.insert(asset, supply);
+        self.credit_available(recipient, asset, amount)
     }
 
     pub fn canonical_bytes(&self) -> Vec<u8> {
@@ -409,6 +472,18 @@ impl NativeAssetLedger {
                 encode_string(&mut out, trade_id);
             }
             encode_u64(&mut out, rec.height);
+        }
+        if self.include_skyrey_canonical_extension() {
+            encode_u64(&mut out, self.skyrey_last_emitted_epoch);
+            encode_u32(&mut out, self.skyrey_epoch_issuances.len() as u32);
+            for rec in self.skyrey_epoch_issuances.values() {
+                encode_u64(&mut out, rec.epoch);
+                sunrey_protocol::encode_bytes(&mut out, &rec.emission_record_digest);
+                sunrey_protocol::encode_bytes(&mut out, &rec.distribution_root);
+                encode_u128_local(&mut out, rec.total_quantity);
+                encode_u64(&mut out, rec.height);
+                encode_string(&mut out, &rec.parameter_set_version);
+            }
         }
         out
     }
@@ -604,9 +679,50 @@ impl NativeAssetLedger {
                     ExchangeSettlementRecord { settlement_id, trade_ids, height },
                 );
             }
-            if !input.is_empty() {
+        }
+        let mut skyrey_last_emitted_epoch = 0u64;
+        let mut skyrey_epoch_issuances = BTreeMap::new();
+        if registry.skyrey_active_in_registry() {
+            if input.is_empty() {
                 return Err(AssetError::SchemaInvalid);
             }
+            skyrey_last_emitted_epoch =
+                decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            let epoch_count =
+                decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+            for _ in 0..epoch_count {
+                let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                let emission_record_digest = sunrey_protocol::decode_bytes(&mut input)
+                    .map_err(|_| AssetError::DecodeFailed)?;
+                let distribution_root = sunrey_protocol::decode_bytes(&mut input)
+                    .map_err(|_| AssetError::DecodeFailed)?;
+                if emission_record_digest.len() != 32 || distribution_root.len() != 32 {
+                    return Err(AssetError::SchemaInvalid);
+                }
+                let mut erd = [0u8; 32];
+                let mut dr = [0u8; 32];
+                erd.copy_from_slice(&emission_record_digest);
+                dr.copy_from_slice(&distribution_root);
+                let total_quantity =
+                    decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                let height = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                let parameter_set_version =
+                    decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                skyrey_epoch_issuances.insert(
+                    epoch,
+                    SkyReyEpochIssuanceRecord {
+                        epoch,
+                        emission_record_digest: erd,
+                        distribution_root: dr,
+                        total_quantity,
+                        height,
+                        parameter_set_version,
+                    },
+                );
+            }
+        }
+        if !input.is_empty() {
+            return Err(AssetError::SchemaInvalid);
         }
         Ok(Self {
             registry,
@@ -622,6 +738,8 @@ impl NativeAssetLedger {
             used_settlement_nonces,
             settled_trades,
             settlement_records,
+            skyrey_last_emitted_epoch,
+            skyrey_epoch_issuances,
         })
     }
 

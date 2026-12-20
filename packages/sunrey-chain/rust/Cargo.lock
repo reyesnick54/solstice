@@ -789,6 +789,7 @@ dependencies = [
  "hex",
  "serde",
  "serde_json",
+ "sha2",
  "sunrey-protocol",
  "thiserror",
 ]
@@ -800,6 +801,8 @@ dependencies = [
  "hex",
  "serde",
  "serde_json",
+ "sha2",
+ "sunrey-consensus",
  "sunrey-crypto",
  "sunrey-execution",
  "sunrey-fees",

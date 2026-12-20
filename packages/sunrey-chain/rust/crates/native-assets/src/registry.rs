@@ -28,6 +28,7 @@ pub const SKYREY_COIN_DISPLAY: &str = "SkyRey Coin";
 pub enum NativeAssetId {
     SunReyCoin,
     MoonReyCoin,
+    SkyReyCoin,
 }
 
 impl NativeAssetId {
@@ -35,6 +36,7 @@ impl NativeAssetId {
         match self {
             Self::SunReyCoin => SUNREY_COIN_ID,
             Self::MoonReyCoin => MOONREY_COIN_ID,
+            Self::SkyReyCoin => SKYREY_COIN_ID,
         }
     }
 
@@ -42,6 +44,7 @@ impl NativeAssetId {
         match self {
             Self::SunReyCoin => SUNREY_COIN_DISPLAY,
             Self::MoonReyCoin => MOONREY_COIN_DISPLAY,
+            Self::SkyReyCoin => SKYREY_COIN_DISPLAY,
         }
     }
 
@@ -49,12 +52,9 @@ impl NativeAssetId {
         match value {
             SUNREY_COIN_ID => Ok(Self::SunReyCoin),
             MOONREY_COIN_ID => Ok(Self::MoonReyCoin),
+            SKYREY_COIN_ID => Ok(Self::SkyReyCoin),
             _ => Err(AssetError::AssetUnknown),
         }
-    }
-
-    pub fn all() -> [Self; 2] {
-        [Self::SunReyCoin, Self::MoonReyCoin]
     }
 }
 
@@ -169,6 +169,26 @@ fn sunrey_definition() -> NativeAssetDefinition {
     }
 }
 
+fn skyrey_definition() -> NativeAssetDefinition {
+    NativeAssetDefinition {
+        asset_id: NativeAssetId::SkyReyCoin,
+        display_name: SKYREY_COIN_DISPLAY.to_string(),
+        asset_class: AssetClass::FungibleNativeAsset,
+        precision: ASSET_PRECISION,
+        maximum_quantity: MAX_ASSET_QUANTITY,
+        issuance_policy_id: "sunrey.issuance.skyrey_coin.emit_epoch.v1".to_string(),
+        transfer_policy_id: "sunrey.transfer.skyrey_coin.v1".to_string(),
+        burn_policy_id: "sunrey.burn.skyrey_coin.v1".to_string(),
+        fee_eligibility: FeeEligibility::NotEligible,
+        governance_policy_reference: "gov.native.skyrey_coin.v1".to_string(),
+        creation_protocol_version: CREATION_PROTOCOL_VERSION.to_string(),
+        activation_height: 0,
+        status: AssetStatus::Active,
+        metadata_schema_version: METADATA_SCHEMA_VERSION,
+        ticker_status: TICKER_STATUS_NOT_ASSIGNED.to_string(),
+    }
+}
+
 /// ADR-0052 registry contract: SkyRey is not a network fee asset.
 pub fn skyrey_descriptor_fee_eligibility() -> FeeEligibility {
     FeeEligibility::NotEligible
@@ -226,11 +246,29 @@ pub struct NativeAssetRegistry {
 }
 
 impl NativeAssetRegistry {
-    pub fn development() -> Self {
+    pub fn dual_native() -> Self {
         let mut assets = BTreeMap::new();
         assets.insert(NativeAssetId::SunReyCoin, sunrey_definition());
         assets.insert(NativeAssetId::MoonReyCoin, moonrey_definition());
         Self { schema_version: REGISTRY_SCHEMA_VERSION, assets }
+    }
+
+    pub fn with_skyrey() -> Self {
+        let mut registry = Self::dual_native();
+        registry.assets.insert(NativeAssetId::SkyReyCoin, skyrey_definition());
+        registry
+    }
+
+    pub fn development() -> Self {
+        Self::dual_native()
+    }
+
+    pub fn skyrey_active_in_registry(&self) -> bool {
+        self.assets.contains_key(&NativeAssetId::SkyReyCoin)
+    }
+
+    pub fn registered_asset_ids(&self) -> impl Iterator<Item = NativeAssetId> + '_ {
+        self.assets.keys().copied()
     }
 
     pub fn get(&self, asset_id: NativeAssetId) -> Result<&NativeAssetDefinition, AssetError> {

@@ -2,7 +2,7 @@
  * Deterministic monetary/protocol state and resulting state commitment.
  */
 
-import type { NativeAssetId } from '../protocol/assets.ts';
+import { NATIVE_ASSET_IDS, type NativeAssetId } from '../protocol/assets.ts';
 import { hashToHex, stateRoot } from './commitments.ts';
 
 const NS_ASSET = 'ast/';
@@ -31,7 +31,7 @@ export class MonetaryStateStore {
   private readonly supply = new Map<NativeAssetId, AssetSupplySnapshot>();
 
   constructor() {
-    for (const assetId of ['SUNREY_COIN', 'MOONREY_COIN'] as const) {
+    for (const assetId of NATIVE_ASSET_IDS) {
       this.supply.set(assetId, {
         assetId,
         issued: 0n,
@@ -183,7 +183,7 @@ export function reconcileNativeSupply(state: MonetaryStateStore): {
   readonly ok: boolean;
   readonly assets: readonly { readonly assetId: NativeAssetId; readonly ok: boolean; readonly detail: string }[];
 } {
-  const assets = (['SUNREY_COIN', 'MOONREY_COIN'] as const).map((assetId) => {
+  const assets = NATIVE_ASSET_IDS.map((assetId) => {
     const supply = state.supplyOf(assetId);
     const left = supply.issued - supply.burned;
     const right = supply.circulating + supply.locked;

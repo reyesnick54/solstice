@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 
-import { nativeAssetConstitution } from '../economics/constitution.ts';
+import { nativeAssetConstitution, registeredMonetaryAssetIds } from '../economics/constitution.ts';
 import { rejectAiActivation } from '../economics/governance.ts';
 import {
   authorizeIssuance,
@@ -326,10 +326,12 @@ export class ProtocolNativeSupplyAuthority {
     this.policyState = input?.policyState ?? 'DEVELOPMENT_ACTIVE';
     this.network = input?.network ?? 'DEVELOPMENT';
     const constitution = nativeAssetConstitution(this.policyState);
-    this.books = {
-      SUNREY_COIN: emptyBook('SUNREY_COIN', constitution.assets[0]!.policyVersion.versionId),
-      MOONREY_COIN: emptyBook('MOONREY_COIN', constitution.assets[1]!.policyVersion.versionId),
-    };
+    this.books = Object.fromEntries(
+      registeredMonetaryAssetIds().map((assetId) => {
+        const policy = constitution.assets.find((row) => row.assetId === assetId)!;
+        return [assetId, emptyBook(assetId, policy.policyVersion.versionId)];
+      }),
+    ) as Record<NativeMonetaryAssetId, AssetSupplyBook>;
   }
 
   book(assetId: NativeMonetaryAssetId): AssetSupplyBook {
@@ -337,10 +339,11 @@ export class ProtocolNativeSupplyAuthority {
   }
 
   snapshots(): Readonly<Record<NativeMonetaryAssetId, NativeSupplySnapshot>> {
-    return Object.freeze({
-      SUNREY_COIN: snapshotOf(this.books.SUNREY_COIN),
-      MOONREY_COIN: snapshotOf(this.books.MOONREY_COIN),
-    });
+    return Object.freeze(
+      Object.fromEntries(
+        registeredMonetaryAssetIds().map((assetId) => [assetId, snapshotOf(this.books[assetId])]),
+      ) as Record<NativeMonetaryAssetId, NativeSupplySnapshot>,
+    );
   }
 
   applyIssuance(input: {
@@ -379,7 +382,7 @@ export class ProtocolNativeSupplyAuthority {
   }
 
   invariantReport(): SupplyInvariantReport {
-    return enforceSupplyInvariants([this.books.SUNREY_COIN, this.books.MOONREY_COIN]);
+    return enforceSupplyInvariants(registeredMonetaryAssetIds().map((assetId) => this.books[assetId]));
   }
 
   toCanonicalState(input?: {
