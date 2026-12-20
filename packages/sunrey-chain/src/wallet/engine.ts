@@ -116,7 +116,10 @@ export class WalletEngine {
   private readonly recoveries = new Map<string, RecoveryPolicy>();
   private readonly watchOnly = new Set<string>();
   private readonly validators: WalletEngine[] = [];
-  /** Canonical SKYREY_COIN balances (not fee-eligible; separate from FeeEngine). */
+  /**
+   * Development-wallet SKYREY projection only (not fee-eligible).
+   * Rust RPC `/v1/accounts/*` reads chain `NativeAssetLedger`; keep in sync via chain apply in production paths.
+   */
   private readonly skyreyAvailable = new Map<string, bigint>();
 
   constructor(input: {
