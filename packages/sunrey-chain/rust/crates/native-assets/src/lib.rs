@@ -57,9 +57,6 @@ pub use quantity::AssetQuantity;
 pub use registry::{
     NativeAssetDefinition, NativeAssetId, NativeAssetRegistry, TICKER_STATUS_NOT_ASSIGNED,
 };
-pub use skyrey_burn::{validate_skyrey_burn, SKYREY_PROTOCOL_SINK_ACCOUNT};
-pub use skyrey_supply_report::SkyReyEpochSupplyReport;
-pub use state::SkyReyBurnCategory;
 pub use settlement::{
     apply_exchange_settlement, apply_settlement_batch, BatchApplyResult, BatchMode,
     ExchangeSettlementAuthority, ExchangeSettlementPayload, SettlementApplyContext,
@@ -68,7 +65,10 @@ pub use settlement::{
     MAX_BATCH_BYTES, MAX_BATCH_EXECUTION_UNITS, MAX_BATCH_LEGS, MAX_BATCH_TRADES,
     SETTLEMENT_TX_VERSION,
 };
+pub use skyrey_burn::{validate_skyrey_burn, SKYREY_PROTOCOL_SINK_ACCOUNT};
+pub use skyrey_supply_report::SkyReyEpochSupplyReport;
 pub use state::ExchangeSettlementRecord;
+pub use state::SkyReyBurnCategory;
 pub use state::{
     AssetBurnRecord, AssetHolding, AssetIssuanceRecord, AssetLock, AssetSupplyState,
     AssetTransferRecord, LockPurpose, LockStatus, NativeAssetLedger, SkyReyEpochIssuanceRecord,
@@ -1177,13 +1177,26 @@ mod tests {
         let mut ledger = NativeAssetLedger::with_skyrey();
         let crypto = TestCrypto;
         let policy = policy();
-        let ctx_net =
-            |h| ApplyContext { height: h, network_id: "net_sunrey_testnet_1", chain_id: "chain_test", environment: "testnet", production_network_enabled: false, protocol_version: 1, crypto: &crypto as &dyn AssetCrypto, crypto_policy: &policy, authorization: None };
+        let ctx_net = |h| ApplyContext {
+            height: h,
+            network_id: "net_sunrey_testnet_1",
+            chain_id: "chain_test",
+            environment: "testnet",
+            production_network_enabled: false,
+            protocol_version: 1,
+            crypto: &crypto as &dyn AssetCrypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
 
-        let e1 = sample_emit_payload(1, 300, vec![
-            DistributionEntry { recipient: "alice".into(), quantity: 200 },
-            DistributionEntry { recipient: "bob".into(), quantity: 100 },
-        ]);
+        let e1 = sample_emit_payload(
+            1,
+            300,
+            vec![
+                DistributionEntry { recipient: "alice".into(), quantity: 200 },
+                DistributionEntry { recipient: "bob".into(), quantity: 100 },
+            ],
+        );
         apply_emit_epoch(&mut ledger, &e1, &ctx_net(1)).unwrap();
 
         let holder_burn = NativeAssetPayload {
@@ -1213,9 +1226,11 @@ mod tests {
         };
         apply_native_asset(&mut ledger, &sink_burn, &ctx_net(3)).unwrap();
 
-        let e2 = sample_emit_payload(2, 200, vec![
-            DistributionEntry { recipient: "alice".into(), quantity: 200 },
-        ]);
+        let e2 = sample_emit_payload(
+            2,
+            200,
+            vec![DistributionEntry { recipient: "alice".into(), quantity: 200 }],
+        );
         apply_emit_epoch(&mut ledger, &e2, &ctx_net(4)).unwrap();
 
         let reversal_burn = NativeAssetPayload {

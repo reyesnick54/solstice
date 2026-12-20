@@ -477,11 +477,10 @@ impl NativeAssetLedger {
             encode_string(&mut out, &rec.holder);
             encode_u128_local(&mut out, rec.quantity);
             encode_u64(&mut out, rec.height);
-            if self.include_skyrey_canonical_extension() && rec.asset_id == NativeAssetId::SkyReyCoin {
-                encode_string(
-                    &mut out,
-                    rec.skyrey_burn_category.map(|c| c.as_str()).unwrap_or(""),
-                );
+            if self.include_skyrey_canonical_extension()
+                && rec.asset_id == NativeAssetId::SkyReyCoin
+            {
+                encode_string(&mut out, rec.skyrey_burn_category.map(|c| c.as_str()).unwrap_or(""));
                 encode_u64(&mut out, rec.skyrey_emission_epoch.unwrap_or(0));
             }
         }
@@ -680,11 +679,8 @@ impl NativeAssetLedger {
                     } else {
                         Some(SkyReyBurnCategory::parse(&category_raw)?)
                     };
-                    let skyrey_emission_epoch = if emission_epoch == 0 {
-                        None
-                    } else {
-                        Some(emission_epoch)
-                    };
+                    let skyrey_emission_epoch =
+                        if emission_epoch == 0 { None } else { Some(emission_epoch) };
                     (skyrey_burn_category, skyrey_emission_epoch)
                 } else {
                     (None, None)
@@ -817,7 +813,8 @@ impl NativeAssetLedger {
                     skyrey_epoch_aggregates.insert(
                         epoch,
                         SkyReyEpochAggregate {
-                            emitted: decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?,
+                            emitted: decode_u128(&mut input)
+                                .map_err(|_| AssetError::DecodeFailed)?,
                             burned_holder: decode_u128(&mut input)
                                 .map_err(|_| AssetError::DecodeFailed)?,
                             burned_reversal: decode_u128(&mut input)
@@ -825,7 +822,8 @@ impl NativeAssetLedger {
                             burned_protocol_sink: decode_u128(&mut input)
                                 .map_err(|_| AssetError::DecodeFailed)?,
                             held: decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?,
-                            released: decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?,
+                            released: decode_u128(&mut input)
+                                .map_err(|_| AssetError::DecodeFailed)?,
                             circulating: decode_u128(&mut input)
                                 .map_err(|_| AssetError::DecodeFailed)?,
                         },

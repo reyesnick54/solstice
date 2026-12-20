@@ -12,8 +12,8 @@ use crate::issuance::{
 use crate::policy::AssetPolicy;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
-use crate::state::SkyReyEpochIssuanceRecord;
 use crate::skyrey_burn::validate_skyrey_burn;
+use crate::state::SkyReyEpochIssuanceRecord;
 use crate::state::{
     AssetBurnRecord, AssetIssuanceRecord, AssetLock, AssetTransferRecord, LockStatus,
     NativeAssetLedger,
@@ -239,12 +239,8 @@ fn apply_burn(
     let qty = payload.quantity()?;
     let (skyrey_burn_category, skyrey_emission_epoch) = if qty.asset_id == NativeAssetId::SkyReyCoin
     {
-        let category = validate_skyrey_burn(
-            ledger,
-            payload,
-            ctx.network_id,
-            ctx.production_network_enabled,
-        )?;
+        let category =
+            validate_skyrey_burn(ledger, payload, ctx.network_id, ctx.production_network_enabled)?;
         let epoch = ledger.skyrey_last_emitted_epoch;
         ledger.record_skyrey_burn(category, qty.scaled_units, epoch);
         (Some(category), if epoch == 0 { None } else { Some(epoch) })

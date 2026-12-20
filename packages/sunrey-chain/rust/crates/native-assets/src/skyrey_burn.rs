@@ -9,7 +9,9 @@ use crate::transaction::NativeAssetPayload;
 pub const SKYREY_PROTOCOL_SINK_ACCOUNT: &str = "skyrey.protocol.sink";
 
 /// Wire: `proof_reference` carries the burn category for SkyRey burns.
-pub fn parse_skyrey_burn_category(payload: &NativeAssetPayload) -> Result<SkyReyBurnCategory, AssetError> {
+pub fn parse_skyrey_burn_category(
+    payload: &NativeAssetPayload,
+) -> Result<SkyReyBurnCategory, AssetError> {
     if payload.asset_id != NativeAssetId::SkyReyCoin {
         return Err(AssetError::StatelessInvalid);
     }

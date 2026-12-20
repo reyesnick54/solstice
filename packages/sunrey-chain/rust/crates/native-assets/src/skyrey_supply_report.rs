@@ -30,10 +30,7 @@ impl NativeAssetLedger {
             return;
         }
         let supply = self.supply(NativeAssetId::SkyReyCoin);
-        let aggregate = self
-            .skyrey_epoch_aggregates
-            .entry(epoch)
-            .or_insert_with(SkyReyEpochAggregate::default);
+        let aggregate = self.skyrey_epoch_aggregates.entry(epoch).or_default();
         aggregate.held = supply.locked;
         aggregate.circulating = supply.circulating;
     }
@@ -47,10 +44,7 @@ impl NativeAssetLedger {
         if epoch == 0 {
             return;
         }
-        let aggregate = self
-            .skyrey_epoch_aggregates
-            .entry(epoch)
-            .or_insert_with(SkyReyEpochAggregate::default);
+        let aggregate = self.skyrey_epoch_aggregates.entry(epoch).or_default();
         match category {
             crate::state::SkyReyBurnCategory::HolderBurn => {
                 aggregate.burned_holder = aggregate.burned_holder.saturating_add(quantity);
@@ -89,17 +83,17 @@ impl NativeAssetLedger {
         for epoch in epochs {
             let issuance = &self.skyrey_epoch_issuances[&epoch];
             cumulative_emitted = cumulative_emitted.saturating_add(issuance.total_quantity);
-            let aggregate = self.skyrey_epoch_aggregates.get(&epoch).cloned().unwrap_or_else(|| {
-                SkyReyEpochAggregate {
-                    emitted: issuance.total_quantity,
-                    released: issuance.total_quantity,
-                    ..SkyReyEpochAggregate::default()
-                }
-            });
-            let cumulative_cap =
-                SKYREY_EPOCH_CAP_DEVELOPMENT
-                    .saturating_mul(u128::from(epoch))
-                    .saturating_sub(cumulative_emitted);
+            let aggregate =
+                self.skyrey_epoch_aggregates.get(&epoch).cloned().unwrap_or_else(|| {
+                    SkyReyEpochAggregate {
+                        emitted: issuance.total_quantity,
+                        released: issuance.total_quantity,
+                        ..SkyReyEpochAggregate::default()
+                    }
+                });
+            let cumulative_cap = SKYREY_EPOCH_CAP_DEVELOPMENT
+                .saturating_mul(u128::from(epoch))
+                .saturating_sub(cumulative_emitted);
             reports.push(SkyReyEpochSupplyReport {
                 epoch,
                 emitted: issuance.total_quantity.to_string(),
