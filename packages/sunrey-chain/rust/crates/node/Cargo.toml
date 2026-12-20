@@ -20,3 +20,11 @@ sunrey-state.workspace = true
 sunrey-storage.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+hex.workspace = true
+sha2.workspace = true
+sunrey-consensus.workspace = true
+sunrey-execution.workspace = true
+sunrey-fees.workspace = true
+sunrey-state.workspace = true
