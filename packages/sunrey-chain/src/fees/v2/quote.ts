@@ -41,9 +41,6 @@ export function quoteFeeV2(input: QuoteInput): QuoteResult {
     if (input.feeAsset === 'MOONREY_COIN' && input.policy.moonreyFeeEnabled !== true) {
       return { ok: false, code: 'UNSUPPORTED_FEE_ASSET', detail: 'MoonRey is not an enabled fee asset' };
     }
-    if (input.feeAsset === 'SKYREY_COIN') {
-      return { ok: false, code: 'UNSUPPORTED_FEE_ASSET', detail: 'SkyRey is not a fee asset' };
-    }
     const weighted = weightedUsage(input.usage, input.policy.weights);
     const baseCharge = checkedMul(weighted, input.baseResourcePrice, 'baseCharge') / WEIGHT_PRICE_SCALE;
     let priorityFee = 0n;
@@ -94,6 +91,19 @@ export function quoteFeeV2(input: QuoteInput): QuoteResult {
       detail: error instanceof Error ? error.message : 'fee arithmetic overflow',
     };
   }
+}
+
+/** Governed quote when the wire still carries a native registry asset id (e.g. `SKYREY_COIN`). */
+export function quoteFeeV2ForProposedAssetId(
+  input: Omit<QuoteInput, 'feeAsset'> & { readonly feeAsset: string },
+): QuoteResult {
+  if (input.feeAsset === 'SKYREY_COIN') {
+    return { ok: false, code: 'UNSUPPORTED_FEE_ASSET', detail: 'SkyRey is not a fee asset' };
+  }
+  if (input.feeAsset !== 'SUNREY_COIN' && input.feeAsset !== 'MOONREY_COIN') {
+    return { ok: false, code: 'UNSUPPORTED_FEE_ASSET', detail: `${input.feeAsset} is not a fee asset` };
+  }
+  return quoteFeeV2({ ...input, feeAsset: input.feeAsset });
 }
 
 export function quoteInputForTransaction(

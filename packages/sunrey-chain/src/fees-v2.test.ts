@@ -21,6 +21,7 @@ import {
   nextBaseResourcePrice,
   initialBaseResourcePriceState,
   quoteFeeV2,
+  quoteFeeV2ForProposedAssetId,
   rejectPolicyDowngrade,
   runSunreyEconomicsCli,
   usageV2ForTransaction,
@@ -133,7 +134,7 @@ describe('Chunk 73 FeePolicyV2 adaptive fee market', () => {
       maximumAuthorizedFee: 50_000n,
     });
     assert.equal(moon.ok, false);
-    const skyrey = quoteFeeV2({
+    const skyrey = quoteFeeV2ForProposedAssetId({
       policy: { ...policy, skyreyFeeEnabled: true },
       usage,
       baseResourcePrice: 100n,
