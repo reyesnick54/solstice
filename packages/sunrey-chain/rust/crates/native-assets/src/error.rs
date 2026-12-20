@@ -34,6 +34,10 @@ pub enum AssetError {
     InsufficientReservation,
     ReservationMismatch,
     BatchLimitExceeded,
+    UnauthorizedCivicSettlement,
+    ReversalReplay,
+    ReversalWindowClosed,
+    ChallengeHoldNotFound,
 }
 
 impl AssetError {
@@ -71,6 +75,10 @@ impl AssetError {
             Self::InsufficientReservation => "INSUFFICIENT_RESERVATION",
             Self::ReservationMismatch => "RESERVATION_MISMATCH",
             Self::BatchLimitExceeded => "BATCH_LIMIT_EXCEEDED",
+            Self::UnauthorizedCivicSettlement => "UNAUTHORIZED_CIVIC_SETTLEMENT",
+            Self::ReversalReplay => "REVERSAL_REPLAY",
+            Self::ReversalWindowClosed => "REVERSAL_WINDOW_CLOSED",
+            Self::ChallengeHoldNotFound => "CHALLENGE_HOLD_NOT_FOUND",
         }
     }
 
@@ -105,7 +113,11 @@ impl AssetError {
             | Self::TradeAlreadySettled
             | Self::InsufficientReservation
             | Self::ReservationMismatch
-            | Self::BatchLimitExceeded => RejectReason::StatefulInvalid,
+            | Self::BatchLimitExceeded
+            | Self::UnauthorizedCivicSettlement
+            | Self::ReversalReplay
+            | Self::ReversalWindowClosed
+            | Self::ChallengeHoldNotFound => RejectReason::StatefulInvalid,
             Self::WrongAsset => RejectReason::CrossAssetArithmetic,
             Self::AssetInactive => RejectReason::PolicyDenied,
         }

@@ -330,6 +330,11 @@ impl LocalNode {
                 if sunrey_native_assets::ExchangeSettlementPayload::looks_like(&unsigned.payload) {
                     sunrey_native_assets::ExchangeSettlementPayload::decode(&unsigned.payload)
                         .map_err(RejectReason::from)?;
+                } else if sunrey_native_assets::CivicSettlementReversalPayload::looks_like(
+                    &unsigned.payload,
+                ) {
+                    sunrey_native_assets::CivicSettlementReversalPayload::decode(&unsigned.payload)
+                        .map_err(RejectReason::from)?;
                 } else if sunrey_native_assets::EmitEpochPayload::looks_like(&unsigned.payload) {
                     sunrey_native_assets::EmitEpochPayload::decode(&unsigned.payload)
                         .map_err(RejectReason::from)?;
