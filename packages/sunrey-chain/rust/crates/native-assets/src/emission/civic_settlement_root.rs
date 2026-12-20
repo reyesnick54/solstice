@@ -31,6 +31,7 @@ pub struct CivicSettlementRootPayload {
     pub recorded_at_utc: String,
 }
 
+#[allow(dead_code)] // public I1 settlement-root digest helper (EMIT_EPOCH v2 path)
 pub fn civic_settlement_root_digest(payload: &CivicSettlementRootPayload) -> [u8; 32] {
     use sha2::{Digest, Sha256};
     let mut body = Vec::new();

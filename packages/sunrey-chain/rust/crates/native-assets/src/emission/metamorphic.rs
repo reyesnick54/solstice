@@ -1,7 +1,7 @@
 //! Metamorphic score-blindness harness (decoy civic outputs never read).
 
 use super::emission_computation::{compute_emission_computation, EmissionComputation};
-use super::settled_work::{SettledClaimWork, SettledVerifierWork, SettledWork};
+use super::settled_work::SettledWork;
 
 #[derive(Debug, Clone)]
 #[allow(dead_code)]
@@ -11,6 +11,7 @@ pub struct DecoyCivicOutput {
     pub polarity: &'static str,
 }
 
+#[allow(dead_code)] // exercised by in-crate I1 metamorphic unit tests
 pub struct EmissionMetamorphicContext<'a> {
     pub settled: &'a SettledWork,
     pub cap_minor: u128,
@@ -18,14 +19,16 @@ pub struct EmissionMetamorphicContext<'a> {
     pub decoy_outputs: &'a [DecoyCivicOutput],
 }
 
+#[allow(dead_code)]
 pub fn run_work_indexed_emission(ctx: &EmissionMetamorphicContext<'_>) -> EmissionComputation {
     let _ = ctx.decoy_outputs;
     compute_emission_computation(ctx.settled, ctx.cap_minor, ctx.phi_ppm)
 }
 
+#[allow(dead_code)]
 pub fn emission_computation_fingerprint(computation: &EmissionComputation) -> u64 {
-    use std::hash::{Hash, Hasher};
     use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
     let mut h = DefaultHasher::new();
     computation.epoch_id.hash(&mut h);
     computation.work_units_minor.hash(&mut h);
@@ -41,6 +44,7 @@ pub fn emission_computation_fingerprint(computation: &EmissionComputation) -> u6
 
 #[cfg(test)]
 mod tests {
+    use super::super::settled_work::{SettledClaimWork, SettledVerifierWork};
     use super::*;
 
     fn sample_settled() -> SettledWork {

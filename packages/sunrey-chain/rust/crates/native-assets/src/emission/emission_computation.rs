@@ -38,9 +38,7 @@ pub fn compute_emission_minor(work_units_minor: u128, cap_minor: u128, phi_ppm: 
     if work_units_minor == 0 || phi_ppm == 0 {
         return 0;
     }
-    let raw = work_units_minor
-        .saturating_mul(phi_ppm)
-        .saturating_div(PPM_DENOMINATOR);
+    let raw = work_units_minor.saturating_mul(phi_ppm).saturating_div(PPM_DENOMINATOR);
     raw.min(cap_minor)
 }
 
@@ -69,16 +67,11 @@ pub fn allocate_emission_shares(emission_minor: u128, settled: &SettledWork) -> 
         let quantity = if index + 1 == entries.len() {
             emission_minor.saturating_sub(allocated)
         } else {
-            let qty = emission_minor
-                .saturating_mul(*work_minor)
-                .saturating_div(work_total);
+            let qty = emission_minor.saturating_mul(*work_minor).saturating_div(work_total);
             allocated = allocated.saturating_add(qty);
             qty
         };
-        shares.push(EmissionShare {
-            recipient: recipient.clone(),
-            quantity,
-        });
+        shares.push(EmissionShare { recipient: recipient.clone(), quantity });
     }
     shares
 }
