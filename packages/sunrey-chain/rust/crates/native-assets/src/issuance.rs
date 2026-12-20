@@ -2,9 +2,15 @@ use serde::{Deserialize, Serialize};
 use sunrey_protocol::{decode_string, decode_u64, encode_string, encode_u64};
 
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
+use crate::distribution::{distribution_merkle_root, validate_distribution};
+use crate::emit_epoch::{
+    skyrey_network_allows_emission, EmitEpochPayload, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
+    SKYREY_EPOCH_CAP_DEVELOPMENT,
+};
 use crate::error::AssetError;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
+use crate::state::NativeAssetLedger;
 
 pub const ISSUANCE_AUTH_TAG: &str = "IssuanceAuthorizationV1";
 pub const SUNREY_ISSUANCE_POLICY: &str = "sunrey.issuance.sunrey_coin.v1";
@@ -141,6 +147,17 @@ pub trait MoonReyIssuanceAuthorityPort {
     ) -> Result<(), AssetError>;
 }
 
+/// SkyRey enters circulation only through verified epoch emission (I1: payload has no civic scores).
+pub trait SkyReyEmissionAuthorityPort {
+    fn verify_epoch_emission(
+        &self,
+        payload: &EmitEpochPayload,
+        ledger: &NativeAssetLedger,
+        network_id: &str,
+        production_network_enabled: bool,
+    ) -> Result<(), AssetError>;
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EconomicAuthorizationArtifact {
     pub artifact_id: String,
@@ -165,6 +182,54 @@ impl SunReyNativeIssuanceAuthority for DevelopmentSunReyIssuanceAuthority {
         if authorization.issuance_policy != SUNREY_ISSUANCE_POLICY
             && authorization.issuance_policy != DEVELOPMENT_FAUCET_POLICY
         {
+            return Err(AssetError::UnauthorizedIssuance);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Default, Clone)]
+pub struct DevelopmentSkyReyEmissionAuthority;
+
+impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
+    fn verify_epoch_emission(
+        &self,
+        payload: &EmitEpochPayload,
+        ledger: &NativeAssetLedger,
+        network_id: &str,
+        production_network_enabled: bool,
+    ) -> Result<(), AssetError> {
+        if payload.asset_id != NativeAssetId::SkyReyCoin {
+            return Err(AssetError::WrongAsset);
+        }
+        if !skyrey_network_allows_emission(network_id, production_network_enabled) {
+            return Err(AssetError::PolicyDenied);
+        }
+        if !ledger.registry.skyrey_active_in_registry() {
+            return Err(AssetError::AssetInactive);
+        }
+        if payload.epoch <= ledger.skyrey_last_emitted_epoch {
+            return Err(AssetError::IssuanceReplay);
+        }
+        let expected_epoch = ledger.skyrey_last_emitted_epoch.checked_add(1).ok_or(AssetError::Overflow)?;
+        if payload.epoch != expected_epoch {
+            return Err(AssetError::StatefulInvalid);
+        }
+        let sum = validate_distribution(&payload.distribution)?;
+        if sum != payload.total_quantity {
+            return Err(AssetError::SupplyInconsistency);
+        }
+        let root = distribution_merkle_root(&payload.distribution)?;
+        if root != payload.distribution_root {
+            return Err(AssetError::StatelessInvalid);
+        }
+        if payload.total_quantity > SKYREY_EPOCH_CAP_DEVELOPMENT {
+            return Err(AssetError::UnauthorizedIssuance);
+        }
+        if payload.emission_record_digest.iter().all(|b| *b == 0) {
+            return Err(AssetError::StatelessInvalid);
+        }
+        if payload.parameter_set_version != SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION {
             return Err(AssetError::UnauthorizedIssuance);
         }
         Ok(())

@@ -43,6 +43,9 @@ pub fn require_faucet_environment(
 }
 
 pub fn faucet_payload(request: &FaucetRequest) -> Result<NativeAssetPayload, AssetError> {
+    if request.asset_id == NativeAssetId::SkyReyCoin {
+        return Err(AssetError::FaucetForbidden);
+    }
     let quantity = AssetQuantity::new(request.asset_id, request.quantity)?;
     if quantity.is_zero() {
         return Err(AssetError::QuantityZero);

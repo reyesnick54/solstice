@@ -92,13 +92,19 @@ impl ExecutionConsensusAdapter {
         view.record_nonce(&signer, tx.unsigned.nonce).map_err(map_reject)?;
         view.record_idempotency(&tx.unsigned.idempotency_key).map_err(map_reject)?;
         let embedded = if tx.unsigned.family == TransactionFamily::NativeAsset {
-            let (_, rest) =
-                sunrey_native_assets::NativeAssetPayload::decode_prefix(&tx.unsigned.payload)
-                    .map_err(map_asset)?;
-            if rest.is_empty() {
+            if sunrey_native_assets::EmitEpochPayload::looks_like(&tx.unsigned.payload)
+                || sunrey_native_assets::ExchangeSettlementPayload::looks_like(&tx.unsigned.payload)
+            {
                 None
             } else {
-                Some(IssuanceAuthorization::decode(rest).map_err(map_asset)?)
+                let (_, rest) =
+                    sunrey_native_assets::NativeAssetPayload::decode_prefix(&tx.unsigned.payload)
+                        .map_err(map_asset)?;
+                if rest.is_empty() {
+                    None
+                } else {
+                    Some(IssuanceAuthorization::decode(rest).map_err(map_asset)?)
+                }
             }
         } else {
             None
@@ -218,6 +224,9 @@ impl ExecutionConsensusAdapter {
             TransactionFamily::NativeAsset => {
                 if sunrey_native_assets::ExchangeSettlementPayload::looks_like(&unsigned.payload) {
                     sunrey_native_assets::ExchangeSettlementPayload::decode(&unsigned.payload)
+                        .map_err(map_asset)?;
+                } else if sunrey_native_assets::EmitEpochPayload::looks_like(&unsigned.payload) {
+                    sunrey_native_assets::EmitEpochPayload::decode(&unsigned.payload)
                         .map_err(map_asset)?;
                 } else {
                     let (payload, rest) =

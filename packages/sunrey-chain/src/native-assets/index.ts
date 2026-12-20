@@ -109,3 +109,21 @@ export type {
   ClientSupplySemantics,
   LovableNativeEconomyContract,
 } from './client-surface.ts';
+export {
+  distributionLeafHash,
+  distributionMerkleRoot,
+  encodeEmitEpochPayload,
+  EMIT_EPOCH_PAYLOAD_TAG,
+  NATIVE_ASSET_EMIT_EPOCH_OP,
+  SKYREY_COIN_ID,
+  SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
+  SKYREY_EPOCH_CAP_DEVELOPMENT,
+  skyEmissionComputedEvent,
+  validateEmitEpochPayload,
+} from './emit-epoch.ts';
+export type {
+  DistributionEntry,
+  EmitEpochPayload,
+  EmitEpochValidationResult,
+  SkyEmissionComputedEvent,
+} from './emit-epoch.ts';

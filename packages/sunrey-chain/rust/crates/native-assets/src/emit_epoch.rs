@@ -1,0 +1,137 @@
+//! SkyRey epoch emission transaction payload (`NATIVE_ASSET_EMIT_EPOCH`).
+
+use sunrey_protocol::{
+    decode_string, decode_u32, decode_u64, encode_string, encode_u32, encode_u64,
+};
+
+use crate::distribution::{distribution_merkle_root, DistributionEntry};
+use crate::error::AssetError;
+use crate::registry::NativeAssetId;
+
+pub const EMIT_EPOCH_PAYLOAD_TAG: &str = "NativeAssetEmitEpochV1";
+pub const EMIT_EPOCH_TX_VERSION: u32 = 1;
+pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.development.v1";
+/// Fixed development epoch cap (scaled units, precision 6). Declining schedule is Wave 2.
+pub const SKYREY_EPOCH_CAP_DEVELOPMENT: u128 = 10_000_000_000_000;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EmitEpochPayload {
+    pub version: u32,
+    pub asset_id: NativeAssetId,
+    pub epoch: u64,
+    pub emission_record_digest: [u8; 32],
+    pub total_quantity: u128,
+    pub distribution_root: [u8; 32],
+    pub distribution: Vec<DistributionEntry>,
+    pub parameter_set_version: String,
+}
+
+impl EmitEpochPayload {
+    pub fn encode(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        encode_string(&mut out, EMIT_EPOCH_PAYLOAD_TAG);
+        encode_u32(&mut out, self.version);
+        encode_string(&mut out, "NATIVE_ASSET_EMIT_EPOCH");
+        encode_string(&mut out, self.asset_id.as_str());
+        encode_u64(&mut out, self.epoch);
+        sunrey_protocol::encode_bytes(&mut out, &self.emission_record_digest);
+        sunrey_protocol::encode_u128(&mut out, self.total_quantity);
+        sunrey_protocol::encode_bytes(&mut out, &self.distribution_root);
+        encode_u32(&mut out, self.distribution.len() as u32);
+        for entry in &self.distribution {
+            encode_string(&mut out, &entry.recipient);
+            sunrey_protocol::encode_u128(&mut out, entry.quantity);
+        }
+        encode_string(&mut out, &self.parameter_set_version);
+        out
+    }
+
+    pub fn decode(bytes: &[u8]) -> Result<Self, AssetError> {
+        let (payload, rest) = Self::decode_prefix(bytes)?;
+        if !rest.is_empty() {
+            return Err(AssetError::SchemaInvalid);
+        }
+        Ok(payload)
+    }
+
+    pub fn decode_prefix(bytes: &[u8]) -> Result<(Self, &[u8]), AssetError> {
+        let mut input = bytes;
+        let tag = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        if tag != EMIT_EPOCH_PAYLOAD_TAG {
+            return Err(AssetError::SchemaInvalid);
+        }
+        let version = decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        if version != EMIT_EPOCH_TX_VERSION {
+            return Err(AssetError::SchemaInvalid);
+        }
+        let op = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        if op != "NATIVE_ASSET_EMIT_EPOCH" {
+            return Err(AssetError::SchemaInvalid);
+        }
+        let asset_id = NativeAssetId::parse(
+            &decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?,
+        )?;
+        let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let emission_record_digest = decode_digest32(&mut input)?;
+        let total_quantity =
+            sunrey_protocol::decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let distribution_root = decode_digest32(&mut input)?;
+        let count = decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+        let mut distribution = Vec::with_capacity(count);
+        for _ in 0..count {
+            let recipient = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            let quantity =
+                sunrey_protocol::decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            distribution.push(DistributionEntry { recipient, quantity });
+        }
+        let parameter_set_version =
+            decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        Ok((
+            Self {
+                version,
+                asset_id,
+                epoch,
+                emission_record_digest,
+                total_quantity,
+                distribution_root,
+                distribution,
+                parameter_set_version,
+            },
+            input,
+        ))
+    }
+
+    pub fn looks_like(bytes: &[u8]) -> bool {
+        let mut input = bytes;
+        decode_string(&mut input)
+            .ok()
+            .is_some_and(|tag| tag == EMIT_EPOCH_PAYLOAD_TAG)
+    }
+
+    pub fn recomputed_distribution_root(&self) -> Result<[u8; 32], AssetError> {
+        distribution_merkle_root(&self.distribution)
+    }
+}
+
+fn decode_digest32(input: &mut &[u8]) -> Result<[u8; 32], AssetError> {
+    let bytes = sunrey_protocol::decode_bytes(input).map_err(|_| AssetError::DecodeFailed)?;
+    if bytes.len() != 32 {
+        return Err(AssetError::SchemaInvalid);
+    }
+    let mut out = [0u8; 32];
+    out.copy_from_slice(&bytes);
+    Ok(out)
+}
+
+pub fn skyrey_network_allows_emission(network_id: &str, production_network_enabled: bool) -> bool {
+    if production_network_enabled {
+        return false;
+    }
+    if network_id.contains("mainnet") {
+        return false;
+    }
+    network_id.contains("local_dev")
+        || network_id.contains("development")
+        || network_id.contains("simulation")
+        || network_id.contains("testnet")
+}
