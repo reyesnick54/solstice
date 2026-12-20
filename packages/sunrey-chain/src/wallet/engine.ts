@@ -116,6 +116,11 @@ export class WalletEngine {
   private readonly recoveries = new Map<string, RecoveryPolicy>();
   private readonly watchOnly = new Set<string>();
   private readonly validators: WalletEngine[] = [];
+  /**
+   * Development-wallet SKYREY projection only (not fee-eligible).
+   * Rust RPC `/v1/accounts/*` reads chain `NativeAssetLedger`; keep in sync via chain apply in production paths.
+   */
+  private readonly skyreyAvailable = new Map<string, bigint>();
 
   constructor(input: {
     readonly networkId?: string;
@@ -160,8 +165,22 @@ export class WalletEngine {
     return [...this.accounts.values()];
   }
 
-  holdings(accountId: string, asset: FeeAssetId = 'SUNREY_COIN') {
+  holdings(accountId: string, asset: NativeAssetId = 'SUNREY_COIN') {
+    if (asset === 'SKYREY_COIN') {
+      return Object.freeze({ available: 0n, reserved: 0n, locked: 0n });
+    }
     return this.fees.accounts.position(accountId, asset);
+  }
+
+  skyreyBalance(accountId: string): bigint {
+    return this.skyreyAvailable.get(accountId) ?? 0n;
+  }
+
+  creditSkyrey(accountId: string, amount: bigint): void {
+    if (amount < 0n) {
+      throw new TypeError('credit amount must be unsigned');
+    }
+    this.skyreyAvailable.set(accountId, (this.skyreyAvailable.get(accountId) ?? 0n) + amount);
   }
 
   createWallet(input: CreateWalletInput): WalletDescriptor | WalletRejection {
@@ -297,7 +316,10 @@ export class WalletEngine {
     this.fees.faucet(accountId, amount, asset);
   }
 
-  balance(accountId: string, asset: FeeAssetId = 'SUNREY_COIN'): bigint {
+  balance(accountId: string, asset: NativeAssetId = 'SUNREY_COIN'): bigint {
+    if (asset !== 'SUNREY_COIN' && asset !== 'MOONREY_COIN') {
+      return this.holdings(accountId, asset).available;
+    }
     return this.fees.accounts.position(accountId, asset).available;
   }
 
@@ -459,15 +481,19 @@ export class WalletEngine {
   ): { readonly ok: true; readonly txId: string; readonly height: number } | WalletRejection {
     this.height += 1;
     const actualFee = built.fee.estimatedFee;
+    const feeTransferAsset =
+      built.assetId === 'SUNREY_COIN' || built.assetId === 'MOONREY_COIN' ? built.assetId : null;
     const transfer =
-      built.amount !== null && built.counterpartyAccountId && built.assetId
+      built.amount !== null && built.counterpartyAccountId && feeTransferAsset
         ? {
             from: account.accountId,
             to: built.counterpartyAccountId,
-            asset: built.assetId,
+            asset: feeTransferAsset,
             amount: built.amount,
           }
         : undefined;
+    const feeAsset: FeeAssetId =
+      built.fee.feeAsset === 'MOONREY_COIN' ? 'MOONREY_COIN' : 'SUNREY_COIN';
     const executable = {
       transactionId: txId,
       payerAuthenticated: true,
@@ -478,7 +504,7 @@ export class WalletEngine {
       applicationShouldFail: false,
       budget: {
         feePayer: account.accountId,
-        feeAsset: built.fee.feeAsset,
+        feeAsset,
         maxFee: built.fee.maximumAuthorizedFee,
         maxExecutionUnits: 10_000n,
         exemption: 'NONE' as const,

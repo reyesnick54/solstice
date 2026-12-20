@@ -51,18 +51,38 @@ export const INDEXED_ENTITY_KINDS = [
 ] as const;
 export type IndexedEntityKind = (typeof INDEXED_ENTITY_KINDS)[number];
 
-export const NATIVE_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN'] as const;
-export type NativeAssetId = (typeof NATIVE_ASSET_IDS)[number];
+const NATIVE_ASSET_DESCRIPTOR_REGISTRY = {
+  SUNREY_COIN: {
+    internalAssetId: 'sunrey.asset.sunrey_coin',
+    displayName: 'SunRey Coin',
+  },
+  MOONREY_COIN: {
+    internalAssetId: 'sunrey.asset.moonrey_coin',
+    displayName: 'MoonRey Coin',
+  },
+  SKYREY_COIN: {
+    internalAssetId: 'skyrey.asset.skyrey_coin',
+    displayName: 'SkyRey Coin',
+  },
+} as const;
 
-export const NATIVE_ASSET_INTERNAL_IDS: { readonly [K in NativeAssetId]: string } = {
-  SUNREY_COIN: 'sunrey.asset.sunrey_coin',
-  MOONREY_COIN: 'sunrey.asset.moonrey_coin',
-};
+export type NativeAssetId = keyof typeof NATIVE_ASSET_DESCRIPTOR_REGISTRY;
 
-export const NATIVE_ASSET_DISPLAY_NAMES: { readonly [K in NativeAssetId]: string } = {
-  SUNREY_COIN: 'SunRey Coin',
-  MOONREY_COIN: 'MoonRey Coin',
-};
+export const NATIVE_ASSET_IDS = Object.freeze(
+  Object.keys(NATIVE_ASSET_DESCRIPTOR_REGISTRY) as NativeAssetId[],
+) as readonly NativeAssetId[];
+
+export const NATIVE_ASSET_INTERNAL_IDS: { readonly [K in NativeAssetId]: string } = Object.freeze(
+  Object.fromEntries(
+    NATIVE_ASSET_IDS.map((assetId) => [assetId, NATIVE_ASSET_DESCRIPTOR_REGISTRY[assetId].internalAssetId]),
+  ) as { readonly [K in NativeAssetId]: string },
+);
+
+export const NATIVE_ASSET_DISPLAY_NAMES: { readonly [K in NativeAssetId]: string } = Object.freeze(
+  Object.fromEntries(
+    NATIVE_ASSET_IDS.map((assetId) => [assetId, NATIVE_ASSET_DESCRIPTOR_REGISTRY[assetId].displayName]),
+  ) as { readonly [K in NativeAssetId]: string },
+);
 
 export const NATIVE_ASSET_PRECISION = 0 as const;
 

@@ -10,7 +10,7 @@
  */
 
 import type { ProductionEconomicActivationDecision } from '../../economics/production-activation/types.ts';
-import type { NativeSupplySnapshot } from '../../economics/types.ts';
+import type { NativeMonetaryAssetId, NativeSupplySnapshot } from '../../economics/types.ts';
 
 export const PARAMETERIZED_REHEARSAL_SCHEMA_VERSION = 1 as const;
 export const PARAMETERIZED_REHEARSAL_TOOL_VERSION =
@@ -149,7 +149,7 @@ export type ParameterValidationResult = {
 };
 
 export type SupplyView = {
-  readonly assetId: 'SUNREY_COIN' | 'MOONREY_COIN';
+  readonly assetId: NativeMonetaryAssetId;
   readonly genesis: bigint;
   readonly issued: bigint;
   readonly burned: bigint;

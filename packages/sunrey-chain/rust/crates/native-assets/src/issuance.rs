@@ -15,8 +15,12 @@ use crate::state::NativeAssetLedger;
 pub const ISSUANCE_AUTH_TAG: &str = "IssuanceAuthorizationV1";
 pub const SUNREY_ISSUANCE_POLICY: &str = "sunrey.issuance.sunrey_coin.v1";
 pub const MOONREY_ISSUANCE_POLICY: &str = "sunrey.issuance.moonrey_coin.v1";
+/// `EMIT_EPOCH` emission authority (ADR-0052); charged like other issuance authority txs.
+pub const SKYREY_EMIT_EPOCH_ISSUANCE_POLICY: &str = "sunrey.issuance.skyrey_emit_epoch.v1";
 pub const DEVELOPMENT_FAUCET_POLICY: &str = "sunrey.issuance.development_faucet.v1";
 pub const DEV_FAUCET_ISSUER: &str = "dev.faucet.authority";
+pub const SKYREY_EMIT_EPOCH_POLICY: &str = "skyrey.issuance.skyrey_coin.emit_epoch.v1";
+pub const SKYREY_EPOCH_ISSUER: &str = "skyrey.civic.epoch.authority";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct IssuanceAuthorization {
@@ -261,7 +265,7 @@ impl MoonReyIssuanceAuthorityPort for DevelopmentMoonReyIssuanceAuthority {
     }
 }
 
-fn verify_common(
+pub(crate) fn verify_common(
     authorization: &IssuanceAuthorization,
     ctx: &IssuanceVerifyCtx<'_>,
 ) -> Result<(), AssetError> {

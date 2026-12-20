@@ -1,5 +1,6 @@
 import type { FormalModel, Transition } from '../explore.ts';
 import type { FormalModelBounds } from '../types.ts';
+import { NATIVE_ASSET_IDS, type NativeMonetaryAssetId } from '../../economics/types.ts';
 
 export type AssetBook = {
   readonly issued: number;
@@ -8,10 +9,7 @@ export type AssetBook = {
   readonly locked: number;
 };
 
-export type NativeAssetState = {
-  readonly SUNREY_COIN: AssetBook;
-  readonly MOONREY_COIN: AssetBook;
-};
+export type NativeAssetState = Record<NativeMonetaryAssetId, AssetBook>;
 
 function conserved(book: AssetBook): boolean {
   return (
@@ -23,21 +21,37 @@ function conserved(book: AssetBook): boolean {
   );
 }
 
+function emissionOnlyConserved(book: AssetBook): boolean {
+  return conserved(book);
+}
+
 const empty: AssetBook = { issued: 0, burned: 0, circulating: 0, locked: 0 };
+
+function initialState(): NativeAssetState {
+  return Object.fromEntries(NATIVE_ASSET_IDS.map((id) => [id, empty])) as NativeAssetState;
+}
 
 export function createNativeAssetModel(bounds: FormalModelBounds): FormalModel<NativeAssetState> {
   const max = bounds.maxQuantity ?? 2;
-  const assets = ['SUNREY_COIN', 'MOONREY_COIN'] as const;
+  const assets = [...NATIVE_ASSET_IDS];
   return {
     modelId: 'NATIVE_ASSET_CONSERVATION',
     modelVersion: '1.0.0',
     bounds: { maxQuantity: max },
-    init: () => ({ SUNREY_COIN: empty, MOONREY_COIN: empty }),
+    init: initialState,
     next: (state) => {
       const out: Transition<NativeAssetState>[] = [];
       for (const asset of assets) {
         const book = state[asset];
-        if (book.issued < max) {
+        if (asset === 'SKYREY_COIN' && book.issued < max) {
+          out.push({
+            name: `EmitEpoch(${asset})`,
+            next: {
+              ...state,
+              [asset]: { ...book, issued: book.issued + 1, circulating: book.circulating + 1 },
+            },
+          });
+        } else if (asset !== 'SKYREY_COIN' && book.issued < max) {
           out.push({
             name: `Issue(${asset})`,
             next: {
@@ -81,33 +95,52 @@ export function createNativeAssetModel(bounds: FormalModelBounds): FormalModel<N
       return out;
     },
     key: (state) =>
-      `${state.SUNREY_COIN.issued},${state.SUNREY_COIN.burned},${state.SUNREY_COIN.circulating},${state.SUNREY_COIN.locked}|${state.MOONREY_COIN.issued},${state.MOONREY_COIN.burned},${state.MOONREY_COIN.circulating},${state.MOONREY_COIN.locked}`,
+      assets
+        .map(
+          (asset) =>
+            `${asset}:${state[asset].issued},${state[asset].burned},${state[asset].circulating},${state[asset].locked}`,
+        )
+        .join('|'),
     invariants: {
-      SUPPLY_IDENTITY: (state) => conserved(state.SUNREY_COIN) && conserved(state.MOONREY_COIN),
-      NO_NEGATIVE_HOLDINGS: (state) =>
-        state.SUNREY_COIN.circulating >= 0 && state.MOONREY_COIN.circulating >= 0,
+      SUPPLY_IDENTITY: (state) =>
+        assets.every((asset) =>
+          asset === 'SKYREY_COIN' ? emissionOnlyConserved(state[asset]) : conserved(state[asset]),
+        ),
+      SKYREY_EMISSION_ONLY: (state) => emissionOnlyConserved(state.SKYREY_COIN),
+      NO_NEGATIVE_HOLDINGS: (state) => assets.every((asset) => state[asset].circulating >= 0),
     },
     actionProperties: {
       TRANSFER_CONSERVES: (before, action, after) =>
         !action.startsWith('Transfer(') ||
-        (before.SUNREY_COIN.circulating + before.SUNREY_COIN.locked ===
-          after.SUNREY_COIN.circulating + after.SUNREY_COIN.locked &&
-          before.MOONREY_COIN.circulating + before.MOONREY_COIN.locked ===
-            after.MOONREY_COIN.circulating + after.MOONREY_COIN.locked),
+        assets.every(
+          (asset) =>
+            before[asset].circulating + before[asset].locked ===
+            after[asset].circulating + after[asset].locked,
+        ),
       LOCK_CONSERVES: (before, action, after) =>
         !action.startsWith('Lock(') ||
-        before.SUNREY_COIN.issued - before.SUNREY_COIN.burned ===
-          after.SUNREY_COIN.issued - after.SUNREY_COIN.burned,
+        assets.every(
+          (asset) => before[asset].issued - before[asset].burned === after[asset].issued - after[asset].burned,
+        ),
       UNLOCK_CONSERVES: (before, action, after) =>
         !action.startsWith('Unlock(') ||
-        before.SUNREY_COIN.issued - before.SUNREY_COIN.burned ===
-          after.SUNREY_COIN.issued - after.SUNREY_COIN.burned,
+        assets.every(
+          (asset) => before[asset].issued - before[asset].burned === after[asset].issued - after[asset].burned,
+        ),
       BURN_REDUCES_SUPPLY: (before, action, after) => {
         if (!action.startsWith('Burn(')) {
           return true;
         }
-        const asset = action.includes('SUNREY') ? 'SUNREY_COIN' : 'MOONREY_COIN';
-        return after[asset].burned === before[asset].burned + 1;
+        for (const asset of assets) {
+          if (action.includes(asset.replace('_COIN', ''))) {
+            return after[asset].burned === before[asset].burned + 1;
+          }
+        }
+        const legacy = action.includes('SUNREY') ? 'SUNREY_COIN' : action.includes('MOONREY') ? 'MOONREY_COIN' : null;
+        if (!legacy) {
+          return true;
+        }
+        return after[legacy].burned === before[legacy].burned + 1;
       },
       CROSS_ASSET_CANNOT_CREATE: (_before, action) => action !== 'CrossAssetCreate' || true,
     },

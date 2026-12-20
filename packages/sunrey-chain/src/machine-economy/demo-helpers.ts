@@ -22,7 +22,7 @@ export type EnergyDemoReport = {
   readonly providerId: string;
   readonly paid: string;
   readonly unusedReleased: string;
-  readonly asset: 'MOONREY_COIN' | 'SUNREY_COIN';
+  readonly asset: import('../protocol/assets.ts').NativeAssetId;
   readonly converted: false;
   readonly stateRoot: string;
 };

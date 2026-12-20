@@ -526,6 +526,7 @@ pub(crate) fn wallet_account(node: &Mutex<LocalNode>, id: &str) -> (&'static str
         Ok(guard) => match guard.native_assets() {
             Ok(assets) => {
                 let sun = assets.holding(id, sunrey_native_assets::NativeAssetId::SunReyCoin);
+                let holdings = assets.holdings_public_map(id);
                 (
                     "200 OK",
                     json!({
@@ -536,6 +537,7 @@ pub(crate) fn wallet_account(node: &Mutex<LocalNode>, id: &str) -> (&'static str
                         "status": "ACTIVE",
                         "holdings_note": "native balances are canonical chain state",
                         "sunrey_available": sun.available.to_string(),
+                        "holdings": holdings,
                         "ticker_status": "NOT_ASSIGNED",
                     }),
                 )
@@ -560,14 +562,12 @@ fn wallet_holdings(node: &Mutex<LocalNode>, id: &str) -> (&'static str, Value) {
     match node.lock() {
         Ok(guard) => match guard.native_assets() {
             Ok(assets) => {
-                let sun = assets.holding(id, sunrey_native_assets::NativeAssetId::SunReyCoin);
-                let moon = assets.holding(id, sunrey_native_assets::NativeAssetId::MoonReyCoin);
+                let holdings = assets.holdings_public_map(id);
                 (
                     "200 OK",
                     json!({
                         "account_id": id,
-                        "SUNREY_COIN": {"available": sun.available.to_string(), "locked": sun.locked.to_string()},
-                        "MOONREY_COIN": {"available": moon.available.to_string(), "locked": moon.locked.to_string()},
+                        "holdings": holdings,
                         "ticker_status": "NOT_ASSIGNED",
                     }),
                 )

@@ -120,6 +120,16 @@ export function verifyGenesisAllocationManifest(
     `${totals.MOONREY_COIN}=${manifest.totalByAsset.MOONREY_COIN}`,
   );
   push(
+    'skyrey-total',
+    totals.SKYREY_COIN === manifest.totalByAsset.SKYREY_COIN,
+    `${totals.SKYREY_COIN}=${manifest.totalByAsset.SKYREY_COIN}`,
+  );
+  push(
+    'skyrey-zero-genesis',
+    totals.SKYREY_COIN === 0n && manifest.totalByAsset.SKYREY_COIN === 0n,
+    'SkyRey genesis allocation forbidden',
+  );
+  push(
     'testnet-sunrey-quantity',
     totals.SUNREY_COIN !== TESTNET_SUNREY_FAUCET_ALLOCATION,
     'testnet SunRey faucet quantity forbidden',

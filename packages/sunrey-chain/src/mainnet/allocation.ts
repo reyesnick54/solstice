@@ -30,7 +30,7 @@ export function emptyAllocationManifest(
     wrappedFiat: false,
     hiddenPremint: false,
     lines: Object.freeze([]),
-    totalByAsset: Object.freeze({ SUNREY_COIN: 0n, MOONREY_COIN: 0n }),
+    totalByAsset: Object.freeze({ SUNREY_COIN: 0n, MOONREY_COIN: 0n, SKYREY_COIN: 0n }),
     approvals: Object.freeze([...approvals]),
     notes: 'Production allocation has not been authorized. Zero-allocation candidate only.',
   });
@@ -39,17 +39,21 @@ export function emptyAllocationManifest(
 export function totalsOf(lines: readonly GenesisAllocationLine[]): {
   readonly SUNREY_COIN: bigint;
   readonly MOONREY_COIN: bigint;
+  readonly SKYREY_COIN: bigint;
 } {
   let sunrey = 0n;
   let moonrey = 0n;
+  let skyrey = 0n;
   for (const line of lines) {
     if (line.asset === 'SUNREY_COIN') {
       sunrey += line.quantityMinorUnits;
-    } else {
+    } else if (line.asset === 'MOONREY_COIN') {
       moonrey += line.quantityMinorUnits;
+    } else {
+      skyrey += line.quantityMinorUnits;
     }
   }
-  return Object.freeze({ SUNREY_COIN: sunrey, MOONREY_COIN: moonrey });
+  return Object.freeze({ SUNREY_COIN: sunrey, MOONREY_COIN: moonrey, SKYREY_COIN: skyrey });
 }
 
 export function rejectUnapprovedAllocation(manifest: GenesisAssetAllocationManifest): void {
@@ -71,6 +75,9 @@ export function rejectUnapprovedAllocation(manifest: GenesisAssetAllocationManif
     totals.MOONREY_COIN === TESTNET_MOONREY_FAUCET_ALLOCATION
   ) {
     throw new TypeError('testnet faucet quantities are forbidden in a production candidate');
+  }
+  if (totals.SKYREY_COIN > 0n) {
+    throw new TypeError('SkyRey Coin genesis allocation is forbidden; emission-only under EMIT_EPOCH');
   }
   if (!manifest.productionAllocationAuthorized && (totals.SUNREY_COIN > 0n || totals.MOONREY_COIN > 0n)) {
     throw new TypeError('unapproved token allocation rejected');
@@ -104,7 +111,11 @@ export function encodeAllocationManifest(manifest: GenesisAssetAllocationManifes
       encodeString(line.authorizationEvidence ?? ''),
     );
   }
-  parts.push(encodeU64(manifest.totalByAsset.SUNREY_COIN), encodeU64(manifest.totalByAsset.MOONREY_COIN));
+  parts.push(
+    encodeU64(manifest.totalByAsset.SUNREY_COIN),
+    encodeU64(manifest.totalByAsset.MOONREY_COIN),
+    encodeU64(manifest.totalByAsset.SKYREY_COIN),
+  );
   return Buffer.concat(parts);
 }
 

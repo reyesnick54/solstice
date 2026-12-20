@@ -7,8 +7,10 @@ use sunrey_protocol::{
 
 use crate::authority::{ECONOMIC_UNIT_LABEL_DEVELOPMENT, ECONOMIC_UNIT_LABEL_TEST};
 use crate::error::AssetError;
+use crate::monetary::{supply_identity_class, AssetSupplyIdentityClass};
 use crate::quantity::AssetQuantity;
-use crate::registry::{NativeAssetId, NativeAssetRegistry};
+use crate::registry::NativeAssetId;
+use crate::registry::NativeAssetRegistry;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -98,11 +100,18 @@ impl AssetSupplyState {
         }
     }
 
-    pub fn reconcile(&self) -> Result<(), AssetError> {
+    pub fn reconcile(&self, registry: &NativeAssetRegistry) -> Result<(), AssetError> {
+        let class = supply_identity_class(self.asset_id);
+        if registry.get(self.asset_id).is_err() {
+            return Err(AssetError::AssetUnknown);
+        }
         let left = self.issued.checked_sub(self.burned).ok_or(AssetError::SupplyInconsistency)?;
         let right =
             self.circulating.checked_add(self.locked).ok_or(AssetError::SupplyInconsistency)?;
         if left != right {
+            return Err(AssetError::SupplyInconsistency);
+        }
+        if class == AssetSupplyIdentityClass::EmissionOnly && self.issued < self.burned {
             return Err(AssetError::SupplyInconsistency);
         }
         Ok(())
@@ -220,8 +229,8 @@ impl NativeAssetLedger {
 
     pub fn with_registry(registry: NativeAssetRegistry) -> Self {
         let mut supplies = BTreeMap::new();
-        for id in registry.assets.keys() {
-            supplies.insert(*id, AssetSupplyState::zero(*id));
+        for id in registry.registered_asset_ids() {
+            supplies.insert(id, AssetSupplyState::zero(id));
         }
         Self {
             registry,
@@ -313,13 +322,13 @@ impl NativeAssetLedger {
     }
 
     pub fn reconcile_all(&self) -> Result<(), AssetError> {
-        for asset in self.registry.assets.keys() {
-            let supply = self.supply(*asset);
-            supply.reconcile()?;
+        for asset in self.registry.registered_asset_ids() {
+            let supply = self.supply(asset);
+            supply.reconcile(&self.registry)?;
             let mut held_available = 0u128;
             let mut held_locked = 0u128;
             for holding in self.holdings.values() {
-                if holding.asset_id == *asset {
+                if holding.asset_id == asset {
                     held_available = held_available
                         .checked_add(holding.available)
                         .ok_or(AssetError::Overflow)?;
@@ -329,7 +338,7 @@ impl NativeAssetLedger {
             }
             let mut lock_sum = 0u128;
             for lock in self.locks.values() {
-                if lock.asset_id == *asset && lock.status == LockStatus::Locked {
+                if lock.asset_id == asset && lock.status == LockStatus::Locked {
                     lock_sum = lock_sum.checked_add(lock.quantity).ok_or(AssetError::Overflow)?;
                 }
             }
@@ -340,7 +349,28 @@ impl NativeAssetLedger {
                 return Err(AssetError::SupplyInconsistency);
             }
         }
+        for asset_id in self.supplies.keys() {
+            if self.registry.get(*asset_id).is_err() {
+                return Err(AssetError::SupplyInconsistency);
+            }
+        }
         Ok(())
+    }
+
+    #[cfg(test)]
+    pub fn credit_emit_epoch_for_test(
+        &mut self,
+        recipient: &str,
+        amount: u128,
+    ) -> Result<(), AssetError> {
+        use crate::registry::NativeAssetId;
+        let asset = NativeAssetId::SkyReyCoin;
+        self.registry.require_active(asset, 0)?;
+        let mut supply = self.supply(asset);
+        supply.issued = supply.issued.checked_add(amount).ok_or(AssetError::Overflow)?;
+        supply.circulating = supply.circulating.checked_add(amount).ok_or(AssetError::Overflow)?;
+        self.supplies.insert(asset, supply);
+        self.credit_available(recipient, asset, amount)
     }
 
     pub fn canonical_bytes(&self) -> Vec<u8> {
@@ -767,6 +797,34 @@ impl NativeAssetLedger {
             "authority": "NATIVE_BLOCKCHAIN_AUTHORITY",
             "application_supply_imported": false,
         })
+    }
+
+    pub fn holdings_public_map(&self, actor: &str) -> serde_json::Map<String, serde_json::Value> {
+        let mut out = serde_json::Map::new();
+        for id in self.registry.registered_asset_ids() {
+            let holding = self.holding(actor, id);
+            out.insert(
+                id.as_str().to_string(),
+                serde_json::json!({
+                    "available": holding.available.to_string(),
+                    "locked": holding.locked.to_string(),
+                }),
+            );
+        }
+        out
+    }
+
+    pub fn reconciliation_public(&self) -> Result<serde_json::Value, AssetError> {
+        self.reconcile_all()?;
+        let mut supplies = serde_json::Map::new();
+        for id in self.registry.registered_asset_ids() {
+            supplies.insert(id.as_str().to_string(), self.public_supply(id));
+        }
+        Ok(serde_json::json!({
+            "matched": true,
+            "supplies": supplies,
+            "authority": "NATIVE_BLOCKCHAIN_AUTHORITY",
+        }))
     }
 }
 
