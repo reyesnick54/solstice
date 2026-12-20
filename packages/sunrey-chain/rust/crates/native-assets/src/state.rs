@@ -1115,6 +1115,7 @@ impl NativeAssetLedger {
         recipient: &str,
         corrected_quantity: u128,
         height: u64,
+        reversal_id: &str,
     ) -> Result<u128, AssetError> {
         let lock_id = self
             .skyrey_challenge_lock_index
@@ -1149,7 +1150,7 @@ impl NativeAssetLedger {
         let mut updated = lock;
         updated.quantity = corrected_quantity;
         self.locks.insert(lock_id.clone(), updated);
-        let record_id = format!("brn-reversal-{epoch}-{recipient}");
+        let record_id = format!("brn-reversal-{reversal_id}-{epoch}-{recipient}");
         self.burns.insert(
             record_id.clone(),
             AssetBurnRecord {

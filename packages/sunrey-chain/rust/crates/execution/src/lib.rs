@@ -123,14 +123,28 @@ fn apply_native(
         return Ok(());
     }
     if CivicSettlementReversalPayload::looks_like(&tx.unsigned.payload) {
-        let payload = CivicSettlementReversalPayload::decode(&tx.unsigned.payload)
-            .map_err(RejectReason::from)?;
+        let (payload, rest) =
+            CivicSettlementReversalPayload::decode_with_trailer(&tx.unsigned.payload)
+                .map_err(RejectReason::from)?;
+        let authorization = if payload.is_v2() {
+            if rest.is_empty() {
+                return Err(RejectReason::UnauthorizedIssuance);
+            }
+            Some(IssuanceAuthorization::decode(rest).map_err(RejectReason::from)?)
+        } else if rest.is_empty() {
+            None
+        } else {
+            return Err(RejectReason::StatelessInvalid);
+        };
         let civic_ctx = CivicSettlementApplyContext {
             height: ctx.height,
             network_id: ctx.network_id,
+            chain_id: ctx.chain_id,
             production_network_enabled: ctx.production_network_enabled,
+            crypto: &crypto,
+            crypto_policy: &policy,
         };
-        apply_civic_settlement_reversal(&mut ledger, &payload, &civic_ctx)
+        apply_civic_settlement_reversal(&mut ledger, &payload, authorization.as_ref(), &civic_ctx)
             .map_err(RejectReason::from)?;
         store_assets(view, &ledger);
         return Ok(());
