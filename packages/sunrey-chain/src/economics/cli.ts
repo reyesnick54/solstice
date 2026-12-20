@@ -3,7 +3,7 @@
  */
 
 import { auditSupply, showPolicy, showSupply, verifyPolicy } from './auditor.ts';
-import { nativeAssetConstitution } from './constitution.ts';
+import { nativeAssetConstitution, registeredMonetaryAssetIds } from './constitution.ts';
 import { categoryFramework } from './genesis.ts';
 import { monetaryReadinessSummary } from './readiness.ts';
 import { rehearseMonetaryConstitution } from './rehearsal.ts';
@@ -26,10 +26,10 @@ function jsonSafe(value: unknown): unknown {
 
 function emptyBooks() {
   const constitution = nativeAssetConstitution('DEVELOPMENT_ACTIVE');
-  return [
-    emptyBook('SUNREY_COIN', constitution.assets[0]!.policyVersion.versionId),
-    emptyBook('MOONREY_COIN', constitution.assets[1]!.policyVersion.versionId),
-  ];
+  return registeredMonetaryAssetIds().map((assetId) => {
+    const policy = constitution.assets.find((row) => row.assetId === assetId);
+  return emptyBook(assetId, policy!.policyVersion.versionId);
+  });
 }
 
 export function runEconomicsCommand(argv: readonly string[]): EconomicsCliResult {
@@ -45,7 +45,10 @@ export function runEconomicsCommand(argv: readonly string[]): EconomicsCliResult
     return { ok: report.ok, command: 'supply verify', payload: jsonSafe(report) };
   }
   if (domain === 'policy' && verb === 'show') {
-    const id = asset === 'SUNREY_COIN' || asset === 'MOONREY_COIN' ? (asset as NativeMonetaryAssetId) : undefined;
+    const id =
+      asset === 'SUNREY_COIN' || asset === 'MOONREY_COIN' || asset === 'SKYREY_COIN'
+        ? (asset as NativeMonetaryAssetId)
+        : undefined;
     return { ok: true, command: 'policy show', payload: jsonSafe(showPolicy(id)) };
   }
   if (domain === 'policy' && verb === 'verify') {

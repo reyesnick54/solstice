@@ -92,7 +92,7 @@ export function rejectUnapprovedAllocationQuantity(quantity: bigint): void {
           authorizationEvidence: null,
         },
       ],
-      totalByAsset: { SUNREY_COIN: quantity, MOONREY_COIN: 0n },
+      totalByAsset: { SUNREY_COIN: quantity, MOONREY_COIN: 0n, SKYREY_COIN: 0n },
     });
   }
 }

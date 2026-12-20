@@ -22,7 +22,7 @@ export function rehearseMonetaryConstitution() {
   });
   const simulator = new MonetaryPolicySimulator();
   const rehearsalFlow = simulator.run({
-    genesisAllocations: { SUNREY_COIN: 0n, MOONREY_COIN: 0n },
+    genesisAllocations: { SUNREY_COIN: 0n, MOONREY_COIN: 0n, SKYREY_COIN: 0n },
     events: [
       { kind: 'ISSUE_SUNREY', account: 'rehearsal.alice', quantity: 1_000n, replay: 'rehearsal-sunrey' },
       { kind: 'TRANSFER', asset: 'SUNREY_COIN', from: 'rehearsal.alice', to: 'rehearsal.bob', quantity: 240n },

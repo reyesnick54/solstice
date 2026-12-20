@@ -39,8 +39,8 @@ pub use issuance::{
 };
 pub use migration::AssetMigrationManifest;
 pub use monetary::{
-    MonetaryPolicyState, MonetarySupplyIdentity, MONETARY_POLICY_VERSION,
-    PRODUCTION_PARAMETER_UNCONFIGURED,
+    supply_identity_class, AssetSupplyIdentityClass, MonetaryPolicyState, MonetarySupplyIdentity,
+    SupplyClass, MONETARY_POLICY_VERSION, PRODUCTION_PARAMETER_UNCONFIGURED,
 };
 pub use policy::{AssetPolicy, PolicyDecision, PolicyReason};
 pub use quantity::AssetQuantity;
@@ -178,13 +178,17 @@ mod tests {
     #[test]
     fn sunrey_and_moonrey_are_distinct_and_tickers_unassigned() {
         let registry = NativeAssetRegistry::development();
+        assert_eq!(registry.assets.len(), 3);
         let sun = registry.get(NativeAssetId::SunReyCoin).unwrap();
         let moon = registry.get(NativeAssetId::MoonReyCoin).unwrap();
+        let sky = registry.get(NativeAssetId::SkyReyCoin).unwrap();
         assert_ne!(sun.asset_id, moon.asset_id);
         assert_eq!(sun.ticker_status, TICKER_STATUS_NOT_ASSIGNED);
         assert_eq!(moon.ticker_status, TICKER_STATUS_NOT_ASSIGNED);
+        assert_eq!(sky.ticker_status, TICKER_STATUS_NOT_ASSIGNED);
         assert_eq!(sun.display_name, "SunRey Coin");
         assert_eq!(moon.display_name, "MoonRey Coin");
+        assert_eq!(sky.display_name, "SkyRey Coin");
         assert_eq!(sun.precision, 6);
         assert_eq!(moon.precision, 6);
     }
@@ -764,5 +768,160 @@ mod tests {
         assert_eq!(a.canonical_bytes(), b.canonical_bytes());
         assert_eq!(b.available("alice", NativeAssetId::SunReyCoin), 10);
         assert_eq!(b.available("bob", NativeAssetId::MoonReyCoin), 25);
+    }
+
+    fn apply_skyrey_transfer(ledger: &mut NativeAssetLedger, from: &str, to: &str, amount: u128, height: u64) {
+        let crypto = TestCrypto;
+        let policy = policy();
+        let payload = NativeAssetPayload {
+            version: 1,
+            op: NativeAssetOp::Transfer,
+            actor_id: from.to_string(),
+            asset_id: NativeAssetId::SkyReyCoin,
+            quantity: amount,
+            counterparty: to.to_string(),
+            lock_id: String::new(),
+            lock_purpose: None,
+            expiration_height: None,
+            authorized_releaser: String::new(),
+            authorization_id: String::new(),
+            issuance_policy: String::new(),
+            proof_reference: String::new(),
+            economic_unit_label: String::new(),
+        };
+        apply_native_asset(
+            ledger,
+            &payload,
+            &ctx(height, &crypto, &policy, None),
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn skyrey_emit_epoch_supply_identity_property_and_planted_credit_fails() {
+        let mut ledger = NativeAssetLedger::development();
+        let mut seed: u64 = 0xC1A0_C0DE;
+        let mut height = 1u64;
+        for _ in 0..120 {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            let op = seed % 5;
+            match op {
+                0 => {
+                    let amount = u128::from((seed % 50) + 1);
+                    ledger.credit_emit_epoch_for_test("verifier", amount).unwrap();
+                }
+                1 => {
+                    if ledger.available("verifier", NativeAssetId::SkyReyCoin) > 0 {
+                        let max = ledger.available("verifier", NativeAssetId::SkyReyCoin);
+                        let amount = u128::from((seed % 20) + 1).min(max);
+                        apply_skyrey_transfer(&mut ledger, "verifier", "pool", amount, height);
+                        height += 1;
+                    }
+                }
+                2 => {
+                    if ledger.available("pool", NativeAssetId::SkyReyCoin) > 0 {
+                        let max = ledger.available("pool", NativeAssetId::SkyReyCoin);
+                        let amount = u128::from((seed % 15) + 1).min(max);
+                        lock_for(&mut ledger, "pool", NativeAssetId::SkyReyCoin, amount, &format!("lk-{height}"), height);
+                        height += 1;
+                    }
+                }
+                3 => {
+                    if !ledger.locks.is_empty() {
+                        let lock_id = ledger.locks.keys().next().cloned().unwrap();
+                        let lock = ledger.locks.get(&lock_id).unwrap().clone();
+                        if lock.asset_id == NativeAssetId::SkyReyCoin && lock.status == LockStatus::Locked {
+                            let crypto = TestCrypto;
+                            let policy = policy();
+                            let payload = NativeAssetPayload {
+                                version: 1,
+                                op: NativeAssetOp::Unlock,
+                                actor_id: lock.owner.clone(),
+                                asset_id: NativeAssetId::SkyReyCoin,
+                                quantity: lock.quantity,
+                                counterparty: String::new(),
+                                lock_id: lock_id.clone(),
+                                lock_purpose: None,
+                                expiration_height: None,
+                                authorized_releaser: lock.authorized_releaser.clone(),
+                                authorization_id: String::new(),
+                                issuance_policy: String::new(),
+                                proof_reference: String::new(),
+                                economic_unit_label: String::new(),
+                            };
+                            apply_native_asset(&mut ledger, &payload, &ctx(height, &crypto, &policy, None))
+                                .unwrap();
+                            height += 1;
+                        }
+                    }
+                }
+                _ => {
+                    if ledger.available("verifier", NativeAssetId::SkyReyCoin) > 0 {
+                        let max = ledger.available("verifier", NativeAssetId::SkyReyCoin);
+                        let amount = u128::from((seed % 10) + 1).min(max);
+                        let payload = NativeAssetPayload {
+                            version: 1,
+                            op: NativeAssetOp::Burn,
+                            actor_id: "verifier".to_string(),
+                            asset_id: NativeAssetId::SkyReyCoin,
+                            quantity: amount,
+                            counterparty: String::new(),
+                            lock_id: String::new(),
+                            lock_purpose: None,
+                            expiration_height: None,
+                            authorized_releaser: String::new(),
+                            authorization_id: String::new(),
+                            issuance_policy: String::new(),
+                            proof_reference: String::new(),
+                            economic_unit_label: String::new(),
+                        };
+                        let crypto = TestCrypto;
+                        let policy = policy();
+                        apply_native_asset(
+                            &mut ledger,
+                            &payload,
+                            &ctx(height, &crypto, &policy, None),
+                        )
+                        .unwrap();
+                        height += 1;
+                    }
+                }
+            }
+            ledger.reconcile_all().unwrap();
+            let supply = ledger.supply(NativeAssetId::SkyReyCoin);
+            let identity = MonetarySupplyIdentity {
+                asset_id: NativeAssetId::SkyReyCoin,
+                genesis_allocated: 0,
+                issued_post_genesis: supply.issued,
+                burned: supply.burned,
+                circulating: supply.circulating,
+                locked: supply.locked,
+                escrowed: 0,
+                fee_reserved: 0,
+            };
+            assert!(identity.reconciles());
+        }
+
+        let sun = ledger.supply(NativeAssetId::SunReyCoin);
+        let moon = ledger.supply(NativeAssetId::MoonReyCoin);
+        assert_eq!(sun.issued, 0);
+        assert_eq!(moon.issued, 0);
+
+        let mut bad = ledger.clone();
+        let mut sky = bad.supply(NativeAssetId::SkyReyCoin);
+        sky.circulating = sky.circulating.saturating_add(1);
+        bad.supplies.insert(NativeAssetId::SkyReyCoin, sky);
+        assert_eq!(bad.reconcile_all().unwrap_err(), AssetError::SupplyInconsistency);
+    }
+
+    #[test]
+    fn reconcile_all_covers_every_registered_asset() {
+        let ledger = NativeAssetLedger::development();
+        ledger.reconcile_all().unwrap();
+        let ids: Vec<_> = ledger.registry.registered_asset_ids().collect();
+        assert_eq!(ids.len(), 3);
+        for id in ids {
+            assert!(ledger.supplies.contains_key(&id));
+        }
     }
 }

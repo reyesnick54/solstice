@@ -128,6 +128,9 @@ impl AssetPolicy {
         if !Self::asset_active(ledger, payload.asset_id, height).allowed {
             return PolicyDecision::deny(PolicyReason::AssetInactive);
         }
+        if payload.asset_id == NativeAssetId::SkyReyCoin {
+            return PolicyDecision::deny(PolicyReason::IssuanceDenied);
+        }
         if !authorized {
             return PolicyDecision::deny(PolicyReason::IssuanceDenied);
         }

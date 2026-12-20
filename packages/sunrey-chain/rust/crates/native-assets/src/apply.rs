@@ -110,6 +110,7 @@ fn apply_issue(
                 },
             )?;
         }
+        NativeAssetId::SkyReyCoin => return Err(AssetError::PolicyDenied),
         NativeAssetId::MoonReyCoin => {
             let artifact = EconomicAuthorizationArtifact {
                 artifact_id: auth.authorization_id.clone(),

@@ -30,6 +30,24 @@ pub enum SupplyClass {
     Escrowed,
     FeeReserved,
     Burned,
+    /// SkyRey Coin: total supply is epoch emission minus burns; circulating is total minus locked.
+    EmissionOnly,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum AssetSupplyIdentityClass {
+    GenesisPostGenesis,
+    EmissionOnly,
+}
+
+pub fn supply_identity_class(asset_id: NativeAssetId) -> AssetSupplyIdentityClass {
+    match asset_id {
+        NativeAssetId::SkyReyCoin => AssetSupplyIdentityClass::EmissionOnly,
+        NativeAssetId::SunReyCoin | NativeAssetId::MoonReyCoin => {
+            AssetSupplyIdentityClass::GenesisPostGenesis
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -57,9 +75,26 @@ impl MonetarySupplyIdentity {
     }
 
     pub fn reconciles(&self) -> bool {
-        match (self.expected_total(), self.observed_total()) {
-            (Some(expected), Some(observed)) => expected == observed,
-            _ => false,
+        self.reconciles_with_class(supply_identity_class(self.asset_id))
+    }
+
+    pub fn reconciles_with_class(&self, class: AssetSupplyIdentityClass) -> bool {
+        match class {
+            AssetSupplyIdentityClass::GenesisPostGenesis => match (self.expected_total(), self.observed_total()) {
+                (Some(expected), Some(observed)) => expected == observed,
+                _ => false,
+            },
+            AssetSupplyIdentityClass::EmissionOnly => {
+                if self.genesis_allocated != 0 || self.escrowed != 0 || self.fee_reserved != 0 {
+                    return false;
+                }
+                let total = self.issued_post_genesis.checked_sub(self.burned);
+                let held = self.circulating.checked_add(self.locked);
+                match (total, held) {
+                    (Some(total), Some(held)) => total == held,
+                    _ => false,
+                }
+            }
         }
     }
 }
@@ -86,6 +121,25 @@ mod tests {
         };
         assert!(ok.reconciles());
         let hidden = MonetarySupplyIdentity { circulating: 71, ..ok };
+        assert!(!hidden.reconciles());
+    }
+
+    #[test]
+    fn skyrey_emission_only_identity_enforced() {
+        let ok = MonetarySupplyIdentity {
+            asset_id: NativeAssetId::SkyReyCoin,
+            genesis_allocated: 0,
+            issued_post_genesis: 200,
+            burned: 20,
+            circulating: 150,
+            locked: 30,
+            escrowed: 0,
+            fee_reserved: 0,
+        };
+        assert!(ok.reconciles());
+        let genesis_forbidden = MonetarySupplyIdentity { genesis_allocated: 1, ..ok };
+        assert!(!genesis_forbidden.reconciles());
+        let hidden = MonetarySupplyIdentity { circulating: 151, ..ok };
         assert!(!hidden.reconciles());
     }
 

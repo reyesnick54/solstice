@@ -65,7 +65,7 @@ describe('Chunk 71 monetary constitution', () => {
           authorizationEvidence: null,
         },
       ],
-      totalByAsset: { SUNREY_COIN: 0n, MOONREY_COIN: 0n },
+      totalByAsset: { SUNREY_COIN: 0n, MOONREY_COIN: 0n, SKYREY_COIN: 0n },
     };
     assert.equal(verifyGenesisAllocationManifest(hidden).ok, false);
     assert.throws(() => rejectHiddenOrMismatchedGenesis(hidden));
@@ -84,7 +84,7 @@ describe('Chunk 71 monetary constitution', () => {
           authorizationEvidence: 'auth',
         },
       ],
-      totalByAsset: { SUNREY_COIN: 9n, MOONREY_COIN: 0n },
+      totalByAsset: { SUNREY_COIN: 9n, MOONREY_COIN: 0n, SKYREY_COIN: 0n },
     };
     assert.equal(verifyGenesisAllocationManifest(mismatch).ok, false);
     assert.equal(
@@ -212,7 +212,9 @@ describe('Chunk 71 monetary constitution', () => {
       unrelatedCustomer: true,
     });
     assert.equal(misconduct.ok, false);
-    const report = auditSupply([book]);
+    const moonBook = emptyBook('MOONREY_COIN', constitution.assets[1]!.policyVersion.versionId);
+    const skyBook = emptyBook('SKYREY_COIN', constitution.assets[2]!.policyVersion.versionId);
+    const report = auditSupply([book, moonBook, skyBook]);
     assert.equal(report.ok, true);
     assert.equal(report.assets[0]?.reconciliation, 'EXACT');
   });

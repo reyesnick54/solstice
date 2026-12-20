@@ -10,16 +10,22 @@
  * remains part of supply. Burns are the only authorized sink.
  */
 
-import { requireKnownAsset } from './constitution.ts';
+import { nativeAssetConstitution, policyFor, requireKnownAsset, registeredMonetaryAssetIds } from './constitution.ts';
+import type { MonetaryPolicyState } from './types.ts';
 import {
   LIVE_SUPPLY_CLASSES,
   SOURCE_SUPPLY_CLASSES,
+  type AssetSupplyModel,
   type LiveSupplyClass,
   type NativeLockClass,
   type NativeMonetaryAssetId,
   type NativeSupplySnapshot,
   type SourceSupplyClass,
 } from './types.ts';
+
+export function supplyModelForAsset(assetId: NativeMonetaryAssetId): AssetSupplyModel {
+  return assetId === 'SKYREY_COIN' ? 'EMISSION_ONLY' : 'GENESIS_POST_GENESIS';
+}
 
 export type AccountPosition = {
   readonly account: string;
@@ -53,6 +59,25 @@ export type AssetSupplyBook = {
   readonly usedReplayIds: Set<string>;
 };
 
+export function emptyBooksForPolicyState(
+  state: MonetaryPolicyState = 'DEVELOPMENT_ACTIVE',
+): Record<NativeMonetaryAssetId, AssetSupplyBook> {
+  const constitution = nativeAssetConstitution(state);
+  return Object.fromEntries(
+    registeredMonetaryAssetIds().map((assetId) => [
+      assetId,
+      emptyBook(assetId, policyFor(constitution, assetId).policyVersion.versionId),
+    ]),
+  ) as Record<NativeMonetaryAssetId, AssetSupplyBook>;
+}
+
+export function zeroGenesisAllocationTotals(): Record<NativeMonetaryAssetId, bigint> {
+  return Object.fromEntries(registeredMonetaryAssetIds().map((assetId) => [assetId, 0n])) as Record<
+    NativeMonetaryAssetId,
+    bigint
+  >;
+}
+
 export function emptyBook(assetId: NativeMonetaryAssetId, policyVersion: string): AssetSupplyBook {
   return {
     assetId,
@@ -80,11 +105,28 @@ export function observedTotal(
   return book.circulating + book.locked + book.escrowed + book.feeReserved;
 }
 
+export function emissionOnlySupplyReconciles(
+  book: Pick<
+    AssetSupplyBook,
+    'genesisAllocated' | 'issuedPostGenesis' | 'burned' | 'circulating' | 'locked' | 'escrowed' | 'feeReserved'
+  >,
+): boolean {
+  if (book.genesisAllocated !== 0n || book.escrowed !== 0n || book.feeReserved !== 0n) {
+    return false;
+  }
+  const total = book.issuedPostGenesis - book.burned;
+  const held = book.circulating + book.locked;
+  return total === held && total >= 0n;
+}
+
 export function supplyReconciles(book: AssetSupplyBook): boolean {
   if (expectedTotal(book) !== observedTotal(book)) {
     return false;
   }
   if (expectedTotal(book) < 0n) {
+    return false;
+  }
+  if (supplyModelForAsset(book.assetId) === 'EMISSION_ONLY' && !emissionOnlySupplyReconciles(book)) {
     return false;
   }
   let heldCirculating = 0n;
@@ -228,4 +270,16 @@ export function requireAssetBook(
 
 export function sourceClassOf(kind: 'genesis' | 'post-genesis'): SourceSupplyClass {
   return kind === 'genesis' ? 'GENESIS_ALLOCATED' : 'ISSUED_POST_GENESIS';
+}
+
+/** Wave 1 accounting helper: models EMIT_EPOCH totals in issuedPostGenesis only. */
+export function creditEmitEpoch(book: AssetSupplyBook, account: string, quantity: bigint): void {
+  if (book.assetId !== 'SKYREY_COIN') {
+    throw new TypeError('EMIT_EPOCH credits apply only to SKYREY_COIN');
+  }
+  if (quantity <= 0n) {
+    throw new TypeError('quantity must be positive');
+  }
+  book.issuedPostGenesis += quantity;
+  creditCirculating(book, account, quantity);
 }
