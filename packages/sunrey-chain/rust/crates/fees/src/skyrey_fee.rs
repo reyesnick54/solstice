@@ -87,6 +87,11 @@ mod tests {
 
     #[test]
     fn skyrey_descriptor_fee_eligibility_matches_fee_crate() {
+        let registry = NativeAssetRegistry::with_skyrey();
+        assert_eq!(
+            registry.get(NativeAssetId::SkyReyCoin).unwrap().fee_eligibility,
+            FeeEligibility::NotEligible
+        );
         assert_eq!(
             descriptor_fee_eligibility_for_asset_id(SKYREY_COIN_ID),
             Some(FeeEligibility::NotEligible)
