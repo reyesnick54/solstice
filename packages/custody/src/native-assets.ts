@@ -14,7 +14,7 @@ export const NATIVE_CUSTODY_ASSET_IDS = NATIVE_ASSET_IDS;
 export type NativeCustodyAssetId = NativeAssetId;
 
 export function isNativeCustodyAssetId(value: string): value is NativeCustodyAssetId {
-  return value === 'SUNREY_COIN' || value === 'MOONREY_COIN';
+  return (NATIVE_CUSTODY_ASSET_IDS as readonly string[]).includes(value);
 }
 
 export function assertNativeCustodyAssetId(value: string): NativeCustodyAssetId {
