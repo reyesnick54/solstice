@@ -167,6 +167,35 @@ pub struct SkyReyEpochIssuanceRecord {
     pub parameter_set_version: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum SkyReyBurnCategory {
+    HolderBurn,
+    Reversal,
+    ProtocolSink,
+}
+
+impl SkyReyBurnCategory {
+    pub const ALL: &'static [Self] = &[Self::HolderBurn, Self::Reversal, Self::ProtocolSink];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::HolderBurn => "HOLDER_BURN",
+            Self::Reversal => "REVERSAL",
+            Self::ProtocolSink => "PROTOCOL_SINK",
+        }
+    }
+
+    pub fn parse(value: &str) -> Result<Self, crate::error::AssetError> {
+        match value {
+            "HOLDER_BURN" => Ok(Self::HolderBurn),
+            "REVERSAL" => Ok(Self::Reversal),
+            "PROTOCOL_SINK" => Ok(Self::ProtocolSink),
+            _ => Err(crate::error::AssetError::StatelessInvalid),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AssetBurnRecord {
     pub record_id: String,
@@ -174,6 +203,19 @@ pub struct AssetBurnRecord {
     pub holder: String,
     pub quantity: u128,
     pub height: u64,
+    pub skyrey_burn_category: Option<SkyReyBurnCategory>,
+    pub skyrey_emission_epoch: Option<u64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SkyReyEpochAggregate {
+    pub emitted: u128,
+    pub burned_holder: u128,
+    pub burned_reversal: u128,
+    pub burned_protocol_sink: u128,
+    pub held: u128,
+    pub released: u128,
+    pub circulating: u128,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -210,6 +252,7 @@ pub struct NativeAssetLedger {
     pub settlement_records: BTreeMap<String, ExchangeSettlementRecord>,
     pub skyrey_last_emitted_epoch: u64,
     pub skyrey_epoch_issuances: BTreeMap<u64, SkyReyEpochIssuanceRecord>,
+    pub skyrey_epoch_aggregates: BTreeMap<u64, SkyReyEpochAggregate>,
 }
 
 impl Default for NativeAssetLedger {
@@ -248,6 +291,7 @@ impl NativeAssetLedger {
             settlement_records: BTreeMap::new(),
             skyrey_last_emitted_epoch: 0,
             skyrey_epoch_issuances: BTreeMap::new(),
+            skyrey_epoch_aggregates: BTreeMap::new(),
         }
     }
 
@@ -433,6 +477,13 @@ impl NativeAssetLedger {
             encode_string(&mut out, &rec.holder);
             encode_u128_local(&mut out, rec.quantity);
             encode_u64(&mut out, rec.height);
+            if self.include_skyrey_canonical_extension() && rec.asset_id == NativeAssetId::SkyReyCoin {
+                encode_string(
+                    &mut out,
+                    rec.skyrey_burn_category.map(|c| c.as_str()).unwrap_or(""),
+                );
+                encode_u64(&mut out, rec.skyrey_emission_epoch.unwrap_or(0));
+            }
         }
         encode_u32(&mut out, self.transfers.len() as u32);
         for rec in self.transfers.values() {
@@ -483,6 +534,17 @@ impl NativeAssetLedger {
                 encode_u128_local(&mut out, rec.total_quantity);
                 encode_u64(&mut out, rec.height);
                 encode_string(&mut out, &rec.parameter_set_version);
+            }
+            encode_u32(&mut out, self.skyrey_epoch_aggregates.len() as u32);
+            for (epoch, aggregate) in &self.skyrey_epoch_aggregates {
+                encode_u64(&mut out, *epoch);
+                encode_u128_local(&mut out, aggregate.emitted);
+                encode_u128_local(&mut out, aggregate.burned_holder);
+                encode_u128_local(&mut out, aggregate.burned_reversal);
+                encode_u128_local(&mut out, aggregate.burned_protocol_sink);
+                encode_u128_local(&mut out, aggregate.held);
+                encode_u128_local(&mut out, aggregate.released);
+                encode_u128_local(&mut out, aggregate.circulating);
             }
         }
         out
@@ -601,14 +663,40 @@ impl NativeAssetLedger {
         let mut burns = BTreeMap::new();
         for _ in 0..burn_count {
             let record_id = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            let asset_id = NativeAssetId::parse(
+                &decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?,
+            )?;
+            let holder = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            let quantity = decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            let height = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            let (skyrey_burn_category, skyrey_emission_epoch) =
+                if registry.skyrey_active_in_registry() && asset_id == NativeAssetId::SkyReyCoin {
+                    let category_raw =
+                        decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let emission_epoch =
+                        decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let skyrey_burn_category = if category_raw.is_empty() {
+                        None
+                    } else {
+                        Some(SkyReyBurnCategory::parse(&category_raw)?)
+                    };
+                    let skyrey_emission_epoch = if emission_epoch == 0 {
+                        None
+                    } else {
+                        Some(emission_epoch)
+                    };
+                    (skyrey_burn_category, skyrey_emission_epoch)
+                } else {
+                    (None, None)
+                };
             let rec = AssetBurnRecord {
                 record_id: record_id.clone(),
-                asset_id: NativeAssetId::parse(
-                    &decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?,
-                )?,
-                holder: decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?,
-                quantity: decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?,
-                height: decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?,
+                asset_id,
+                holder,
+                quantity,
+                height,
+                skyrey_burn_category,
+                skyrey_emission_epoch,
             };
             burns.insert(record_id, rec);
         }
@@ -682,6 +770,7 @@ impl NativeAssetLedger {
         }
         let mut skyrey_last_emitted_epoch = 0u64;
         let mut skyrey_epoch_issuances = BTreeMap::new();
+        let mut skyrey_epoch_aggregates = BTreeMap::new();
         if registry.skyrey_active_in_registry() {
             if input.is_empty() {
                 return Err(AssetError::SchemaInvalid);
@@ -720,6 +809,29 @@ impl NativeAssetLedger {
                     },
                 );
             }
+            if !input.is_empty() {
+                let aggregate_count =
+                    decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+                for _ in 0..aggregate_count {
+                    let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    skyrey_epoch_aggregates.insert(
+                        epoch,
+                        SkyReyEpochAggregate {
+                            emitted: decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?,
+                            burned_holder: decode_u128(&mut input)
+                                .map_err(|_| AssetError::DecodeFailed)?,
+                            burned_reversal: decode_u128(&mut input)
+                                .map_err(|_| AssetError::DecodeFailed)?,
+                            burned_protocol_sink: decode_u128(&mut input)
+                                .map_err(|_| AssetError::DecodeFailed)?,
+                            held: decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?,
+                            released: decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?,
+                            circulating: decode_u128(&mut input)
+                                .map_err(|_| AssetError::DecodeFailed)?,
+                        },
+                    );
+                }
+            }
         }
         if !input.is_empty() {
             return Err(AssetError::SchemaInvalid);
@@ -740,6 +852,7 @@ impl NativeAssetLedger {
             settlement_records,
             skyrey_last_emitted_epoch,
             skyrey_epoch_issuances,
+            skyrey_epoch_aggregates,
         })
     }
 

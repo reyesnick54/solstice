@@ -13,6 +13,13 @@ import { verifyGenesisAllocationManifest } from './genesis.ts';
 import { emptyAllocationManifest } from '../mainnet/allocation.ts';
 import { emissionOnlySupplyReconciles, snapshotOf, supplyModelForAsset, supplyReconciles, type AssetSupplyBook } from './supply.ts';
 import {
+  buildSkyReyEpochSupplyReports,
+  sumSkyReyBurnCategories,
+  type SkyReyEpochAggregate,
+  type SkyReyEpochIssuance,
+  type SkyReyEpochSupplyReport,
+} from './skyrey-epoch-supply.ts';
+import {
   MONETARY_CONSTITUTION_SCHEMA_VERSION,
   NATIVE_ASSET_IDS,
   PRODUCTION_PARAMETER_UNCONFIGURED,
@@ -145,6 +152,11 @@ export function verifyPolicy(options?: {
         push('skyrey-zero-genesis', asset.supplyConstraints.genesisSupply === 0n, String(asset.supplyConstraints.genesisSupply));
         push('skyrey-legal-review', asset.legalReviewState === 'RESEARCH_REQUIRED', asset.legalReviewState ?? 'missing');
         push('skyrey-emission-model', asset.supplyModel === 'EMISSION_ONLY', asset.supplyModel);
+        push(
+          'skyrey-burn-classes',
+          asset.permittedBurnClasses.join(',') === 'HOLDER_BURN,REVERSAL,PROTOCOL_SINK',
+          asset.permittedBurnClasses.join(','),
+        );
       }
     } catch (error) {
       push('asset', false, error instanceof Error ? error.message : 'invented asset');
@@ -162,6 +174,20 @@ export function verifyPolicy(options?: {
     schemaVersion: MONETARY_CONSTITUTION_SCHEMA_VERSION,
     ok: checks.every((row) => row.ok),
     checks: Object.freeze(checks),
+  });
+}
+
+export function auditSkyReyEpochSupply(input: {
+  readonly issuances: readonly SkyReyEpochIssuance[];
+  readonly aggregates: ReadonlyMap<bigint, SkyReyEpochAggregate>;
+  readonly ledgerBurned: bigint;
+}): { readonly ok: boolean; readonly epochs: readonly SkyReyEpochSupplyReport[] } {
+  const epochs = buildSkyReyEpochSupplyReports(input);
+  const sums = sumSkyReyBurnCategories(epochs);
+  const categoryTotal = sums.holder + sums.reversal + sums.protocolSink;
+  return Object.freeze({
+    ok: categoryTotal === input.ledgerBurned,
+    epochs,
   });
 }
 

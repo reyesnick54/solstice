@@ -13,6 +13,7 @@ use crate::policy::AssetPolicy;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
 use crate::state::SkyReyEpochIssuanceRecord;
+use crate::skyrey_burn::validate_skyrey_burn;
 use crate::state::{
     AssetBurnRecord, AssetIssuanceRecord, AssetLock, AssetTransferRecord, LockStatus,
     NativeAssetLedger,
@@ -116,6 +117,7 @@ pub fn apply_emit_epoch(
             economic_unit_label: ECONOMIC_UNIT_LABEL_DEVELOPMENT.to_string(),
         },
     );
+    ledger.finalize_skyrey_epoch_emission(payload.epoch, qty.scaled_units);
     ledger.skyrey_epoch_issuances.insert(
         payload.epoch,
         SkyReyEpochIssuanceRecord {
@@ -235,6 +237,20 @@ fn apply_burn(
 ) -> Result<(), AssetError> {
     AssetPolicy::can_burn(ledger, payload, ctx.height).require()?;
     let qty = payload.quantity()?;
+    let (skyrey_burn_category, skyrey_emission_epoch) = if qty.asset_id == NativeAssetId::SkyReyCoin
+    {
+        let category = validate_skyrey_burn(
+            ledger,
+            payload,
+            ctx.network_id,
+            ctx.production_network_enabled,
+        )?;
+        let epoch = ledger.skyrey_last_emitted_epoch;
+        ledger.record_skyrey_burn(category, qty.scaled_units, epoch);
+        (Some(category), if epoch == 0 { None } else { Some(epoch) })
+    } else {
+        (None, None)
+    };
     ledger.debit_available(&payload.actor_id, qty.asset_id, qty.scaled_units)?;
     let mut supply = ledger.supply(qty.asset_id);
     supply.burned = supply.burned.checked_add(qty.scaled_units).ok_or(AssetError::Overflow)?;
@@ -250,6 +266,8 @@ fn apply_burn(
             holder: payload.actor_id.clone(),
             quantity: qty.scaled_units,
             height: ctx.height,
+            skyrey_burn_category,
+            skyrey_emission_epoch,
         },
     );
     Ok(())
@@ -279,6 +297,7 @@ fn apply_lock(
     } else {
         payload.authorized_releaser.clone()
     };
+    ledger.refresh_skyrey_epoch_supply_snapshot();
     ledger.locks.insert(
         payload.lock_id.clone(),
         AssetLock {
@@ -331,5 +350,6 @@ fn apply_unlock(
         updated.status = LockStatus::Released;
     }
     ledger.locks.insert(updated.lock_id.clone(), updated);
+    ledger.refresh_skyrey_epoch_supply_snapshot();
     Ok(())
 }
