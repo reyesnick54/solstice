@@ -1037,8 +1037,7 @@ impl NativeAssetLedger {
                 status: LockStatus::Locked,
             },
         );
-        self.skyrey_challenge_lock_index
-            .insert((epoch, recipient.to_string()), lock_id);
+        self.skyrey_challenge_lock_index.insert((epoch, recipient.to_string()), lock_id);
         Ok(())
     }
 

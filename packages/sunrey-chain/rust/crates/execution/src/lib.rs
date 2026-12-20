@@ -104,8 +104,8 @@ fn apply_native(
         return Ok(());
     }
     if CivicSettlementReversalPayload::looks_like(&tx.unsigned.payload) {
-        let payload =
-            CivicSettlementReversalPayload::decode(&tx.unsigned.payload).map_err(RejectReason::from)?;
+        let payload = CivicSettlementReversalPayload::decode(&tx.unsigned.payload)
+            .map_err(RejectReason::from)?;
         let civic_ctx = CivicSettlementApplyContext {
             height: ctx.height,
             network_id: ctx.network_id,

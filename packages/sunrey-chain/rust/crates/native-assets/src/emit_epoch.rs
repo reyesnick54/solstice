@@ -13,7 +13,8 @@ pub const EMIT_EPOCH_PAYLOAD_TAG_V2: &str = "NativeAssetEmitEpochV2";
 pub const EMIT_EPOCH_TX_VERSION: u32 = 1;
 pub const EMIT_EPOCH_TX_VERSION_V2: u32 = 2;
 pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.development.v1";
-pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2: &str = "skyrey.emission.params.development.v2";
+pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2: &str =
+    "skyrey.emission.params.development.v2";
 pub const SKYREY_CHALLENGE_WINDOW_DAYS: u64 = 14;
 pub const SKYREY_TESTNET_BLOCK_INTERVAL_MS: u64 = 1_000;
 pub const SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET: u64 =
@@ -114,9 +115,9 @@ impl EmitEpochPayload {
 
     pub fn looks_like(bytes: &[u8]) -> bool {
         let mut input = bytes;
-        decode_string(&mut input).ok().is_some_and(|tag| {
-            tag == EMIT_EPOCH_PAYLOAD_TAG || tag == EMIT_EPOCH_PAYLOAD_TAG_V2
-        })
+        decode_string(&mut input)
+            .ok()
+            .is_some_and(|tag| tag == EMIT_EPOCH_PAYLOAD_TAG || tag == EMIT_EPOCH_PAYLOAD_TAG_V2)
     }
 
     pub fn is_v2(&self) -> bool {

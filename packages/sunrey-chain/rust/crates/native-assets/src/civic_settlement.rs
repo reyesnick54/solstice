@@ -80,8 +80,8 @@ impl CivicSettlementReversalPayload {
         }
         let settlement_authority =
             decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-        let evidence_bytes = sunrey_protocol::decode_bytes(&mut input)
-            .map_err(|_| AssetError::DecodeFailed)?;
+        let evidence_bytes =
+            sunrey_protocol::decode_bytes(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         if evidence_bytes.len() != 32 {
             return Err(AssetError::SchemaInvalid);
         }
@@ -103,9 +103,7 @@ impl CivicSettlementReversalPayload {
 
     pub fn looks_like(bytes: &[u8]) -> bool {
         let mut input = bytes;
-        decode_string(&mut input)
-            .ok()
-            .is_some_and(|tag| tag == CIVIC_SETTLEMENT_REVERSAL_TAG)
+        decode_string(&mut input).ok().is_some_and(|tag| tag == CIVIC_SETTLEMENT_REVERSAL_TAG)
     }
 }
 
@@ -142,7 +140,9 @@ pub fn apply_civic_settlement_reversal(
         .get(&payload.epoch)
         .cloned()
         .ok_or(AssetError::StatefulInvalid)?;
-    if issuance.parameter_set_version != crate::emit_epoch::SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 {
+    if issuance.parameter_set_version
+        != crate::emit_epoch::SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+    {
         return Err(AssetError::StatefulInvalid);
     }
     let release_height = issuance
