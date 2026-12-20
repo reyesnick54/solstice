@@ -8,8 +8,8 @@ import { verifyPolicy, auditSupply } from '../../economics/auditor.ts';
 import { nativeAssetConstitution } from '../../economics/constitution.ts';
 import { verifyGenesisAllocationManifest } from '../../economics/genesis.ts';
 import { lock, reserveFee, transfer, burn } from '../../economics/operations.ts';
-import { creditCirculating, emptyBook, supplyReconciles } from '../../economics/supply.ts';
-import { PROTOCOL_TREASURY_CLASS } from '../../economics/types.ts';
+import { creditCirculating, emptyBook, supplyReconciles, withRegisteredSupplyBooks } from '../../economics/supply.ts';
+import { NATIVE_ASSET_IDS, PROTOCOL_TREASURY_CLASS } from '../../economics/types.ts';
 import { ProtocolTreasuryEngine } from '../../economics/treasury/engine.ts';
 import { developmentTreasuryPolicy } from '../../economics/treasury/policy.ts';
 import { verifyTreasury } from '../../economics/treasury/auditor.ts';
@@ -87,17 +87,24 @@ function qualifyMonetary(): { readonly ok: boolean; readonly digest: string; rea
   const constitution = nativeAssetConstitution();
   const sunrey = constitution.assets.find((row) => row.assetId === 'SUNREY_COIN');
   const moonrey = constitution.assets.find((row) => row.assetId === 'MOONREY_COIN');
+  const skyrey = constitution.assets.find((row) => row.assetId === 'SKYREY_COIN');
+  const uniqueIds = new Set(constitution.assets.map((row) => row.assetId));
   const ok =
     policy.ok &&
-    constitution.assets.length === 2 &&
+    constitution.assets.length === NATIVE_ASSET_IDS.length &&
+    uniqueIds.size === constitution.assets.length &&
     sunrey?.assetId !== moonrey?.assetId &&
     sunrey?.issuancePolicy.unrestrictedMintForbidden === true &&
     moonrey?.issuancePolicy.unrestrictedMintForbidden === true &&
+    skyrey?.issuancePolicy.unrestrictedMintForbidden === true &&
+    skyrey?.supplyModel === 'EMISSION_ONLY' &&
     constitution.productionMainnetUnavailable === true;
   return {
     ok,
     digest: sha256Text(JSON.stringify({ ok, constitution: constitution.constitutionId, policy: policy.ok })),
-    detail: ok ? 'no hidden genesis; issuance authority; SunRey/MoonRey separated' : 'monetary policy failed',
+    detail: ok
+      ? 'no hidden genesis; issuance authority; native assets separated'
+      : 'monetary policy failed',
   };
 }
 
@@ -419,7 +426,7 @@ function qualifySupply(validatorBond: string, feeBurn: string, treasury: string)
   const moonreyBook = emptyBook('MOONREY_COIN', 'sunrey.monetary.constitution.v1');
   moonreyBook.issuedPostGenesis = 50n;
   creditCirculating(moonreyBook, 'producer', 50n);
-  const audit = auditSupply([burned.ok ? burned.book : afterReserve, moonreyBook]);
+  const audit = auditSupply(withRegisteredSupplyBooks([burned.ok ? burned.book : afterReserve, moonreyBook]));
   const ok = audit.ok && supplyReconciles(burned.ok ? burned.book : afterReserve) && supplyReconciles(moonreyBook);
   const live = burned.ok ? burned.book : afterReserve;
   return Object.freeze({

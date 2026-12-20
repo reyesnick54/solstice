@@ -6,7 +6,7 @@
  */
 
 import { auditSupply } from '../economics/auditor.ts';
-import { emptyBook, type AssetSupplyBook } from '../economics/supply.ts';
+import { emptyBook, withRegisteredSupplyBooks, type AssetSupplyBook } from '../economics/supply.ts';
 import type { NativeMonetaryAssetId } from '../economics/types.ts';
 import { opsErr, opsOk } from '../ops/types.ts';
 import { verifySnapshot, type ChainSnapshot, type SnapshotTrust } from '../ops/snapshots.ts';
@@ -55,17 +55,19 @@ export function verifySnapshotSupply(supply: readonly SnapshotSupplyState[]): Sy
     }
   }
   const audit = auditSupply(
-    supply.map((row) => {
-      const book = toSupplyBook(row);
-      book.positions.set('snapshot-total', {
-        account: 'snapshot-total',
-        circulating: book.circulating,
-        locked: book.locked,
-        escrowed: book.escrowed,
-        feeReserved: book.feeReserved,
-      });
-      return book;
-    }),
+    withRegisteredSupplyBooks(
+      supply.map((row) => {
+        const book = toSupplyBook(row);
+        book.positions.set('snapshot-total', {
+          account: 'snapshot-total',
+          circulating: book.circulating,
+          locked: book.locked,
+          escrowed: book.escrowed,
+          feeReserved: book.feeReserved,
+        });
+        return book;
+      }),
+    ),
   );
   if (!audit.ok) {
     return opsErr('SNAPSHOT_TAMPER', 'canonical supply audit failed');

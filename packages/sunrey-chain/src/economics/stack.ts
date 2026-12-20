@@ -43,7 +43,13 @@ import {
   developmentSunReyAuthority,
 } from './issuance.ts';
 import { burn, lock } from './operations.ts';
-import { emptyBook, snapshotOf, supplyReconciles, type AssetSupplyBook } from './supply.ts';
+import {
+  emptyBook,
+  snapshotOf,
+  supplyReconciles,
+  withRegisteredSupplyBooks,
+  type AssetSupplyBook,
+} from './supply.ts';
 import {
   MONETARY_POLICY_VERSION_ID,
   PROTOCOL_TREASURY_CLASS,
@@ -568,7 +574,7 @@ export class IntegratedEconomicStack {
     const productiveMatchesConstitution = productive.issued === this.moonreyV1Issued;
     const canonicalMoonReyReconciles =
       this.moonrey.issuedPostGenesis === this.moonreyV1Issued + this.moonreyV2Issued;
-    const audit = auditSupply([this.sunrey, this.moonrey]);
+    const audit = auditSupply(withRegisteredSupplyBooks([this.sunrey, this.moonrey]));
     const noHiddenNativeIssuance = this.sunrey.issuedPostGenesis === this.sunreyIssued;
     const treasuryDidNotMint = this.feeTreasury <= this.feeCharged;
     const ok =

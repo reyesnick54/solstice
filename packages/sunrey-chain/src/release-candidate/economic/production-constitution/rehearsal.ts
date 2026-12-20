@@ -26,6 +26,7 @@ import {
   emptyBook,
   moveLive,
   supplyReconciles,
+  withRegisteredSupplyBooks,
   type AssetSupplyBook,
 } from '../../../economics/supply.ts';
 import { auditSupply } from '../../../economics/auditor.ts';
@@ -129,7 +130,7 @@ export function runRehearsalOnlyEndToEnd(): RehearsalOnlyEndToEndResult {
     moonreyQty,
   });
 
-  const audit = auditSupply([sunreyBook, moonreyBook], MONETARY_POLICY_VERSION_ID);
+  const audit = auditSupply(withRegisteredSupplyBooks([sunreyBook, moonreyBook]), MONETARY_POLICY_VERSION_ID);
   return Object.freeze({
     label: REHEARSAL_ONLY,
     sunreyPath: Object.freeze({

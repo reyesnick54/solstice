@@ -78,6 +78,22 @@ export function zeroGenesisAllocationTotals(): Record<NativeMonetaryAssetId, big
   >;
 }
 
+/** Merge caller books with zeroed placeholder books for every other registered native asset. */
+export function withRegisteredSupplyBooks(
+  books: readonly AssetSupplyBook[],
+  state: MonetaryPolicyState = 'DEVELOPMENT_ACTIVE',
+): AssetSupplyBook[] {
+  const constitution = nativeAssetConstitution(state);
+  const byId = new Map(books.map((book) => [book.assetId, book] as const));
+  return registeredMonetaryAssetIds().map((assetId) => {
+    const existing = byId.get(assetId);
+    if (existing) {
+      return existing;
+    }
+    return emptyBook(assetId, policyFor(constitution, assetId).policyVersion.versionId);
+  });
+}
+
 export function emptyBook(assetId: NativeMonetaryAssetId, policyVersion: string): AssetSupplyBook {
   return {
     assetId,
