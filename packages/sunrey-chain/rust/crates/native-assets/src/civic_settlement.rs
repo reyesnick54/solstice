@@ -15,7 +15,8 @@ use crate::emit_epoch::{
 };
 use crate::error::AssetError;
 use crate::issuance::{
-    verify_common, IssuanceAuthorization, IssuanceVerifyCtx, SKYREY_CIVIC_SETTLEMENT_REVERSAL_POLICY,
+    verify_common, IssuanceAuthorization, IssuanceVerifyCtx,
+    SKYREY_CIVIC_SETTLEMENT_REVERSAL_POLICY,
 };
 use crate::registry::NativeAssetId;
 use crate::skyrey_settlement::{aggregate_w_q32, SettlementContribution};
@@ -152,17 +153,15 @@ impl CivicSettlementReversalPayload {
                     decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
                 let delta_r_minor = sunrey_protocol::decode_u128(&mut input)
                     .map_err(|_| AssetError::DecodeFailed)?;
-                corrected_settlement_contributions.push(SettlementContribution {
-                    epoch_pseudonym,
-                    delta_r_minor,
-                });
+                corrected_settlement_contributions
+                    .push(SettlementContribution { epoch_pseudonym, delta_r_minor });
             }
         } else {
             corrected_distribution = Vec::with_capacity(count);
             for _ in 0..count {
                 let recipient = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-                let quantity =
-                    sunrey_protocol::decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                let quantity = sunrey_protocol::decode_u128(&mut input)
+                    .map_err(|_| AssetError::DecodeFailed)?;
                 corrected_distribution.push(DistributionEntry { recipient, quantity });
             }
         }
@@ -183,9 +182,9 @@ impl CivicSettlementReversalPayload {
 
     pub fn looks_like(bytes: &[u8]) -> bool {
         let mut input = bytes;
-        decode_string(&mut input)
-            .ok()
-            .is_some_and(|tag| tag == CIVIC_SETTLEMENT_REVERSAL_TAG || tag == CIVIC_SETTLEMENT_REVERSAL_TAG_V2)
+        decode_string(&mut input).ok().is_some_and(|tag| {
+            tag == CIVIC_SETTLEMENT_REVERSAL_TAG || tag == CIVIC_SETTLEMENT_REVERSAL_TAG_V2
+        })
     }
 
     fn encode_tag_and_version(&self) -> (&'static str, u32) {
@@ -298,7 +297,9 @@ pub fn apply_civic_settlement_reversal(
         },
     );
     if let Some(auth) = authorization {
-        ledger.used_authorizations.insert(auth.authorization_id.clone(), payload.reversal_id.clone());
+        ledger
+            .used_authorizations
+            .insert(auth.authorization_id.clone(), payload.reversal_id.clone());
     }
     ledger.reconcile_all()?;
     Ok(())
@@ -363,10 +364,8 @@ fn verify_civic_settlement_reversal_v2(
     };
     verify_civic_settlement_reversal_authorization(auth, payload, &verify_ctx)?;
 
-    let anchored = ledger
-        .skyrey_settlements
-        .get(&payload.epoch)
-        .ok_or(AssetError::StatefulInvalid)?;
+    let anchored =
+        ledger.skyrey_settlements.get(&payload.epoch).ok_or(AssetError::StatefulInvalid)?;
     let params = wise_parameter_set(&issuance.parameter_set_version)?;
     let mut sorted = payload.corrected_settlement_contributions.clone();
     sorted.sort_by(|a, b| a.epoch_pseudonym.cmp(&b.epoch_pseudonym));
@@ -379,16 +378,15 @@ fn verify_civic_settlement_reversal_v2(
             return Err(AssetError::StatelessInvalid);
         }
     }
-    let pairs: Vec<(String, u128)> = sorted
-        .iter()
-        .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
-        .collect();
+    let pairs: Vec<(String, u128)> =
+        sorted.iter().map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor)).collect();
     let w_q32 = aggregate_w_q32(&sorted)?;
     let emission_total = wise_emission_total(w_q32, &params)?;
     if emission_total > issuance.total_quantity {
         return Err(AssetError::StatelessInvalid);
     }
-    let shares = wise_split_for_parameter_set(&issuance.parameter_set_version, &pairs, emission_total)?;
+    let shares =
+        wise_split_for_parameter_set(&issuance.parameter_set_version, &pairs, emission_total)?;
     let mut corrected_by_address: std::collections::BTreeMap<String, u128> =
         std::collections::BTreeMap::new();
     for share in shares {
@@ -398,9 +396,7 @@ fn verify_civic_settlement_reversal_v2(
             .find(|m| m.epoch_pseudonym == share.epoch_pseudonym)
             .ok_or(AssetError::StatelessInvalid)?;
         let entry = corrected_by_address.entry(mapped.testnet_address.clone()).or_insert(0);
-        *entry = entry
-            .checked_add(share.quantity)
-            .ok_or(AssetError::Overflow)?;
+        *entry = entry.checked_add(share.quantity).ok_or(AssetError::Overflow)?;
     }
     let mut recipients: Vec<String> = ledger
         .skyrey_challenge_lock_index

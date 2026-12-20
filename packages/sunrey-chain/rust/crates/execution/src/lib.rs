@@ -123,8 +123,9 @@ fn apply_native(
         return Ok(());
     }
     if CivicSettlementReversalPayload::looks_like(&tx.unsigned.payload) {
-        let (payload, rest) = CivicSettlementReversalPayload::decode_with_trailer(&tx.unsigned.payload)
-            .map_err(RejectReason::from)?;
+        let (payload, rest) =
+            CivicSettlementReversalPayload::decode_with_trailer(&tx.unsigned.payload)
+                .map_err(RejectReason::from)?;
         let authorization = if payload.is_v2() {
             if rest.is_empty() {
                 return Err(RejectReason::UnauthorizedIssuance);

@@ -66,10 +66,7 @@ pub fn wise_parameter_set(parameter_set_version: &str) -> Result<WiseParameterSe
 }
 
 pub fn skyrey_testnet_parameter_sets() -> [&'static str; 2] {
-    [
-        SKYREY_TESTNET_PARAMETER_SET_VERSION,
-        SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
-    ]
+    [SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3]
 }
 
 impl EmitEpochPayload {

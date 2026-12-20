@@ -1562,13 +1562,18 @@ mod tests {
         mappings: &[PseudonymAddressMapping],
         emission_height: u64,
     ) -> EmitEpochPayload {
-        use crate::emit_epoch::{EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3};
+        use crate::emit_epoch::{
+            EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+        };
 
         let params = wise_parameter_set(parameter_set).unwrap();
         let emission_record_digest = [0x21; 32];
         let anchor_payload = SkyReySettlementAnchorPayload {
             settlement_epoch: ledger.skyrey_last_emitted_epoch + 1,
-            settlement_id: format!("civic.settlement.test.{}", ledger.skyrey_last_emitted_epoch + 1),
+            settlement_id: format!(
+                "civic.settlement.test.{}",
+                ledger.skyrey_last_emitted_epoch + 1
+            ),
             recorded_at_utc: "2026-12-20T12:00:00.000Z".into(),
             emission_record_digest,
             parameter_set_version: parameter_set.to_string(),
@@ -1601,10 +1606,7 @@ mod tests {
                     .find(|(p, _)| *p == m.epoch_pseudonym)
                     .map(|(_, q)| *q)
                     .unwrap_or(0);
-                DistributionEntry {
-                    recipient: m.testnet_address.clone(),
-                    quantity: qty,
-                }
+                DistributionEntry { recipient: m.testnet_address.clone(), quantity: qty }
             })
             .collect();
         distribution.sort_by(|a, b| a.recipient.cmp(&b.recipient));
@@ -1742,11 +1744,13 @@ mod tests {
         .unwrap();
         assert_eq!(ledger_a.supply(NativeAssetId::SkyReyCoin).burned, 150_000);
         assert_eq!(
-            ledger_a.locks[&NativeAssetLedger::skyrey_challenge_lock_id(1, "tn1_addr_alice")].quantity,
+            ledger_a.locks[&NativeAssetLedger::skyrey_challenge_lock_id(1, "tn1_addr_alice")]
+                .quantity,
             150_000
         );
         assert_eq!(
-            ledger_a.locks[&NativeAssetLedger::skyrey_challenge_lock_id(1, "tn1_addr_bob")].quantity,
+            ledger_a.locks[&NativeAssetLedger::skyrey_challenge_lock_id(1, "tn1_addr_bob")]
+                .quantity,
             200_000
         );
         ledger_a.reconcile_all().unwrap();
@@ -1805,8 +1809,7 @@ mod tests {
             2,
         );
         let _ = emit2;
-        let release_height =
-            2 + skyrey_challenge_window_blocks(TESTNET_1_NETWORK_ID, false);
+        let release_height = 2 + skyrey_challenge_window_blocks(TESTNET_1_NETWORK_ID, false);
         ledger_after_release.release_mature_challenge_holds(release_height).unwrap();
         let auth_late = signed_reversal_auth(
             "civic.reversal.test.late",
@@ -1892,7 +1895,10 @@ mod tests {
             fee_reserved: 0,
         };
         assert!(identity.reconciles());
-        assert_eq!(supply_before.issued - supply_after.burned, supply_after.circulating + supply_after.locked);
+        assert_eq!(
+            supply_before.issued - supply_after.burned,
+            supply_after.circulating + supply_after.locked
+        );
 
         let mut ledger_b = NativeAssetLedger::with_skyrey();
         let _ = apply_testnet_v3_emit(
