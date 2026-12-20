@@ -81,10 +81,21 @@ export function distributionMerkleRoot(entries: readonly DistributionEntry[]): B
   return level[0]!;
 }
 
+function emitEpochTagAndVersion(payload: EmitEpochPayload): {
+  readonly tag: typeof EMIT_EPOCH_PAYLOAD_TAG | typeof EMIT_EPOCH_PAYLOAD_TAG_V2;
+  readonly version: number;
+} {
+  if (payload.version === EMIT_EPOCH_TX_VERSION_V2) {
+    return { tag: EMIT_EPOCH_PAYLOAD_TAG_V2, version: EMIT_EPOCH_TX_VERSION_V2 };
+  }
+  return { tag: EMIT_EPOCH_PAYLOAD_TAG, version: EMIT_EPOCH_TX_VERSION };
+}
+
 export function encodeEmitEpochPayload(payload: EmitEpochPayload): Buffer {
+  const { tag, version } = emitEpochTagAndVersion(payload);
   const parts: Buffer[] = [
-    encodeString(EMIT_EPOCH_PAYLOAD_TAG),
-    encodeU32(payload.version),
+    encodeString(tag),
+    encodeU32(version),
     encodeString(NATIVE_ASSET_EMIT_EPOCH_OP),
     encodeString(payload.assetId),
     encodeU64(payload.epoch),
@@ -111,8 +122,26 @@ export function validateEmitEpochPayload(payload: EmitEpochPayload): EmitEpochVa
   if (payload.emissionRecordDigest.length !== 32) {
     return { ok: false, code: 'SCHEMA_INVALID' };
   }
-  if (payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION) {
+  if (
+    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION &&
+    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+  ) {
     return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
+  }
+  if (
+    payload.version === EMIT_EPOCH_TX_VERSION_V2 &&
+    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+  ) {
+    return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
+  }
+  if (
+    payload.version === EMIT_EPOCH_TX_VERSION &&
+    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION
+  ) {
+    return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
+  }
+  if (payload.version !== EMIT_EPOCH_TX_VERSION && payload.version !== EMIT_EPOCH_TX_VERSION_V2) {
+    return { ok: false, code: 'SCHEMA_INVALID' };
   }
   if (payload.totalQuantity > SKYREY_EPOCH_CAP_DEVELOPMENT) {
     return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
