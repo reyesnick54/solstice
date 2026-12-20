@@ -8,7 +8,6 @@ use sunrey_native_assets::{
     registry::{AssetStatus, NativeAssetId, NativeAssetNetworkProfile, NativeAssetRegistry},
     transaction::{NativeAssetOp, NativeAssetPayload},
     ApplyContext, AssetCrypto, AssetError, CryptoPolicy, NativeAssetLedger,
-    NativeAssetRegistry as _,
 };
 use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
 
