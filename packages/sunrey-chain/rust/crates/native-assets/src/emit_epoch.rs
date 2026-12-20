@@ -86,9 +86,7 @@ pub fn wise_parameter_set(
     if is_skyrey_testnet_emission_parameter_set(parameter_set_version) {
         let mut params = wise_parameter_set_for_epoch(parameter_set_version, epoch)?;
         let (challenge_window_blocks, blocks_per_epoch) = match parameter_set_version {
-            SKYREY_TESTNET_PARAMETER_SET_VERSION => {
-                (SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET, 0)
-            }
+            SKYREY_TESTNET_PARAMETER_SET_VERSION => (SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET, 0),
             SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 => {
                 (SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS, SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3)
             }
@@ -110,7 +108,6 @@ pub fn wise_parameter_set(
         _ => Err(AssetError::UnauthorizedIssuance),
     }
 }
-
 
 pub fn skyrey_testnet_parameter_sets() -> [&'static str; 2] {
     [SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3]

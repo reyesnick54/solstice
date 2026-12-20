@@ -273,7 +273,8 @@ pub fn apply_civic_settlement_reversal(
         .get(&payload.epoch)
         .cloned()
         .ok_or(AssetError::StatefulInvalid)?;
-    let params = crate::emit_epoch::wise_parameter_set(&issuance.parameter_set_version, issuance.epoch)?;
+    let params =
+        crate::emit_epoch::wise_parameter_set(&issuance.parameter_set_version, issuance.epoch)?;
     if issuance.parameter_set_version
         != crate::emit_epoch::SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
         && !crate::emit_epoch::is_testnet_wise_parameter_set(&issuance.parameter_set_version)

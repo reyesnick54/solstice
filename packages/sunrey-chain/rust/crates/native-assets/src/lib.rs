@@ -1247,8 +1247,7 @@ mod tests {
             crypto_policy: &policy,
             authorization: None,
         };
-        let params =
-            wise_parameter_set(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
+        let params = wise_parameter_set(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
         let contributions = vec![
             SettlementContribution {
                 epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
@@ -1427,7 +1426,8 @@ mod tests {
         let anchored = anchor_v3.verify_body(&params_v3).unwrap();
         let mut ledger = NativeAssetLedger::with_skyrey();
         let anchor_height = params_v3.blocks_per_epoch.saturating_mul(anchor_v3.settlement_epoch);
-        apply_skyrey_settlement_anchor(&mut ledger, &anchor_v3, &testnet_ctx(anchor_height)).unwrap();
+        apply_skyrey_settlement_anchor(&mut ledger, &anchor_v3, &testnet_ctx(anchor_height))
+            .unwrap();
 
         let w_q32 = crate::skyrey_settlement::aggregate_w_q32(&contributions).unwrap();
         let emission_total = crate::wise::wise_emission_total(w_q32, &params_v3).unwrap();
