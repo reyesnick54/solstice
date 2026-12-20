@@ -24,6 +24,7 @@ import {
   creditCirculating,
   debitCirculating,
   emptyBook,
+  mergeRegisteredSupplyBooks,
   moveLive,
   supplyReconciles,
   type AssetSupplyBook,
@@ -129,7 +130,7 @@ export function runRehearsalOnlyEndToEnd(): RehearsalOnlyEndToEndResult {
     moonreyQty,
   });
 
-  const audit = auditSupply([sunreyBook, moonreyBook], MONETARY_POLICY_VERSION_ID);
+  const audit = auditSupply(mergeRegisteredSupplyBooks([sunreyBook, moonreyBook], MONETARY_POLICY_VERSION_ID));
   return Object.freeze({
     label: REHEARSAL_ONLY,
     sunreyPath: Object.freeze({

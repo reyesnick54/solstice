@@ -6,7 +6,7 @@
  */
 
 import { auditSupply } from '../economics/auditor.ts';
-import { emptyBook, type AssetSupplyBook } from '../economics/supply.ts';
+import { emptyBook, mergeRegisteredSupplyBooks, type AssetSupplyBook } from '../economics/supply.ts';
 import type { NativeMonetaryAssetId } from '../economics/types.ts';
 import { opsErr, opsOk } from '../ops/types.ts';
 import { verifySnapshot, type ChainSnapshot, type SnapshotTrust } from '../ops/snapshots.ts';
@@ -54,19 +54,18 @@ export function verifySnapshotSupply(supply: readonly SnapshotSupplyState[]): Sy
       return opsErr('SNAPSHOT_TAMPER', `supply invariant failed for ${row.assetId}`);
     }
   }
-  const audit = auditSupply(
-    supply.map((row) => {
-      const book = toSupplyBook(row);
-      book.positions.set('snapshot-total', {
-        account: 'snapshot-total',
-        circulating: book.circulating,
-        locked: book.locked,
-        escrowed: book.escrowed,
-        feeReserved: book.feeReserved,
-      });
-      return book;
-    }),
-  );
+  const partialBooks = supply.map((row) => {
+    const book = toSupplyBook(row);
+    book.positions.set('snapshot-total', {
+      account: 'snapshot-total',
+      circulating: book.circulating,
+      locked: book.locked,
+      escrowed: book.escrowed,
+      feeReserved: book.feeReserved,
+    });
+    return book;
+  });
+  const audit = auditSupply(mergeRegisteredSupplyBooks(partialBooks));
   if (!audit.ok) {
     return opsErr('SNAPSHOT_TAMPER', 'canonical supply audit failed');
   }
