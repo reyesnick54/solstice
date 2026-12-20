@@ -4,10 +4,10 @@ use sunrey_crypto::{
     CryptoSuite, DevEd25519Sha256Suite, SigningSecret, DEV_ALGORITHM_ID, DEV_SUITE_ID,
 };
 use sunrey_native_assets::{
-    apply_exchange_settlement, apply_native_asset, emit_epoch::profile_from_network_id,
-    ApplyContext, AssetCrypto, AssetError, CryptoClass, CryptoPolicy, ExchangeSettlementPayload,
-    IssuanceAuthorization, NativeAssetLedger, NativeAssetPayload, NativeAssetRegistry,
-    SettlementApplyContext, LEDGER_STORE_KEY,
+    apply_emit_epoch, apply_exchange_settlement, apply_native_asset, ApplyContext, AssetCrypto,
+    AssetError, CryptoClass, CryptoPolicy, EmitEpochPayload, ExchangeSettlementPayload,
+    IssuanceAuthorization, NativeAssetLedger, NativeAssetPayload, SettlementApplyContext,
+    LEDGER_STORE_KEY,
 };
 use sunrey_protocol::{
     decode_evidence_anchor_payload, decode_system_payload, hex_decode, RejectReason,
@@ -99,6 +99,23 @@ fn apply_native(
         };
         apply_exchange_settlement(&mut ledger, &payload, &settle_ctx)
             .map_err(RejectReason::from)?;
+        store_assets(view, &ledger);
+        return Ok(());
+    }
+    if EmitEpochPayload::looks_like(&tx.unsigned.payload) {
+        let payload = EmitEpochPayload::decode(&tx.unsigned.payload).map_err(RejectReason::from)?;
+        let apply_ctx = ApplyContext {
+            height: ctx.height,
+            network_id: ctx.network_id,
+            chain_id: ctx.chain_id,
+            environment: ctx.environment,
+            production_network_enabled: ctx.production_network_enabled,
+            protocol_version: 1,
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        apply_emit_epoch(&mut ledger, &payload, &apply_ctx).map_err(RejectReason::from)?;
         store_assets(view, &ledger);
         return Ok(());
     }
@@ -198,9 +215,5 @@ pub fn install_genesis_assets(view: &mut ChainView, genesis: &sunrey_protocol::G
         value.push(u8::from(asset.implemented));
         view.store.put(key, value);
     }
-    let profile = profile_from_network_id(&genesis.network_id);
-    store_assets(
-        view,
-        &NativeAssetLedger::from_registry(NativeAssetRegistry::for_profile(profile)),
-    );
+    store_assets(view, &NativeAssetLedger::for_network(&genesis.network_id));
 }

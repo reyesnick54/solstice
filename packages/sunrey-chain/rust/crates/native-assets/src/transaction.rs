@@ -30,7 +30,7 @@ impl NativeAssetOp {
             Self::Burn => "NATIVE_ASSET_BURN",
             Self::Lock => "NATIVE_ASSET_LOCK",
             Self::Unlock => "NATIVE_ASSET_UNLOCK",
-            Self::EmitEpoch => "SKYREY_EMIT_EPOCH",
+            Self::EmitEpoch => "NATIVE_ASSET_EMIT_EPOCH",
         }
     }
 
@@ -41,7 +41,7 @@ impl NativeAssetOp {
             "NATIVE_ASSET_BURN" | "BURN" => Ok(Self::Burn),
             "NATIVE_ASSET_LOCK" | "LOCK" => Ok(Self::Lock),
             "NATIVE_ASSET_UNLOCK" | "UNLOCK" => Ok(Self::Unlock),
-            "SKYREY_EMIT_EPOCH" | "EMIT_EPOCH" => Ok(Self::EmitEpoch),
+            "NATIVE_ASSET_EMIT_EPOCH" | "EMIT_EPOCH" => Ok(Self::EmitEpoch),
             _ => Err(AssetError::SchemaInvalid),
         }
     }

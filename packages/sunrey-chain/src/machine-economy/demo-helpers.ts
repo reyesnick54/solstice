@@ -1,4 +1,3 @@
-import type { NativeAssetId } from '../protocol/assets.ts';
 import { MachineEconomyEngine, isRejection } from './engine.ts';
 import { developmentPorts } from './ports.ts';
 import type { MachineEconomyMetrics, MachineSettlement } from './types.ts';
@@ -23,7 +22,7 @@ export type EnergyDemoReport = {
   readonly providerId: string;
   readonly paid: string;
   readonly unusedReleased: string;
-  readonly asset: NativeAssetId;
+  readonly asset: import('../protocol/assets.ts').NativeAssetId;
   readonly converted: false;
   readonly stateRoot: string;
 };

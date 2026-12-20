@@ -197,7 +197,7 @@ export type MainnetAuthorizationRecord = {
 };
 
 export type GenesisAllocationLine = {
-  readonly asset: 'SUNREY_COIN' | 'MOONREY_COIN';
+  readonly asset: 'SUNREY_COIN' | 'MOONREY_COIN' | 'SKYREY_COIN';
   readonly recipientAccount: string;
   readonly quantityMinorUnits: bigint;
   readonly purposeCategory: AllocationCategory;

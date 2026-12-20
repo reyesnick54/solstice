@@ -3,6 +3,7 @@
 //! Integer minor units only. No floating point. Not a fiat ledger debit.
 //! Fee parameters change only at a height-activated governed upgrade.
 
+pub mod skyrey_fee;
 pub mod v2;
 
 use std::collections::BTreeMap;
@@ -37,6 +38,9 @@ impl FeeAsset {
     }
 
     pub fn parse(value: &str) -> Result<Self, RejectReason> {
+        if value == skyrey_fee::SKYREY_COIN_FEE_ASSET_ID {
+            return Err(RejectReason::UnsupportedFeeAsset);
+        }
         match value {
             "SUNREY_COIN" => Ok(Self::SunreyCoin),
             "MOONREY_COIN" => Ok(Self::MoonreyCoin),
@@ -472,6 +476,8 @@ pub struct ChargeInput<'a> {
 pub struct FeeEngine {
     pub schedule: FeeSchedule,
     pub asset_policy: FeeAssetPolicy,
+    #[serde(default = "default_fee_policy_v2")]
+    pub fee_policy_v2: v2::FeePolicyV2,
     pub disposition: FeeDispositionPolicy,
     pub limits: BlockResourceLimits,
     pub accounts: BTreeMap<String, Position>,
@@ -486,6 +492,10 @@ impl Default for FeeEngine {
     }
 }
 
+fn default_fee_policy_v2() -> v2::FeePolicyV2 {
+    v2::FeePolicyV2::development()
+}
+
 impl FeeEngine {
     pub fn development() -> Self {
         let schedule = FeeSchedule::development();
@@ -496,6 +506,7 @@ impl FeeEngine {
             },
             schedule,
             asset_policy: FeeAssetPolicy::development(),
+            fee_policy_v2: v2::FeePolicyV2::development(),
             disposition: FeeDispositionPolicy::development(),
             limits: BlockResourceLimits::development(),
             accounts: BTreeMap::new(),
@@ -707,6 +718,7 @@ impl FeeEngine {
             "disposition_hash": self.disposition.hash(),
             "block_limits": self.limits,
             "moonrey_fee_enabled": self.asset_policy.enabled(FeeAsset::MoonreyCoin),
+            "skyrey_fee_enabled": self.fee_policy_v2.skyrey_fee_enabled,
         })
     }
 }

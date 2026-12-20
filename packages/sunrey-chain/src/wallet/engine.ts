@@ -165,7 +165,10 @@ export class WalletEngine {
     return [...this.accounts.values()];
   }
 
-  holdings(accountId: string, asset: FeeAssetId = 'SUNREY_COIN') {
+  holdings(accountId: string, asset: NativeAssetId = 'SUNREY_COIN') {
+    if (asset === 'SKYREY_COIN') {
+      return Object.freeze({ available: 0n, reserved: 0n, locked: 0n });
+    }
     return this.fees.accounts.position(accountId, asset);
   }
 
@@ -313,7 +316,10 @@ export class WalletEngine {
     this.fees.faucet(accountId, amount, asset);
   }
 
-  balance(accountId: string, asset: FeeAssetId = 'SUNREY_COIN'): bigint {
+  balance(accountId: string, asset: NativeAssetId = 'SUNREY_COIN'): bigint {
+    if (asset !== 'SUNREY_COIN' && asset !== 'MOONREY_COIN') {
+      return this.holdings(accountId, asset).available;
+    }
     return this.fees.accounts.position(accountId, asset).available;
   }
 
@@ -486,6 +492,8 @@ export class WalletEngine {
             amount: built.amount,
           }
         : undefined;
+    const feeAsset: FeeAssetId =
+      built.fee.feeAsset === 'MOONREY_COIN' ? 'MOONREY_COIN' : 'SUNREY_COIN';
     const executable = {
       transactionId: txId,
       payerAuthenticated: true,
@@ -496,7 +504,7 @@ export class WalletEngine {
       applicationShouldFail: false,
       budget: {
         feePayer: account.accountId,
-        feeAsset: built.fee.feeAsset,
+        feeAsset,
         maxFee: built.fee.maximumAuthorizedFee,
         maxExecutionUnits: 10_000n,
         exemption: 'NONE' as const,

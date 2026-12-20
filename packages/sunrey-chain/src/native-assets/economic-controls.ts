@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 
-import { nativeAssetConstitution } from '../economics/constitution.ts';
+import { nativeAssetConstitution, registeredMonetaryAssetIds } from '../economics/constitution.ts';
 import { rejectAiActivation } from '../economics/governance.ts';
 import {
   authorizeIssuance,
@@ -327,7 +327,10 @@ export class ProtocolNativeSupplyAuthority {
     this.network = input?.network ?? 'DEVELOPMENT';
     const constitution = nativeAssetConstitution(this.policyState);
     this.books = Object.fromEntries(
-      constitution.assets.map((asset) => [asset.assetId, emptyBook(asset.assetId, asset.policyVersion.versionId)]),
+      registeredMonetaryAssetIds().map((assetId) => {
+        const policy = constitution.assets.find((row) => row.assetId === assetId)!;
+        return [assetId, emptyBook(assetId, policy.policyVersion.versionId)];
+      }),
     ) as Record<NativeMonetaryAssetId, AssetSupplyBook>;
   }
 
@@ -336,11 +339,11 @@ export class ProtocolNativeSupplyAuthority {
   }
 
   snapshots(): Readonly<Record<NativeMonetaryAssetId, NativeSupplySnapshot>> {
-    const out = {} as Record<NativeMonetaryAssetId, NativeSupplySnapshot>;
-    for (const assetId of Object.keys(this.books) as NativeMonetaryAssetId[]) {
-      out[assetId] = snapshotOf(this.books[assetId]);
-    }
-    return Object.freeze(out);
+    return Object.freeze(
+      Object.fromEntries(
+        registeredMonetaryAssetIds().map((assetId) => [assetId, snapshotOf(this.books[assetId])]),
+      ) as Record<NativeMonetaryAssetId, NativeSupplySnapshot>,
+    );
   }
 
   applyIssuance(input: {
@@ -379,7 +382,7 @@ export class ProtocolNativeSupplyAuthority {
   }
 
   invariantReport(): SupplyInvariantReport {
-    return enforceSupplyInvariants([this.books.SUNREY_COIN, this.books.MOONREY_COIN]);
+    return enforceSupplyInvariants(registeredMonetaryAssetIds().map((assetId) => this.books[assetId]));
   }
 
   toCanonicalState(input?: {

@@ -114,6 +114,7 @@ export function applyFeeGovernance(engine: FeeEngine, plan: UpgradePlan, height:
         minimumFee: asBig(raw.minimum_fee, current.minimumFee),
         priorityEnabled: raw.priority_enabled === false ? false : current.priorityEnabled,
         moonreyFeeEnabled: raw.moonrey_fee_enabled === true,
+        skyreyFeeEnabled: raw.skyrey_fee_enabled === true,
         bounds: {
           ...current.bounds,
           minBasePrice: asBig(raw.min_base_price, current.bounds.minBasePrice),

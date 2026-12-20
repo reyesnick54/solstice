@@ -60,14 +60,6 @@ impl NativeAssetId {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum NativeAssetNetworkProfile {
-    Development,
-    Testnet,
-    Mainnet,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum AssetClass {
     FungibleNativeAsset,
 }
@@ -177,23 +169,53 @@ fn sunrey_definition() -> NativeAssetDefinition {
     }
 }
 
-fn skyrey_definition(status: AssetStatus) -> NativeAssetDefinition {
+fn skyrey_definition() -> NativeAssetDefinition {
     NativeAssetDefinition {
         asset_id: NativeAssetId::SkyReyCoin,
         display_name: SKYREY_COIN_DISPLAY.to_string(),
         asset_class: AssetClass::FungibleNativeAsset,
         precision: ASSET_PRECISION,
         maximum_quantity: MAX_ASSET_QUANTITY,
-        issuance_policy_id: "skyrey.issuance.skyrey_coin.emit_epoch.v1".to_string(),
-        transfer_policy_id: "skyrey.transfer.skyrey_coin.v1".to_string(),
-        burn_policy_id: "skyrey.burn.skyrey_coin.v1".to_string(),
+        issuance_policy_id: "sunrey.issuance.skyrey_coin.emit_epoch.v1".to_string(),
+        transfer_policy_id: "sunrey.transfer.skyrey_coin.v1".to_string(),
+        burn_policy_id: "sunrey.burn.skyrey_coin.v1".to_string(),
         fee_eligibility: FeeEligibility::NotEligible,
         governance_policy_reference: "gov.native.skyrey_coin.v1".to_string(),
         creation_protocol_version: CREATION_PROTOCOL_VERSION.to_string(),
         activation_height: 0,
-        status,
+        status: AssetStatus::Active,
         metadata_schema_version: METADATA_SCHEMA_VERSION,
         ticker_status: TICKER_STATUS_NOT_ASSIGNED.to_string(),
+    }
+}
+
+/// ADR-0052 registry contract: SkyRey is not a network fee asset.
+pub fn skyrey_descriptor_fee_eligibility() -> FeeEligibility {
+    FeeEligibility::NotEligible
+}
+
+/// Descriptor `fee_eligibility` for known registry asset ids (including pre-registration SkyRey).
+pub fn descriptor_fee_eligibility_for_asset_id(asset_id: &str) -> Option<FeeEligibility> {
+    match asset_id {
+        SUNREY_COIN_ID => Some(FeeEligibility::EligibleAfterChunk42),
+        MOONREY_COIN_ID => Some(FeeEligibility::NotEligible),
+        SKYREY_COIN_ID => Some(skyrey_descriptor_fee_eligibility()),
+        _ => None,
+    }
+}
+
+/// Keeps the native-asset descriptor and fee crate aligned: eligible descriptors map to payable ids.
+pub fn fee_eligibility_implies_fee_asset_payable(
+    eligibility: FeeEligibility,
+    asset_id: &str,
+    moonrey_fee_enabled: bool,
+) -> bool {
+    if asset_id == SKYREY_COIN_ID {
+        return false;
+    }
+    match eligibility {
+        FeeEligibility::EligibleAfterChunk42 => asset_id == SUNREY_COIN_ID,
+        FeeEligibility::NotEligible => asset_id == MOONREY_COIN_ID && moonrey_fee_enabled,
     }
 }
 
@@ -224,34 +246,28 @@ pub struct NativeAssetRegistry {
 }
 
 impl NativeAssetRegistry {
-    /// Historical dual-native registry encoding (SunRey + MoonRey only). Used for
-    /// golden tests proving consensus bytes for existing fixtures stay stable.
-    pub fn legacy_dual_native() -> Self {
+    pub fn dual_native() -> Self {
         let mut assets = BTreeMap::new();
         assets.insert(NativeAssetId::SunReyCoin, sunrey_definition());
         assets.insert(NativeAssetId::MoonReyCoin, moonrey_definition());
         Self { schema_version: REGISTRY_SCHEMA_VERSION, assets }
     }
 
-    pub fn for_profile(profile: NativeAssetNetworkProfile) -> Self {
-        let mut assets = BTreeMap::new();
-        assets.insert(NativeAssetId::SunReyCoin, sunrey_definition());
-        assets.insert(NativeAssetId::MoonReyCoin, moonrey_definition());
-        let skyrey_status = match profile {
-            NativeAssetNetworkProfile::Mainnet => AssetStatus::Disabled,
-            NativeAssetNetworkProfile::Development | NativeAssetNetworkProfile::Testnet => {
-                AssetStatus::Active
-            }
-        };
-        assets.insert(NativeAssetId::SkyReyCoin, skyrey_definition(skyrey_status));
-        Self { schema_version: REGISTRY_SCHEMA_VERSION, assets }
+    pub fn with_skyrey() -> Self {
+        let mut registry = Self::dual_native();
+        registry.assets.insert(NativeAssetId::SkyReyCoin, skyrey_definition());
+        registry
     }
 
     pub fn development() -> Self {
-        Self::for_profile(NativeAssetNetworkProfile::Development)
+        Self::dual_native()
     }
 
-    pub fn registered_ids(&self) -> impl Iterator<Item = NativeAssetId> + '_ {
+    pub fn skyrey_active_in_registry(&self) -> bool {
+        self.assets.contains_key(&NativeAssetId::SkyReyCoin)
+    }
+
+    pub fn registered_asset_ids(&self) -> impl Iterator<Item = NativeAssetId> + '_ {
         self.assets.keys().copied()
     }
 

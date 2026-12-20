@@ -212,7 +212,9 @@ describe('Chunk 71 monetary constitution', () => {
       unrelatedCustomer: true,
     });
     assert.equal(misconduct.ok, false);
-    const report = auditSupply([book]);
+    const moonBook = emptyBook('MOONREY_COIN', constitution.assets[1]!.policyVersion.versionId);
+    const skyBook = emptyBook('SKYREY_COIN', constitution.assets[2]!.policyVersion.versionId);
+    const report = auditSupply([book, moonBook, skyBook]);
     assert.equal(report.ok, true);
     assert.equal(report.assets[0]?.reconciliation, 'EXACT');
   });

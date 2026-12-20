@@ -1,0 +1,175 @@
+/**
+ * SkyRey epoch emission transaction builder and validator (NATIVE_ASSET_EMIT_EPOCH).
+ * Wire format must match `packages/sunrey-chain/rust/crates/native-assets/src/emit_epoch.rs`.
+ */
+
+import { createHash } from 'node:crypto';
+
+import { domainPayload, encodeString, encodeU32, encodeU64 } from '../blocks/codec.ts';
+
+export const EMIT_EPOCH_PAYLOAD_TAG = 'NativeAssetEmitEpochV1' as const;
+export const EMIT_EPOCH_TX_VERSION = 1 as const;
+export const NATIVE_ASSET_EMIT_EPOCH_OP = 'NATIVE_ASSET_EMIT_EPOCH' as const;
+export const SKYREY_COIN_ID = 'SKYREY_COIN' as const;
+export const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION = 'skyrey.emission.params.development.v1' as const;
+export const SKYREY_EPOCH_CAP_DEVELOPMENT = 10_000_000_000_000n;
+
+export const DISTRIBUTION_LEAF_DOMAIN = 'sunrey/civic/distribution_leaf/v1' as const;
+export const DISTRIBUTION_MERKLE_DOMAIN = 'sunrey.merkle.v1' as const;
+
+export type DistributionEntry = {
+  readonly recipient: string;
+  readonly quantity: bigint;
+};
+
+export type EmitEpochPayload = {
+  readonly version: number;
+  readonly assetId: typeof SKYREY_COIN_ID;
+  readonly epoch: bigint;
+  readonly emissionRecordDigest: Uint8Array;
+  readonly totalQuantity: bigint;
+  readonly distributionRoot: Uint8Array;
+  readonly distribution: readonly DistributionEntry[];
+  readonly parameterSetVersion: string;
+};
+
+function encodeU128(value: bigint): Buffer {
+  const out = Buffer.alloc(16);
+  const hi = value >> 64n;
+  const lo = value & ((1n << 64n) - 1n);
+  out.writeBigUInt64BE(hi);
+  out.writeBigUInt64BE(lo, 8);
+  return out;
+}
+
+function encodeBytes(value: Uint8Array): Buffer {
+  return Buffer.concat([encodeU32(value.length), Buffer.from(value)]);
+}
+
+function domainHash(domain: string, payload: Buffer): Buffer {
+  return createHash('sha256').update(domainPayload(domain, payload)).digest();
+}
+
+export function distributionLeafHash(recipient: string, quantity: bigint): Buffer {
+  const payload = Buffer.concat([encodeString(recipient), encodeU128(quantity)]);
+  return domainHash(DISTRIBUTION_LEAF_DOMAIN, payload);
+}
+
+export function distributionMerkleRoot(entries: readonly DistributionEntry[]): Buffer {
+  if (entries.length === 0) {
+    return domainHash(DISTRIBUTION_MERKLE_DOMAIN, Buffer.from('empty', 'utf8'));
+  }
+  const sorted = [...entries].sort((a, b) => a.recipient.localeCompare(b.recipient));
+  let level = sorted.map((entry) => distributionLeafHash(entry.recipient, entry.quantity));
+  while (level.length > 1) {
+    const next: Buffer[] = [];
+    for (let index = 0; index < level.length; index += 2) {
+      if (index + 1 >= level.length) {
+        next.push(level[index]!);
+        continue;
+      }
+      const payload = Buffer.concat([level[index]!, level[index + 1]!]);
+      next.push(domainHash(DISTRIBUTION_MERKLE_DOMAIN, payload));
+    }
+    level = next;
+  }
+  return level[0]!;
+}
+
+export function encodeEmitEpochPayload(payload: EmitEpochPayload): Buffer {
+  const parts: Buffer[] = [
+    encodeString(EMIT_EPOCH_PAYLOAD_TAG),
+    encodeU32(payload.version),
+    encodeString(NATIVE_ASSET_EMIT_EPOCH_OP),
+    encodeString(payload.assetId),
+    encodeU64(payload.epoch),
+    encodeBytes(payload.emissionRecordDigest),
+    encodeU128(payload.totalQuantity),
+    encodeBytes(payload.distributionRoot),
+    encodeU32(payload.distribution.length),
+  ];
+  for (const entry of payload.distribution) {
+    parts.push(encodeString(entry.recipient), encodeU128(entry.quantity));
+  }
+  parts.push(encodeString(payload.parameterSetVersion));
+  return Buffer.concat(parts);
+}
+
+export type EmitEpochValidationResult =
+  | { readonly ok: true; readonly encoded: Buffer }
+  | { readonly ok: false; readonly code: string };
+
+export function validateEmitEpochPayload(payload: EmitEpochPayload): EmitEpochValidationResult {
+  if (payload.assetId !== SKYREY_COIN_ID) {
+    return { ok: false, code: 'WRONG_ASSET' };
+  }
+  if (payload.emissionRecordDigest.length !== 32) {
+    return { ok: false, code: 'SCHEMA_INVALID' };
+  }
+  if (payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION) {
+    return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
+  }
+  if (payload.totalQuantity > SKYREY_EPOCH_CAP_DEVELOPMENT) {
+    return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
+  }
+  const seen = new Set<string>();
+  let sum = 0n;
+  for (const entry of payload.distribution) {
+    if (!entry.recipient || entry.quantity <= 0n) {
+      return { ok: false, code: 'STATELESS_INVALID' };
+    }
+    if (seen.has(entry.recipient)) {
+      return { ok: false, code: 'STATELESS_INVALID' };
+    }
+    seen.add(entry.recipient);
+    sum += entry.quantity;
+  }
+  if (sum !== payload.totalQuantity) {
+    return { ok: false, code: 'SUPPLY_INCONSISTENCY' };
+  }
+  const root = distributionMerkleRoot(payload.distribution);
+  if (!Buffer.from(payload.distributionRoot).equals(root)) {
+    return { ok: false, code: 'STATELESS_INVALID' };
+  }
+  return { ok: true, encoded: encodeEmitEpochPayload(payload) };
+}
+
+export type SkyEmissionComputedEvent = {
+  readonly type: 'SkyEmissionComputed';
+  readonly schemaVersion: 1;
+  readonly payload: {
+    readonly emissionId: string;
+    readonly epochId: string;
+    readonly workUnitsMinor: string;
+    readonly capMinor: string;
+    readonly phiPpm: string;
+    readonly emissionMinor: string;
+    readonly inputDigests: readonly string[];
+    readonly emissionDigest: string;
+    readonly computedAtUtc: string;
+  };
+};
+
+export function skyEmissionComputedEvent(input: {
+  readonly epoch: bigint;
+  readonly totalQuantity: bigint;
+  readonly emissionRecordDigestHex: string;
+  readonly distributionRootHex: string;
+  readonly computedAtUtc: string;
+}): SkyEmissionComputedEvent {
+  return {
+    type: 'SkyEmissionComputed',
+    schemaVersion: 1,
+    payload: {
+      emissionId: `skyrey-epoch-${input.epoch.toString()}`,
+      epochId: input.epoch.toString(),
+      workUnitsMinor: '0',
+      capMinor: SKYREY_EPOCH_CAP_DEVELOPMENT.toString(),
+      phiPpm: '0',
+      emissionMinor: input.totalQuantity.toString(),
+      inputDigests: Object.freeze([input.emissionRecordDigestHex, input.distributionRootHex]),
+      emissionDigest: input.emissionRecordDigestHex,
+      computedAtUtc: input.computedAtUtc,
+    },
+  };
+}

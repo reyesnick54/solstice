@@ -12,3 +12,6 @@ serde_json.workspace = true
 sha2.workspace = true
 sunrey-protocol.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+sunrey-native-assets.workspace = true

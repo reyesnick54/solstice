@@ -1,170 +1,135 @@
-//! SkyRey work-indexed epoch emission (`EMIT_EPOCH`). Wave 1: integer
-//! allocations from an authorized distribution artifact only.
+//! SkyRey epoch emission transaction payload (`NATIVE_ASSET_EMIT_EPOCH`).
 
-use serde::{Deserialize, Serialize};
-
-use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
-use crate::crypto_policy::AssetCrypto;
-use crate::error::AssetError;
-use crate::issuance::{
-    verify_common, IssuanceAuthorization, IssuanceVerifyCtx, SKYREY_EMIT_EPOCH_POLICY,
-    SKYREY_EPOCH_ISSUER,
+use sunrey_protocol::{
+    decode_string, decode_u32, decode_u64, encode_string, encode_u32, encode_u64,
 };
-use crate::quantity::AssetQuantity;
-use crate::registry::{NativeAssetId, NativeAssetNetworkProfile};
-use crate::state::{AssetIssuanceRecord, NativeAssetLedger};
-use crate::transaction::{NativeAssetOp, NativeAssetPayload};
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct EpochAllocation {
-    pub recipient: String,
-    pub quantity: String,
+use crate::distribution::{distribution_merkle_root, DistributionEntry};
+use crate::error::AssetError;
+use crate::registry::NativeAssetId;
+
+pub const EMIT_EPOCH_PAYLOAD_TAG: &str = "NativeAssetEmitEpochV1";
+pub const EMIT_EPOCH_TX_VERSION: u32 = 1;
+pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.development.v1";
+/// Fixed development epoch cap (scaled units, precision 6). Declining schedule is Wave 2.
+pub const SKYREY_EPOCH_CAP_DEVELOPMENT: u128 = 10_000_000_000_000;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EmitEpochPayload {
+    pub version: u32,
+    pub asset_id: NativeAssetId,
+    pub epoch: u64,
+    pub emission_record_digest: [u8; 32],
+    pub total_quantity: u128,
+    pub distribution_root: [u8; 32],
+    pub distribution: Vec<DistributionEntry>,
+    pub parameter_set_version: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct EmitEpochDistribution {
-    pub epoch_id: String,
-    pub allocations: Vec<EpochAllocation>,
-}
-
-impl EmitEpochDistribution {
-    pub fn parse_json(bytes: &[u8]) -> Result<Self, AssetError> {
-        serde_json::from_slice(bytes).map_err(|_| AssetError::SchemaInvalid)
+impl EmitEpochPayload {
+    pub fn encode(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        encode_string(&mut out, EMIT_EPOCH_PAYLOAD_TAG);
+        encode_u32(&mut out, self.version);
+        encode_string(&mut out, "NATIVE_ASSET_EMIT_EPOCH");
+        encode_string(&mut out, self.asset_id.as_str());
+        encode_u64(&mut out, self.epoch);
+        sunrey_protocol::encode_bytes(&mut out, &self.emission_record_digest);
+        sunrey_protocol::encode_u128(&mut out, self.total_quantity);
+        sunrey_protocol::encode_bytes(&mut out, &self.distribution_root);
+        encode_u32(&mut out, self.distribution.len() as u32);
+        for entry in &self.distribution {
+            encode_string(&mut out, &entry.recipient);
+            sunrey_protocol::encode_u128(&mut out, entry.quantity);
+        }
+        encode_string(&mut out, &self.parameter_set_version);
+        out
     }
 
-    pub fn total_quantity(&self) -> Result<u128, AssetError> {
-        let mut sum = 0u128;
-        for row in &self.allocations {
-            if row.recipient.is_empty() {
-                return Err(AssetError::SchemaInvalid);
-            }
-            let qty: u128 = row.quantity.parse().map_err(|_| AssetError::SchemaInvalid)?;
-            if qty == 0 {
-                return Err(AssetError::QuantityZero);
-            }
-            sum = sum.checked_add(qty).ok_or(AssetError::Overflow)?;
+    pub fn decode(bytes: &[u8]) -> Result<Self, AssetError> {
+        let (payload, rest) = Self::decode_prefix(bytes)?;
+        if !rest.is_empty() {
+            return Err(AssetError::SchemaInvalid);
         }
-        if sum == 0 {
-            return Err(AssetError::QuantityZero);
+        Ok(payload)
+    }
+
+    pub fn decode_prefix(bytes: &[u8]) -> Result<(Self, &[u8]), AssetError> {
+        let mut input = bytes;
+        let tag = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        if tag != EMIT_EPOCH_PAYLOAD_TAG {
+            return Err(AssetError::SchemaInvalid);
         }
-        Ok(sum)
+        let version = decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        if version != EMIT_EPOCH_TX_VERSION {
+            return Err(AssetError::SchemaInvalid);
+        }
+        let op = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        if op != "NATIVE_ASSET_EMIT_EPOCH" {
+            return Err(AssetError::SchemaInvalid);
+        }
+        let asset_id = NativeAssetId::parse(
+            &decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?,
+        )?;
+        let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let emission_record_digest = decode_digest32(&mut input)?;
+        let total_quantity =
+            sunrey_protocol::decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let distribution_root = decode_digest32(&mut input)?;
+        let count = decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+        let mut distribution = Vec::with_capacity(count);
+        for _ in 0..count {
+            let recipient = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            let quantity =
+                sunrey_protocol::decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            distribution.push(DistributionEntry { recipient, quantity });
+        }
+        let parameter_set_version =
+            decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        Ok((
+            Self {
+                version,
+                asset_id,
+                epoch,
+                emission_record_digest,
+                total_quantity,
+                distribution_root,
+                distribution,
+                parameter_set_version,
+            },
+            input,
+        ))
+    }
+
+    pub fn looks_like(bytes: &[u8]) -> bool {
+        let mut input = bytes;
+        decode_string(&mut input).ok().is_some_and(|tag| tag == EMIT_EPOCH_PAYLOAD_TAG)
+    }
+
+    pub fn recomputed_distribution_root(&self) -> Result<[u8; 32], AssetError> {
+        distribution_merkle_root(&self.distribution)
     }
 }
 
-pub fn emit_epoch_permitted(network_id: &str, production_network_enabled: bool) -> bool {
+fn decode_digest32(input: &mut &[u8]) -> Result<[u8; 32], AssetError> {
+    let bytes = sunrey_protocol::decode_bytes(input).map_err(|_| AssetError::DecodeFailed)?;
+    if bytes.len() != 32 {
+        return Err(AssetError::SchemaInvalid);
+    }
+    let mut out = [0u8; 32];
+    out.copy_from_slice(&bytes);
+    Ok(out)
+}
+
+pub fn skyrey_network_allows_emission(network_id: &str, production_network_enabled: bool) -> bool {
     if production_network_enabled {
         return false;
     }
-    network_id.contains("dev")
+    if network_id.contains("mainnet") {
+        return false;
+    }
+    network_id.contains("local_dev")
+        || network_id.contains("development")
         || network_id.contains("simulation")
         || network_id.contains("testnet")
-}
-
-pub fn require_emit_epoch_environment(
-    network_id: &str,
-    production_network_enabled: bool,
-) -> Result<(), AssetError> {
-    if emit_epoch_permitted(network_id, production_network_enabled) {
-        Ok(())
-    } else {
-        Err(AssetError::PolicyDenied)
-    }
-}
-
-pub fn profile_from_network_id(network_id: &str) -> NativeAssetNetworkProfile {
-    if network_id.contains("mainnet") {
-        NativeAssetNetworkProfile::Mainnet
-    } else if network_id.contains("testnet") {
-        NativeAssetNetworkProfile::Testnet
-    } else {
-        NativeAssetNetworkProfile::Development
-    }
-}
-
-#[allow(clippy::too_many_arguments)]
-pub fn apply_emit_epoch(
-    ledger: &mut NativeAssetLedger,
-    payload: &NativeAssetPayload,
-    distribution: &EmitEpochDistribution,
-    auth: &IssuanceAuthorization,
-    crypto: &dyn AssetCrypto,
-    policy: &crate::crypto_policy::CryptoPolicy,
-    height: u64,
-    network_id: &str,
-    chain_id: &str,
-    production_network_enabled: bool,
-) -> Result<(), AssetError> {
-    require_emit_epoch_environment(network_id, production_network_enabled)?;
-    if payload.op != NativeAssetOp::EmitEpoch || payload.asset_id != NativeAssetId::SkyReyCoin {
-        return Err(AssetError::SchemaInvalid);
-    }
-    if distribution.epoch_id != payload.proof_reference
-        || distribution.epoch_id != auth.proof_reference
-    {
-        return Err(AssetError::UnauthorizedIssuance);
-    }
-    let total = distribution.total_quantity()?;
-    if payload.quantity != total || auth.quantity != total {
-        return Err(AssetError::UnauthorizedIssuance);
-    }
-    let ctx = IssuanceVerifyCtx { crypto, policy, height, network_id, chain_id };
-    verify_common(auth, &ctx)?;
-    if auth.asset_id != NativeAssetId::SkyReyCoin
-        || auth.issuance_policy != SKYREY_EMIT_EPOCH_POLICY
-        || auth.issuer != SKYREY_EPOCH_ISSUER
-    {
-        return Err(AssetError::UnauthorizedIssuance);
-    }
-    if ledger.used_authorizations.contains_key(&auth.authorization_id) {
-        return Err(AssetError::IssuanceReplay);
-    }
-    let record_root = format!("emit-{}", auth.authorization_id);
-    ledger.used_authorizations.insert(auth.authorization_id.clone(), record_root.clone());
-    for row in &distribution.allocations {
-        let qty = row.quantity.parse::<u128>().map_err(|_| AssetError::SchemaInvalid)?;
-        AssetQuantity::new(NativeAssetId::SkyReyCoin, qty)?;
-        let mut supply = ledger.supply(NativeAssetId::SkyReyCoin);
-        supply.issued = supply.issued.checked_add(qty).ok_or(AssetError::Overflow)?;
-        supply.circulating = supply.circulating.checked_add(qty).ok_or(AssetError::Overflow)?;
-        ledger.supplies.insert(NativeAssetId::SkyReyCoin, supply);
-        ledger.credit_available(&row.recipient, NativeAssetId::SkyReyCoin, qty)?;
-        ledger.issuances.insert(
-            format!("{record_root}-{}", row.recipient),
-            AssetIssuanceRecord {
-                record_id: format!("iss-{record_root}-{}", row.recipient),
-                authorization_id: auth.authorization_id.clone(),
-                asset_id: NativeAssetId::SkyReyCoin,
-                recipient: row.recipient.clone(),
-                quantity: qty,
-                height,
-                issuer: auth.issuer.clone(),
-                economic_unit_label: ECONOMIC_UNIT_LABEL_DEVELOPMENT.to_string(),
-            },
-        );
-    }
-    Ok(())
-}
-
-pub fn emit_epoch_payload(
-    distribution_json: &str,
-    authorization_id: &str,
-) -> Result<NativeAssetPayload, AssetError> {
-    let distribution = EmitEpochDistribution::parse_json(distribution_json.as_bytes())?;
-    let total = distribution.total_quantity()?;
-    Ok(NativeAssetPayload {
-        version: crate::transaction::NATIVE_ASSET_TX_VERSION,
-        op: NativeAssetOp::EmitEpoch,
-        actor_id: SKYREY_EPOCH_ISSUER.to_string(),
-        asset_id: NativeAssetId::SkyReyCoin,
-        quantity: total,
-        counterparty: distribution_json.to_string(),
-        lock_id: String::new(),
-        lock_purpose: None,
-        expiration_height: None,
-        authorized_releaser: String::new(),
-        authorization_id: authorization_id.to_string(),
-        issuance_policy: SKYREY_EMIT_EPOCH_POLICY.to_string(),
-        proof_reference: distribution.epoch_id.clone(),
-        economic_unit_label: ECONOMIC_UNIT_LABEL_DEVELOPMENT.to_string(),
-    })
 }

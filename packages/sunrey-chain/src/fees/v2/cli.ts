@@ -42,6 +42,7 @@ export function runSunreyEconomicsCli(argv: readonly string[] = process.argv.sli
         formulaVersion: policy.formulaVersion,
         feeAsset: policy.feeAsset,
         moonreyFeeEnabled: policy.moonreyFeeEnabled,
+        skyreyFeeEnabled: policy.skyreyFeeEnabled,
         productionParametersConfigured: policy.productionParametersConfigured,
         aiCannotAuthorize: policy.aiCannotAuthorize,
         minimumFee: policy.minimumFee,

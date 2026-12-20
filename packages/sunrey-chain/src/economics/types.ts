@@ -19,6 +19,9 @@ export const PROTOCOL_TREASURY_CLASS = 'SUNREY_BLOCKCHAIN_TREASURY' as const;
 export const NATIVE_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN', 'SKYREY_COIN'] as const;
 export type NativeMonetaryAssetId = (typeof NATIVE_ASSET_IDS)[number];
 
+export const LEGAL_REVIEW_STATES = ['RESEARCH_REQUIRED', 'CONFIRMED_BY_COUNSEL'] as const;
+export type LegalReviewState = (typeof LEGAL_REVIEW_STATES)[number];
+
 export const MONETARY_POLICY_STATES = [
   'DRAFT',
   'DEVELOPMENT_ACTIVE',
@@ -66,10 +69,13 @@ export type SunReyIssuanceClass = (typeof SUNREY_ISSUANCE_CLASSES)[number];
 export const MOONREY_ISSUANCE_CLASSES = ['VERIFIED_PRODUCTIVE_CONTRIBUTION'] as const;
 export type MoonReyIssuanceClass = (typeof MOONREY_ISSUANCE_CLASSES)[number];
 
-export const SKYREY_ISSUANCE_CLASSES = ['WORK_INDEXED_EPOCH_EMISSION'] as const;
+export const SKYREY_ISSUANCE_CLASSES = ['EMIT_EPOCH'] as const;
 export type SkyReyIssuanceClass = (typeof SKYREY_ISSUANCE_CLASSES)[number];
 
 export type IssuanceClass = SunReyIssuanceClass | MoonReyIssuanceClass | SkyReyIssuanceClass;
+
+export const ASSET_SUPPLY_MODELS = ['GENESIS_POST_GENESIS', 'EMISSION_ONLY'] as const;
+export type AssetSupplyModel = (typeof ASSET_SUPPLY_MODELS)[number];
 
 export const BURN_CLASSES = ['VOLUNTARY_USER_BURN', 'FEE_BURN', 'PROTOCOL_ECONOMIC_PENALTY'] as const;
 export type BurnClass = (typeof BURN_CLASSES)[number];
@@ -113,7 +119,7 @@ export type FeeEligibilityState = (typeof FEE_ELIGIBILITY_STATES)[number];
 export const ASSET_PURPOSES = {
   SUNREY_COIN: 'HUMAN_ECONOMIC_LAYER',
   MOONREY_COIN: 'AUTONOMOUS_PRODUCTIVE_ECONOMY',
-  SKYREY_COIN: 'CIVIC_VERIFICATION_REWARD',
+  SKYREY_COIN: 'CIVIC_INTEGRITY_REWARD',
 } as const;
 
 export type UnconfiguredQuantity = typeof PRODUCTION_PARAMETER_UNCONFIGURED;
@@ -184,6 +190,10 @@ export type NativeAssetMonetaryPolicy = {
   readonly supplyConstraints: SupplyConstraint;
   readonly policyActivationHeight: bigint | UnconfiguredQuantity;
   readonly historicalPolicyReference: string;
+  readonly legalReviewState?: LegalReviewState;
+  readonly supplyModel: AssetSupplyModel;
+  readonly scoreBlindIssuance: boolean;
+  readonly adrReference?: string;
 };
 
 export type NativeAssetConstitution = {

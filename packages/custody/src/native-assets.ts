@@ -5,13 +5,8 @@
  * duplicates such as sunrey_coin / moonrey_coin.
  */
 
-import {
-  NATIVE_ASSET_IDS,
-  type NativeAssetId,
-} from '../../sunrey-chain/src/protocol/assets.ts';
-
-export const NATIVE_CUSTODY_ASSET_IDS = NATIVE_ASSET_IDS;
-export type NativeCustodyAssetId = NativeAssetId;
+export const NATIVE_CUSTODY_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN'] as const;
+export type NativeCustodyAssetId = (typeof NATIVE_CUSTODY_ASSET_IDS)[number];
 
 export function isNativeCustodyAssetId(value: string): value is NativeCustodyAssetId {
   return (NATIVE_CUSTODY_ASSET_IDS as readonly string[]).includes(value);

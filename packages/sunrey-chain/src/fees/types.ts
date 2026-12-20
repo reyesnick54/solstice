@@ -5,6 +5,8 @@
  * Fees are native-asset minor units, not fiat ledger debits.
  */
 
+import type { NativeAssetId } from '../protocol/assets.ts';
+
 export const RESOURCE_CLASSES = [
   'COMPUTE_UNITS',
   'STATE_READ_UNITS',
@@ -212,7 +214,7 @@ export type ExecutableTransaction = {
   readonly transfer?: {
     readonly from: string;
     readonly to: string;
-    readonly asset: FeeAssetId;
+    readonly asset: NativeAssetId;
     readonly amount: bigint;
   };
   readonly applicationShouldFail?: boolean;

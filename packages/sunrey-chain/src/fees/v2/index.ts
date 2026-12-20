@@ -67,6 +67,7 @@ export {
 } from './disposition.ts';
 export {
   quoteFeeV2,
+  quoteFeeV2ForProposedAssetId,
   quoteInputForTransaction,
   estimateFeeV2,
   hashFeeQuoteV2,

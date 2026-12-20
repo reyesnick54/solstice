@@ -2,12 +2,13 @@
 # SunRey validator / seed node image. Simulation testnet only.
 # Image pins: packages/sunrey-chain/supply-chain/image-pins.json
 # Release builds must pass digest-qualified ARG values, not floating tags alone.
-ARG RUST_IMAGE=docker.io/library/rust:1.83-bookworm
+ARG RUST_IMAGE=docker.io/library/rust:1.88-bookworm
 ARG DISTROLESS_CC_IMAGE=gcr.io/distroless/cc-debian12:nonroot
 FROM ${RUST_IMAGE} AS build
 WORKDIR /src
 COPY packages/sunrey-chain/node /src/node
 COPY packages/sunrey-chain/rust /src/rust
+COPY packages/sunrey-chain/schemas /src/schemas
 WORKDIR /src/node
 RUN cargo build --release --bin sunrey-validator-node --locked
 

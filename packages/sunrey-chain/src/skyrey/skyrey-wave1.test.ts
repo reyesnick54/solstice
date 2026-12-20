@@ -20,15 +20,15 @@ describe('SkyRey Wave 1 — native asset registry, EMIT_EPOCH, wallet, RPC proje
     const skyrey = constitution.assets.find((row) => row.assetId === 'SKYREY_COIN');
     assert.ok(skyrey);
     assert.equal(skyrey.displayName, 'SkyRey Coin');
-    assert.equal(skyrey.feeEligibility, 'NOT_ELIGIBLE');
-    assert.deepEqual(skyrey.permittedIssuanceClasses, ['WORK_INDEXED_EPOCH_EMISSION']);
+    assert.equal(skyrey.feeEligibility, 'POLICY_DISABLED');
+    assert.deepEqual(skyrey.permittedIssuanceClasses, ['EMIT_EPOCH']);
     const catalog = rpcNativeAssetCatalog();
     assert.equal(catalog.length, 3);
     assert.equal(nativeAssetIdFromProto(3), 'SKYREY_COIN');
     assert.equal(skyreyGenericIssuePermitted(), false);
     assert.equal(SKYREY_FAUCET_PERMITTED, false);
     const products = nativeAssetRegistry();
-    assert.equal(products[2]?.issuancePolicyReference, SKYREY_EMIT_EPOCH_POLICY);
+    assert.equal(products[2]?.issuancePolicyReference, 'sunrey.issuance.skyrey_coin.constitution.v1');
   });
 
   it('parses integer-only emit epoch distributions', () => {

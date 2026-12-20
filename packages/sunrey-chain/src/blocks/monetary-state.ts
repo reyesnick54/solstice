@@ -2,8 +2,7 @@
  * Deterministic monetary/protocol state and resulting state commitment.
  */
 
-import type { NativeAssetId } from '../protocol/assets.ts';
-import { NATIVE_ASSET_IDS } from '../economics/types.ts';
+import { NATIVE_ASSET_IDS, type NativeAssetId } from '../protocol/assets.ts';
 import { hashToHex, stateRoot } from './commitments.ts';
 
 const NS_ASSET = 'ast/';

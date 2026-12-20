@@ -13,9 +13,10 @@ use sunrey_execution::encode_issue_bytes;
 use sunrey_governance::VoteChoice;
 use sunrey_native_assets::state::LockPurpose;
 use sunrey_native_assets::{
-    emit_epoch::emit_epoch_payload, emit_epoch::require_emit_epoch_environment, faucet_notice,
-    AssetQuantity, IssuanceAuthorization, NativeAssetId, NativeAssetOp, NativeAssetPayload,
-    DEVELOPMENT_FAUCET_POLICY, DEV_FAUCET_ISSUER, SKYREY_EMIT_EPOCH_POLICY, SKYREY_EPOCH_ISSUER,
+    distribution_merkle_root, faucet_notice, skyrey_network_allows_emission, AssetQuantity,
+    DistributionEntry, EmitEpochPayload, IssuanceAuthorization, NativeAssetId, NativeAssetOp,
+    NativeAssetPayload, DEVELOPMENT_FAUCET_POLICY, DEV_FAUCET_ISSUER, EMIT_EPOCH_TX_VERSION,
+    SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
 };
 use sunrey_node::{LocalNode, DEV_BLOCK_PRODUCER, NODE_ROLE};
 use sunrey_oracle::{
@@ -1090,36 +1091,72 @@ fn run_asset(command: AssetCommand) -> Result<(), Box<dyn std::error::Error>> {
             );
         }
         AssetCommand::EmitEpoch { data_dir, file, auth_id } => {
+            #[derive(serde::Deserialize)]
+            struct EmitEpochFile {
+                epoch: u64,
+                #[serde(default = "default_emit_digest_hex")]
+                emission_record_digest_hex: String,
+                distribution: Vec<EmitEpochAllocation>,
+            }
+            #[derive(serde::Deserialize)]
+            struct EmitEpochAllocation {
+                recipient: String,
+                quantity: String,
+            }
+            fn default_emit_digest_hex() -> String {
+                "abababababababababababababababababababababababababababababababab".into()
+            }
             let mut node = LocalNode::open(&data_dir)?;
             let genesis = node.genesis();
-            require_emit_epoch_environment(&genesis.network_id, genesis.production_network_enabled)
-                .map_err(|e| format!("emit-epoch refused: {e}"))?;
-            let distribution_json = fs::read_to_string(&file)?;
-            let payload = emit_epoch_payload(&distribution_json, &auth_id)?;
-            let total = payload.quantity;
-            let auth = IssuanceAuthorization {
-                authorization_id: auth_id.clone(),
+            if !skyrey_network_allows_emission(
+                &genesis.network_id,
+                genesis.production_network_enabled,
+            ) {
+                return Err("emit-epoch refused: network does not allow SkyRey emission".into());
+            }
+            let file_json: EmitEpochFile =
+                serde_json::from_str(&fs::read_to_string(&file)?).map_err(|e| e.to_string())?;
+            let mut entries = Vec::with_capacity(file_json.distribution.len());
+            let mut total: u128 = 0;
+            for row in &file_json.distribution {
+                let quantity: u128 = row.quantity.parse().map_err(|_| "invalid quantity")?;
+                total = total.checked_add(quantity).ok_or("distribution overflow")?;
+                entries.push(DistributionEntry { recipient: row.recipient.clone(), quantity });
+            }
+            let distribution_root = distribution_merkle_root(&entries)
+                .map_err(|e| format!("distribution root: {e}"))?;
+            let mut digest = [0u8; 32];
+            let digest_hex = file_json.emission_record_digest_hex.trim();
+            if digest_hex.len() != 64 {
+                return Err("emission_record_digest_hex must be 64 hex chars".into());
+            }
+            for (idx, chunk) in digest_hex.as_bytes().chunks(2).enumerate() {
+                let byte =
+                    u8::from_str_radix(std::str::from_utf8(chunk).map_err(|_| "bad digest")?, 16)
+                        .map_err(|_| "bad digest hex")?;
+                digest[idx] = byte;
+            }
+            let emit_payload = EmitEpochPayload {
+                version: EMIT_EPOCH_TX_VERSION,
                 asset_id: NativeAssetId::SkyReyCoin,
-                recipient: String::new(),
-                quantity: total,
-                issuance_policy: SKYREY_EMIT_EPOCH_POLICY.to_string(),
-                proof_reference: payload.proof_reference.clone(),
-                governance_policy_reference: "gov.native.skyrey_coin.v1".to_string(),
-                expiration_height: 10_000,
-                issuer: SKYREY_EPOCH_ISSUER.to_string(),
-                suite_id: String::new(),
-                algorithm_id: String::new(),
-                public_key: vec![],
-                signature: vec![],
-                network_id: genesis.network_id.clone(),
-                chain_id: genesis.chain_id.clone(),
+                epoch: file_json.epoch,
+                emission_record_digest: digest,
+                total_quantity: total,
+                distribution_root,
+                distribution: entries,
+                parameter_set_version: SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION.to_string(),
             };
-            let bytes = encode_issue_bytes(&payload, auth, &development_fixture_secret())?;
+            let bytes = emit_payload.encode();
+            let placeholder = NativeAssetPayload::transfer(
+                "emit-epoch",
+                "emit-epoch",
+                AssetQuantity::new(NativeAssetId::SkyReyCoin, 0)?,
+            );
             println!(
                 "{}",
                 serde_json::to_string_pretty(&submit_native_payload(
                     &mut node,
-                    payload,
+                    placeholder,
                     Some(bytes),
                     &format!("emit-{auth_id}"),
                 )?)?

@@ -23,7 +23,7 @@ import { SUITE_SUNREY_ED25519_V1, type CryptoSuiteId } from '../../../security/s
 import { sha256Hex } from '../../../security/src/hash.ts';
 import type { HsmKeyHandle } from '../../../security/src/hsm-kms.ts';
 import type { NativeChainTransfer, NativeCustodyChainPort } from '../../../sunrey-chain/src/native-custody/port.ts';
-import { addressAssetAttributionKey, type NativeCustodyAssetId } from '../native-assets.ts';
+import { addressAssetAttributionKey, isNativeCustodyAssetId, type NativeCustodyAssetId } from '../native-assets.ts';
 import { vaultAuthorizes } from './schema.ts';
 import type { CustodyCatalog } from '../service.ts';
 import type { DestinationRiskProvider, TravelRuleNetworkPort } from '../ports.ts';
@@ -287,6 +287,9 @@ export class InstitutionalCustodyService implements ExchangeCustodyPort {
           (entry) => entry.address === tx.destination && entry.assetId === tx.assetId,
         );
         if (!wallet) {
+          continue;
+        }
+        if (!isNativeCustodyAssetId(tx.assetId)) {
           continue;
         }
         const depositKey = `${tx.txId}:${tx.destination}:${tx.assetId}`;

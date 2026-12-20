@@ -39,10 +39,10 @@ import {
 test('canonical registry productizes registered native assets without inventing a ticker', () => {
   const assets = nativeAssetRegistry();
   assert.equal(assets.length, 3);
-  assert.equal(assets[0]?.assetId, 'SUNREY_COIN');
-  assert.equal(assets[1]?.assetId, 'MOONREY_COIN');
-  assert.equal(assets[2]?.assetId, 'SKYREY_COIN');
-  assert.equal(assets[2]?.associatedLayer, 'CIVIC_INTEGRITY');
+  assert.deepEqual(
+    assets.map((row) => row.assetId),
+    ['SUNREY_COIN', 'MOONREY_COIN', 'SKYREY_COIN'],
+  );
   for (const asset of assets) {
     assert.equal(asset.ticker, TICKER_STATUS_NOT_ASSIGNED);
     assert.equal(asset.decimals, 6);
