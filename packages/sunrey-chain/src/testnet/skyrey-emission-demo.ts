@@ -5,6 +5,7 @@
 import {
   SKYREY_TESTNET_EMISSION_PARAMS_V3,
   wiseEmissionTotal,
+  wiseParameterSetForEpoch,
   wiseSplit,
   workMinorToWQ32,
 } from '../native-assets/wise.ts';
@@ -17,9 +18,10 @@ function fmt(n: bigint): string {
 
 export function runSkyReyEmissionDemo(): void {
   console.log('SkyRey emission demo — ENGINEERING SIMULATION / test coins only');
-  console.log(`  parameter set: ${SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion}`);
+  const parameterSetVersion = SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion;
+  console.log(`  parameter set: ${parameterSetVersion}`);
   console.log(
-    `  phi=${SKYREY_TESTNET_EMISSION_PARAMS_V3.phiMinorPpm.toString()}ppm cap_e=${SKYREY_TESTNET_EMISSION_PARAMS_V3.capEMinor.toString()}`,
+    `  phi=${SKYREY_TESTNET_EMISSION_PARAMS_V3.phiMinorPpm.toString()}ppm cap_e epoch-1=${wiseParameterSetForEpoch(parameterSetVersion, 1n).capEMinor.toString()}`,
   );
   console.log('');
 
@@ -30,8 +32,9 @@ export function runSkyReyEmissionDemo(): void {
     ];
     const wMinor = contributors.reduce((a, c) => a + c.deltaRMinor, 0n);
     const wQ32 = workMinorToWQ32(wMinor);
-    const capE = SKYREY_TESTNET_EMISSION_PARAMS_V3.capEMinor;
-    const eE = wiseEmissionTotal(wQ32, SKYREY_TESTNET_EMISSION_PARAMS_V3);
+    const epochParams = wiseParameterSetForEpoch(parameterSetVersion, BigInt(epoch));
+    const capE = epochParams.capEMinor;
+    const eE = wiseEmissionTotal(wQ32, epochParams);
     const shares = wiseSplit(contributors, eE);
     console.log(`epoch ${epoch}`);
     console.log(`  W_e: ${fmt(wMinor)}`);

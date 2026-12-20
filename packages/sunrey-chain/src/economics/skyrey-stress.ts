@@ -2,13 +2,14 @@
  * SkyRey WISE stress lab (engineering simulation only).
  */
 
-import { SKYREY_EPOCH_CAP_DEVELOPMENT } from '../native-assets/emit-epoch.ts';
+import { SKYREY_TESTNET_MAX_EPOCHS_V3 } from '../native-assets/emit-epoch.ts';
+import { skyreyTestnetCumulativeCapsThrough } from '../native-assets/skyrey-emission-schedule.ts';
 import {
   SKYREY_TESTNET_EMISSION_PARAMS_V3,
   wiseEmissionTotal,
+  wiseParameterSetForEpoch,
   wiseSplit,
   workMinorToWQ32,
-  type WiseParameterSet,
 } from '../native-assets/wise.ts';
 
 export type SkyReyStressScenarioResult = {
@@ -28,7 +29,8 @@ function pseudonyms(count: number, prefix: string): { epochPseudonym: string; de
 }
 
 export function runSkyReyStressLab(): readonly SkyReyStressScenarioResult[] {
-  const params: WiseParameterSet = SKYREY_TESTNET_EMISSION_PARAMS_V3;
+  const parameterSetVersion = SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion;
+  const epochOneParams = wiseParameterSetForEpoch(parameterSetVersion, 1n);
   const results: SkyReyStressScenarioResult[] = [];
 
   const capBinding = (() => {
@@ -36,12 +38,12 @@ export function runSkyReyStressLab(): readonly SkyReyStressScenarioResult[] {
     const contribs = [{ epochPseudonym: 'cap.bind.only', deltaRMinor: 30_000_000_000_000n }];
     const work = contribs.reduce((a, c) => a + c.deltaRMinor, 0n);
     const w = workMinorToWQ32(work);
-    const total = wiseEmissionTotal(w, params);
-    const ok = total === params.capEMinor;
+    const total = wiseEmissionTotal(w, epochOneParams);
+    const ok = total === epochOneParams.capEMinor;
     return {
       label: 'cap_binding_many_epochs',
       ok,
-      detail: `emission=${total.toString()} cap=${params.capEMinor.toString()}`,
+      detail: `emission=${total.toString()} cap=${epochOneParams.capEMinor.toString()}`,
       elapsedMs: performance.now() - started,
     };
   })();
@@ -50,7 +52,7 @@ export function runSkyReyStressLab(): readonly SkyReyStressScenarioResult[] {
   const zeroWork = (() => {
     const started = performance.now();
     try {
-      wiseEmissionTotal(0n, params);
+      wiseEmissionTotal(0n, epochOneParams);
       return { label: 'zero_work_epoch', ok: true, detail: 'E_e=0', elapsedMs: performance.now() - started };
     } catch {
       return { label: 'zero_work_epoch', ok: false, detail: 'unexpected throw', elapsedMs: performance.now() - started };
@@ -74,7 +76,7 @@ export function runSkyReyStressLab(): readonly SkyReyStressScenarioResult[] {
     const started = performance.now();
     const contribs = pseudonyms(100_000, 'split100k');
     const work = contribs.reduce((a, c) => a + c.deltaRMinor, 0n);
-    const total = wiseEmissionTotal(workMinorToWQ32(work), params);
+    const total = wiseEmissionTotal(workMinorToWQ32(work), epochOneParams);
     const shares = wiseSplit(contribs, total);
     const sum = shares.reduce((a, s) => a + s.quantity, 0n);
     const elapsedMs = performance.now() - started;
@@ -90,10 +92,10 @@ export function runSkyReyStressLab(): readonly SkyReyStressScenarioResult[] {
   const cumulative520 = (() => {
     const started = performance.now();
     let cumulative = 0n;
-    for (let epoch = 1n; epoch <= SKYREY_TESTNET_EMISSION_PARAMS_V3.maxEpochs; epoch += 1n) {
-      cumulative += params.capEMinor;
+    for (let epoch = 1n; epoch <= SKYREY_TESTNET_MAX_EPOCHS_V3; epoch += 1n) {
+      cumulative += wiseParameterSetForEpoch(parameterSetVersion, epoch).capEMinor;
     }
-    const bound = SKYREY_EPOCH_CAP_DEVELOPMENT * SKYREY_TESTNET_EMISSION_PARAMS_V3.maxEpochs;
+    const bound = skyreyTestnetCumulativeCapsThrough(parameterSetVersion, SKYREY_TESTNET_MAX_EPOCHS_V3);
     return {
       label: 'cumulative_520_epoch_cap',
       ok: cumulative === bound,
