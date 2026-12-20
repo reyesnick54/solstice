@@ -10,6 +10,7 @@ use crate::emit_epoch::{
     SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_PARAMETER_SET_VERSION,
     SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
 };
+use crate::skyrey_emission_schedule::is_skyrey_testnet_emission_parameter_set;
 use crate::error::AssetError;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
@@ -301,12 +302,10 @@ fn verify_emit_epoch_v2(
     ledger: &NativeAssetLedger,
     current_height: u64,
 ) -> Result<(), AssetError> {
-    if payload.parameter_set_version != SKYREY_TESTNET_PARAMETER_SET_VERSION
-        && payload.parameter_set_version != SKYREY_TESTNET_PARAMETER_SET_VERSION_V3
-    {
+    if !is_skyrey_testnet_emission_parameter_set(&payload.parameter_set_version) {
         return Err(AssetError::UnauthorizedIssuance);
     }
-    let params = wise_parameter_set(&payload.parameter_set_version)?;
+    let params = wise_parameter_set(&payload.parameter_set_version, payload.epoch)?;
     let settlement_root_digest = payload.settlement_root_digest.ok_or(AssetError::SchemaInvalid)?;
     let anchored: &SkyReyAnchoredSettlement =
         ledger.skyrey_settlements.get(&payload.epoch).ok_or(AssetError::UnauthorizedIssuance)?;

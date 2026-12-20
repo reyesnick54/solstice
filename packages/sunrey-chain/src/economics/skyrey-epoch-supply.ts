@@ -3,6 +3,11 @@
  */
 
 import { SKYREY_EPOCH_CAP_DEVELOPMENT } from '../native-assets/emit-epoch.ts';
+import {
+  isSkyreyTestnetEmissionParameterSet,
+  skyreyTestnetCumulativeCapsThrough,
+  skyreyTestnetEpochCap,
+} from '../native-assets/skyrey-emission-schedule.ts';
 import type { SkyReyBurnClass } from './types.ts';
 
 export const SKYREY_PROTOCOL_SINK_ACCOUNT = 'skyrey.protocol.sink' as const;
@@ -30,10 +35,13 @@ export type SkyReyEpochIssuance = {
   readonly epoch: bigint;
   readonly totalQuantity: bigint;
   readonly height: bigint;
+  readonly parameterSetVersion: string;
 };
 
 export type SkyReyEpochSupplyReport = {
   readonly epoch: string;
+  readonly epochCap: string;
+  readonly parameterSetVersion: string;
   readonly emitted: string;
   readonly burnedHolder: string;
   readonly burnedReversal: string;
@@ -106,10 +114,17 @@ export function buildSkyReyEpochSupplyReports(input: {
       burnedReversal: 0n,
       burnedProtocolSink: 0n,
     };
-    const cumulativeCapHeadroom =
-      SKYREY_EPOCH_CAP_DEVELOPMENT * issuance.epoch - cumulativeEmitted;
+    const cumulativeCapMax = isSkyreyTestnetEmissionParameterSet(issuance.parameterSetVersion)
+      ? skyreyTestnetCumulativeCapsThrough(issuance.parameterSetVersion, issuance.epoch)
+      : SKYREY_EPOCH_CAP_DEVELOPMENT * issuance.epoch;
+    const cumulativeCapHeadroom = cumulativeCapMax - cumulativeEmitted;
+    const epochCap = isSkyreyTestnetEmissionParameterSet(issuance.parameterSetVersion)
+      ? skyreyTestnetEpochCap(issuance.parameterSetVersion, issuance.epoch)
+      : SKYREY_EPOCH_CAP_DEVELOPMENT;
     return Object.freeze({
       epoch: issuance.epoch.toString(),
+      epochCap: epochCap.toString(),
+      parameterSetVersion: issuance.parameterSetVersion,
       emitted: issuance.totalQuantity.toString(),
       burnedHolder: aggregate.burnedHolder.toString(),
       burnedReversal: aggregate.burnedReversal.toString(),

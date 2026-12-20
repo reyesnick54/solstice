@@ -82,8 +82,18 @@ describe('SkyRey supply accounting (Wave 1)', () => {
 
     const report = auditSkyReyEpochSupply({
       issuances: [
-        { epoch: 1n, totalQuantity: 300n, height: 1n },
-        { epoch: 2n, totalQuantity: 200n, height: 4n },
+        {
+          epoch: 1n,
+          totalQuantity: 300n,
+          height: 1n,
+          parameterSetVersion: 'skyrey.emission.params.development.v1',
+        },
+        {
+          epoch: 2n,
+          totalQuantity: 200n,
+          height: 4n,
+          parameterSetVersion: 'skyrey.emission.params.development.v1',
+        },
       ],
       aggregates,
       ledgerBurned: 85n,

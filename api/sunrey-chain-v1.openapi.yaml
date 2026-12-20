@@ -229,7 +229,14 @@ paths:
       summary: SkyRey per-epoch supply report
       responses:
         "200":
-          description: Emitted, categorized burns, held, released, circulating, and cumulative cap headroom per epoch (RESEARCH_REQUIRED)
+          description: Emitted, categorized burns, held, released, circulating, epoch cap, parameter set, and cumulative cap headroom per epoch (RESEARCH_REQUIRED)
+  /v1/monetary/emission/skyrey/testnet:
+    get:
+      tags: [MONETARY]
+      summary: Frozen SkyRey testnet emission parameters (v3)
+      responses:
+        "200":
+          description: Declining epoch cap schedule constants and first 520 (epoch, cap) pairs (RESEARCH_REQUIRED)
   /v1/treasury:
     get:
       tags: [TREASURY]

@@ -46,6 +46,8 @@ export * from './claim-engine/index.ts';
 export { CIVIC_MEASURES_MODULE_PLACEHOLDER } from './measures/index.ts';
 export {
   SKYREY_TESTNET_EMISSION_PARAMS_V2,
+  SKYREY_TESTNET_EMISSION_PARAMS_V3,
+  SKYREY_TESTNET_ACTIVE_PARAMETER_SET_VERSION,
   WISE_PHI_SCALE_PPM,
   Q32_SCALE,
   wiseEmissionTotal,

@@ -12,12 +12,8 @@ export const SKYREY_TESTNET_EMISSION_PARAMS_V2 = Object.freeze({
   emissionDelayBlocks: 1n,
 } as const);
 
-export const SKYREY_TESTNET_EMISSION_PARAMS_V3 = Object.freeze({
-  parameterSetVersion: 'skyrey.emission.params.testnet.v3',
-  capEMinor: 10_000_000_000_000n,
-  phiMinorPpm: 500_000n,
-  emissionDelayBlocks: 1n,
-} as const);
+export { SKYREY_TESTNET_EMISSION_PARAMS_V3 } from './skyrey-emission-schedule.ts';
+export { wiseParameterSetForEpoch } from './skyrey-emission-schedule.ts';
 
 export type WiseParameterSet = {
   readonly capEMinor: bigint;

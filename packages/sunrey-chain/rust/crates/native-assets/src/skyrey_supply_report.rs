@@ -3,12 +3,18 @@
 use serde::Serialize;
 
 use crate::emit_epoch::SKYREY_EPOCH_CAP_DEVELOPMENT;
+use crate::skyrey_emission_schedule::{
+    is_skyrey_testnet_emission_parameter_set, skyrey_testnet_cumulative_caps_through,
+    skyrey_testnet_epoch_cap,
+};
 use crate::registry::NativeAssetId;
 use crate::state::{NativeAssetLedger, SkyReyBurnCategory, SkyReyEpochAggregate};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct SkyReyEpochSupplyReport {
     pub epoch: u64,
+    pub epoch_cap: String,
+    pub parameter_set_version: String,
     pub emitted: String,
     pub burned_holder: String,
     pub burned_reversal: String,
@@ -91,11 +97,26 @@ impl NativeAssetLedger {
                         ..SkyReyEpochAggregate::default()
                     }
                 });
-            let cumulative_cap = SKYREY_EPOCH_CAP_DEVELOPMENT
-                .saturating_mul(u128::from(epoch))
-                .saturating_sub(cumulative_emitted);
+            let cumulative_cap_max =
+                if is_skyrey_testnet_emission_parameter_set(&issuance.parameter_set_version) {
+                    skyrey_testnet_cumulative_caps_through(&issuance.parameter_set_version, epoch)
+                        .unwrap_or(0)
+                } else {
+                    SKYREY_EPOCH_CAP_DEVELOPMENT.saturating_mul(u128::from(epoch))
+                };
+            let cumulative_cap = cumulative_cap_max.saturating_sub(cumulative_emitted);
+            let epoch_cap = if is_skyrey_testnet_emission_parameter_set(&issuance.parameter_set_version)
+            {
+                skyrey_testnet_epoch_cap(&issuance.parameter_set_version, epoch)
+                    .map(|c| c.to_string())
+                    .unwrap_or_else(|_| "0".to_string())
+            } else {
+                SKYREY_EPOCH_CAP_DEVELOPMENT.to_string()
+            };
             reports.push(SkyReyEpochSupplyReport {
                 epoch,
+                epoch_cap,
+                parameter_set_version: issuance.parameter_set_version.clone(),
                 emitted: issuance.total_quantity.to_string(),
                 burned_holder: aggregate.burned_holder.to_string(),
                 burned_reversal: aggregate.burned_reversal.to_string(),

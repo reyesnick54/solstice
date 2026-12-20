@@ -22,6 +22,7 @@ pub mod quantity;
 pub mod registry;
 pub mod settlement;
 pub mod skyrey_burn;
+pub mod skyrey_emission_schedule;
 pub mod skyrey_settlement;
 pub mod skyrey_supply_report;
 pub mod state;
@@ -54,8 +55,17 @@ pub use emit_epoch::{
     EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
     SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_EMISSION_DELAY_BLOCKS, SKYREY_TESTNET_EPOCH_CAP,
-    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
-    SKYREY_TESTNET_PHI_MINOR_PPM,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_CURRENT,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, SKYREY_TESTNET_PHI_MINOR_PPM,
+};
+pub use skyrey_emission_schedule::{
+    skyrey_testnet_cumulative_caps_through, skyrey_testnet_epoch_cap, skyrey_testnet_v3_epoch_cap,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION_V2, SKYREY_TESTNET_V3_CAP_FLOOR_MINOR,
+    SKYREY_TESTNET_V3_CAP_INITIAL_MINOR, SKYREY_TESTNET_V3_DECAY_DEN, SKYREY_TESTNET_V3_DECAY_NUM,
+    SKYREY_TESTNET_V3_DECAY_PERIOD_EPOCHS, SKYREY_TESTNET_V3_EMIT_EPOCH_PAYLOAD_TAG,
+    SKYREY_TESTNET_V3_EMIT_EPOCH_TX_VERSION, SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS,
+    SKYREY_TESTNET_V3_FROZEN_CONTENT_SHA256, SKYREY_TESTNET_V3_PHI_MINOR_PPM,
+    SKYREY_TESTNET_V3_SETTLEMENT_ANCHOR_TAG, SKYREY_TESTNET_V3_WISE_SPLIT_RULE_ID,
 };
 pub use error::AssetError;
 pub use exchange::{
@@ -1211,11 +1221,12 @@ mod tests {
 
     #[test]
     fn skyrey_wise_emit_epoch_v2_matches_settlement_and_rejects_tampering() {
-        use crate::emit_epoch::{EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION};
+        use crate::emit_epoch::{EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3};
+        use crate::skyrey_emission_schedule::wise_parameter_set_for_epoch;
         use crate::skyrey_settlement::{
             PseudonymAddressMapping, SettlementContribution, SkyReySettlementAnchorPayload,
         };
-        use crate::wise::{wise_emission_total, WiseParameterSet};
+        use crate::wise::wise_emission_total;
         use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
 
         let crypto = TestCrypto;
@@ -1231,11 +1242,7 @@ mod tests {
             crypto_policy: &policy,
             authorization: None,
         };
-        let params = WiseParameterSet {
-            cap_e: crate::emit_epoch::SKYREY_TESTNET_EPOCH_CAP,
-            phi_minor_ppm: crate::emit_epoch::SKYREY_TESTNET_PHI_MINOR_PPM,
-            emission_delay_blocks: crate::emit_epoch::SKYREY_TESTNET_EMISSION_DELAY_BLOCKS,
-        };
+        let params = wise_parameter_set_for_epoch(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
         let contributions = vec![
             SettlementContribution {
                 epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
@@ -1262,7 +1269,7 @@ mod tests {
             settlement_id: "civic.settlement.test.001".into(),
             recorded_at_utc: "2026-12-20T00:00:00.000Z".into(),
             emission_record_digest,
-            parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION.to_string(),
+            parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION_V3.to_string(),
             contributions: contributions.clone(),
             mappings: mappings.clone(),
         };
@@ -1302,7 +1309,7 @@ mod tests {
             distribution_root,
             distribution: distribution.clone(),
             contributions: contributions.clone(),
-            parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION.to_string(),
+            parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION_V3.to_string(),
         };
         let mut bad_contribution = emit_payload.clone();
         bad_contribution.contributions[0].delta_r_minor += 1;
@@ -1351,6 +1358,109 @@ mod tests {
                 .verify_epoch_emission(&v1_on_testnet, &ledger, TESTNET_1_NETWORK_ID, false, 3)
                 .unwrap_err(),
             AssetError::PolicyDenied
+        );
+    }
+
+    #[test]
+    fn skyrey_testnet_v3_cap_declines_and_rejects_parameter_mismatch() {
+        use crate::emit_epoch::EMIT_EPOCH_TX_VERSION_V2;
+        use crate::skyrey_emission_schedule::{
+            skyrey_testnet_v3_epoch_cap, wise_parameter_set_for_epoch,
+            SKYREY_TESTNET_PARAMETER_SET_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+        };
+        use crate::skyrey_settlement::{
+            PseudonymAddressMapping, SettlementContribution, SkyReySettlementAnchorPayload,
+        };
+        use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
+
+        assert_eq!(
+            skyrey_testnet_v3_epoch_cap(1).unwrap(),
+            skyrey_testnet_v3_epoch_cap(52).unwrap()
+        );
+        assert_eq!(
+            skyrey_testnet_v3_epoch_cap(53).unwrap(),
+            9_900_000_000_000u128
+        );
+
+        let crypto = TestCrypto;
+        let policy = policy();
+        let testnet_ctx = |height| ApplyContext {
+            height,
+            network_id: TESTNET_1_NETWORK_ID,
+            chain_id: TESTNET_1_CHAIN_ID,
+            environment: "simulation",
+            production_network_enabled: false,
+            protocol_version: 1,
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        let contributions = vec![SettlementContribution {
+            epoch_pseudonym: "ver.epo.pseudonym.only".into(),
+            delta_r_minor: 2_000_000,
+        }];
+        let mappings = vec![PseudonymAddressMapping {
+            epoch_pseudonym: "ver.epo.pseudonym.only".into(),
+            testnet_address: "tn1_addr_only".into(),
+        }];
+        let emission_record_digest = [0x22; 32];
+        let anchor_v3 = SkyReySettlementAnchorPayload {
+            settlement_epoch: 1,
+            settlement_id: "civic.settlement.v3.001".into(),
+            recorded_at_utc: "2026-12-20T12:00:00.000Z".into(),
+            emission_record_digest,
+            parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION_V3.to_string(),
+            contributions: contributions.clone(),
+            mappings: mappings.clone(),
+        };
+        let params_v3 =
+            wise_parameter_set_for_epoch(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, 1).unwrap();
+        let anchored = anchor_v3.verify_body(&params_v3).unwrap();
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        apply_skyrey_settlement_anchor(&mut ledger, &anchor_v3, &testnet_ctx(1)).unwrap();
+
+        let w_q32 = crate::skyrey_settlement::aggregate_w_q32(&contributions).unwrap();
+        let emission_total = crate::wise::wise_emission_total(w_q32, &params_v3).unwrap();
+        let share_pairs: Vec<(String, u128)> = crate::wise::wise_split(
+            &contributions
+                .iter()
+                .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
+                .collect::<Vec<_>>(),
+            emission_total,
+        )
+        .unwrap()
+        .into_iter()
+        .map(|s| (s.epoch_pseudonym, s.quantity))
+        .collect();
+        let distribution_root =
+            crate::skyrey_settlement::settlement_distribution_root_digest(&mappings, &share_pairs)
+                .unwrap();
+        let emit_v2_mismatch = EmitEpochPayload {
+            version: EMIT_EPOCH_TX_VERSION_V2,
+            asset_id: NativeAssetId::SkyReyCoin,
+            epoch: 1,
+            settlement_root_digest: Some(anchored.settlement_root_digest),
+            emission_record_digest,
+            total_quantity: emission_total,
+            distribution_root,
+            distribution: vec![DistributionEntry {
+                recipient: "tn1_addr_only".into(),
+                quantity: emission_total,
+            }],
+            contributions: contributions.clone(),
+            parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION_V2.to_string(),
+        };
+        assert_eq!(
+            DevelopmentSkyReyEmissionAuthority
+                .verify_epoch_emission(
+                    &emit_v2_mismatch,
+                    &ledger,
+                    TESTNET_1_NETWORK_ID,
+                    false,
+                    2
+                )
+                .unwrap_err(),
+            AssetError::UnauthorizedIssuance
         );
     }
 

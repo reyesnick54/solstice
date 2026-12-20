@@ -8,6 +8,10 @@ use crate::distribution::{distribution_merkle_root, DistributionEntry};
 use crate::error::AssetError;
 use crate::registry::NativeAssetId;
 use crate::skyrey_settlement::SettlementContribution;
+use crate::skyrey_emission_schedule::{
+    is_skyrey_testnet_emission_parameter_set, wise_parameter_set_for_epoch,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION_V2, SKYREY_TESTNET_V2_EPOCH_CAP,
+};
 use crate::wise::WiseParameterSet;
 
 pub const EMIT_EPOCH_PAYLOAD_TAG: &str = "NativeAssetEmitEpochV1";
@@ -17,19 +21,21 @@ pub const EMIT_EPOCH_TX_VERSION_V2: u32 = 2;
 pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.development.v1";
 pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2: &str =
     "skyrey.emission.params.development.v2";
+/// Historical testnet parameter set (fixed cap); retained for replay only.
 pub const SKYREY_TESTNET_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.testnet.v2";
-/// Wave 2 stabilisation — WISE v3 largest-remainder split + authorized challenge-window reversals.
-pub const SKYREY_TESTNET_PARAMETER_SET_VERSION_V3: &str = "skyrey.emission.params.testnet.v3";
+pub use crate::skyrey_emission_schedule::SKYREY_TESTNET_PARAMETER_SET_VERSION_V3;
 pub const SKYREY_CHALLENGE_WINDOW_DAYS: u64 = 14;
 pub const SKYREY_TESTNET_BLOCK_INTERVAL_MS: u64 = 1_000;
 pub const SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET: u64 =
     SKYREY_CHALLENGE_WINDOW_DAYS * 24 * 60 * 60 * (1_000 / SKYREY_TESTNET_BLOCK_INTERVAL_MS);
 /// Fixed development epoch cap (scaled units, precision 6). Declining schedule is Wave 2.
 pub const SKYREY_EPOCH_CAP_DEVELOPMENT: u128 = 10_000_000_000_000;
-/// P2.4 — testnet epoch cap (same bound as development for engineering).
-pub const SKYREY_TESTNET_EPOCH_CAP: u128 = 10_000_000_000_000;
-pub const SKYREY_TESTNET_PHI_MINOR_PPM: u64 = 500_000;
-pub const SKYREY_TESTNET_EMISSION_DELAY_BLOCKS: u64 = 1;
+/// Legacy alias — epoch 1 cap equals v3 `cap_initial_minor`.
+pub const SKYREY_TESTNET_EPOCH_CAP: u128 = SKYREY_TESTNET_V2_EPOCH_CAP;
+pub const SKYREY_TESTNET_PHI_MINOR_PPM: u64 =
+    crate::skyrey_emission_schedule::SKYREY_TESTNET_V3_PHI_MINOR_PPM;
+pub const SKYREY_TESTNET_EMISSION_DELAY_BLOCKS: u64 =
+    crate::skyrey_emission_schedule::SKYREY_TESTNET_V3_EMISSION_DELAY_BLOCKS;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmitEpochPayload {
@@ -47,19 +53,14 @@ pub struct EmitEpochPayload {
     pub parameter_set_version: String,
 }
 
-fn testnet_wise_params() -> WiseParameterSet {
-    WiseParameterSet {
-        cap_e: SKYREY_TESTNET_EPOCH_CAP,
-        phi_minor_ppm: SKYREY_TESTNET_PHI_MINOR_PPM,
-        emission_delay_blocks: SKYREY_TESTNET_EMISSION_DELAY_BLOCKS,
+pub fn wise_parameter_set(
+    parameter_set_version: &str,
+    epoch: u64,
+) -> Result<WiseParameterSet, AssetError> {
+    if is_skyrey_testnet_emission_parameter_set(parameter_set_version) {
+        return wise_parameter_set_for_epoch(parameter_set_version, epoch);
     }
-}
-
-pub fn wise_parameter_set(parameter_set_version: &str) -> Result<WiseParameterSet, AssetError> {
     match parameter_set_version {
-        SKYREY_TESTNET_PARAMETER_SET_VERSION | SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 => {
-            Ok(testnet_wise_params())
-        }
         SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION => Err(AssetError::UnauthorizedIssuance),
         _ => Err(AssetError::UnauthorizedIssuance),
     }
@@ -68,6 +69,11 @@ pub fn wise_parameter_set(parameter_set_version: &str) -> Result<WiseParameterSe
 pub fn skyrey_testnet_parameter_sets() -> [&'static str; 2] {
     [SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3]
 }
+
+pub use crate::skyrey_emission_schedule::{
+    skyrey_testnet_cumulative_caps_through, skyrey_testnet_epoch_cap,
+    SKYREY_TESTNET_ACTIVE_PARAMETER_SET_VERSION as SKYREY_TESTNET_PARAMETER_SET_VERSION_CURRENT,
+};
 
 impl EmitEpochPayload {
     pub fn encode(&self) -> Vec<u8> {

@@ -95,7 +95,7 @@ pub fn apply_skyrey_settlement_anchor(
     if ledger.skyrey_settlements.contains_key(&payload.settlement_epoch) {
         return Err(AssetError::SettlementReplay);
     }
-    let params = wise_parameter_set(&payload.parameter_set_version)?;
+    let params = wise_parameter_set(&payload.parameter_set_version, payload.settlement_epoch)?;
     let mut anchored = payload.verify_body(&params)?;
     anchored.anchor_height = ctx.height;
     ledger.skyrey_settlements.insert(payload.settlement_epoch, anchored);
