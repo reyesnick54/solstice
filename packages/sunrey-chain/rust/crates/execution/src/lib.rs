@@ -4,10 +4,10 @@ use sunrey_crypto::{
     CryptoSuite, DevEd25519Sha256Suite, SigningSecret, DEV_ALGORITHM_ID, DEV_SUITE_ID,
 };
 use sunrey_native_assets::{
-    apply_emit_epoch, apply_exchange_settlement, apply_native_asset, apply_skyrey_settlement_anchor,
-    ApplyContext, AssetCrypto, AssetError, CryptoClass, CryptoPolicy, EmitEpochPayload,
-    ExchangeSettlementPayload, SkyReySettlementAnchorPayload,
-    IssuanceAuthorization, NativeAssetLedger, NativeAssetPayload, SettlementApplyContext,
+    apply_emit_epoch, apply_exchange_settlement, apply_native_asset,
+    apply_skyrey_settlement_anchor, ApplyContext, AssetCrypto, AssetError, CryptoClass,
+    CryptoPolicy, EmitEpochPayload, ExchangeSettlementPayload, IssuanceAuthorization,
+    NativeAssetLedger, NativeAssetPayload, SettlementApplyContext, SkyReySettlementAnchorPayload,
     LEDGER_STORE_KEY,
 };
 use sunrey_protocol::{
@@ -104,8 +104,8 @@ fn apply_native(
         return Ok(());
     }
     if SkyReySettlementAnchorPayload::looks_like(&tx.unsigned.payload) {
-        let payload =
-            SkyReySettlementAnchorPayload::decode(&tx.unsigned.payload).map_err(RejectReason::from)?;
+        let payload = SkyReySettlementAnchorPayload::decode(&tx.unsigned.payload)
+            .map_err(RejectReason::from)?;
         let apply_ctx = ApplyContext {
             height: ctx.height,
             network_id: ctx.network_id,

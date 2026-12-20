@@ -38,9 +38,8 @@ pub fn wise_emission_total(w_q32: i128, params: &WiseParameterSet) -> Result<u12
     if work_minor == 0 {
         return Ok(0);
     }
-    let scaled = work_minor
-        .checked_mul(u128::from(params.phi_minor_ppm))
-        .ok_or(AssetError::Overflow)?;
+    let scaled =
+        work_minor.checked_mul(u128::from(params.phi_minor_ppm)).ok_or(AssetError::Overflow)?;
     let uncapped = scaled / WISE_PHI_SCALE_PPM;
     Ok(core::cmp::min(uncapped, params.cap_e))
 }
@@ -80,9 +79,7 @@ pub fn wise_split(
     let mut assigned = 0u128;
     let mut floors: Vec<(String, u128, u128)> = Vec::with_capacity(sorted.len());
     for (pseudonym, delta) in &sorted {
-        let product = emission_total
-            .checked_mul(*delta)
-            .ok_or(AssetError::Overflow)?;
+        let product = emission_total.checked_mul(*delta).ok_or(AssetError::Overflow)?;
         let floor = product / work_total;
         assigned = assigned.checked_add(floor).ok_or(AssetError::Overflow)?;
         floors.push((pseudonym.clone(), *delta, floor));
@@ -112,11 +109,8 @@ mod tests {
 
     #[test]
     fn wise_emission_matches_fixture_math() {
-        let params = WiseParameterSet {
-            cap_e: 2_000_000,
-            phi_minor_ppm: 500_000,
-            emission_delay_blocks: 1,
-        };
+        let params =
+            WiseParameterSet { cap_e: 2_000_000, phi_minor_ppm: 500_000, emission_delay_blocks: 1 };
         let w = work_minor_to_w_q32(1_000_000).unwrap();
         assert_eq!(wise_emission_total(w, &params).unwrap(), 500_000);
     }

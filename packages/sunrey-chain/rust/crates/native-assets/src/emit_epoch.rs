@@ -121,8 +121,8 @@ impl EmitEpochPayload {
             for _ in 0..count {
                 let epoch_pseudonym =
                     decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-                let delta_r_minor =
-                    sunrey_protocol::decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                let delta_r_minor = sunrey_protocol::decode_u128(&mut input)
+                    .map_err(|_| AssetError::DecodeFailed)?;
                 contributions.push(SettlementContribution { epoch_pseudonym, delta_r_minor });
             }
             contributions

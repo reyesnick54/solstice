@@ -6,7 +6,8 @@ use sunrey_protocol::{domain_payload, encode_string, encode_u128, encode_u64};
 use crate::error::AssetError;
 use crate::wise::{work_minor_to_w_q32, WiseParameterSet};
 
-pub const SETTLEMENT_CONTRIBUTION_LEAF_DOMAIN: &str = "sunrey/civic/settlement_contribution_leaf/v1";
+pub const SETTLEMENT_CONTRIBUTION_LEAF_DOMAIN: &str =
+    "sunrey/civic/settlement_contribution_leaf/v1";
 pub const SETTLEMENT_MERKLE_DOMAIN: &str = "sunrey.merkle.v1";
 pub const SETTLEMENT_ANCHOR_TAG: &str = "SkyReySettlementAnchorV1";
 
@@ -57,7 +58,9 @@ pub fn contribution_leaf_hash(epoch_pseudonym: &str, delta_r_minor: u128) -> [u8
     domain_hash(SETTLEMENT_CONTRIBUTION_LEAF_DOMAIN, &payload)
 }
 
-pub fn contributions_merkle_root(contributions: &[SettlementContribution]) -> Result<[u8; 32], AssetError> {
+pub fn contributions_merkle_root(
+    contributions: &[SettlementContribution],
+) -> Result<[u8; 32], AssetError> {
     if contributions.is_empty() {
         return Err(AssetError::StatelessInvalid);
     }
@@ -124,7 +127,10 @@ pub fn settlement_distribution_root_digest(
     crate::distribution::distribution_merkle_root(
         &merged
             .into_iter()
-            .map(|(recipient, quantity)| crate::distribution::DistributionEntry { recipient, quantity })
+            .map(|(recipient, quantity)| crate::distribution::DistributionEntry {
+                recipient,
+                quantity,
+            })
             .collect::<Vec<_>>(),
     )
 }
@@ -178,16 +184,19 @@ impl SkyReySettlementAnchorPayload {
 
     pub fn decode(bytes: &[u8]) -> Result<Self, AssetError> {
         let mut input = bytes;
-        let tag = sunrey_protocol::decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let tag =
+            sunrey_protocol::decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         if tag != SETTLEMENT_ANCHOR_TAG {
             return Err(AssetError::SchemaInvalid);
         }
-        let settlement_epoch = sunrey_protocol::decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-        let settlement_id = sunrey_protocol::decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let settlement_epoch =
+            sunrey_protocol::decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let settlement_id =
+            sunrey_protocol::decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         let recorded_at_utc =
             sunrey_protocol::decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-        let emission_bytes = sunrey_protocol::decode_bytes(&mut input)
-            .map_err(|_| AssetError::DecodeFailed)?;
+        let emission_bytes =
+            sunrey_protocol::decode_bytes(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         if emission_bytes.len() != 32 {
             return Err(AssetError::SchemaInvalid);
         }
@@ -211,10 +220,7 @@ impl SkyReySettlementAnchorPayload {
                 sunrey_protocol::decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
             let testnet_address =
                 sunrey_protocol::decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-            mappings.push(PseudonymAddressMapping {
-                epoch_pseudonym,
-                testnet_address,
-            });
+            mappings.push(PseudonymAddressMapping { epoch_pseudonym, testnet_address });
         }
         if !input.is_empty() {
             return Err(AssetError::SchemaInvalid);
@@ -230,7 +236,10 @@ impl SkyReySettlementAnchorPayload {
         })
     }
 
-    pub fn verify_body(&self, params: &WiseParameterSet) -> Result<SkyReyAnchoredSettlement, AssetError> {
+    pub fn verify_body(
+        &self,
+        params: &WiseParameterSet,
+    ) -> Result<SkyReyAnchoredSettlement, AssetError> {
         let contributions_merkle_root = contributions_merkle_root(&self.contributions)?;
         let w_q32 = aggregate_w_q32(&self.contributions)?;
         let emission_total = crate::wise::wise_emission_total(w_q32, params)?;
@@ -240,10 +249,8 @@ impl SkyReySettlementAnchorPayload {
             .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
             .collect();
         let shares = crate::wise::wise_split(&contrib_pairs, emission_total)?;
-        let share_pairs: Vec<(String, u128)> = shares
-            .iter()
-            .map(|s| (s.epoch_pseudonym.clone(), s.quantity))
-            .collect();
+        let share_pairs: Vec<(String, u128)> =
+            shares.iter().map(|s| (s.epoch_pseudonym.clone(), s.quantity)).collect();
         let distribution_root = settlement_distribution_root_digest(&self.mappings, &share_pairs)?;
         let settlement_root_digest = settlement_root_header_digest(
             &self.settlement_id,

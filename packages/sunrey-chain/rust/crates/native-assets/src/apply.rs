@@ -1,7 +1,6 @@
 use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
 use crate::emit_epoch::{skyrey_network_allows_emission, wise_parameter_set, EmitEpochPayload};
-use crate::skyrey_settlement::SkyReySettlementAnchorPayload;
 use crate::error::AssetError;
 use crate::faucet::{require_faucet_environment, FAUCET_ACTOR};
 use crate::issuance::{
@@ -13,6 +12,7 @@ use crate::issuance::{
 use crate::policy::AssetPolicy;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
+use crate::skyrey_settlement::SkyReySettlementAnchorPayload;
 use crate::state::SkyReyEpochIssuanceRecord;
 use crate::state::{
     AssetBurnRecord, AssetIssuanceRecord, AssetLock, AssetTransferRecord, LockStatus,
@@ -94,9 +94,7 @@ pub fn apply_skyrey_settlement_anchor(
     let params = wise_parameter_set(&payload.parameter_set_version)?;
     let mut anchored = payload.verify_body(&params)?;
     anchored.anchor_height = ctx.height;
-    ledger
-        .skyrey_settlements
-        .insert(payload.settlement_epoch, anchored);
+    ledger.skyrey_settlements.insert(payload.settlement_epoch, anchored);
     ledger.reconcile_all()?;
     Ok(())
 }

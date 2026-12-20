@@ -9,15 +9,15 @@ use crate::emit_epoch::{
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_EPOCH_CAP_DEVELOPMENT,
     SKYREY_TESTNET_PARAMETER_SET_VERSION,
 };
+use crate::error::AssetError;
+use crate::quantity::AssetQuantity;
+use crate::registry::NativeAssetId;
 use crate::skyrey_settlement::{
     aggregate_w_q32, contributions_merkle_root, settlement_distribution_root_digest,
     SkyReyAnchoredSettlement,
 };
-use crate::wise::{wise_emission_total, wise_split};
-use crate::error::AssetError;
-use crate::quantity::AssetQuantity;
-use crate::registry::NativeAssetId;
 use crate::state::NativeAssetLedger;
+use crate::wise::{wise_emission_total, wise_split};
 
 pub const ISSUANCE_AUTH_TAG: &str = "IssuanceAuthorizationV1";
 pub const SUNREY_ISSUANCE_POLICY: &str = "sunrey.issuance.sunrey_coin.v1";
@@ -281,18 +281,10 @@ fn verify_emit_epoch_v2(
         return Err(AssetError::UnauthorizedIssuance);
     }
     let params = wise_parameter_set(&payload.parameter_set_version)?;
-    let settlement_root_digest = payload
-        .settlement_root_digest
-        .ok_or(AssetError::SchemaInvalid)?;
-    let anchored: &SkyReyAnchoredSettlement = ledger
-        .skyrey_settlements
-        .get(&payload.epoch)
-        .ok_or(AssetError::UnauthorizedIssuance)?;
-    if current_height
-        < anchored
-            .anchor_height
-            .saturating_add(params.emission_delay_blocks)
-    {
+    let settlement_root_digest = payload.settlement_root_digest.ok_or(AssetError::SchemaInvalid)?;
+    let anchored: &SkyReyAnchoredSettlement =
+        ledger.skyrey_settlements.get(&payload.epoch).ok_or(AssetError::UnauthorizedIssuance)?;
+    if current_height < anchored.anchor_height.saturating_add(params.emission_delay_blocks) {
         return Err(AssetError::StatefulInvalid);
     }
     if anchored.settlement_root_digest != settlement_root_digest {
@@ -322,10 +314,8 @@ fn verify_emit_epoch_v2(
         .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
         .collect();
     let shares = wise_split(&pairs, expected_total)?;
-    let share_pairs: Vec<(String, u128)> = shares
-        .iter()
-        .map(|s| (s.epoch_pseudonym.clone(), s.quantity))
-        .collect();
+    let share_pairs: Vec<(String, u128)> =
+        shares.iter().map(|s| (s.epoch_pseudonym.clone(), s.quantity)).collect();
     let expected_distribution_root =
         settlement_distribution_root_digest(&anchored.mappings, &share_pairs)?;
     if expected_distribution_root != payload.distribution_root {
@@ -340,9 +330,7 @@ fn verify_emit_epoch_v2(
             .find(|m| m.epoch_pseudonym == share.epoch_pseudonym)
             .ok_or(AssetError::StatelessInvalid)?;
         let entry = by_address.entry(mapped.testnet_address.clone()).or_insert(0);
-        *entry = entry
-            .checked_add(share.quantity)
-            .ok_or(AssetError::Overflow)?;
+        *entry = entry.checked_add(share.quantity).ok_or(AssetError::Overflow)?;
     }
     if by_address.len() != payload.distribution.len() {
         return Err(AssetError::StatelessInvalid);

@@ -894,8 +894,7 @@ fn decode_skyrey_anchored_settlement(
     let contributions_merkle_root = decode_digest32_local(input)?;
     let w_q32 = decode_i128_local(input)?;
     let anchor_height = decode_u64(input).map_err(|_| AssetError::DecodeFailed)?;
-    let parameter_set_version =
-        decode_string(input).map_err(|_| AssetError::DecodeFailed)?;
+    let parameter_set_version = decode_string(input).map_err(|_| AssetError::DecodeFailed)?;
     let ccount = decode_u32(input).map_err(|_| AssetError::DecodeFailed)? as usize;
     let mut contributions = Vec::with_capacity(ccount);
     for _ in 0..ccount {
