@@ -43,7 +43,7 @@ import {
   developmentSunReyAuthority,
 } from './issuance.ts';
 import { burn, lock } from './operations.ts';
-import { emptyBook, snapshotOf, supplyReconciles, type AssetSupplyBook } from './supply.ts';
+import { emptyBook, mergeRegisteredSupplyBooks, snapshotOf, supplyReconciles, type AssetSupplyBook } from './supply.ts';
 import {
   MONETARY_POLICY_VERSION_ID,
   PROTOCOL_TREASURY_CLASS,
@@ -83,6 +83,7 @@ export class IntegratedEconomicStack {
   readonly feeValidators: ValidatorDescriptor[];
   sunrey: AssetSupplyBook;
   moonrey: AssetSupplyBook;
+  skyrey: AssetSupplyBook;
   finalityAvailable = true;
   pendingOperations = 0;
   feeCharged = 0n;
@@ -119,6 +120,7 @@ export class IntegratedEconomicStack {
     this.constitution = nativeAssetConstitution('DEVELOPMENT_ACTIVE');
     this.sunrey = emptyBook('SUNREY_COIN', MONETARY_POLICY_VERSION_ID);
     this.moonrey = emptyBook('MOONREY_COIN', MONETARY_POLICY_VERSION_ID);
+    this.skyrey = emptyBook('SKYREY_COIN', MONETARY_POLICY_VERSION_ID);
     this.fees = new FeeEngine();
     this.fees.activateFeePolicyV2(developmentFeePolicyV2());
     this.validators = new ValidatorEconomicsEngine('development');
@@ -568,12 +570,13 @@ export class IntegratedEconomicStack {
     const productiveMatchesConstitution = productive.issued === this.moonreyV1Issued;
     const canonicalMoonReyReconciles =
       this.moonrey.issuedPostGenesis === this.moonreyV1Issued + this.moonreyV2Issued;
-    const audit = auditSupply([this.sunrey, this.moonrey]);
+    const audit = auditSupply(mergeRegisteredSupplyBooks([this.sunrey, this.moonrey, this.skyrey]));
     const noHiddenNativeIssuance = this.sunrey.issuedPostGenesis === this.sunreyIssued;
     const treasuryDidNotMint = this.feeTreasury <= this.feeCharged;
     const ok =
       supplyReconciles(this.sunrey) &&
       supplyReconciles(this.moonrey) &&
+      supplyReconciles(this.skyrey) &&
       feeDispositionReconciles &&
       feeBurnMatchesMonetary &&
       validatorRewardMatchesIngested &&

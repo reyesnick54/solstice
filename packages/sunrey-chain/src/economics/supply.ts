@@ -14,6 +14,7 @@ import { nativeAssetConstitution, policyFor, requireKnownAsset, registeredMoneta
 import type { MonetaryPolicyState } from './types.ts';
 import {
   LIVE_SUPPLY_CLASSES,
+  MONETARY_POLICY_VERSION_ID,
   SOURCE_SUPPLY_CLASSES,
   type AssetSupplyModel,
   type LiveSupplyClass,
@@ -76,6 +77,15 @@ export function zeroGenesisAllocationTotals(): Record<NativeMonetaryAssetId, big
     NativeMonetaryAssetId,
     bigint
   >;
+}
+
+/** One book per registered asset; missing ids get zeroed empty books. */
+export function mergeRegisteredSupplyBooks(
+  books: readonly AssetSupplyBook[],
+  policyVersion: string = MONETARY_POLICY_VERSION_ID,
+): AssetSupplyBook[] {
+  const byId = new Map(books.map((book) => [book.assetId, book]));
+  return registeredMonetaryAssetIds().map((assetId) => byId.get(assetId) ?? emptyBook(assetId, policyVersion));
 }
 
 export function emptyBook(assetId: NativeMonetaryAssetId, policyVersion: string): AssetSupplyBook {
