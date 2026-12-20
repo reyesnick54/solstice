@@ -22,11 +22,15 @@ pub mod quantity;
 pub mod registry;
 pub mod settlement;
 pub mod skyrey_burn;
+pub mod skyrey_settlement;
 pub mod skyrey_supply_report;
 pub mod state;
 pub mod transaction;
+pub mod wise;
 
-pub use apply::{apply_emit_epoch, apply_native_asset, ApplyContext};
+pub use apply::{
+    apply_emit_epoch, apply_native_asset, apply_skyrey_settlement_anchor, ApplyContext,
+};
 pub use authority::{AssetAuthority, AuthorityBoundary};
 pub use civic_settlement::{
     apply_civic_settlement_reversal, CivicSettlementApplyContext, CivicSettlementReversalPayload,
@@ -43,10 +47,12 @@ pub use emission::{
     EMIT_EPOCH_TX_VERSION_V2,
 };
 pub use emit_epoch::{
-    skyrey_challenge_window_blocks, skyrey_network_allows_emission, EmitEpochPayload,
+    skyrey_challenge_window_blocks, skyrey_network_allows_emission,
+    skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set, EmitEpochPayload,
     EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
-    SKYREY_EPOCH_CAP_DEVELOPMENT,
+    SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_EMISSION_DELAY_BLOCKS, SKYREY_TESTNET_EPOCH_CAP,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PHI_MINOR_PPM,
 };
 pub use error::AssetError;
 pub use exchange::{
@@ -82,6 +88,10 @@ pub use settlement::{
     SETTLEMENT_TX_VERSION,
 };
 pub use skyrey_burn::{validate_skyrey_burn, SKYREY_PROTOCOL_SINK_ACCOUNT};
+pub use skyrey_settlement::{
+    PseudonymAddressMapping, SettlementContribution, SkyReyAnchoredSettlement,
+    SkyReySettlementAnchorPayload,
+};
 pub use skyrey_supply_report::SkyReyEpochSupplyReport;
 pub use state::ExchangeSettlementRecord;
 pub use state::SkyReyBurnCategory;
@@ -90,6 +100,10 @@ pub use state::{
     AssetTransferRecord, LockPurpose, LockStatus, NativeAssetLedger, SkyReyEpochIssuanceRecord,
 };
 pub use transaction::{NativeAssetOp, NativeAssetPayload};
+pub use wise::{
+    wise_emission_total, wise_split, work_minor_to_w_q32, WiseContributionShare, WiseParameterSet,
+    WISE_PHI_SCALE_PPM,
+};
 
 pub const LEDGER_STORE_KEY: &[u8] = b"native-ledger-v1";
 
@@ -805,10 +819,12 @@ mod tests {
             version: EMIT_EPOCH_TX_VERSION,
             asset_id: NativeAssetId::SkyReyCoin,
             epoch,
+            settlement_root_digest: None,
             emission_record_digest: [0xab; 32],
             total_quantity: total,
             distribution_root: root,
             distribution: entries,
+            contributions: Vec::new(),
             parameter_set_version: SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION.to_string(),
         }
     }
@@ -1189,21 +1205,155 @@ mod tests {
     }
 
     #[test]
+    fn skyrey_wise_emit_epoch_v2_matches_settlement_and_rejects_tampering() {
+        use crate::emit_epoch::{EMIT_EPOCH_TX_VERSION_V2, SKYREY_TESTNET_PARAMETER_SET_VERSION};
+        use crate::skyrey_settlement::{
+            PseudonymAddressMapping, SettlementContribution, SkyReySettlementAnchorPayload,
+        };
+        use crate::wise::{wise_emission_total, WiseParameterSet};
+        use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
+
+        let crypto = TestCrypto;
+        let policy = policy();
+        let testnet_ctx = |height| ApplyContext {
+            height,
+            network_id: TESTNET_1_NETWORK_ID,
+            chain_id: TESTNET_1_CHAIN_ID,
+            environment: "simulation",
+            production_network_enabled: false,
+            protocol_version: 1,
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        let params = WiseParameterSet {
+            cap_e: crate::emit_epoch::SKYREY_TESTNET_EPOCH_CAP,
+            phi_minor_ppm: crate::emit_epoch::SKYREY_TESTNET_PHI_MINOR_PPM,
+            emission_delay_blocks: crate::emit_epoch::SKYREY_TESTNET_EMISSION_DELAY_BLOCKS,
+        };
+        let contributions = vec![
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                delta_r_minor: 600_000,
+            },
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.beta".into(),
+                delta_r_minor: 400_000,
+            },
+        ];
+        let mappings = vec![
+            PseudonymAddressMapping {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                testnet_address: "tn1_addr_alice".into(),
+            },
+            PseudonymAddressMapping {
+                epoch_pseudonym: "ver.epo.pseudonym.beta".into(),
+                testnet_address: "tn1_addr_bob".into(),
+            },
+        ];
+        let emission_record_digest = [0x11; 32];
+        let anchor_payload = SkyReySettlementAnchorPayload {
+            settlement_epoch: 1,
+            settlement_id: "civic.settlement.test.001".into(),
+            recorded_at_utc: "2026-12-20T00:00:00.000Z".into(),
+            emission_record_digest,
+            parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION.to_string(),
+            contributions: contributions.clone(),
+            mappings: mappings.clone(),
+        };
+        let anchored_template = anchor_payload.verify_body(&params).unwrap();
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        apply_skyrey_settlement_anchor(&mut ledger, &anchor_payload, &testnet_ctx(1)).unwrap();
+        let w_q32 = crate::skyrey_settlement::aggregate_w_q32(&contributions).unwrap();
+        let emission_total = wise_emission_total(w_q32, &params).unwrap();
+        assert_eq!(emission_total, 500_000);
+        let share_pairs: Vec<(String, u128)> = crate::wise::wise_split(
+            &contributions
+                .iter()
+                .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
+                .collect::<Vec<_>>(),
+            emission_total,
+        )
+        .unwrap()
+        .into_iter()
+        .map(|s| (s.epoch_pseudonym, s.quantity))
+        .collect();
+        let distribution_root =
+            crate::skyrey_settlement::settlement_distribution_root_digest(&mappings, &share_pairs)
+                .unwrap();
+        let mut distribution: Vec<DistributionEntry> = vec![
+            DistributionEntry { recipient: "tn1_addr_alice".into(), quantity: 300_000 },
+            DistributionEntry { recipient: "tn1_addr_bob".into(), quantity: 200_000 },
+        ];
+        distribution.sort_by(|a, b| a.recipient.cmp(&b.recipient));
+        let emit_payload = EmitEpochPayload {
+            version: EMIT_EPOCH_TX_VERSION_V2,
+            asset_id: NativeAssetId::SkyReyCoin,
+            epoch: 1,
+            settlement_root_digest: Some(anchored_template.settlement_root_digest),
+            emission_record_digest,
+            total_quantity: emission_total,
+            distribution_root,
+            distribution: distribution.clone(),
+            contributions: contributions.clone(),
+            parameter_set_version: SKYREY_TESTNET_PARAMETER_SET_VERSION.to_string(),
+        };
+        let mut bad_contribution = emit_payload.clone();
+        bad_contribution.contributions[0].delta_r_minor += 1;
+        assert_eq!(
+            DevelopmentSkyReyEmissionAuthority
+                .verify_epoch_emission(&bad_contribution, &ledger, TESTNET_1_NETWORK_ID, false, 2)
+                .unwrap_err(),
+            AssetError::StatelessInvalid
+        );
+
+        apply_emit_epoch(&mut ledger, &emit_payload, &testnet_ctx(2)).unwrap(); // P2.1: anchor height 1 + delay 1
+        let release_height =
+            2 + crate::emit_epoch::skyrey_challenge_window_blocks(TESTNET_1_NETWORK_ID, false);
+        ledger.release_mature_challenge_holds(release_height).unwrap();
+        assert_eq!(ledger.available("tn1_addr_alice", NativeAssetId::SkyReyCoin), 300_000);
+        assert_eq!(ledger.available("tn1_addr_bob", NativeAssetId::SkyReyCoin), 200_000);
+
+        let mut bad_total = emit_payload.clone();
+        bad_total.epoch = 2;
+        bad_total.total_quantity += 1;
+        assert_eq!(
+            DevelopmentSkyReyEmissionAuthority
+                .verify_epoch_emission(&bad_total, &ledger, TESTNET_1_NETWORK_ID, false, 3)
+                .unwrap_err(),
+            AssetError::SupplyInconsistency
+        );
+
+        let mut bad_share = emit_payload.clone();
+        bad_share.epoch = 2;
+        bad_share.distribution[0].quantity += 1;
+        bad_share.distribution[1].quantity -= 1;
+        assert_eq!(
+            DevelopmentSkyReyEmissionAuthority
+                .verify_epoch_emission(&bad_share, &ledger, TESTNET_1_NETWORK_ID, false, 3)
+                .unwrap_err(),
+            AssetError::StatelessInvalid
+        );
+
+        let v1_on_testnet = sample_emit_payload(
+            2,
+            10,
+            vec![DistributionEntry { recipient: "x".into(), quantity: 10 }],
+        );
+        assert_eq!(
+            DevelopmentSkyReyEmissionAuthority
+                .verify_epoch_emission(&v1_on_testnet, &ledger, TESTNET_1_NETWORK_ID, false, 3)
+                .unwrap_err(),
+            AssetError::PolicyDenied
+        );
+    }
+
+    #[test]
     fn skyrey_burn_categories_recorded_and_epoch_reports_reconcile() {
         let mut ledger = NativeAssetLedger::with_skyrey();
         let crypto = TestCrypto;
         let policy = policy();
-        let ctx_net = |h| ApplyContext {
-            height: h,
-            network_id: "net_sunrey_testnet_1",
-            chain_id: "chain_test",
-            environment: "testnet",
-            production_network_enabled: false,
-            protocol_version: 1,
-            crypto: &crypto as &dyn AssetCrypto,
-            crypto_policy: &policy,
-            authorization: None,
-        };
+        let ctx_dev = |h| ctx(h, &crypto, &policy, None);
 
         let e1 = sample_emit_payload(
             1,
@@ -1213,7 +1363,7 @@ mod tests {
                 DistributionEntry { recipient: "bob".into(), quantity: 100 },
             ],
         );
-        apply_emit_epoch(&mut ledger, &e1, &ctx_net(1)).unwrap();
+        apply_emit_epoch(&mut ledger, &e1, &ctx_dev(1)).unwrap();
 
         let holder_burn = NativeAssetPayload {
             version: 1,
@@ -1231,7 +1381,7 @@ mod tests {
             proof_reference: "HOLDER_BURN".to_string(),
             economic_unit_label: String::new(),
         };
-        apply_native_asset(&mut ledger, &holder_burn, &ctx_net(2)).unwrap();
+        apply_native_asset(&mut ledger, &holder_burn, &ctx_dev(2)).unwrap();
 
         apply_skyrey_transfer(&mut ledger, "alice", SKYREY_PROTOCOL_SINK_ACCOUNT, 10, 2);
         let sink_burn = NativeAssetPayload {
@@ -1240,14 +1390,14 @@ mod tests {
             quantity: 10,
             ..holder_burn.clone()
         };
-        apply_native_asset(&mut ledger, &sink_burn, &ctx_net(3)).unwrap();
+        apply_native_asset(&mut ledger, &sink_burn, &ctx_dev(3)).unwrap();
 
         let e2 = sample_emit_payload(
             2,
             200,
             vec![DistributionEntry { recipient: "alice".into(), quantity: 200 }],
         );
-        apply_emit_epoch(&mut ledger, &e2, &ctx_net(4)).unwrap();
+        apply_emit_epoch(&mut ledger, &e2, &ctx_dev(4)).unwrap();
 
         let reversal_burn = NativeAssetPayload {
             actor_id: "bob".to_string(),
@@ -1256,7 +1406,7 @@ mod tests {
             authorization_id: "civic.reversal.p2_8.fixture".to_string(),
             ..holder_burn.clone()
         };
-        apply_native_asset(&mut ledger, &reversal_burn, &ctx_net(5)).unwrap();
+        apply_native_asset(&mut ledger, &reversal_burn, &ctx_dev(5)).unwrap();
 
         let supply = ledger.supply(NativeAssetId::SkyReyCoin);
         let burned_recorded: u128 = ledger
@@ -1297,10 +1447,12 @@ mod tests {
             version: EMIT_EPOCH_TX_VERSION_V2,
             asset_id: NativeAssetId::SkyReyCoin,
             epoch,
+            settlement_root_digest: None,
             emission_record_digest: [0xcd; 32],
             total_quantity: total,
             distribution_root: root,
             distribution: entries,
+            contributions: Vec::new(),
             parameter_set_version: SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2.to_string(),
         }
     }

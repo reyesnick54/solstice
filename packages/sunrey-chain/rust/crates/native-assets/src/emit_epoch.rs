@@ -7,6 +7,8 @@ use sunrey_protocol::{
 use crate::distribution::{distribution_merkle_root, DistributionEntry};
 use crate::error::AssetError;
 use crate::registry::NativeAssetId;
+use crate::skyrey_settlement::SettlementContribution;
+use crate::wise::WiseParameterSet;
 
 pub const EMIT_EPOCH_PAYLOAD_TAG: &str = "NativeAssetEmitEpochV1";
 pub const EMIT_EPOCH_PAYLOAD_TAG_V2: &str = "NativeAssetEmitEpochV2";
@@ -15,23 +17,44 @@ pub const EMIT_EPOCH_TX_VERSION_V2: u32 = 2;
 pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.development.v1";
 pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2: &str =
     "skyrey.emission.params.development.v2";
+pub const SKYREY_TESTNET_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.testnet.v2";
 pub const SKYREY_CHALLENGE_WINDOW_DAYS: u64 = 14;
 pub const SKYREY_TESTNET_BLOCK_INTERVAL_MS: u64 = 1_000;
 pub const SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET: u64 =
     SKYREY_CHALLENGE_WINDOW_DAYS * 24 * 60 * 60 * (1_000 / SKYREY_TESTNET_BLOCK_INTERVAL_MS);
 /// Fixed development epoch cap (scaled units, precision 6). Declining schedule is Wave 2.
 pub const SKYREY_EPOCH_CAP_DEVELOPMENT: u128 = 10_000_000_000_000;
+/// P2.4 — testnet epoch cap (same bound as development for engineering).
+pub const SKYREY_TESTNET_EPOCH_CAP: u128 = 10_000_000_000_000;
+pub const SKYREY_TESTNET_PHI_MINOR_PPM: u64 = 500_000;
+pub const SKYREY_TESTNET_EMISSION_DELAY_BLOCKS: u64 = 1;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmitEpochPayload {
     pub version: u32,
     pub asset_id: NativeAssetId,
     pub epoch: u64,
+    /// Present on v2 — header digest `sunrey/civic/settlement_root/v1`.
+    pub settlement_root_digest: Option<[u8; 32]>,
     pub emission_record_digest: [u8; 32],
     pub total_quantity: u128,
     pub distribution_root: [u8; 32],
     pub distribution: Vec<DistributionEntry>,
+    /// Full contribution list on v2 (must match anchored settlement).
+    pub contributions: Vec<SettlementContribution>,
     pub parameter_set_version: String,
+}
+
+pub fn wise_parameter_set(parameter_set_version: &str) -> Result<WiseParameterSet, AssetError> {
+    match parameter_set_version {
+        SKYREY_TESTNET_PARAMETER_SET_VERSION => Ok(WiseParameterSet {
+            cap_e: SKYREY_TESTNET_EPOCH_CAP,
+            phi_minor_ppm: SKYREY_TESTNET_PHI_MINOR_PPM,
+            emission_delay_blocks: SKYREY_TESTNET_EMISSION_DELAY_BLOCKS,
+        }),
+        SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION => Err(AssetError::UnauthorizedIssuance),
+        _ => Err(AssetError::UnauthorizedIssuance),
+    }
 }
 
 impl EmitEpochPayload {
@@ -43,7 +66,20 @@ impl EmitEpochPayload {
         encode_string(&mut out, "NATIVE_ASSET_EMIT_EPOCH");
         encode_string(&mut out, self.asset_id.as_str());
         encode_u64(&mut out, self.epoch);
+        if self.version >= EMIT_EPOCH_TX_VERSION_V2 {
+            sunrey_protocol::encode_bytes(
+                &mut out,
+                self.settlement_root_digest.as_ref().expect("v2 settlement root"),
+            );
+        }
         sunrey_protocol::encode_bytes(&mut out, &self.emission_record_digest);
+        if self.version >= EMIT_EPOCH_TX_VERSION_V2 {
+            encode_u32(&mut out, self.contributions.len() as u32);
+            for entry in &self.contributions {
+                encode_string(&mut out, &entry.epoch_pseudonym);
+                sunrey_protocol::encode_u128(&mut out, entry.delta_r_minor);
+            }
+        }
         sunrey_protocol::encode_u128(&mut out, self.total_quantity);
         sunrey_protocol::encode_bytes(&mut out, &self.distribution_root);
         encode_u32(&mut out, self.distribution.len() as u32);
@@ -84,7 +120,26 @@ impl EmitEpochPayload {
             &decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?,
         )?;
         let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let settlement_root_digest = if version >= EMIT_EPOCH_TX_VERSION_V2 {
+            Some(decode_digest32(&mut input)?)
+        } else {
+            None
+        };
         let emission_record_digest = decode_digest32(&mut input)?;
+        let contributions = if version >= EMIT_EPOCH_TX_VERSION_V2 {
+            let count = decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+            let mut contributions = Vec::with_capacity(count);
+            for _ in 0..count {
+                let epoch_pseudonym =
+                    decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                let delta_r_minor = sunrey_protocol::decode_u128(&mut input)
+                    .map_err(|_| AssetError::DecodeFailed)?;
+                contributions.push(SettlementContribution { epoch_pseudonym, delta_r_minor });
+            }
+            contributions
+        } else {
+            Vec::new()
+        };
         let total_quantity =
             sunrey_protocol::decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         let distribution_root = decode_digest32(&mut input)?;
@@ -103,10 +158,12 @@ impl EmitEpochPayload {
                 version,
                 asset_id,
                 epoch,
+                settlement_root_digest,
                 emission_record_digest,
                 total_quantity,
                 distribution_root,
                 distribution,
+                contributions,
                 parameter_set_version,
             },
             input,
@@ -163,4 +220,14 @@ pub fn skyrey_network_allows_emission(network_id: &str, production_network_enabl
         || network_id.contains("development")
         || network_id.contains("simulation")
         || network_id.contains("testnet")
+}
+
+/// Wave 1 arbitrary-total emission — development / simulation profiles only.
+pub fn skyrey_network_allows_v1_arbitrary_emit(network_id: &str) -> bool {
+    if network_id.contains("mainnet") || network_id.contains("testnet") {
+        return false;
+    }
+    network_id.contains("local_dev")
+        || network_id.contains("development")
+        || network_id.contains("simulation")
 }

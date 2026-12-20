@@ -9,7 +9,7 @@ use sunrey_native_assets::{
     ApplyContext, AssetCrypto, AssetError, CryptoPolicy, DistributionEntry, NativeAssetLedger,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
 };
-use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
+use sunrey_protocol::{LOCAL_DEV_CHAIN_ID, LOCAL_DEV_NETWORK_ID};
 
 struct TestCrypto;
 
@@ -41,8 +41,8 @@ fn apply_ctx<'a>(
 ) -> ApplyContext<'a> {
     ApplyContext {
         height,
-        network_id: TESTNET_1_NETWORK_ID,
-        chain_id: TESTNET_1_CHAIN_ID,
+        network_id: LOCAL_DEV_NETWORK_ID,
+        chain_id: LOCAL_DEV_CHAIN_ID,
         environment: "simulation",
         production_network_enabled: false,
         protocol_version: 1,
@@ -58,10 +58,12 @@ fn sample_emit(epoch: u64, total: u128, entries: Vec<DistributionEntry>) -> Emit
         version: EMIT_EPOCH_TX_VERSION,
         asset_id: NativeAssetId::SkyReyCoin,
         epoch,
+        settlement_root_digest: None,
         emission_record_digest: [0xab; 32],
         total_quantity: total,
         distribution_root: root,
         distribution: entries,
+        contributions: Vec::new(),
         parameter_set_version: SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION.to_string(),
     }
 }

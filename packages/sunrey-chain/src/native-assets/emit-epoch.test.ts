@@ -4,6 +4,13 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
+  wiseEmissionTotal,
+  wiseSplit,
+  workMinorToWQ32,
+  SKYREY_TESTNET_EMISSION_PARAMS_V2,
+} from './wise.ts';
+
+import {
   distributionMerkleRoot,
   encodeEmitEpochPayload,
   SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
@@ -37,6 +44,7 @@ describe('SkyRey EMIT_EPOCH encoding', () => {
       totalQuantity: 300n,
       distributionRoot,
       distribution,
+      contributions: Object.freeze([]),
       parameterSetVersion: SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
     });
     const validated = validateEmitEpochPayload(payload);
@@ -45,6 +53,33 @@ describe('SkyRey EMIT_EPOCH encoding', () => {
       assert.equal(validated.encoded.toString('hex'), vectors.goldenEmitEpoch.encodedHex);
       assert.equal(encodeEmitEpochPayload(payload).toString('hex'), vectors.goldenEmitEpoch.encodedHex);
     }
+  });
+
+  it('agrees with Rust WISE worked vector (shared JSON fixture)', () => {
+    const vector = JSON.parse(
+      readFileSync(join(import.meta.dirname, '..', '..', 'fixtures', 'protocol', 'wise-vector.json'), 'utf8'),
+    ) as {
+      readonly workMinor: string;
+      readonly emissionMinor: string;
+      readonly sharesMinor: readonly string[];
+      readonly contributions: readonly { readonly epochPseudonym: string; readonly deltaRMinor: string }[];
+    };
+    const contributions = vector.contributions.map((row) => ({
+      epochPseudonym: row.epochPseudonym,
+      deltaRMinor: BigInt(row.deltaRMinor),
+    }));
+    const wQ32 = workMinorToWQ32(BigInt(vector.workMinor));
+    const emission = wiseEmissionTotal(wQ32, {
+      capEMinor: SKYREY_TESTNET_EMISSION_PARAMS_V2.capEMinor,
+      phiMinorPpm: SKYREY_TESTNET_EMISSION_PARAMS_V2.phiMinorPpm,
+      emissionDelayBlocks: SKYREY_TESTNET_EMISSION_PARAMS_V2.emissionDelayBlocks,
+    });
+    const shares = wiseSplit(contributions, emission);
+    assert.equal(emission, BigInt(vector.emissionMinor));
+    assert.deepEqual(
+      shares.map((row) => row.quantity),
+      vector.sharesMinor.map((value) => BigInt(value)),
+    );
   });
 
   it('emits SkyEmissionComputed evidence shape', () => {

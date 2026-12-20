@@ -17,6 +17,7 @@ export const SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET = 14n * 24n * 60n * 60n;
 export const NATIVE_ASSET_EMIT_EPOCH_OP = 'NATIVE_ASSET_EMIT_EPOCH' as const;
 export const SKYREY_COIN_ID = 'SKYREY_COIN' as const;
 export const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION = 'skyrey.emission.params.development.v1' as const;
+export const SKYREY_TESTNET_PARAMETER_SET_VERSION = 'skyrey.emission.params.testnet.v2' as const;
 export const SKYREY_EPOCH_CAP_DEVELOPMENT = 10_000_000_000_000n;
 
 export const DISTRIBUTION_LEAF_DOMAIN = 'sunrey/civic/distribution_leaf/v1' as const;
@@ -27,14 +28,21 @@ export type DistributionEntry = {
   readonly quantity: bigint;
 };
 
+export type SettlementContribution = {
+  readonly epochPseudonym: string;
+  readonly deltaRMinor: bigint;
+};
+
 export type EmitEpochPayload = {
   readonly version: number;
   readonly assetId: typeof SKYREY_COIN_ID;
   readonly epoch: bigint;
+  readonly settlementRootDigest?: Uint8Array;
   readonly emissionRecordDigest: Uint8Array;
   readonly totalQuantity: bigint;
   readonly distributionRoot: Uint8Array;
   readonly distribution: readonly DistributionEntry[];
+  readonly contributions: readonly SettlementContribution[];
   readonly parameterSetVersion: string;
 };
 
@@ -99,11 +107,27 @@ export function encodeEmitEpochPayload(payload: EmitEpochPayload): Buffer {
     encodeString(NATIVE_ASSET_EMIT_EPOCH_OP),
     encodeString(payload.assetId),
     encodeU64(payload.epoch),
+  ];
+  if (payload.version >= EMIT_EPOCH_TX_VERSION_V2) {
+    if (!payload.settlementRootDigest || payload.settlementRootDigest.length !== 32) {
+      throw new TypeError('v2 EMIT_EPOCH requires settlementRootDigest');
+    }
+    parts.push(encodeBytes(payload.settlementRootDigest));
+  }
+  parts.push(
     encodeBytes(payload.emissionRecordDigest),
+  );
+  if (payload.version >= EMIT_EPOCH_TX_VERSION_V2) {
+    parts.push(encodeU32(payload.contributions.length));
+    for (const entry of payload.contributions) {
+      parts.push(encodeString(entry.epochPseudonym), encodeU128(entry.deltaRMinor));
+    }
+  }
+  parts.push(
     encodeU128(payload.totalQuantity),
     encodeBytes(payload.distributionRoot),
     encodeU32(payload.distribution.length),
-  ];
+  );
   for (const entry of payload.distribution) {
     parts.push(encodeString(entry.recipient), encodeU128(entry.quantity));
   }

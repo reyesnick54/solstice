@@ -1,0 +1,12 @@
+{
+  "codecId": "skyrey.wise.vector.v1",
+  "contributions": [
+    { "epochPseudonym": "ver.epo.pseudonym.alpha", "deltaRMinor": "600000" },
+    { "epochPseudonym": "ver.epo.pseudonym.beta", "deltaRMinor": "400000" }
+  ],
+  "workMinor": "1000000",
+  "phiMinorPpm": "500000",
+  "capEMinor": "10000000000000",
+  "emissionMinor": "500000",
+  "sharesMinor": ["300000", "200000"]
+}

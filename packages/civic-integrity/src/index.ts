@@ -44,7 +44,17 @@ export {
 export * from './graph/index.ts';
 export * from './claim-engine/index.ts';
 export { CIVIC_MEASURES_MODULE_PLACEHOLDER } from './measures/index.ts';
-export { SKYREY_EMISSION_MODULE_PLACEHOLDER } from './emission/index.ts';
+export {
+  SKYREY_TESTNET_EMISSION_PARAMS_V2,
+  WISE_PHI_SCALE_PPM,
+  Q32_SCALE,
+  wiseEmissionTotal,
+  wiseSplit,
+  workMinorToWQ32,
+  wQ32ToWorkMinor,
+  type WiseContributionShare,
+  type WiseParameterSet,
+} from './emission/index.ts';
 export { SKYREY_REWARD_MODULE_PLACEHOLDER } from './reward/index.ts';
 
 export * from './events/index.ts';
