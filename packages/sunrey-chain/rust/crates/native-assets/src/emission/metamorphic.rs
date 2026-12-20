@@ -78,8 +78,10 @@ pub fn build_metamorphic_emit_payload(
     .into_iter()
     .map(|s| (s.epoch_pseudonym, s.quantity))
     .collect();
-    let distribution_root =
-        crate::skyrey_settlement::settlement_distribution_root_digest(&anchor.mappings, &share_pairs)?;
+    let distribution_root = crate::skyrey_settlement::settlement_distribution_root_digest(
+        &anchor.mappings,
+        &share_pairs,
+    )?;
     let mut distribution = vec![
         DistributionEntry { recipient: "tn1_addr_alice".into(), quantity: 300_000 },
         DistributionEntry { recipient: "tn1_addr_bob".into(), quantity: 200_000 },
@@ -160,11 +162,7 @@ pub fn run_consensus_emission_scenario(
         ctx.anchor,
         &test_apply_ctx(anchor_height, &crypto, &policy),
     )?;
-    apply_emit_epoch(
-        &mut ledger,
-        ctx.emit,
-        &test_apply_ctx(emit_height, &crypto, &policy),
-    )?;
+    apply_emit_epoch(&mut ledger, ctx.emit, &test_apply_ctx(emit_height, &crypto, &policy))?;
     let canonical = ledger.canonical_bytes();
     let root = ledger_native_asset_state_root(&canonical)?;
     Ok((canonical, root))
@@ -178,12 +176,11 @@ use sunrey_protocol::state_root;
 use sunrey_state::{ObjectStore, NS_ASSET};
 
 #[cfg(test)]
-fn ledger_native_asset_state_root(canonical_ledger_bytes: &[u8]) -> Result<[u8; 32], crate::error::AssetError> {
+fn ledger_native_asset_state_root(
+    canonical_ledger_bytes: &[u8],
+) -> Result<[u8; 32], crate::error::AssetError> {
     let key = ObjectStore::namespaced(NS_ASSET, crate::LEDGER_STORE_KEY);
-    Ok(state_root(
-        &DevEd25519Sha256Suite,
-        &[(key, canonical_ledger_bytes.to_vec())],
-    ))
+    Ok(state_root(&DevEd25519Sha256Suite, &[(key, canonical_ledger_bytes.to_vec())]))
 }
 
 #[cfg(test)]
@@ -209,21 +206,15 @@ mod tests {
     fn metamorphic_consensus_emission_ignores_decoy_outputs() {
         let anchor = sample_metamorphic_anchor_payload();
         let emit = build_metamorphic_emit_payload(&anchor).expect("emit payload");
-        let baseline_ctx = ConsensusMetamorphicContext {
-            anchor: &anchor,
-            emit: &emit,
-            decoy_outputs: &[],
-        };
+        let baseline_ctx =
+            ConsensusMetamorphicContext { anchor: &anchor, emit: &emit, decoy_outputs: &[] };
         let (baseline_canonical, baseline_root) =
             run_consensus_emission_scenario(&baseline_ctx).expect("baseline apply");
 
         for polarity in ["random", "inverted", "zeroed", "extreme"] {
             let bag = decoys(polarity);
-            let perturbed = ConsensusMetamorphicContext {
-                anchor: &anchor,
-                emit: &emit,
-                decoy_outputs: &bag,
-            };
+            let perturbed =
+                ConsensusMetamorphicContext { anchor: &anchor, emit: &emit, decoy_outputs: &bag };
             let (canonical, root) =
                 run_consensus_emission_scenario(&perturbed).expect("perturbed apply");
             assert_eq!(baseline_canonical, canonical, "canonical bytes differ for {polarity}");
