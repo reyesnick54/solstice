@@ -976,7 +976,7 @@ mod tests {
         let ledger = NativeAssetLedger::for_network("net_sunrey_local_dev");
         let bytes = ledger.canonical_bytes();
         let decoded = NativeAssetLedger::decode(&bytes).unwrap();
-        assert_eq!(decoded.registry.skyrey_active_in_registry(), true);
+        assert!(decoded.registry.skyrey_active_in_registry());
         assert_eq!(decoded.canonical_bytes(), bytes);
     }
 
