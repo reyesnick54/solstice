@@ -94,6 +94,9 @@ impl ExecutionConsensusAdapter {
         let embedded = if tx.unsigned.family == TransactionFamily::NativeAsset {
             if sunrey_native_assets::EmitEpochPayload::looks_like(&tx.unsigned.payload)
                 || sunrey_native_assets::ExchangeSettlementPayload::looks_like(&tx.unsigned.payload)
+                || sunrey_native_assets::CivicSettlementReversalPayload::looks_like(
+                    &tx.unsigned.payload,
+                )
             {
                 None
             } else {
@@ -227,6 +230,11 @@ impl ExecutionConsensusAdapter {
                         .map_err(map_asset)?;
                 } else if sunrey_native_assets::EmitEpochPayload::looks_like(&unsigned.payload) {
                     sunrey_native_assets::EmitEpochPayload::decode(&unsigned.payload)
+                        .map_err(map_asset)?;
+                } else if sunrey_native_assets::CivicSettlementReversalPayload::looks_like(
+                    &unsigned.payload,
+                ) {
+                    sunrey_native_assets::CivicSettlementReversalPayload::decode(&unsigned.payload)
                         .map_err(map_asset)?;
                 } else {
                     let (payload, rest) =
