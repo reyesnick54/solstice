@@ -93,6 +93,13 @@ pub fn wise_parameter_set(parameter_set_version: &str) -> Result<WiseParameterSe
             challenge_window_blocks: SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS,
             blocks_per_epoch: SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3,
         }),
+        SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 => Ok(WiseParameterSet {
+            cap_e: SKYREY_EPOCH_CAP_DEVELOPMENT,
+            phi_minor_ppm: SKYREY_TESTNET_PHI_MINOR_PPM,
+            emission_delay_blocks: 0,
+            challenge_window_blocks: SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
+            blocks_per_epoch: 0,
+        }),
         SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION => Err(AssetError::UnauthorizedIssuance),
         _ => Err(AssetError::UnauthorizedIssuance),
     }

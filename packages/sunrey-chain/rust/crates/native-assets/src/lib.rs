@@ -1631,8 +1631,7 @@ mod tests {
                 parameter_set.to_string()
             },
         };
-        let emit_height =
-            emission_height.max(anchored_template.anchor_height + params.emission_delay_blocks);
+        let emit_height = emission_height.max(ctx.height + params.emission_delay_blocks);
         let emit_ctx = ApplyContext {
             height: emit_height,
             network_id: ctx.network_id,
@@ -1707,7 +1706,7 @@ mod tests {
 
         let mut ledger_a = NativeAssetLedger::with_skyrey();
         let mut anchor_ctx = base_ctx;
-        anchor_ctx.height = 1;
+        anchor_ctx.height = crate::emit_epoch::SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3;
         let emit_payload = apply_testnet_v3_emit(
             &mut ledger_a,
             &anchor_ctx,
