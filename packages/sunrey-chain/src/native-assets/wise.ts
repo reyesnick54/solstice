@@ -5,11 +5,16 @@
 export const WISE_PHI_SCALE_PPM = 1_000_000n;
 export const Q32_SCALE = 1n << 32n;
 
+/** Matches `SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET` in emit-epoch.ts (not imported — circular). */
+const TESTNET_V2_CHALLENGE_WINDOW_BLOCKS = 14n * 24n * 60n * 60n;
+
 export const SKYREY_TESTNET_EMISSION_PARAMS_V2 = Object.freeze({
   parameterSetVersion: 'skyrey.emission.params.testnet.v2',
   capEMinor: 10_000_000_000_000n,
   phiMinorPpm: 500_000n,
   emissionDelayBlocks: 1n,
+  challengeWindowBlocks: TESTNET_V2_CHALLENGE_WINDOW_BLOCKS,
+  blocksPerEpoch: 0n,
 } as const);
 
 /** Same economics as v2; new stabilisation emission rules ship under v3 only. */
@@ -18,12 +23,17 @@ export const SKYREY_TESTNET_EMISSION_PARAMS_V3 = Object.freeze({
   capEMinor: 10_000_000_000_000n,
   phiMinorPpm: 500_000n,
   emissionDelayBlocks: 1n,
+  challengeWindowBlocks: 10n,
+  blocksPerEpoch: 6n,
+  maxEpochs: 520n,
 } as const);
 
 export type WiseParameterSet = {
   readonly capEMinor: bigint;
   readonly phiMinorPpm: bigint;
   readonly emissionDelayBlocks: bigint;
+  readonly challengeWindowBlocks?: bigint;
+  readonly blocksPerEpoch?: bigint;
 };
 
 const ASCII_EPOCH_LABEL = /^[a-z0-9._:-]+$/;
