@@ -11,16 +11,46 @@ import {
 } from './constitution.ts';
 import { verifyGenesisAllocationManifest } from './genesis.ts';
 import { emptyAllocationManifest } from '../mainnet/allocation.ts';
-import { emissionOnlySupplyReconciles, snapshotOf, supplyModelForAsset, supplyReconciles, type AssetSupplyBook } from './supply.ts';
+import {
+  emptyBook,
+  emissionOnlySupplyReconciles,
+  snapshotOf,
+  supplyModelForAsset,
+  supplyReconciles,
+  type AssetSupplyBook,
+} from './supply.ts';
 import {
   MONETARY_CONSTITUTION_SCHEMA_VERSION,
   NATIVE_ASSET_IDS,
   PRODUCTION_PARAMETER_UNCONFIGURED,
   TICKER_STATUS_NOT_ASSIGNED,
   type MonetaryPolicyAuditReport,
+  type MonetaryPolicyState,
   type NativeMonetaryAssetId,
   type NativeSupplyAuditReport,
 } from './types.ts';
+
+/** Fill zeroed books for registered assets omitted from a partial supply view. */
+export function completeRegisteredSupplyBooks(
+  books: readonly AssetSupplyBook[],
+  options?: {
+    readonly policyVersion?: string;
+    readonly state?: MonetaryPolicyState;
+  },
+): AssetSupplyBook[] {
+  const state = options?.state ?? 'DEVELOPMENT_ACTIVE';
+  const constitution = nativeAssetConstitution(state);
+  const byId = new Map(books.map((book) => [book.assetId, book]));
+  return registeredMonetaryAssetIds().map((assetId) => {
+    const found = byId.get(assetId);
+    if (found) {
+      return found;
+    }
+    const versionId =
+      options?.policyVersion ?? policyFor(constitution, assetId).policyVersion.versionId;
+    return emptyBook(assetId, versionId);
+  });
+}
 
 export function auditSupply(
   books: readonly AssetSupplyBook[],
