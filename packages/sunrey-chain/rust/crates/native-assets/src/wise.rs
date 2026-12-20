@@ -284,7 +284,7 @@ mod tests {
             legacy.iter().map(|s| s.quantity).collect::<Vec<_>>(),
             modern.iter().map(|s| s.quantity).collect::<Vec<_>>(),
         );
-        let mut uppercase = vec![("ver.A".to_string(), 1u128)];
+        let uppercase = vec![("ver.A".to_string(), 1u128)];
         assert!(wise_split(&uppercase, 10).is_err());
     }
 }
