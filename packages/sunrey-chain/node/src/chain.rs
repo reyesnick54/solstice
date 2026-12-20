@@ -371,10 +371,11 @@ impl DevChain {
             genesis.validator_set.clone(),
             crate::validators::DEFAULT_EPOCH_LENGTH,
         );
+        let assets = NativeAssetLedger::for_network(&genesis.network_id);
         Self {
             genesis,
             state: BTreeMap::new(),
-            assets: NativeAssetLedger::development(),
+            assets,
             blocks: Vec::new(),
             validators,
             accountability: AccountabilityState::new(ValidatorAccountabilityPolicy::development()),
@@ -388,10 +389,11 @@ impl DevChain {
             genesis.validator_set.clone(),
             crate::validators::DEFAULT_EPOCH_LENGTH,
         );
+        let assets = NativeAssetLedger::for_network(&genesis.network_id);
         let mut chain = Self {
             genesis,
             state: BTreeMap::new(),
-            assets: NativeAssetLedger::development(),
+            assets,
             blocks: Vec::new(),
             validators,
             accountability: AccountabilityState::new(ValidatorAccountabilityPolicy::development())

@@ -8,6 +8,7 @@ description = "SunRey Blockchain dual native asset protocol for SunRey Coin and 
 
 [dependencies]
 hex.workspace = true
+sha2.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sunrey-protocol.workspace = true

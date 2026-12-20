@@ -1,15 +1,18 @@
 use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
+use crate::emit_epoch::EmitEpochPayload;
 use crate::error::AssetError;
 use crate::faucet::{require_faucet_environment, FAUCET_ACTOR};
 use crate::issuance::{
-    DevelopmentMoonReyIssuanceAuthority, DevelopmentSunReyIssuanceAuthority,
-    EconomicAuthorizationArtifact, IssuanceAuthorization, IssuanceVerifyCtx,
-    MoonReyIssuanceAuthorityPort, SunReyNativeIssuanceAuthority, DEVELOPMENT_FAUCET_POLICY,
+    DevelopmentMoonReyIssuanceAuthority, DevelopmentSkyReyEmissionAuthority,
+    DevelopmentSunReyIssuanceAuthority, EconomicAuthorizationArtifact, IssuanceAuthorization,
+    IssuanceVerifyCtx, MoonReyIssuanceAuthorityPort, SkyReyEmissionAuthorityPort,
+    SunReyNativeIssuanceAuthority, DEVELOPMENT_FAUCET_POLICY,
 };
 use crate::policy::AssetPolicy;
 use crate::quantity::AssetQuantity;
 use crate::registry::NativeAssetId;
+use crate::state::SkyReyEpochIssuanceRecord;
 use crate::state::{
     AssetBurnRecord, AssetIssuanceRecord, AssetLock, AssetTransferRecord, LockStatus,
     NativeAssetLedger,
@@ -41,6 +44,7 @@ pub fn apply_native_asset(
         NativeAssetOp::Burn => apply_burn(ledger, payload, ctx),
         NativeAssetOp::Lock => apply_lock(ledger, payload, ctx),
         NativeAssetOp::Unlock => apply_unlock(ledger, payload, ctx),
+        NativeAssetOp::EmitEpoch => Err(AssetError::SchemaInvalid),
     };
     if result.is_ok() {
         ledger.reconcile_all()?;
@@ -72,11 +76,69 @@ fn apply_transfer(
     Ok(())
 }
 
+pub fn apply_emit_epoch(
+    ledger: &mut NativeAssetLedger,
+    payload: &EmitEpochPayload,
+    ctx: &ApplyContext<'_>,
+) -> Result<(), AssetError> {
+    AssetPolicy::operation_available(NativeAssetOp::EmitEpoch, ctx.protocol_version).require()?;
+    if payload.asset_id != NativeAssetId::SkyReyCoin {
+        return Err(AssetError::WrongAsset);
+    }
+    ledger.registry.require_active(payload.asset_id, ctx.height)?;
+    DevelopmentSkyReyEmissionAuthority.verify_epoch_emission(
+        payload,
+        ledger,
+        ctx.network_id,
+        ctx.production_network_enabled,
+    )?;
+    let qty = AssetQuantity::new(payload.asset_id, payload.total_quantity)?;
+    let mut supply = ledger.supply(qty.asset_id);
+    supply.issued = supply.issued.checked_add(qty.scaled_units).ok_or(AssetError::Overflow)?;
+    supply.circulating =
+        supply.circulating.checked_add(qty.scaled_units).ok_or(AssetError::Overflow)?;
+    ledger.supplies.insert(qty.asset_id, supply);
+    for entry in &payload.distribution {
+        ledger.credit_available(&entry.recipient, qty.asset_id, entry.quantity)?;
+    }
+    ledger.skyrey_last_emitted_epoch = payload.epoch;
+    let record_id = format!("skyrey-epoch-{}", payload.epoch);
+    ledger.issuances.insert(
+        record_id.clone(),
+        AssetIssuanceRecord {
+            record_id: record_id.clone(),
+            authorization_id: format!("emit-epoch-{}", payload.epoch),
+            asset_id: qty.asset_id,
+            recipient: format!("epoch:{}", payload.epoch),
+            quantity: qty.scaled_units,
+            height: ctx.height,
+            issuer: "sunrey.skyrey.emission.authority".to_string(),
+            economic_unit_label: ECONOMIC_UNIT_LABEL_DEVELOPMENT.to_string(),
+        },
+    );
+    ledger.skyrey_epoch_issuances.insert(
+        payload.epoch,
+        SkyReyEpochIssuanceRecord {
+            epoch: payload.epoch,
+            emission_record_digest: payload.emission_record_digest,
+            distribution_root: payload.distribution_root,
+            total_quantity: payload.total_quantity,
+            height: ctx.height,
+            parameter_set_version: payload.parameter_set_version.clone(),
+        },
+    );
+    ledger.reconcile_all()?;
+    Ok(())
+}
+
 fn apply_issue(
     ledger: &mut NativeAssetLedger,
     payload: &NativeAssetPayload,
     ctx: &ApplyContext<'_>,
 ) -> Result<(), AssetError> {
+    if payload.asset_id == NativeAssetId::SkyReyCoin {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
     let auth = ctx.authorization.ok_or(AssetError::UnauthorizedIssuance)?;
     if auth.authorization_id != payload.authorization_id {
         return Err(AssetError::UnauthorizedIssuance);
@@ -110,6 +172,7 @@ fn apply_issue(
                 },
             )?;
         }
+        NativeAssetId::SkyReyCoin => return Err(AssetError::UnauthorizedIssuance),
         NativeAssetId::MoonReyCoin => {
             let artifact = EconomicAuthorizationArtifact {
                 artifact_id: auth.authorization_id.clone(),
