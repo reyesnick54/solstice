@@ -75,6 +75,23 @@ pub fn skyrey_challenge_window_for_parameter_set(parameter_set_version: &str) ->
     Ok(wise_parameter_set(parameter_set_version)?.challenge_window_blocks)
 }
 
+/// Challenge-hold duration for an applied `EMIT_EPOCH` (testnet WISE sets + development profiles).
+pub fn skyrey_challenge_window_for_emit(
+    parameter_set_version: &str,
+    network_id: &str,
+    production_network_enabled: bool,
+) -> Result<u64, AssetError> {
+    if is_testnet_wise_parameter_set(parameter_set_version) {
+        return skyrey_challenge_window_for_parameter_set(parameter_set_version);
+    }
+    if parameter_set_version == SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION
+        || parameter_set_version == SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+    {
+        return Ok(skyrey_challenge_window_blocks(network_id, production_network_enabled));
+    }
+    Err(AssetError::UnauthorizedIssuance)
+}
+
 pub fn is_testnet_wise_parameter_set(parameter_set_version: &str) -> bool {
     parameter_set_version == SKYREY_TESTNET_PARAMETER_SET_VERSION
         || parameter_set_version == SKYREY_TESTNET_V3_PARAMETER_SET_VERSION
