@@ -237,6 +237,10 @@ impl NativeAssetRegistry {
         self.assets.contains_key(&NativeAssetId::SkyReyCoin)
     }
 
+    pub fn registered_asset_ids(&self) -> impl Iterator<Item = NativeAssetId> + '_ {
+        self.assets.keys().copied()
+    }
+
     pub fn get(&self, asset_id: NativeAssetId) -> Result<&NativeAssetDefinition, AssetError> {
         self.assets.get(&asset_id).ok_or(AssetError::AssetUnknown)
     }

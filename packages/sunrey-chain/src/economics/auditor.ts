@@ -2,12 +2,19 @@
  * sunrey-economics supply/policy auditors.
  */
 
-import { monetaryPolicyRegistry, nativeAssetConstitution, policyFor, requireKnownAsset } from './constitution.ts';
+import {
+  monetaryPolicyRegistry,
+  nativeAssetConstitution,
+  policyFor,
+  registeredMonetaryAssetIds,
+  requireKnownAsset,
+} from './constitution.ts';
 import { verifyGenesisAllocationManifest } from './genesis.ts';
 import { emptyAllocationManifest } from '../mainnet/allocation.ts';
-import { snapshotOf, supplyReconciles, type AssetSupplyBook } from './supply.ts';
+import { emissionOnlySupplyReconciles, snapshotOf, supplyModelForAsset, supplyReconciles, type AssetSupplyBook } from './supply.ts';
 import {
   MONETARY_CONSTITUTION_SCHEMA_VERSION,
+  NATIVE_ASSET_IDS,
   PRODUCTION_PARAMETER_UNCONFIGURED,
   TICKER_STATUS_NOT_ASSIGNED,
   type MonetaryPolicyAuditReport,
@@ -19,9 +26,33 @@ export function auditSupply(
   books: readonly AssetSupplyBook[],
   policyVersion = 'sunrey.monetary.constitution.v1',
 ): NativeSupplyAuditReport {
-  const assets = books.map((book) => {
+  const registered = registeredMonetaryAssetIds();
+  const byId = new Map(books.map((book) => [book.assetId, book]));
+  const assets = registered.map((assetId) => {
+    const book = byId.get(assetId);
+    if (!book) {
+      return Object.freeze({
+        assetId,
+        policyVersion,
+        genesisAllocated: 0n,
+        issuedPostGenesis: 0n,
+        burned: 0n,
+        circulating: 0n,
+        locked: 0n,
+        escrowed: 0n,
+        feeReserved: 0n,
+        expectedTotal: 0n,
+        observedTotal: 0n,
+        reconciliation: 'MISMATCH' as const,
+        notes: `missing supply book for registered asset ${assetId}`,
+      });
+    }
     const snap = snapshotOf(book);
-    const ok = supplyReconciles(book) && snap.expectedTotal === snap.observedTotal;
+    const modelOk =
+      supplyModelForAsset(book.assetId) === 'EMISSION_ONLY'
+        ? emissionOnlySupplyReconciles(book)
+        : true;
+    const ok = supplyReconciles(book) && snap.expectedTotal === snap.observedTotal && modelOk;
     return Object.freeze({
       ...snap,
       reconciliation: ok ? ('EXACT' as const) : ('MISMATCH' as const),
@@ -71,8 +102,16 @@ export function verifyPolicy(options?: {
   push('ticker', constitution.tickerStatus === TICKER_STATUS_NOT_ASSIGNED, constitution.tickerStatus);
   push('mainnet-unavailable', constitution.productionMainnetUnavailable, 'production mainnet unavailable');
   push('economic-activation-unavailable', constitution.productionEconomicActivationUnavailable, 'production economic activation unavailable');
-  push('two-assets', constitution.assets.length === 2, String(constitution.assets.length));
-  push('asset-separation', constitution.assets[0]?.assetId !== constitution.assets[1]?.assetId, 'SUNREY_COIN != MOONREY_COIN');
+  push(
+    'registry-assets',
+    constitution.assets.length === NATIVE_ASSET_IDS.length,
+    `${constitution.assets.length} registered assets`,
+  );
+  push(
+    'asset-separation',
+    new Set(constitution.assets.map((row) => row.assetId)).size === constitution.assets.length,
+    'unique asset ids',
+  );
 
   if (options?.assetId) {
     try {
@@ -96,9 +135,16 @@ export function verifyPolicy(options?: {
       if (asset.assetId === 'SUNREY_COIN') {
         push('sunrey-purpose', asset.assetPurpose === 'HUMAN_ECONOMIC_LAYER', asset.assetPurpose);
         push('sunrey-fee', asset.feeEligibility === 'ELIGIBLE', asset.feeEligibility);
-      } else {
+      } else if (asset.assetId === 'MOONREY_COIN') {
         push('moonrey-purpose', asset.assetPurpose === 'AUTONOMOUS_PRODUCTIVE_ECONOMY', asset.assetPurpose);
         push('moonrey-issuance', asset.permittedIssuanceClasses.includes('VERIFIED_PRODUCTIVE_CONTRIBUTION'), 'productive only');
+      } else {
+        push('skyrey-purpose', asset.assetPurpose === 'CIVIC_INTEGRITY_REWARD', asset.assetPurpose);
+        push('skyrey-emit-only', asset.permittedIssuanceClasses.join(',') === 'EMIT_EPOCH', asset.permittedIssuanceClasses.join(','));
+        push('skyrey-score-blind', asset.scoreBlindIssuance === true, 'I1 score-blind issuance');
+        push('skyrey-zero-genesis', asset.supplyConstraints.genesisSupply === 0n, String(asset.supplyConstraints.genesisSupply));
+        push('skyrey-legal-review', asset.legalReviewState === 'RESEARCH_REQUIRED', asset.legalReviewState ?? 'missing');
+        push('skyrey-emission-model', asset.supplyModel === 'EMISSION_ONLY', asset.supplyModel);
       }
     } catch (error) {
       push('asset', false, error instanceof Error ? error.message : 'invented asset');
@@ -141,6 +187,8 @@ export function showPolicy(assetId?: NativeMonetaryAssetId) {
           : asset.supplyConstraints.genesisSupply.toString(),
         permittedIssuanceClasses: asset.permittedIssuanceClasses,
         permittedBurnClasses: asset.permittedBurnClasses,
+        supplyModel: asset.supplyModel,
+        legalReviewState: asset.legalReviewState ?? null,
         activationHeight: String(asset.policyActivationHeight),
         historicalPolicyReference: asset.historicalPolicyReference,
       }),

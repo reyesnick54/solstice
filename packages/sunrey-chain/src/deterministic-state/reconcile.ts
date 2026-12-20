@@ -2,7 +2,7 @@
  * Supply reconciliation for canonical protocol state.
  */
 
-import { nativeAssetConstitution } from '../economics/constitution.ts';
+import { nativeAssetConstitution, registeredMonetaryAssetIds } from '../economics/constitution.ts';
 import { authorizeIssuance } from '../economics/issuance.ts';
 import { enforceSupplyInvariants } from '../native-assets/economic-controls.ts';
 import { booksFromCanonicalSupplies } from './books.ts';
@@ -28,7 +28,9 @@ function observedTotal(book: {
 export function reconcileCanonicalState(state: CanonicalProtocolState): SupplyReconciliationReport {
   const failures: SupplyReconciliationFailure[] = [];
   const books = booksFromCanonicalSupplies(state.supplies);
-  const invariantReport = enforceSupplyInvariants([books.SUNREY_COIN, books.MOONREY_COIN]);
+  const invariantReport = enforceSupplyInvariants(
+    registeredMonetaryAssetIds().map((assetId) => books[assetId]),
+  );
   if (!invariantReport.ok) {
     failures.push('POSITION_MISMATCH');
   }

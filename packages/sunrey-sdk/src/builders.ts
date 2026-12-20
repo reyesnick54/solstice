@@ -38,7 +38,8 @@ function toPublic(built: BuiltTransaction): BuiltPublicTransaction {
       estimatedFee: built.fee.estimatedFee.toString(),
       maximumAuthorizedFee: built.fee.maximumAuthorizedFee.toString(),
       actualFinalizedFee: built.fee.actualFinalizedFee === null ? null : built.fee.actualFinalizedFee.toString(),
-      feeAsset: built.fee.feeAsset,
+      feeAsset:
+        built.fee.feeAsset === 'MOONREY_COIN' ? ('MOONREY_COIN' as const) : ('SUNREY_COIN' as const),
       scheduleHash: built.fee.scheduleHash,
     },
     built,
