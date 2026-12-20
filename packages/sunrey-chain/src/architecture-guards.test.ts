@@ -88,7 +88,6 @@ describe('sunrey chain architecture guards', () => {
         file.includes(`${join('src', 'public-data-plane')}`) ||
         file.includes(`${join('src', 'validator-operator')}`) ||
         file.includes(`${join('src', 'native-assets')}`) ||
-        file.endsWith(`${join('src', 'protocol', 'native-asset-display.ts')}`) ||
         file.includes(`${join('src', 'exchange-clearing')}`) ||
         file.includes(`${join('src', 'runtime')}`) ||
         file.endsWith(`${join('src', 'protocol', 'native-asset-display.ts')}`);
