@@ -5,9 +5,9 @@
   "updateProcess": "Resolve the registry digest, write it here, and pass --build-arg <NAME>_IMAGE=<name>@sha256:<digest> for a signed release. Floating tags are not sufficient for release images.",
   "images": [
     {
-      "id": "rust-1.83-bookworm",
+      "id": "rust-1.88-bookworm",
       "name": "docker.io/library/rust",
-      "tag": "1.83-bookworm",
+      "tag": "1.88-bookworm",
       "digest": null,
       "role": "build",
       "arg": "RUST_IMAGE"
