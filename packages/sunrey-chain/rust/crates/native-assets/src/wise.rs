@@ -1,5 +1,8 @@
 //! WISE (Work Integrity Scaled Emission) — integer and Q32.32 paths only.
 
+use crate::emit_epoch::{
+    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+};
 use crate::error::AssetError;
 
 pub const WISE_PHI_SCALE_PPM: u128 = 1_000_000;
@@ -12,6 +15,19 @@ pub struct WiseParameterSet {
     pub phi_minor_ppm: u64,
     /// P2.1 — minimum blocks between settlement anchor and matching `EMIT_EPOCH`.
     pub emission_delay_blocks: u64,
+}
+
+pub fn validate_ascii_epoch_label(label: &str) -> Result<(), AssetError> {
+    if label.is_empty() {
+        return Err(AssetError::StatelessInvalid);
+    }
+    for byte in label.bytes() {
+        let ok = matches!(byte, b'a'..=b'z' | b'0'..=b'9' | b'.' | b'_' | b':' | b'-');
+        if !ok {
+            return Err(AssetError::StatelessInvalid);
+        }
+    }
+    Ok(())
 }
 
 pub fn work_minor_to_w_q32(work_minor: u128) -> Result<i128, AssetError> {
@@ -51,8 +67,23 @@ pub struct WiseContributionShare {
     pub quantity: u128,
 }
 
-/// Deterministic proportional split with largest-remainder on sorted pseudonyms.
-pub fn wise_split(
+fn validate_contribution_rows(contributions: &[(String, u128)]) -> Result<u128, AssetError> {
+    if contributions.is_empty() {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let mut work_total = 0u128;
+    for (pseudonym, delta) in contributions {
+        validate_ascii_epoch_label(pseudonym)?;
+        if *delta == 0 {
+            return Err(AssetError::StatelessInvalid);
+        }
+        work_total = work_total.checked_add(*delta).ok_or(AssetError::Overflow)?;
+    }
+    Ok(work_total)
+}
+
+/// Legacy testnet v2 split: floor shares then assign spare units in pseudonym sort order (replay only).
+pub fn wise_split_legacy_v2(
     contributions: &[(String, u128)],
     emission_total: u128,
 ) -> Result<Vec<WiseContributionShare>, AssetError> {
@@ -62,20 +93,9 @@ pub fn wise_split(
         }
         return Ok(Vec::new());
     }
-    if contributions.is_empty() {
-        return Err(AssetError::StatelessInvalid);
-    }
+    let work_total = validate_contribution_rows(contributions)?;
     let mut sorted: Vec<(String, u128)> = contributions.to_vec();
     sorted.sort_by(|a, b| a.0.cmp(&b.0));
-    for (_, d) in &sorted {
-        if *d == 0 {
-            return Err(AssetError::StatelessInvalid);
-        }
-    }
-    let work_total: u128 = sorted
-        .iter()
-        .try_fold(0u128, |acc, (_, d)| acc.checked_add(*d))
-        .ok_or(AssetError::Overflow)?;
     let mut assigned = 0u128;
     let mut floors: Vec<(String, u128, u128)> = Vec::with_capacity(sorted.len());
     for (pseudonym, delta) in &sorted {
@@ -103,9 +123,90 @@ pub fn wise_split(
     Ok(out)
 }
 
+/// True largest-remainder split: floor proportional shares, then one spare unit each to the top
+/// `(E * c_k mod C)` remainders, ties broken by ascending pseudonym (byte order).
+pub fn wise_split(
+    contributions: &[(String, u128)],
+    emission_total: u128,
+) -> Result<Vec<WiseContributionShare>, AssetError> {
+    if emission_total == 0 {
+        if contributions.iter().any(|(_, d)| *d > 0) {
+            return Err(AssetError::StatelessInvalid);
+        }
+        return Ok(Vec::new());
+    }
+    let work_total = validate_contribution_rows(contributions)?;
+    let mut sorted: Vec<(String, u128)> = contributions.to_vec();
+    sorted.sort_by(|a, b| a.0.cmp(&b.0));
+    let mut assigned = 0u128;
+    struct Row {
+        pseudonym: String,
+        delta: u128,
+        floor: u128,
+        remainder: u128,
+    }
+    let mut rows: Vec<Row> = Vec::with_capacity(sorted.len());
+    for (pseudonym, delta) in sorted {
+        let product = emission_total.checked_mul(delta).ok_or(AssetError::Overflow)?;
+        let floor = product / work_total;
+        let remainder = product % work_total;
+        assigned = assigned.checked_add(floor).ok_or(AssetError::Overflow)?;
+        rows.push(Row { pseudonym, delta, floor, remainder });
+    }
+    let spare = emission_total.checked_sub(assigned).ok_or(AssetError::Overflow)?;
+    if spare as usize > rows.len() {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let mut extras = vec![0u128; rows.len()];
+    if spare > 0 {
+        let mut order: Vec<usize> = (0..rows.len()).collect();
+        order.sort_by(|&i, &j| {
+            let rem = rows[j].remainder.cmp(&rows[i].remainder);
+            if rem != core::cmp::Ordering::Equal {
+                rem
+            } else {
+                rows[i].pseudonym.cmp(&rows[j].pseudonym)
+            }
+        });
+        for idx in order.into_iter().take(spare as usize) {
+            extras[idx] = 1;
+        }
+    }
+    let out = rows
+        .into_iter()
+        .enumerate()
+        .map(|(index, row)| {
+            let quantity = row.floor.checked_add(extras[index]).ok_or(AssetError::Overflow)?;
+            Ok(WiseContributionShare {
+                epoch_pseudonym: row.pseudonym,
+                delta_r_minor: row.delta,
+                quantity,
+            })
+        })
+        .collect::<Result<Vec<_>, AssetError>>()?;
+    Ok(out)
+}
+
+pub fn wise_split_for_parameter_set(
+    parameter_set_version: &str,
+    contributions: &[(String, u128)],
+    emission_total: u128,
+) -> Result<Vec<WiseContributionShare>, AssetError> {
+    match parameter_set_version {
+        SKYREY_TESTNET_PARAMETER_SET_VERSION => wise_split_legacy_v2(contributions, emission_total),
+        SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 => wise_split(contributions, emission_total),
+        _ => Err(AssetError::UnauthorizedIssuance),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
+
+    fn vectors_dir() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../tests/vectors/wise")
+    }
 
     #[test]
     fn wise_emission_matches_fixture_math() {
@@ -113,5 +214,77 @@ mod tests {
             WiseParameterSet { cap_e: 2_000_000, phi_minor_ppm: 500_000, emission_delay_blocks: 1 };
         let w = work_minor_to_w_q32(1_000_000).unwrap();
         assert_eq!(wise_emission_total(w, &params).unwrap(), 500_000);
+    }
+
+    #[test]
+    fn wise_vector_suite_matches_rust() {
+        let suite_path = vectors_dir().join("suite.json");
+        let raw = std::fs::read_to_string(suite_path).expect("wise vector suite");
+        let suite: serde_json::Value = serde_json::from_str(&raw).expect("parse suite");
+        let cases = suite.get("cases").and_then(|v| v.as_array()).expect("cases array");
+        for case in cases {
+            let id = case.get("id").and_then(|v| v.as_str()).unwrap_or("?");
+            let version = case
+                .get("parameterSetVersion")
+                .and_then(|v| v.as_str())
+                .unwrap_or(SKYREY_TESTNET_PARAMETER_SET_VERSION_V3);
+            let emission_total: u128 = case
+                .get("emissionTotal")
+                .and_then(|v| v.as_str())
+                .unwrap_or("0")
+                .parse()
+                .unwrap_or_else(|_| panic!("emissionTotal for {id}"));
+            let contributions: Vec<(String, u128)> = case
+                .get("contributions")
+                .and_then(|v| v.as_array())
+                .expect("contributions")
+                .iter()
+                .map(|row| {
+                    let pseudonym =
+                        row.get("epochPseudonym").and_then(|v| v.as_str()).unwrap().to_string();
+                    let delta: u128 =
+                        row.get("deltaRMinor").and_then(|v| v.as_str()).unwrap().parse().unwrap();
+                    (pseudonym, delta)
+                })
+                .collect();
+            let shares =
+                wise_split_for_parameter_set(version, &contributions, emission_total).unwrap();
+            let expected: Vec<u128> = case
+                .get("quantitiesMinor")
+                .and_then(|v| v.as_array())
+                .expect("quantitiesMinor")
+                .iter()
+                .map(|v| v.as_str().unwrap().parse().unwrap())
+                .collect();
+            assert_eq!(
+                shares.iter().map(|s| s.quantity).collect::<Vec<_>>(),
+                expected,
+                "case {id}"
+            );
+            assert_eq!(
+                shares.iter().map(|s| s.epoch_pseudonym.clone()).collect::<Vec<_>>(),
+                case.get("pseudonymsOrdered")
+                    .and_then(|v| v.as_array())
+                    .expect("pseudonymsOrdered")
+                    .iter()
+                    .map(|v| v.as_str().unwrap().to_string())
+                    .collect::<Vec<_>>(),
+                "pseudonym order for {id}"
+            );
+        }
+    }
+
+    #[test]
+    fn v2_legacy_replay_differs_from_v3_on_skewed_weights() {
+        let contribs =
+            vec![("a".to_string(), 1u128), ("b".to_string(), 1u128), ("c".to_string(), 98u128)];
+        let legacy = wise_split_legacy_v2(&contribs, 10).unwrap();
+        let modern = wise_split(&contribs, 10).unwrap();
+        assert_ne!(
+            legacy.iter().map(|s| s.quantity).collect::<Vec<_>>(),
+            modern.iter().map(|s| s.quantity).collect::<Vec<_>>(),
+        );
+        let uppercase = vec![("ver.A".to_string(), 1u128)];
+        assert!(wise_split(&uppercase, 10).is_err());
     }
 }

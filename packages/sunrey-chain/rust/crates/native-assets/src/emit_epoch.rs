@@ -18,6 +18,7 @@ pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION: &str = "skyrey.emission.para
 pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2: &str =
     "skyrey.emission.params.development.v2";
 pub const SKYREY_TESTNET_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.testnet.v2";
+pub const SKYREY_TESTNET_PARAMETER_SET_VERSION_V3: &str = "skyrey.emission.params.testnet.v3";
 pub const SKYREY_CHALLENGE_WINDOW_DAYS: u64 = 14;
 pub const SKYREY_TESTNET_BLOCK_INTERVAL_MS: u64 = 1_000;
 pub const SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET: u64 =
@@ -47,11 +48,13 @@ pub struct EmitEpochPayload {
 
 pub fn wise_parameter_set(parameter_set_version: &str) -> Result<WiseParameterSet, AssetError> {
     match parameter_set_version {
-        SKYREY_TESTNET_PARAMETER_SET_VERSION => Ok(WiseParameterSet {
-            cap_e: SKYREY_TESTNET_EPOCH_CAP,
-            phi_minor_ppm: SKYREY_TESTNET_PHI_MINOR_PPM,
-            emission_delay_blocks: SKYREY_TESTNET_EMISSION_DELAY_BLOCKS,
-        }),
+        SKYREY_TESTNET_PARAMETER_SET_VERSION | SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 => {
+            Ok(WiseParameterSet {
+                cap_e: SKYREY_TESTNET_EPOCH_CAP,
+                phi_minor_ppm: SKYREY_TESTNET_PHI_MINOR_PPM,
+                emission_delay_blocks: SKYREY_TESTNET_EMISSION_DELAY_BLOCKS,
+            })
+        }
         SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION => Err(AssetError::UnauthorizedIssuance),
         _ => Err(AssetError::UnauthorizedIssuance),
     }
