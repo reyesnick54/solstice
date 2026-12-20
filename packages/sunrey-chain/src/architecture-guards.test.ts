@@ -90,7 +90,8 @@ describe('sunrey chain architecture guards', () => {
         file.includes(`${join('src', 'native-assets')}`) ||
         file.endsWith(`${join('src', 'protocol', 'native-asset-display.ts')}`) ||
         file.includes(`${join('src', 'exchange-clearing')}`) ||
-        file.includes(`${join('src', 'runtime')}`);
+        file.includes(`${join('src', 'runtime')}`) ||
+        file.endsWith(`${join('src', 'protocol', 'native-asset-display.ts')}`);
       if (allowsTestNetwork) {
         assert.equal(/\bLIVE_CHAIN\s*=\s*true\b|\bMAINNET_ENABLED\s*=\s*true\b/.test(source), false, file);
         assert.equal(/productionNetworkEnabled:\s*true/.test(source), false, file);
