@@ -301,7 +301,8 @@ fn verify_emit_epoch_v2(
     ledger: &NativeAssetLedger,
     current_height: u64,
 ) -> Result<(), AssetError> {
-    if !crate::emit_epoch::is_skyrey_testnet_emission_parameter_set(&payload.parameter_set_version) {
+    if !crate::emit_epoch::is_skyrey_testnet_emission_parameter_set(&payload.parameter_set_version)
+    {
         return Err(AssetError::UnauthorizedIssuance);
     }
     let params = wise_parameter_set(&payload.parameter_set_version, payload.epoch)?;

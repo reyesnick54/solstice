@@ -63,7 +63,7 @@ pub fn sample_metamorphic_anchor_payload() -> SkyReySettlementAnchorPayload {
 pub fn build_metamorphic_emit_payload(
     anchor: &SkyReySettlementAnchorPayload,
 ) -> Result<EmitEpochPayload, crate::error::AssetError> {
-    let params = wise_parameter_set(&anchor.parameter_set_version)?;
+    let params = wise_parameter_set(&anchor.parameter_set_version, anchor.settlement_epoch)?;
     let anchored = anchor.verify_body(&params)?;
     let w_q32 = crate::skyrey_settlement::aggregate_w_q32(&anchor.contributions)?;
     let emission_total = crate::wise::wise_emission_total(w_q32, &params)?;

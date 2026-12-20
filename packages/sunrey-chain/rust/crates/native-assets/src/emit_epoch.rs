@@ -7,10 +7,7 @@ use sunrey_protocol::{
 use crate::distribution::{distribution_merkle_root, DistributionEntry};
 use crate::error::AssetError;
 use crate::registry::NativeAssetId;
-use crate::skyrey_emission_schedule::{
-    is_skyrey_testnet_emission_parameter_set, wise_parameter_set_for_epoch,
-    SKYREY_TESTNET_V2_EPOCH_CAP,
-};
+use crate::skyrey_emission_schedule::{wise_parameter_set_for_epoch, SKYREY_TESTNET_V2_EPOCH_CAP};
 use crate::skyrey_settlement::SettlementContribution;
 use crate::wise::WiseParameterSet;
 
@@ -76,7 +73,9 @@ pub fn wise_parameter_set(
     parameter_set_version: &str,
     epoch: u64,
 ) -> Result<WiseParameterSet, AssetError> {
-    if is_skyrey_testnet_emission_parameter_set(parameter_set_version) {
+    if crate::skyrey_emission_schedule::is_skyrey_testnet_emission_parameter_set(
+        parameter_set_version,
+    ) {
         return wise_parameter_set_for_epoch(parameter_set_version, epoch);
     }
     match parameter_set_version {
