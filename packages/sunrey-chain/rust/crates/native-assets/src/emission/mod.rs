@@ -5,6 +5,7 @@ mod civic_settlement_root;
 mod emission_computation;
 mod emit_epoch_v2;
 mod i1_surface;
+#[cfg(test)]
 mod metamorphic;
 mod settled_work;
 

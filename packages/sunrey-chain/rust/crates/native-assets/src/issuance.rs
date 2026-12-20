@@ -301,8 +301,7 @@ fn verify_emit_epoch_v2(
     ledger: &NativeAssetLedger,
     current_height: u64,
 ) -> Result<(), AssetError> {
-    if payload.parameter_set_version != SKYREY_TESTNET_PARAMETER_SET_VERSION
-        && payload.parameter_set_version != SKYREY_TESTNET_PARAMETER_SET_VERSION_V3
+    if !crate::emit_epoch::is_skyrey_testnet_emission_parameter_set(&payload.parameter_set_version)
     {
         return Err(AssetError::UnauthorizedIssuance);
     }

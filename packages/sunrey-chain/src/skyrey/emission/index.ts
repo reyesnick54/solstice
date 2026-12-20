@@ -24,11 +24,13 @@ export {
   type I1ForbiddenFieldFragment,
 } from './i1-type-guard.ts';
 export {
-  emissionComputationDigestHex,
-  runWorkIndexedEmission,
-  type DecoyCivicOutput,
-  type EmissionMetamorphicContext,
-} from './metamorphic.ts';
+  buildMetamorphicEmitPayload,
+  consensusEmissionFingerprint,
+  nativeAssetLedgerStateRootHex,
+  sampleMetamorphicAnchorPayload,
+  type ConsensusMetamorphicContext,
+} from './consensus-metamorphic.ts';
+export { type DecoyCivicOutput, type EmissionMetamorphicContext } from './metamorphic.ts';
 export {
   totalSettledWorkMinor,
   type SettledClaimWork,

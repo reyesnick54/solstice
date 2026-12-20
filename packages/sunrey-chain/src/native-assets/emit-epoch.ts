@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 
 import { domainPayload, encodeString, encodeU32, encodeU64 } from '../blocks/codec.ts';
+import type { WithoutI1ForbiddenFieldNames } from '../skyrey/emission/i1-type-guard.ts';
 import { compareAsciiEpochLabels, validateAsciiEpochLabel } from './wise.ts';
 
 export const EMIT_EPOCH_PAYLOAD_TAG = 'NativeAssetEmitEpochV1' as const;
@@ -35,7 +36,7 @@ export type SettlementContribution = {
   readonly deltaRMinor: bigint;
 };
 
-export type EmitEpochPayload = {
+export type EmitEpochPayload = WithoutI1ForbiddenFieldNames<{
   readonly version: number;
   readonly assetId: typeof SKYREY_COIN_ID;
   readonly epoch: bigint;
@@ -46,7 +47,7 @@ export type EmitEpochPayload = {
   readonly distribution: readonly DistributionEntry[];
   readonly contributions: readonly SettlementContribution[];
   readonly parameterSetVersion: string;
-};
+}>;
 
 function encodeU128(value: bigint): Buffer {
   const out = Buffer.alloc(16);
@@ -148,15 +149,20 @@ export function validateEmitEpochPayload(payload: EmitEpochPayload): EmitEpochVa
   if (payload.emissionRecordDigest.length !== 32) {
     return { ok: false, code: 'SCHEMA_INVALID' };
   }
+  const testnetParameterSet =
+    payload.parameterSetVersion === SKYREY_TESTNET_PARAMETER_SET_VERSION ||
+    payload.parameterSetVersion === SKYREY_TESTNET_PARAMETER_SET_VERSION_V3;
   if (
     payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION &&
-    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 &&
+    !testnetParameterSet
   ) {
     return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
   }
   if (
     payload.version === EMIT_EPOCH_TX_VERSION_V2 &&
-    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+    payload.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 &&
+    !testnetParameterSet
   ) {
     return { ok: false, code: 'UNAUTHORIZED_ISSUANCE' };
   }
