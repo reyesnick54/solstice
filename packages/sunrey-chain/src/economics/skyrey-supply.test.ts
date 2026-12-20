@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { auditSupply, verifyPolicy } from './auditor.ts';
+import { auditSkyReyEpochSupply, auditSupply, verifyPolicy } from './auditor.ts';
 import { nativeAssetConstitution, policyFor, registeredMonetaryAssetIds } from './constitution.ts';
 import { burn, lock, transfer } from './operations.ts';
+import {
+  finalizeSkyReyEpochEmission,
+  recordSkyReyBurn,
+} from './skyrey-epoch-supply.ts';
 import {
   creditEmitEpoch,
   emissionOnlySupplyReconciles,
@@ -22,6 +26,7 @@ describe('SkyRey supply accounting (Wave 1)', () => {
     assert.equal(skyrey.scoreBlindIssuance, true);
     assert.equal(skyrey.supplyConstraints.genesisSupply, 0n);
     assert.deepEqual(skyrey.permittedIssuanceClasses, ['EMIT_EPOCH']);
+    assert.deepEqual(skyrey.permittedBurnClasses, ['HOLDER_BURN', 'REVERSAL', 'PROTOCOL_SINK']);
     assert.equal(verifyPolicy({ assetId: 'SKYREY_COIN' }).ok, true);
     const sunrey = policyFor(constitution, 'SUNREY_COIN');
     const moonrey = policyFor(constitution, 'MOONREY_COIN');
@@ -55,6 +60,39 @@ describe('SkyRey supply accounting (Wave 1)', () => {
       assert.equal(supplyReconciles(book), true);
       assert.equal(emissionOnlySupplyReconciles(book), true);
     }
+  });
+
+  it('per-epoch supply report reconciles categorized burns for multi-epoch scenario', () => {
+    const aggregates = new Map<bigint, import('./skyrey-epoch-supply.ts').SkyReyEpochAggregate>();
+    finalizeSkyReyEpochEmission(aggregates, 1n, 300n, {
+      issued: 300n,
+      burned: 60n,
+      circulating: 240n,
+      locked: 0n,
+    });
+    recordSkyReyBurn(aggregates, 1n, 'HOLDER_BURN', 50n);
+    recordSkyReyBurn(aggregates, 1n, 'PROTOCOL_SINK', 10n);
+    finalizeSkyReyEpochEmission(aggregates, 2n, 200n, {
+      issued: 500n,
+      burned: 85n,
+      circulating: 415n,
+      locked: 0n,
+    });
+    recordSkyReyBurn(aggregates, 2n, 'REVERSAL', 25n);
+
+    const report = auditSkyReyEpochSupply({
+      issuances: [
+        { epoch: 1n, totalQuantity: 300n, height: 1n },
+        { epoch: 2n, totalQuantity: 200n, height: 4n },
+      ],
+      aggregates,
+      ledgerBurned: 85n,
+    });
+    assert.equal(report.ok, true);
+    assert.equal(report.epochs.length, 2);
+    assert.equal(report.epochs[0]?.burnedHolder, '50');
+    assert.equal(report.epochs[0]?.burnedProtocolSink, '10');
+    assert.equal(report.epochs[1]?.burnedReversal, '25');
   });
 
   it('auditor lists every registered asset and fails on planted credit', () => {

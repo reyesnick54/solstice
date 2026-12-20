@@ -80,6 +80,10 @@ export type AssetSupplyModel = (typeof ASSET_SUPPLY_MODELS)[number];
 export const BURN_CLASSES = ['VOLUNTARY_USER_BURN', 'FEE_BURN', 'PROTOCOL_ECONOMIC_PENALTY'] as const;
 export type BurnClass = (typeof BURN_CLASSES)[number];
 
+export const SKYREY_BURN_CLASSES = ['HOLDER_BURN', 'REVERSAL', 'PROTOCOL_SINK'] as const;
+export type SkyReyBurnClass = (typeof SKYREY_BURN_CLASSES)[number];
+export type NativeAssetBurnClass = BurnClass | SkyReyBurnClass;
+
 export const NATIVE_LOCK_CLASSES = [
   'ORDER_RESERVATION',
   'MACHINE_ESCROW',
@@ -157,7 +161,7 @@ export type IssuancePolicy = {
 
 export type BurnPolicy = {
   readonly policyVersion: string;
-  readonly permittedClasses: readonly BurnClass[];
+  readonly permittedClasses: readonly NativeAssetBurnClass[];
   readonly validatorMisconductCannotBurnCustomerAssets: true;
   readonly onlyImplementedAuthorizedClassesActive: true;
 };
@@ -184,7 +188,7 @@ export type NativeAssetMonetaryPolicy = {
   readonly issuancePolicy: IssuancePolicy;
   readonly burnPolicy: BurnPolicy;
   readonly permittedIssuanceClasses: readonly IssuanceClass[];
-  readonly permittedBurnClasses: readonly BurnClass[];
+  readonly permittedBurnClasses: readonly NativeAssetBurnClass[];
   readonly feeEligibility: FeeEligibilityState;
   readonly governanceAuthority: 'SUNREY_PROTOCOL_GOVERNANCE';
   readonly supplyConstraints: SupplyConstraint;

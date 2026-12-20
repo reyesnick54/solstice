@@ -49,6 +49,8 @@ pub fn dispatch_v1(
         ("GET", "/v1/validator/status") => Some(validator_status(node)),
         ("GET", "/v1/metrics") => Some(metrics_json(node)),
         ("GET", "/v1/explorer") => Some(("200 OK", explorer_projection(node))),
+        ("GET", "/v1/monetary/burns") => Some(monetary_burns(node)),
+        ("GET", "/v1/monetary/supply/skyrey/epochs") => Some(skyrey_epoch_supply(node)),
         _ if route.starts_with("/v1/") => {
             Some(("404 Not Found", json!({"error": "NOT_FOUND", "api": "v1"})))
         }
@@ -187,6 +189,36 @@ fn metrics_json(node: &Mutex<LocalNode>) -> (&'static str, Value) {
                 }),
             )
         }
+        Err(_) => ("500 Internal Server Error", json!({"error": "NOT_READY"})),
+    }
+}
+
+fn monetary_burns(node: &Mutex<LocalNode>) -> (&'static str, Value) {
+    match node.lock() {
+        Ok(guard) => match guard.native_assets() {
+            Ok(assets) => ("200 OK", assets.skyrey_burns_public()),
+            Err(_) => ("404 Not Found", json!({"error": "NOT_FOUND"})),
+        },
+        Err(_) => ("500 Internal Server Error", json!({"error": "NOT_READY"})),
+    }
+}
+
+fn skyrey_epoch_supply(node: &Mutex<LocalNode>) -> (&'static str, Value) {
+    match node.lock() {
+        Ok(guard) => match guard.native_assets() {
+            Ok(assets) => {
+                let epochs = assets.skyrey_epoch_supply_reports();
+                (
+                    "200 OK",
+                    json!({
+                        "asset_id": "SKYREY_COIN",
+                        "epochs": epochs,
+                        "legal_review_state": "RESEARCH_REQUIRED",
+                    }),
+                )
+            }
+            Err(_) => ("404 Not Found", json!({"error": "NOT_FOUND"})),
+        },
         Err(_) => ("500 Internal Server Error", json!({"error": "NOT_READY"})),
     }
 }
