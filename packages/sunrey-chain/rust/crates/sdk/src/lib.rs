@@ -38,6 +38,7 @@ pub const PATH_MONETARY_POLICY: &str = "/v1/monetary/policy";
 pub const PATH_MONETARY_SUPPLY: &str = "/v1/monetary/supply";
 pub const PATH_MONETARY_GENESIS: &str = "/v1/monetary/genesis";
 pub const PATH_MONETARY_BURNS: &str = "/v1/monetary/burns";
+pub const PATH_MONETARY_SKYREY_EPOCH_SUPPLY: &str = "/v1/monetary/supply/skyrey/epochs";
 pub const PATH_MONETARY_ISSUANCE_PREFIX: &str = "/v1/monetary/issuance/";
 pub const PATH_VALIDATORS: &str = "/v1/validators";
 pub const PATH_FEES_POLICY: &str = "/v1/fees/policy";

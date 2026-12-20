@@ -6,7 +6,7 @@
 
 import { cloneBook } from './issuance.ts';
 import { debitCirculating, lockClassToLive, moveLive, type AssetSupplyBook } from './supply.ts';
-import type { BurnClass, NativeLockClass } from './types.ts';
+import type { BurnClass, NativeLockClass, SkyReyBurnClass } from './types.ts';
 
 export type BurnRejection =
   | 'UNAUTHORIZED_BURN_CLASS'
@@ -98,6 +98,27 @@ export function releaseFeeReserve(book: AssetSupplyBook, account: string, quanti
   const next = cloneBook(book);
   moveLive(next, account, 'FEE_RESERVED', 'CIRCULATING', quantity);
   return next;
+}
+
+const ACTIVE_SKYREY_BURN_CLASSES: readonly SkyReyBurnClass[] = [
+  'HOLDER_BURN',
+  'REVERSAL',
+  'PROTOCOL_SINK',
+];
+
+export function skyreyBurn(
+  book: AssetSupplyBook,
+  account: string,
+  quantity: bigint,
+  burnClass: SkyReyBurnClass,
+): BurnResult {
+  if (book.assetId !== 'SKYREY_COIN') {
+    return { ok: false, code: 'UNAUTHORIZED_BURN_CLASS' };
+  }
+  if (!ACTIVE_SKYREY_BURN_CLASSES.includes(burnClass)) {
+    return { ok: false, code: 'UNAUTHORIZED_BURN_CLASS' };
+  }
+  return burn(book, account, quantity, 'VOLUNTARY_USER_BURN');
 }
 
 export function burn(

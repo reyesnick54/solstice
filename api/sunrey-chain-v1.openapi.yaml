@@ -223,6 +223,13 @@ paths:
       responses:
         "200":
           description: Authorized burn classes and records
+  /v1/monetary/supply/skyrey/epochs:
+    get:
+      tags: [MONETARY]
+      summary: SkyRey per-epoch supply report
+      responses:
+        "200":
+          description: Emitted, categorized burns, held, released, circulating, and cumulative cap headroom per epoch (RESEARCH_REQUIRED)
   /v1/treasury:
     get:
       tags: [TREASURY]
