@@ -33,7 +33,6 @@ const NETWORK_PREFIX: Readonly<Record<WalletNetworkId, readonly string[]>> = {
 const ASSET_NETWORK: Readonly<Record<NativeCustodyAssetId, WalletNetworkId>> = {
   SUNREY_COIN: 'SUNREY_CHAIN',
   MOONREY_COIN: 'SUNREY_CHAIN',
-  SKYREY_COIN: 'SUNREY_CHAIN',
 };
 
 export function networkForAsset(assetId: string): WalletNetworkId | null {

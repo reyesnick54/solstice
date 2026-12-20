@@ -36,7 +36,8 @@ export function formatWalletHoldings(input: {
     SUNREY_COIN: line(input.sunrey),
     MOONREY_COIN: line(input.moonrey),
     SKYREY_COIN: line(input.skyrey),
-    note: 'balances are canonical chain state, not wallet metadata',
+    note:
+      'SUNREY_COIN and MOONREY_COIN reflect fee/native-asset engine or chain RPC; SKYREY_COIN in the dev TS WalletEngine CLI is a local projection until wired to chain holdings',
   });
 }
 
