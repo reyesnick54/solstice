@@ -413,6 +413,13 @@ function dispatch(
   if (method === 'GET' && path === '/v1/monetary/burns') {
     return json(200, { burns: [], classes: ['VOLUNTARY_USER_BURN', 'FEE_BURN', 'PROTOCOL_ECONOMIC_PENALTY'] });
   }
+  if (method === 'GET' && path === '/v1/monetary/supply/skyrey/epochs') {
+    return json(200, {
+      asset_id: 'SKYREY_COIN',
+      epochs: [],
+      legal_review_state: 'RESEARCH_REQUIRED',
+    });
+  }
 
   if (method === 'GET' && path === '/v1/fees/schedule') {
     return json(200, platform.estimateFee());
@@ -935,6 +942,7 @@ export const PUBLIC_ROUTES = [
   'GET /v1/monetary/genesis',
   'GET /v1/monetary/issuance/{id}',
   'GET /v1/monetary/burns',
+  'GET /v1/monetary/supply/skyrey/epochs',
   'GET /v1/fees/estimate',
   'GET /v1/fees/policy',
   'GET /v1/fees/price',
