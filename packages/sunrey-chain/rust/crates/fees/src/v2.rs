@@ -155,6 +155,10 @@ pub struct FeePolicyV2 {
     pub minimum_fee: u128,
     pub priority_enabled: bool,
     pub moonrey_fee_enabled: bool,
+    /// Reserved: while false, SkyRey fee payment is rejected. Enabling requires a
+    /// later ADR and a [`FeeAsset`] extension; the flag alone must not make SkyRey payable.
+    #[serde(default)]
+    pub skyrey_fee_enabled: bool,
     pub production_parameters_configured: bool,
     pub weights: ResourceWeightSchedule,
     pub bounds: AdaptivePriceBounds,
@@ -167,6 +171,7 @@ impl FeePolicyV2 {
             minimum_fee: 100,
             priority_enabled: true,
             moonrey_fee_enabled: false,
+            skyrey_fee_enabled: false,
             production_parameters_configured: false,
             weights: ResourceWeightSchedule::development(),
             bounds: AdaptivePriceBounds::development(),
@@ -222,6 +227,20 @@ pub fn quote_fee_v2(
         maximum_authorized_fee: max_fee,
         informational: true,
     })
+}
+
+/// Governed quote path when the fee asset is still encoded as a registry asset id string.
+pub fn quote_fee_v2_for_asset_id(
+    policy: &FeePolicyV2,
+    usage: ResourceUsageV2,
+    base_price: u128,
+    asset_id: &str,
+    max_fee: u128,
+    priority: u128,
+    priority_authorized: bool,
+) -> Result<FeeQuoteV2, RejectReason> {
+    let asset = crate::skyrey_fee::parse_payable_fee_asset(asset_id, policy)?;
+    quote_fee_v2(policy, usage, base_price, asset, max_fee, priority, priority_authorized)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -284,6 +303,10 @@ mod tests {
         assert!(quote_fee_v2(&policy, usage, 100, FeeAsset::MoonreyCoin, 50_000, 0, false).is_err());
         assert!(quote_fee_v2(&policy, usage, 100, FeeAsset::SunreyCoin, 10, 0, false).is_err());
         assert!(quote_fee_v2(&policy, usage, 100, FeeAsset::SunreyCoin, 50_000, 80, false).is_err());
+        assert!(quote_fee_v2_for_asset_id(&policy, usage, 100, "SKYREY_COIN", 50_000, 0, false).is_err());
+        let mut skyrey_flag = policy.clone();
+        skyrey_flag.skyrey_fee_enabled = true;
+        assert!(quote_fee_v2_for_asset_id(&skyrey_flag, usage, 100, "SKYREY_COIN", 50_000, 0, false).is_err());
     }
 
     #[test]

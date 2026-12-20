@@ -133,6 +133,17 @@ describe('Chunk 73 FeePolicyV2 adaptive fee market', () => {
       maximumAuthorizedFee: 50_000n,
     });
     assert.equal(moon.ok, false);
+    const skyrey = quoteFeeV2({
+      policy: { ...policy, skyreyFeeEnabled: true },
+      usage,
+      baseResourcePrice: 100n,
+      feeAsset: 'SKYREY_COIN',
+      maximumAuthorizedFee: 50_000n,
+    });
+    assert.equal(skyrey.ok, false);
+    if (!skyrey.ok) {
+      assert.equal(skyrey.code, 'UNSUPPORTED_FEE_ASSET');
+    }
     const engine = new FeeEngine();
     engine.faucet('alice', 1_000_000n);
     engine.activateFeePolicyV2();

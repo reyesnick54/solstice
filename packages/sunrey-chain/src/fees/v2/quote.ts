@@ -41,6 +41,9 @@ export function quoteFeeV2(input: QuoteInput): QuoteResult {
     if (input.feeAsset === 'MOONREY_COIN' && input.policy.moonreyFeeEnabled !== true) {
       return { ok: false, code: 'UNSUPPORTED_FEE_ASSET', detail: 'MoonRey is not an enabled fee asset' };
     }
+    if (input.feeAsset === 'SKYREY_COIN') {
+      return { ok: false, code: 'UNSUPPORTED_FEE_ASSET', detail: 'SkyRey is not a fee asset' };
+    }
     const weighted = weightedUsage(input.usage, input.policy.weights);
     const baseCharge = checkedMul(weighted, input.baseResourcePrice, 'baseCharge') / WEIGHT_PRICE_SCALE;
     let priorityFee = 0n;

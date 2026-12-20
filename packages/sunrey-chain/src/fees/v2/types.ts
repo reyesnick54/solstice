@@ -93,6 +93,8 @@ export type FeePolicyV2 = {
   readonly priorityEnabled: boolean;
   readonly feeAsset: FeeAssetId;
   readonly moonreyFeeEnabled: false | true;
+  /** Reserved: enabling alone does not make SKYREY_COIN a FeeAsset (future ADR). */
+  readonly skyreyFeeEnabled: false | true;
   readonly productionParametersConfigured: false;
   readonly aiCannotAuthorize: true;
   readonly status: ParameterStatus;

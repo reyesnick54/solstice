@@ -9,6 +9,8 @@ use crate::registry::NativeAssetId;
 pub const ISSUANCE_AUTH_TAG: &str = "IssuanceAuthorizationV1";
 pub const SUNREY_ISSUANCE_POLICY: &str = "sunrey.issuance.sunrey_coin.v1";
 pub const MOONREY_ISSUANCE_POLICY: &str = "sunrey.issuance.moonrey_coin.v1";
+/// `EMIT_EPOCH` emission authority (ADR-0052); charged like other issuance authority txs.
+pub const SKYREY_EMIT_EPOCH_ISSUANCE_POLICY: &str = "sunrey.issuance.skyrey_emit_epoch.v1";
 pub const DEVELOPMENT_FAUCET_POLICY: &str = "sunrey.issuance.development_faucet.v1";
 pub const DEV_FAUCET_ISSUER: &str = "dev.faucet.authority";
 

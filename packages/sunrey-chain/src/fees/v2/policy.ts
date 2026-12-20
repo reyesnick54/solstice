@@ -35,6 +35,7 @@ export function developmentFeePolicyV2(activationHeight = 0): FeePolicyV2 {
     priorityEnabled: true,
     feeAsset: 'SUNREY_COIN',
     moonreyFeeEnabled: false,
+    skyreyFeeEnabled: false,
     productionParametersConfigured: false,
     aiCannotAuthorize: true,
     status: 'DEVELOPMENT_FIXTURE',
@@ -82,6 +83,7 @@ export function hashFeePolicyV2(policy: FeePolicyV2): string {
     priorityEnabled: policy.priorityEnabled,
     feeAsset: policy.feeAsset,
     moonreyFeeEnabled: policy.moonreyFeeEnabled,
+    skyreyFeeEnabled: policy.skyreyFeeEnabled,
     productionParametersConfigured: policy.productionParametersConfigured,
     bounds: {
       minBasePrice: policy.bounds.minBasePrice.toString(),
