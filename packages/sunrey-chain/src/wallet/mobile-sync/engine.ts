@@ -10,6 +10,8 @@
 import { createHash } from 'node:crypto';
 
 import { PROTOCOL_CHAIN_ID, PROTOCOL_NETWORK_ID } from '../../protocol/constants.ts';
+import { nativeAssetBalanceDisplayLabel } from '../../protocol/native-asset-display.ts';
+import { descriptorRegistryPrecision, PROTOCOL_NATIVE_ASSET_IDS } from '../../skyrey/registry.ts';
 import { evaluateClientCompatibility } from './compatibility.ts';
 import { CanonicalChainSource } from './chain-source.ts';
 import { createSyncCursor } from './cursor.ts';
@@ -358,23 +360,25 @@ export class MobileWalletSyncEngine {
   }
 
   private nativeBalances(walletId: string, accountId: string): readonly NativeBalanceProjection[] {
-    const holding = this.chain.balance(accountId) ?? {
-      assetId: 'SUNREY_COIN',
-      available: '0',
-      reserved: '0',
-      locked: '0',
-    };
-    return Object.freeze([
-      Object.freeze({
-        accountId,
-        assetId: holding.assetId,
-        availableMinorUnits: holding.available,
-        reservedMinorUnits: holding.reserved,
-        lockedMinorUnits: holding.locked,
-        source: 'CANONICAL_CHAIN' as const,
-        authoritative: true as const,
+    const chainRow = this.chain.balance(accountId);
+    const networkClass =
+      this.networkId.includes('testnet') ? 'TESTNET' : this.networkId.includes('mainnet') ? 'MAINNET' : 'DEVELOPMENT';
+    return Object.freeze(
+      PROTOCOL_NATIVE_ASSET_IDS.map((assetId) => {
+        const active = chainRow && chainRow.assetId === assetId;
+        return Object.freeze({
+          accountId,
+          assetId,
+          displayLabel: nativeAssetBalanceDisplayLabel(assetId, networkClass),
+          precision: descriptorRegistryPrecision(assetId),
+          availableMinorUnits: active ? chainRow.available : '0',
+          reservedMinorUnits: active ? chainRow.reserved : '0',
+          lockedMinorUnits: active ? chainRow.locked : '0',
+          source: 'CANONICAL_CHAIN' as const,
+          authoritative: true as const,
+        });
       }),
-    ]);
+    );
   }
 }
 

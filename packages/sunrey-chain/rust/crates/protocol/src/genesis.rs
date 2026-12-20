@@ -188,6 +188,12 @@ pub fn local_dev_genesis(schema_registry_hash: Vec<u8>, crypto_policy_id: String
                 genesis_supply: 0,
                 implemented: true,
             },
+            NativeAssetDefinition {
+                asset_id: "SKYREY_COIN".to_string(),
+                ticker_status: "NOT_ASSIGNED".to_string(),
+                genesis_supply: 0,
+                implemented: true,
+            },
         ],
         activated_families: vec![
             TransactionFamily::System,
@@ -283,7 +289,8 @@ mod tests {
         assert_ne!(a.network_id, LOCAL_DEV_NETWORK_ID);
         assert!(!a.production_network_enabled);
         assert_eq!(a.environment, "simulation");
-        assert_eq!(a.native_assets.len(), 2);
+        assert_eq!(a.native_assets.len(), 3);
+        assert!(a.native_assets.iter().any(|asset| asset.asset_id == "SKYREY_COIN"));
         assert!(a.native_assets.iter().all(|asset| asset.ticker_status == "NOT_ASSIGNED"));
     }
 

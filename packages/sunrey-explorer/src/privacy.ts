@@ -199,6 +199,7 @@ const PUBLIC_FIELDS: readonly FieldExposure[] = [
   { path: 'activeProtocolVersion', classification: 'PUBLIC' },
   { path: 'sunreyDevelopmentSupply', classification: 'PUBLIC_DERIVED' },
   { path: 'moonreyDevelopmentSupply', classification: 'PUBLIC_DERIVED' },
+  { path: 'skyreyDevelopmentSupply', classification: 'PUBLIC_DERIVED' },
   { path: 'productiveContributionCount', classification: 'PUBLIC_DERIVED' },
   { path: 'latestOracleFacts', classification: 'PUBLIC_DERIVED' },
   { path: 'interopClientCount', classification: 'PUBLIC_DERIVED' },

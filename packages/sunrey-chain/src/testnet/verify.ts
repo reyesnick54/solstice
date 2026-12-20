@@ -29,7 +29,7 @@ export function verifyTestnet(net: TestnetNetwork): TestnetVerifyReport {
     check('fee policy', net.genesis.manifest.feePolicy === TESTNET_FEE_POLICY, net.genesis.manifest.feePolicy),
     check(
       'native asset registry',
-      assets.every((asset) => asset.tickerStatus === 'NOT_ASSIGNED') && assets.length === 2,
+      assets.every((asset) => asset.tickerStatus === 'NOT_ASSIGNED') && assets.length === 3,
       assets.map((asset) => asset.assetId).join(','),
     ),
     check(

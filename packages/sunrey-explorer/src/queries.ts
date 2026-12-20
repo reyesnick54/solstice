@@ -68,6 +68,7 @@ export class ExplorerQueryService {
     const latest = projection.blocks[projection.blocks.length - 1] ?? null;
     const sunrey = projection.assets.find((row) => row.assetId === 'SUNREY_COIN');
     const moonrey = projection.assets.find((row) => row.assetId === 'MOONREY_COIN');
+    const skyrey = projection.assets.find((row) => row.assetId === 'SKYREY_COIN');
     return this.public({
       ...this.lag(),
       productName: EXPLORER_PRODUCT_NAME,
@@ -81,6 +82,7 @@ export class ExplorerQueryService {
       activeProtocolVersion: latest?.protocolVersion ?? 'sunrey-protocol-0',
       sunreyDevelopmentSupply: sunrey?.circulating ?? '0',
       moonreyDevelopmentSupply: moonrey?.circulating ?? '0',
+      skyreyDevelopmentSupply: skyrey?.circulating ?? '0',
       productiveContributionCount: projection.contributions.length,
       latestOracleFacts: projection.oracleFacts.slice(-5),
       interopClientCount: projection.interopClients.length,

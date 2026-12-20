@@ -798,6 +798,34 @@ impl NativeAssetLedger {
             "application_supply_imported": false,
         })
     }
+
+    pub fn holdings_public_map(&self, actor: &str) -> serde_json::Map<String, serde_json::Value> {
+        let mut out = serde_json::Map::new();
+        for id in self.registry.registered_asset_ids() {
+            let holding = self.holding(actor, id);
+            out.insert(
+                id.as_str().to_string(),
+                serde_json::json!({
+                    "available": holding.available.to_string(),
+                    "locked": holding.locked.to_string(),
+                }),
+            );
+        }
+        out
+    }
+
+    pub fn reconciliation_public(&self) -> Result<serde_json::Value, AssetError> {
+        self.reconcile_all()?;
+        let mut supplies = serde_json::Map::new();
+        for id in self.registry.registered_asset_ids() {
+            supplies.insert(id.as_str().to_string(), self.public_supply(id));
+        }
+        Ok(serde_json::json!({
+            "matched": true,
+            "supplies": supplies,
+            "authority": "NATIVE_BLOCKCHAIN_AUTHORITY",
+        }))
+    }
 }
 
 fn encode_u128_local(out: &mut Vec<u8>, value: u128) {

@@ -57,3 +57,7 @@ export function nativeAssetOperationFromId(id: number): NativeAssetOperation | n
 export function moonreyIssuanceActivated(): false {
   return false;
 }
+
+export function skyreyGenericIssuePermitted(): false {
+  return false;
+}

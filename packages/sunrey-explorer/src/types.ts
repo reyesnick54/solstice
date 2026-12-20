@@ -301,6 +301,7 @@ export type ExplorerHome = {
   readonly activeProtocolVersion: string;
   readonly sunreyDevelopmentSupply: QuantityString;
   readonly moonreyDevelopmentSupply: QuantityString;
+  readonly skyreyDevelopmentSupply: QuantityString;
   readonly productiveContributionCount: number;
   readonly latestOracleFacts: readonly IndexedOracleFact[];
   readonly interopClientCount: number;

@@ -5,6 +5,8 @@ import { join } from 'node:path';
 
 import { ENVIRONMENT, LIVE_EXCHANGE_ENABLED, LIVE_MONEY_ENABLED } from '../../config/src/flags.ts';
 import { PROTOCOL_CHAIN_ID, PROTOCOL_NETWORK_ID } from './protocol/constants.ts';
+import { nativeAssetBalanceDisplayLabel } from './protocol/native-asset-display.ts';
+import { descriptorRegistryPrecision } from './skyrey/registry.ts';
 import { runWalletCommand } from './wallet/cli.ts';
 import {
   CanonicalChainSource,
@@ -34,6 +36,24 @@ describe('Chunk 97 mobile wallet synchronization', () => {
     assert.equal(ENVIRONMENT, 'simulation');
     assert.equal(LIVE_MONEY_ENABLED, false);
     assert.equal(LIVE_EXCHANGE_ENABLED, false);
+  });
+
+  it('projects every registered native asset including SkyRey with test label and precision 6', () => {
+    const engine = new MobileWalletSyncEngine();
+    engine.chain.setBalance('bca.alice', 'SKYREY_COIN', '7');
+    const client = new ReferenceMobileClient(engine, { deviceId: 'iphone', walletId: 'alice' });
+    client.connect();
+    const sync = client.sync();
+    assert.equal('ok' in sync, false);
+    if ('ok' in sync) {
+      return;
+    }
+    assert.ok(sync.snapshot);
+    const sky = sync.snapshot.projection.nativeBalances.find((row) => row.assetId === 'SKYREY_COIN');
+    assert.ok(sky);
+    assert.equal(sky.precision, descriptorRegistryPrecision('SKYREY_COIN'));
+    assert.equal(sky.displayLabel, nativeAssetBalanceDisplayLabel('SKYREY_COIN', 'DEVELOPMENT'));
+    assert.equal(sky.availableMinorUnits, '7');
   });
 
   it('opens a snapshot then incremental delta across devices', () => {
