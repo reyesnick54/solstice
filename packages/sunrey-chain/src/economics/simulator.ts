@@ -55,6 +55,7 @@ export class MonetaryPolicySimulator {
     const books: Record<NativeMonetaryAssetId, AssetSupplyBook> = {
       SUNREY_COIN: emptyBook('SUNREY_COIN', constitution.assets[0]!.policyVersion.versionId),
       MOONREY_COIN: emptyBook('MOONREY_COIN', constitution.assets[1]!.policyVersion.versionId),
+      SKYREY_COIN: emptyBook('SKYREY_COIN', constitution.assets[2]!.policyVersion.versionId),
     };
     const trajectories: MonetaryPolicySimulatorOutput['trajectories'][number][] = [];
     const issuanceTrajectory: MonetaryPolicySimulatorOutput['issuanceTrajectory'][number][] = [];
@@ -62,7 +63,7 @@ export class MonetaryPolicySimulator {
     const warnings: string[] = [];
     const categoryTotals = new Map<GenesisDistributionCategory, bigint>();
 
-    const genesis = input.genesisAllocations ?? { SUNREY_COIN: 0n, MOONREY_COIN: 0n };
+    const genesis = input.genesisAllocations ?? { SUNREY_COIN: 0n, MOONREY_COIN: 0n, SKYREY_COIN: 0n };
     if (genesis.SUNREY_COIN > 0n) {
       const issued = authorizeIssuance(
         constitution,
@@ -219,7 +220,10 @@ export function analyzeConcentration(
 export function requiredScenarios(): Readonly<Record<string, MonetaryPolicySimulatorOutput>> {
   const simulator = new MonetaryPolicySimulator();
   return Object.freeze({
-    zeroProductionGenesis: simulator.run({ events: [], genesisAllocations: { SUNREY_COIN: 0n, MOONREY_COIN: 0n } }),
+    zeroProductionGenesis: simulator.run({
+      events: [],
+      genesisAllocations: { SUNREY_COIN: 0n, MOONREY_COIN: 0n, SKYREY_COIN: 0n },
+    }),
     developmentSunReyGovernedIssuance: simulator.run({
       events: [
         { kind: 'ISSUE_SUNREY', account: 'alice', quantity: 1_000n, replay: 'gov-1', class: 'GOVERNED_ISSUANCE' },

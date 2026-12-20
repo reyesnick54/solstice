@@ -7,6 +7,7 @@
 
 import type { BuiltTransaction, WalletTransactionRecord } from './types.ts';
 import { isWalletRejection } from './types.ts';
+import { PROTOCOL_NATIVE_ASSET_IDS } from '../skyrey/registry.ts';
 import type { WalletEngine } from './engine.ts';
 
 export const NATIVE_TRANSFER_LIFECYCLE_STATES = [
@@ -40,7 +41,7 @@ export type NativeTransferAttempt = {
   readonly toAddressText: string;
   readonly amount: bigint;
   readonly maxFee: bigint;
-  readonly assetId?: 'SUNREY_COIN' | 'MOONREY_COIN';
+  readonly assetId?: import('../protocol/assets.ts').NativeAssetId;
   readonly keyIds: readonly string[];
 };
 
@@ -80,7 +81,7 @@ export function executeNativeTransferLifecycle(
   attempt: NativeTransferAttempt,
 ): NativeTransferReceipt | { readonly ok: false; readonly code: string; readonly detail: string } {
   const assetId = attempt.assetId ?? 'SUNREY_COIN';
-  if (rejectCrossAssetTransfer(assetId, ['SUNREY_COIN', 'MOONREY_COIN'])) {
+  if (rejectCrossAssetTransfer(assetId, PROTOCOL_NATIVE_ASSET_IDS)) {
     return { ok: false, code: 'UNSUPPORTED_ASSET', detail: 'asset is not a canonical native asset' };
   }
 

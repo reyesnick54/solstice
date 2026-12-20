@@ -40,17 +40,22 @@ describe('SkyRey Wave 1 — native asset registry, EMIT_EPOCH, wallet, RPC proje
       ],
     });
     assert.ok(!('code' in parsed));
-    if (!('code' in parsed)) {
-      const meta = emitEpochRpcMetadata(parsed);
-      assert.equal(meta.totalQuantity, '50');
-      assert.equal(meta.epochId, 'epoch-1');
-      assert.equal(meta.issuancePolicy, SKYREY_EMIT_EPOCH_POLICY);
+    if ('code' in parsed) {
+      assert.fail('expected valid emit epoch distribution');
     }
-    assert.equal(parseEmitEpochDistributionWire({ epoch_id: '', allocations: [] }).code, 'SCHEMA_INVALID');
-    assert.equal(
-      parseEmitEpochDistributionWire({ epoch_id: 'x', allocations: [{ recipient: 'a', quantity: '1.5' }] }).code,
-      'SCHEMA_INVALID',
-    );
+    const meta = emitEpochRpcMetadata(parsed);
+    assert.equal(meta.totalQuantity, '50');
+    assert.equal(meta.epochId, 'epoch-1');
+    assert.equal(meta.issuancePolicy, SKYREY_EMIT_EPOCH_POLICY);
+    const emptyEpoch = parseEmitEpochDistributionWire({ epoch_id: '', allocations: [] });
+    assert.ok('code' in emptyEpoch);
+    assert.equal(emptyEpoch.code, 'SCHEMA_INVALID');
+    const fractional = parseEmitEpochDistributionWire({
+      epoch_id: 'x',
+      allocations: [{ recipient: 'a', quantity: '1.5' }],
+    });
+    assert.ok('code' in fractional);
+    assert.equal(fractional.code, 'SCHEMA_INVALID');
   });
 
   it('wallet balance projection includes SKYREY_COIN separately from fee assets', () => {

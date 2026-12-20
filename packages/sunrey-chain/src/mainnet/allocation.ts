@@ -30,7 +30,7 @@ export function emptyAllocationManifest(
     wrappedFiat: false,
     hiddenPremint: false,
     lines: Object.freeze([]),
-    totalByAsset: Object.freeze({ SUNREY_COIN: 0n, MOONREY_COIN: 0n }),
+    totalByAsset: Object.freeze({ SUNREY_COIN: 0n, MOONREY_COIN: 0n, SKYREY_COIN: 0n }),
     approvals: Object.freeze([...approvals]),
     notes: 'Production allocation has not been authorized. Zero-allocation candidate only.',
   });
@@ -39,6 +39,7 @@ export function emptyAllocationManifest(
 export function totalsOf(lines: readonly GenesisAllocationLine[]): {
   readonly SUNREY_COIN: bigint;
   readonly MOONREY_COIN: bigint;
+  readonly SKYREY_COIN: bigint;
 } {
   let sunrey = 0n;
   let moonrey = 0n;
@@ -49,7 +50,7 @@ export function totalsOf(lines: readonly GenesisAllocationLine[]): {
       moonrey += line.quantityMinorUnits;
     }
   }
-  return Object.freeze({ SUNREY_COIN: sunrey, MOONREY_COIN: moonrey });
+  return Object.freeze({ SUNREY_COIN: sunrey, MOONREY_COIN: moonrey, SKYREY_COIN: 0n });
 }
 
 export function rejectUnapprovedAllocation(manifest: GenesisAssetAllocationManifest): void {

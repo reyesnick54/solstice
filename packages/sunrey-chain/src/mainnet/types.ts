@@ -213,7 +213,11 @@ export type GenesisAssetAllocationManifest = {
   readonly wrappedFiat: false;
   readonly hiddenPremint: false;
   readonly lines: readonly GenesisAllocationLine[];
-  readonly totalByAsset: { readonly SUNREY_COIN: bigint; readonly MOONREY_COIN: bigint };
+  readonly totalByAsset: {
+    readonly SUNREY_COIN: bigint;
+    readonly MOONREY_COIN: bigint;
+    readonly SKYREY_COIN: bigint;
+  };
   readonly approvals: readonly MainnetAuthorizationRecord[];
   readonly notes: string;
 };

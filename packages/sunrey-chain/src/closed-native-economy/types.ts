@@ -38,6 +38,7 @@ export const NATIVE_TRADING_ALLOWLIST_IDS: readonly NativeMonetaryAssetId[] = Ob
 export const NATIVE_TRADING_SIMULATION_ALIASES = Object.freeze({
   SUNREY_COIN: ['SR', 'SRC'],
   MOONREY_COIN: ['MR', 'MRC'],
+  SKYREY_COIN: ['SK', 'SKC'],
 } as const satisfies Readonly<Record<NativeMonetaryAssetId, readonly string[]>>);
 
 export const FORBIDDEN_NATIVE_EXCHANGE_ACTIONS = [

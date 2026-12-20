@@ -5,7 +5,7 @@ import { withClient } from '../postgres/pools.ts';
 export type PersistedConsumerWallet = {
   readonly walletId: string;
   readonly customerId: string;
-  readonly assetId: 'SUNREY_COIN' | 'MOONREY_COIN';
+  readonly assetId: 'SUNREY_COIN' | 'MOONREY_COIN' | 'SKYREY_COIN';
   readonly networkId: 'SUNREY_CHAIN';
   readonly custodyModel: 'SUNREY_NATIVE' | 'EXTERNAL_CUSTODY' | 'INTERNAL_OPERATIONAL';
   readonly status: 'PENDING' | 'ACTIVE' | 'RESTRICTED' | 'FROZEN' | 'CLOSED';

@@ -12,9 +12,13 @@ use sunrey_crypto::{development_fixture_secret, CryptoSuite, DevEd25519Sha256Sui
 use sunrey_execution::encode_issue_bytes;
 use sunrey_governance::VoteChoice;
 use sunrey_native_assets::{
+    emit_epoch::emit_epoch_payload,
+    emit_epoch::require_emit_epoch_environment,
     faucet_notice, AssetQuantity, IssuanceAuthorization, NativeAssetId, NativeAssetOp,
-    NativeAssetPayload, DEVELOPMENT_FAUCET_POLICY, DEV_FAUCET_ISSUER,
+    NativeAssetPayload, SKYREY_EMIT_EPOCH_POLICY, SKYREY_EPOCH_ISSUER, DEVELOPMENT_FAUCET_POLICY,
+    DEV_FAUCET_ISSUER,
 };
+use sunrey_native_assets::state::LockPurpose;
 use sunrey_node::{LocalNode, DEV_BLOCK_PRODUCER, NODE_ROLE};
 use sunrey_oracle::{
     development_compute_feed, development_energy_feed, seed_secret, sign_observation,
@@ -369,6 +373,46 @@ enum AssetCommand {
     Reconciliation {
         #[arg(long)]
         data_dir: PathBuf,
+    },
+    Lock {
+        #[arg(long)]
+        data_dir: PathBuf,
+        #[arg(long)]
+        from: String,
+        #[arg(long)]
+        asset: String,
+        #[arg(long)]
+        quantity: String,
+        #[arg(long)]
+        lock_id: String,
+    },
+    Unlock {
+        #[arg(long)]
+        data_dir: PathBuf,
+        #[arg(long)]
+        actor: String,
+        #[arg(long)]
+        asset: String,
+        #[arg(long)]
+        lock_id: String,
+    },
+    Burn {
+        #[arg(long)]
+        data_dir: PathBuf,
+        #[arg(long)]
+        from: String,
+        #[arg(long)]
+        asset: String,
+        #[arg(long)]
+        quantity: String,
+    },
+    EmitEpoch {
+        #[arg(long)]
+        data_dir: PathBuf,
+        #[arg(long)]
+        file: PathBuf,
+        #[arg(long)]
+        auth_id: String,
     },
 }
 
@@ -769,17 +813,45 @@ fn run_oracle(command: OracleCommand) -> Result<(), Box<dyn std::error::Error>> 
     Ok(())
 }
 
+fn submit_native_payload(
+    node: &mut LocalNode,
+    payload: NativeAssetPayload,
+    payload_bytes: Option<Vec<u8>>,
+    idempotency: &str,
+) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
+    let nonce = node.store.view.next_nonce(&development_fixture_secret().public_key());
+    let unsigned = UnsignedTransaction {
+        network_id: LOCAL_DEV_NETWORK_ID.to_string(),
+        chain_id: LOCAL_DEV_CHAIN_ID.to_string(),
+        codec_id: SRCB_CODEC_ID.to_string(),
+        schema_version: SCHEMA_VERSION,
+        family: TransactionFamily::NativeAsset,
+        nonce,
+        idempotency_key: format!("{idempotency}-{nonce}"),
+        payload: payload_bytes.unwrap_or_else(|| payload.encode()),
+    };
+    let tx = node.sign_dev_tx(unsigned, &development_fixture_secret())?;
+    let tx_id = node.submit_signed(tx)?;
+    let block = node.produce_block()?;
+    Ok(serde_json::json!({
+        "tx_id": tx_id,
+        "block": block,
+    }))
+}
+
 fn run_wallet(command: WalletCommand) -> Result<(), Box<dyn std::error::Error>> {
     match command {
         WalletCommand::Account { data_dir, id } => {
             let node = LocalNode::open(&data_dir)?;
             let assets = node.native_assets()?;
             let sun = assets.holding(&id, NativeAssetId::SunReyCoin);
+            let holdings = assets.holdings_public_map(&id);
             println!(
                 "{}",
                 serde_json::json!({
                     "account_id": id,
                     "sunrey_available": sun.available.to_string(),
+                    "holdings": holdings,
                     "ticker_status": "NOT_ASSIGNED",
                     "private_keys_exposed": false,
                 })
@@ -788,16 +860,12 @@ fn run_wallet(command: WalletCommand) -> Result<(), Box<dyn std::error::Error>> 
         WalletCommand::Holdings { data_dir, id } => {
             let node = LocalNode::open(&data_dir)?;
             let assets = node.native_assets()?;
-            let sun = assets.holding(&id, NativeAssetId::SunReyCoin);
-            let moon = assets.holding(&id, NativeAssetId::MoonReyCoin);
-            let sky = assets.holding(&id, NativeAssetId::SkyReyCoin);
+            let holdings = assets.holdings_public_map(&id);
             println!(
                 "{}",
                 serde_json::json!({
                     "account_id": id,
-                    "SUNREY_COIN": { "available": sun.available.to_string(), "locked": sun.locked.to_string() },
-                    "MOONREY_COIN": { "available": moon.available.to_string(), "locked": moon.locked.to_string() },
-                    "SKYREY_COIN": { "available": sky.available.to_string(), "locked": sky.locked.to_string() },
+                    "holdings": holdings,
                     "ticker_status": "NOT_ASSIGNED",
                 })
             );
@@ -856,26 +924,14 @@ fn run_asset(command: AssetCommand) -> Result<(), Box<dyn std::error::Error>> {
             let id = NativeAssetId::parse(&asset)?;
             let qty: u128 = quantity.parse()?;
             let payload = NativeAssetPayload::transfer(&from, to, AssetQuantity::new(id, qty)?);
-            let nonce = node.store.view.next_nonce(&development_fixture_secret().public_key());
-            let unsigned = UnsignedTransaction {
-                network_id: LOCAL_DEV_NETWORK_ID.to_string(),
-                chain_id: LOCAL_DEV_CHAIN_ID.to_string(),
-                codec_id: SRCB_CODEC_ID.to_string(),
-                schema_version: SCHEMA_VERSION,
-                family: TransactionFamily::NativeAsset,
-                nonce,
-                idempotency_key: format!("xfer-{from}-{nonce}"),
-                payload: payload.encode(),
-            };
-            let tx = node.sign_dev_tx(unsigned, &development_fixture_secret())?;
-            let tx_id = node.submit_signed(tx)?;
-            let block = node.produce_block()?;
             println!(
                 "{}",
-                serde_json::to_string_pretty(&serde_json::json!({
-                    "tx_id": tx_id,
-                    "block": block,
-                }))?
+                serde_json::to_string_pretty(&submit_native_payload(
+                    &mut node,
+                    payload,
+                    None,
+                    &format!("xfer-{from}"),
+                )?)?
             );
         }
         AssetCommand::Faucet { data_dir, asset, recipient, quantity, auth_id } => {
@@ -885,6 +941,9 @@ fn run_asset(command: AssetCommand) -> Result<(), Box<dyn std::error::Error>> {
             }
             println!("{}", serde_json::to_string_pretty(&faucet_notice())?);
             let id = NativeAssetId::parse(&asset)?;
+            if id == NativeAssetId::SkyReyCoin {
+                return Err("faucet forbidden: SkyRey uses EMIT_EPOCH".into());
+            }
             let qty: u128 = quantity.parse()?;
             let payload = NativeAssetPayload {
                 version: 1,
@@ -947,15 +1006,131 @@ fn run_asset(command: AssetCommand) -> Result<(), Box<dyn std::error::Error>> {
         AssetCommand::Reconciliation { data_dir } => {
             let node = LocalNode::open(&data_dir)?;
             let assets = node.native_assets()?;
-            assets.reconcile_all()?;
+            println!("{}", serde_json::to_string_pretty(&assets.reconciliation_public()?)?);
+        }
+        AssetCommand::Lock { data_dir, from, asset, quantity, lock_id } => {
+            let mut node = LocalNode::open(&data_dir)?;
+            let id = NativeAssetId::parse(&asset)?;
+            let qty: u128 = quantity.parse()?;
+            let payload = NativeAssetPayload {
+                version: 1,
+                op: NativeAssetOp::Lock,
+                actor_id: from.clone(),
+                asset_id: id,
+                quantity: qty,
+                counterparty: String::new(),
+                lock_id,
+                lock_purpose: Some(LockPurpose::ExchangeOrder),
+                expiration_height: None,
+                authorized_releaser: from,
+                authorization_id: String::new(),
+                issuance_policy: String::new(),
+                proof_reference: String::new(),
+                economic_unit_label: String::new(),
+            };
             println!(
                 "{}",
-                serde_json::to_string_pretty(&serde_json::json!({
-                    "matched": true,
-                    "sunrey": assets.public_supply(NativeAssetId::SunReyCoin),
-                    "moonrey": assets.public_supply(NativeAssetId::MoonReyCoin),
-                    "authority": "NATIVE_BLOCKCHAIN_AUTHORITY",
-                }))?
+                serde_json::to_string_pretty(&submit_native_payload(
+                    &mut node,
+                    payload,
+                    None,
+                    "lock",
+                )?)?
+            );
+        }
+        AssetCommand::Unlock { data_dir, actor, asset, lock_id } => {
+            let mut node = LocalNode::open(&data_dir)?;
+            let id = NativeAssetId::parse(&asset)?;
+            let payload = NativeAssetPayload {
+                version: 1,
+                op: NativeAssetOp::Unlock,
+                actor_id: actor,
+                asset_id: id,
+                quantity: 0,
+                counterparty: String::new(),
+                lock_id,
+                lock_purpose: None,
+                expiration_height: None,
+                authorized_releaser: String::new(),
+                authorization_id: String::new(),
+                issuance_policy: String::new(),
+                proof_reference: String::new(),
+                economic_unit_label: String::new(),
+            };
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&submit_native_payload(
+                    &mut node,
+                    payload,
+                    None,
+                    "unlock",
+                )?)?
+            );
+        }
+        AssetCommand::Burn { data_dir, from, asset, quantity } => {
+            let mut node = LocalNode::open(&data_dir)?;
+            let id = NativeAssetId::parse(&asset)?;
+            let qty: u128 = quantity.parse()?;
+            let payload = NativeAssetPayload {
+                version: 1,
+                op: NativeAssetOp::Burn,
+                actor_id: from.clone(),
+                asset_id: id,
+                quantity: qty,
+                counterparty: String::new(),
+                lock_id: String::new(),
+                lock_purpose: None,
+                expiration_height: None,
+                authorized_releaser: String::new(),
+                authorization_id: String::new(),
+                issuance_policy: String::new(),
+                proof_reference: String::new(),
+                economic_unit_label: String::new(),
+            };
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&submit_native_payload(
+                    &mut node,
+                    payload,
+                    None,
+                    &format!("burn-{from}"),
+                )?)?
+            );
+        }
+        AssetCommand::EmitEpoch { data_dir, file, auth_id } => {
+            let mut node = LocalNode::open(&data_dir)?;
+            let genesis = node.genesis();
+            require_emit_epoch_environment(&genesis.network_id, genesis.production_network_enabled)
+                .map_err(|e| format!("emit-epoch refused: {e}"))?;
+            let distribution_json = fs::read_to_string(&file)?;
+            let payload = emit_epoch_payload(&distribution_json, &auth_id)?;
+            let total = payload.quantity;
+            let auth = IssuanceAuthorization {
+                authorization_id: auth_id.clone(),
+                asset_id: NativeAssetId::SkyReyCoin,
+                recipient: String::new(),
+                quantity: total,
+                issuance_policy: SKYREY_EMIT_EPOCH_POLICY.to_string(),
+                proof_reference: payload.proof_reference.clone(),
+                governance_policy_reference: "gov.native.skyrey_coin.v1".to_string(),
+                expiration_height: 10_000,
+                issuer: SKYREY_EPOCH_ISSUER.to_string(),
+                suite_id: String::new(),
+                algorithm_id: String::new(),
+                public_key: vec![],
+                signature: vec![],
+                network_id: genesis.network_id.clone(),
+                chain_id: genesis.chain_id.clone(),
+            };
+            let bytes = encode_issue_bytes(&payload, auth, &development_fixture_secret())?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&submit_native_payload(
+                    &mut node,
+                    payload,
+                    Some(bytes),
+                    &format!("emit-{auth_id}"),
+                )?)?
             );
         }
     }

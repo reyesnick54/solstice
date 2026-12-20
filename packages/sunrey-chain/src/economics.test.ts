@@ -65,7 +65,7 @@ describe('Chunk 71 monetary constitution', () => {
           authorizationEvidence: null,
         },
       ],
-      totalByAsset: { SUNREY_COIN: 0n, MOONREY_COIN: 0n },
+      totalByAsset: { SUNREY_COIN: 0n, MOONREY_COIN: 0n, SKYREY_COIN: 0n },
     };
     assert.equal(verifyGenesisAllocationManifest(hidden).ok, false);
     assert.throws(() => rejectHiddenOrMismatchedGenesis(hidden));
@@ -84,7 +84,7 @@ describe('Chunk 71 monetary constitution', () => {
           authorizationEvidence: 'auth',
         },
       ],
-      totalByAsset: { SUNREY_COIN: 9n, MOONREY_COIN: 0n },
+      totalByAsset: { SUNREY_COIN: 9n, MOONREY_COIN: 0n, SKYREY_COIN: 0n },
     };
     assert.equal(verifyGenesisAllocationManifest(mismatch).ok, false);
     assert.equal(

@@ -38,3 +38,15 @@ export function rpcNativeAssetCatalog(): readonly RpcNativeAssetListItem[] {
 export function isRegisteredNativeAssetId(assetId: string): assetId is NativeAssetId {
   return (PROTOCOL_NATIVE_ASSET_IDS as readonly string[]).includes(assetId);
 }
+
+export function descriptorRegistryDisplayName(assetId: NativeAssetId): string {
+  const row = rpcNativeAssetCatalog().find((item) => item.id === assetId);
+  if (!row) {
+    throw new TypeError(`unknown native asset: ${assetId}`);
+  }
+  return row.displayName;
+}
+
+export function descriptorRegistryPrecision(assetId: NativeAssetId): 6 {
+  return 6;
+}

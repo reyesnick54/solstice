@@ -88,5 +88,6 @@ export function booksFromCanonicalSupplies(
   return {
     SUNREY_COIN: bookFromCanonical(sunrey),
     MOONREY_COIN: bookFromCanonical(moonrey),
+    SKYREY_COIN: emptyBook('SKYREY_COIN', 'skyrey.issuance.skyrey_coin.emit_epoch.v1'),
   };
 }

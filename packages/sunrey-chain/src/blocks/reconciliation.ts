@@ -4,6 +4,7 @@
  * Fail closed when a finalized candidate violates supply invariants.
  */
 
+import type { NativeMonetaryAssetId } from '../economics/types.ts';
 import { reconcileNativeSupply, type MonetaryStateStore } from './monetary-state.ts';
 import type { FinalizedBlock } from './types.ts';
 
@@ -12,7 +13,7 @@ export type ReconciliationReport = {
   readonly height: bigint;
   readonly ok: boolean;
   readonly assets: readonly {
-    readonly assetId: 'SUNREY_COIN' | 'MOONREY_COIN';
+    readonly assetId: NativeMonetaryAssetId;
     readonly ok: boolean;
     readonly detail: string;
   }[];

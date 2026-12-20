@@ -472,12 +472,14 @@ export class WalletEngine {
   ): { readonly ok: true; readonly txId: string; readonly height: number } | WalletRejection {
     this.height += 1;
     const actualFee = built.fee.estimatedFee;
+    const feeTransferAsset =
+      built.assetId === 'SUNREY_COIN' || built.assetId === 'MOONREY_COIN' ? built.assetId : null;
     const transfer =
-      built.amount !== null && built.counterpartyAccountId && built.assetId
+      built.amount !== null && built.counterpartyAccountId && feeTransferAsset
         ? {
             from: account.accountId,
             to: built.counterpartyAccountId,
-            asset: built.assetId,
+            asset: feeTransferAsset,
             amount: built.amount,
           }
         : undefined;

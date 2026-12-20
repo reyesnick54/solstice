@@ -129,6 +129,8 @@ export type WalletSyncCursor = {
 export type NativeBalanceProjection = {
   readonly accountId: string;
   readonly assetId: string;
+  readonly displayLabel?: string;
+  readonly precision?: number;
   readonly availableMinorUnits: string;
   readonly reservedMinorUnits: string;
   readonly lockedMinorUnits: string;

@@ -3,6 +3,7 @@
  */
 
 import type { NativeAssetId } from '../protocol/assets.ts';
+import { NATIVE_ASSET_IDS } from '../economics/types.ts';
 import { hashToHex, stateRoot } from './commitments.ts';
 
 const NS_ASSET = 'ast/';
@@ -183,7 +184,7 @@ export function reconcileNativeSupply(state: MonetaryStateStore): {
   readonly ok: boolean;
   readonly assets: readonly { readonly assetId: NativeAssetId; readonly ok: boolean; readonly detail: string }[];
 } {
-  const assets = (['SUNREY_COIN', 'MOONREY_COIN'] as const).map((assetId) => {
+  const assets = NATIVE_ASSET_IDS.map((assetId) => {
     const supply = state.supplyOf(assetId);
     const left = supply.issued - supply.burned;
     const right = supply.circulating + supply.locked;

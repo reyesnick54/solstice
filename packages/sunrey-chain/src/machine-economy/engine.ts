@@ -191,6 +191,7 @@ export class MachineEconomyEngine {
   private readonly settlementVolume: Record<NativeAssetId, bigint> = {
     SUNREY_COIN: 0n,
     MOONREY_COIN: 0n,
+    SKYREY_COIN: 0n,
   };
 
   constructor(ports: MachineEconomyPorts = developmentPorts(), clockMs = Date.parse('2026-08-16T00:00:00.000Z')) {
@@ -885,6 +886,7 @@ export class MachineEconomyEngine {
       machine_settlement_volume_by_asset: Object.freeze({
         SUNREY_COIN: this.settlementVolume.SUNREY_COIN.toString(),
         MOONREY_COIN: this.settlementVolume.MOONREY_COIN.toString(),
+        SKYREY_COIN: this.settlementVolume.SKYREY_COIN.toString(),
       }),
       machine_resource_volume: this.resourceVolume.toString(),
       machine_mandate_rejections: this.mandateRejections,
