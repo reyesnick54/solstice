@@ -9,7 +9,7 @@ use sunrey_native_assets::{
     ApplyContext, AssetCrypto, AssetError, CryptoPolicy, DistributionEntry, NativeAssetLedger,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
 };
-use sunrey_protocol::{LOCAL_DEV_CHAIN_ID, LOCAL_DEV_NETWORK_ID, TESTNET_1_NETWORK_ID};
+use sunrey_protocol::{LOCAL_DEV_CHAIN_ID, LOCAL_DEV_NETWORK_ID};
 
 struct TestCrypto;
 
