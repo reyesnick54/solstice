@@ -49,13 +49,16 @@ pub use emission::{
     EMIT_EPOCH_TX_VERSION_V2,
 };
 pub use emit_epoch::{
-    skyrey_challenge_window_blocks, skyrey_network_allows_emission,
+    is_testnet_wise_parameter_set, skyrey_challenge_window_blocks,
+    skyrey_challenge_window_for_parameter_set, skyrey_network_allows_emission,
     skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set, EmitEpochPayload,
     EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
-    SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_EMISSION_DELAY_BLOCKS, SKYREY_TESTNET_EPOCH_CAP,
+    SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3,
+    SKYREY_TESTNET_EMISSION_DELAY_BLOCKS, SKYREY_TESTNET_EPOCH_CAP, SKYREY_TESTNET_MAX_EPOCHS_V3,
     SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
-    SKYREY_TESTNET_PHI_MINOR_PPM,
+    SKYREY_TESTNET_PHI_MINOR_PPM, SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS,
+    SKYREY_TESTNET_V3_PARAMETER_SET_VERSION,
 };
 pub use error::AssetError;
 pub use exchange::{
@@ -1235,6 +1238,8 @@ mod tests {
             cap_e: crate::emit_epoch::SKYREY_TESTNET_EPOCH_CAP,
             phi_minor_ppm: crate::emit_epoch::SKYREY_TESTNET_PHI_MINOR_PPM,
             emission_delay_blocks: crate::emit_epoch::SKYREY_TESTNET_EMISSION_DELAY_BLOCKS,
+            challenge_window_blocks: crate::emit_epoch::SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
+            blocks_per_epoch: 0,
         };
         let contributions = vec![
             SettlementContribution {

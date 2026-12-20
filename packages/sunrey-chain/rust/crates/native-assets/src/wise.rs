@@ -15,6 +15,10 @@ pub struct WiseParameterSet {
     pub phi_minor_ppm: u64,
     /// P2.1 — minimum blocks between settlement anchor and matching `EMIT_EPOCH`.
     pub emission_delay_blocks: u64,
+    /// Challenge-hold duration in blocks (parameter-set specific).
+    pub challenge_window_blocks: u64,
+    /// When non-zero, settlement anchors require `height >= epoch * blocks_per_epoch`.
+    pub blocks_per_epoch: u64,
 }
 
 pub fn validate_ascii_epoch_label(label: &str) -> Result<(), AssetError> {
@@ -210,8 +214,13 @@ mod tests {
 
     #[test]
     fn wise_emission_matches_fixture_math() {
-        let params =
-            WiseParameterSet { cap_e: 2_000_000, phi_minor_ppm: 500_000, emission_delay_blocks: 1 };
+        let params = WiseParameterSet {
+            cap_e: 2_000_000,
+            phi_minor_ppm: 500_000,
+            emission_delay_blocks: 1,
+            challenge_window_blocks: 10,
+            blocks_per_epoch: 0,
+        };
         let w = work_minor_to_w_q32(1_000_000).unwrap();
         assert_eq!(wise_emission_total(w, &params).unwrap(), 500_000);
     }

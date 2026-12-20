@@ -10,6 +10,8 @@ export const SKYREY_TESTNET_EMISSION_PARAMS_V2 = Object.freeze({
   capEMinor: 10_000_000_000_000n,
   phiMinorPpm: 500_000n,
   emissionDelayBlocks: 1n,
+  challengeWindowBlocks: SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
+  blocksPerEpoch: 0n,
 } as const);
 
 /** Same economics as v2; new stabilisation emission rules ship under v3 only. */
@@ -18,12 +20,17 @@ export const SKYREY_TESTNET_EMISSION_PARAMS_V3 = Object.freeze({
   capEMinor: 10_000_000_000_000n,
   phiMinorPpm: 500_000n,
   emissionDelayBlocks: 1n,
+  challengeWindowBlocks: 10n,
+  blocksPerEpoch: 6n,
+  maxEpochs: 520n,
 } as const);
 
 export type WiseParameterSet = {
   readonly capEMinor: bigint;
   readonly phiMinorPpm: bigint;
   readonly emissionDelayBlocks: bigint;
+  readonly challengeWindowBlocks?: bigint;
+  readonly blocksPerEpoch?: bigint;
 };
 
 const ASCII_EPOCH_LABEL = /^[a-z0-9._:-]+$/;
