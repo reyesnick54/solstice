@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { protocolFuzzNeverPanics } from '../../assurance/protocol.ts';
 import { SeededRng } from '../../assurance/rng.ts';
-import { verifyPolicy, auditSupply } from '../../economics/auditor.ts';
+import { auditSupply, completeRegisteredSupplyBooks, verifyPolicy } from '../../economics/auditor.ts';
 import { nativeAssetConstitution } from '../../economics/constitution.ts';
 import { verifyGenesisAllocationManifest } from '../../economics/genesis.ts';
 import { lock, reserveFee, transfer, burn } from '../../economics/operations.ts';
@@ -95,11 +95,15 @@ function qualifyMonetary(): { readonly ok: boolean; readonly digest: string; rea
     skyrey?.issuancePolicy.unrestrictedMintForbidden === true &&
     sunrey?.issuancePolicy.unrestrictedMintForbidden === true &&
     moonrey?.issuancePolicy.unrestrictedMintForbidden === true &&
+    skyrey?.supplyModel === 'EMISSION_ONLY' &&
+    skyrey?.supplyConstraints.genesisSupply === 0n &&
     constitution.productionMainnetUnavailable === true;
   return {
     ok,
     digest: sha256Text(JSON.stringify({ ok, constitution: constitution.constitutionId, policy: policy.ok })),
-    detail: ok ? 'no hidden genesis; issuance authority; SunRey/MoonRey separated' : 'monetary policy failed',
+    detail: ok
+      ? 'no hidden genesis; issuance authority; SunRey/MoonRey/SkyRey separated'
+      : 'monetary policy failed',
   };
 }
 
@@ -421,9 +425,11 @@ function qualifySupply(validatorBond: string, feeBurn: string, treasury: string)
   const moonreyBook = emptyBook('MOONREY_COIN', 'sunrey.monetary.constitution.v1');
   moonreyBook.issuedPostGenesis = 50n;
   creditCirculating(moonreyBook, 'producer', 50n);
-  const audit = auditSupply([burned.ok ? burned.book : afterReserve, moonreyBook]);
-  const ok = audit.ok && supplyReconciles(burned.ok ? burned.book : afterReserve) && supplyReconciles(moonreyBook);
   const live = burned.ok ? burned.book : afterReserve;
+  const audit = auditSupply(
+    completeRegisteredSupplyBooks([live, moonreyBook], { policyVersion: 'sunrey.monetary.constitution.v1' }),
+  );
+  const ok = audit.ok && supplyReconciles(live) && supplyReconciles(moonreyBook);
   return Object.freeze({
     ok,
     sunrey: (live.circulating + live.locked + live.escrowed + live.feeReserved).toString(),

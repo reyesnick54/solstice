@@ -5,7 +5,7 @@
  * economics auditor; never invented from a database dump.
  */
 
-import { auditSupply } from '../economics/auditor.ts';
+import { auditSupply, completeRegisteredSupplyBooks } from '../economics/auditor.ts';
 import { emptyBook, type AssetSupplyBook } from '../economics/supply.ts';
 import type { NativeMonetaryAssetId } from '../economics/types.ts';
 import { opsErr, opsOk } from '../ops/types.ts';
@@ -54,19 +54,18 @@ export function verifySnapshotSupply(supply: readonly SnapshotSupplyState[]): Sy
       return opsErr('SNAPSHOT_TAMPER', `supply invariant failed for ${row.assetId}`);
     }
   }
-  const audit = auditSupply(
-    supply.map((row) => {
-      const book = toSupplyBook(row);
-      book.positions.set('snapshot-total', {
-        account: 'snapshot-total',
-        circulating: book.circulating,
-        locked: book.locked,
-        escrowed: book.escrowed,
-        feeReserved: book.feeReserved,
-      });
-      return book;
-    }),
-  );
+  const snapshotBooks = supply.map((row) => {
+    const book = toSupplyBook(row);
+    book.positions.set('snapshot-total', {
+      account: 'snapshot-total',
+      circulating: book.circulating,
+      locked: book.locked,
+      escrowed: book.escrowed,
+      feeReserved: book.feeReserved,
+    });
+    return book;
+  });
+  const audit = auditSupply(completeRegisteredSupplyBooks(snapshotBooks));
   if (!audit.ok) {
     return opsErr('SNAPSHOT_TAMPER', 'canonical supply audit failed');
   }
