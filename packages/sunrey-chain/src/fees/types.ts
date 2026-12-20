@@ -5,7 +5,7 @@
  * Fees are native-asset minor units, not fiat ledger debits.
  */
 
-import type { NativeAssetId } from '../../protocol/assets.ts';
+import type { NativeAssetId } from '../protocol/assets.ts';
 
 export const RESOURCE_CLASSES = [
   'COMPUTE_UNITS',

@@ -162,7 +162,7 @@ export class WalletEngine {
 
   holdings(accountId: string, asset: NativeAssetId = 'SUNREY_COIN') {
     if (asset === 'SKYREY_COIN') {
-      return Object.freeze({ available: 0n, locked: 0n });
+      return Object.freeze({ available: 0n, reserved: 0n, locked: 0n });
     }
     return this.fees.accounts.position(accountId, asset);
   }
