@@ -8,6 +8,7 @@
  * Public tickers remain NOT_ASSIGNED.
  */
 
+import type { FeeAssetId } from '../fees/types.ts';
 import type { NativeAssetId } from '../protocol/assets.ts';
 import type { TransactionFamily } from '../protocol/transaction-family.ts';
 
@@ -326,7 +327,7 @@ export type FeeQuote = {
   readonly estimatedFee: bigint;
   readonly maximumAuthorizedFee: bigint;
   readonly actualFinalizedFee: bigint | null;
-  readonly feeAsset: NativeAssetId;
+  readonly feeAsset: FeeAssetId;
   readonly scheduleHash: string;
 };
 
@@ -379,7 +380,7 @@ export type HardwareSignRequest = {
     readonly assetId: NativeAssetId | null;
     readonly amount: string | null;
     readonly maxFee: string;
-    readonly feeAsset: NativeAssetId;
+    readonly feeAsset: FeeAssetId;
     readonly networkId: string;
     readonly chainId: string;
   };

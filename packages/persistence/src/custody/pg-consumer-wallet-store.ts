@@ -5,6 +5,7 @@ import { withClient } from '../postgres/pools.ts';
 export type PersistedConsumerWallet = {
   readonly walletId: string;
   readonly customerId: string;
+  /** V044 CHECK allows SUNREY_COIN | MOONREY_COIN only; extend via migration before SKYREY_COIN. */
   readonly assetId: 'SUNREY_COIN' | 'MOONREY_COIN';
   readonly networkId: 'SUNREY_CHAIN';
   readonly custodyModel: 'SUNREY_NATIVE' | 'EXTERNAL_CUSTODY' | 'INTERNAL_OPERATIONAL';

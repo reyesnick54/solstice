@@ -63,6 +63,7 @@ export const TESTNET_MODULE_REGISTRY = Object.freeze([
 export const TESTNET_FEATURES = Object.freeze([
   { feature: 'NATIVE_SUNREY_COIN', activated: true },
   { feature: 'NATIVE_MOONREY_COIN', activated: true },
+  { feature: 'NATIVE_SKYREY_COIN', activated: true },
   { feature: 'DEVELOPMENT_FAUCET', activated: true },
   { feature: 'PUBLIC_STAKING', activated: false },
   { feature: 'PRODUCTION_BANKING_RAILS', activated: false },
@@ -84,6 +85,14 @@ export function testnetNativeAssets(): readonly TestnetNativeAsset[] {
       tickerStatus: TESTNET_TICKER_STATUS,
       genesisSupply: 0n,
       faucetAllocation: TESTNET_MOONREY_FAUCET_ALLOCATION,
+      implemented: true,
+      circulationLabel: 'TESTNET_DEVELOPMENT_UNITS' as const,
+    }),
+    Object.freeze({
+      assetId: 'SKYREY_COIN' as const,
+      tickerStatus: TESTNET_TICKER_STATUS,
+      genesisSupply: 0n,
+      faucetAllocation: 0n,
       implemented: true,
       circulationLabel: 'TESTNET_DEVELOPMENT_UNITS' as const,
     }),

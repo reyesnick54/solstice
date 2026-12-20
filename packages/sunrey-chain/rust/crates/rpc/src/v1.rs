@@ -41,7 +41,7 @@ pub fn dispatch_v1(
         ("GET", path) if path.starts_with("/v1/accounts/") => {
             Some(wallet_account(node, &path["/v1/accounts/".len()..]))
         }
-        ("GET", "/v1/assets") => Some(assets_json()),
+        ("GET", "/v1/assets") => Some(list_assets(node)),
         ("GET", "/v1/fees/estimate") => {
             Some(wallet_fee_estimate(node, &format!("/wallet/fee-estimate?{query}")))
         }
@@ -132,17 +132,21 @@ fn tx_with_finality(node: &Mutex<LocalNode>, id: &str) -> (&'static str, Value) 
     (status, payload)
 }
 
-fn assets_json() -> (&'static str, Value) {
-    (
-        "200 OK",
-        json!({
-            "assets": [
-                {"id": "SUNREY_COIN", "tickerStatus": "NOT_ASSIGNED"},
-                {"id": "MOONREY_COIN", "tickerStatus": "NOT_ASSIGNED"},
-            ],
-            "environment": "simulation",
-        }),
-    )
+fn list_assets(node: &Mutex<LocalNode>) -> (&'static str, Value) {
+    match node.lock() {
+        Ok(guard) => match guard.native_assets() {
+            Ok(assets) => {
+                let mut payload = assets.registry.list_public();
+                if let Some(obj) = payload.as_object_mut() {
+                    obj.insert("environment".into(), json!("simulation"));
+                    obj.insert("tickerStatus".into(), json!("NOT_ASSIGNED"));
+                }
+                ("200 OK", payload)
+            }
+            Err(_) => ("404 Not Found", json!({"error": "NOT_FOUND"})),
+        },
+        Err(_) => ("500 Internal Server Error", json!({"error": "NOT_READY"})),
+    }
 }
 
 fn validators_json(node: &Mutex<LocalNode>) -> (&'static str, Value) {
