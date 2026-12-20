@@ -3,7 +3,6 @@ use sunrey_protocol::{decode_string, decode_u64, encode_string, encode_u64};
 
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
 use crate::distribution::{distribution_merkle_root, validate_distribution};
-use crate::emit_epoch::SKYREY_TESTNET_PARAMETER_SET_VERSION_V3;
 use crate::emit_epoch::{
     skyrey_network_allows_emission, skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set,
     EmitEpochPayload, EMIT_EPOCH_TX_VERSION, EMIT_EPOCH_TX_VERSION_V2,
