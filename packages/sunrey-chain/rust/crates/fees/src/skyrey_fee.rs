@@ -57,7 +57,10 @@ mod tests {
             parse_payable_fee_asset(SKYREY_COIN_FEE_ASSET_ID, &policy),
             Err(RejectReason::UnsupportedFeeAsset)
         );
-        assert_eq!(FeeAsset::parse(SKYREY_COIN_FEE_ASSET_ID), Err(RejectReason::UnsupportedFeeAsset));
+        assert_eq!(
+            FeeAsset::parse(SKYREY_COIN_FEE_ASSET_ID),
+            Err(RejectReason::UnsupportedFeeAsset)
+        );
     }
 
     #[test]

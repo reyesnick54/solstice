@@ -303,10 +303,20 @@ mod tests {
         assert!(quote_fee_v2(&policy, usage, 100, FeeAsset::MoonreyCoin, 50_000, 0, false).is_err());
         assert!(quote_fee_v2(&policy, usage, 100, FeeAsset::SunreyCoin, 10, 0, false).is_err());
         assert!(quote_fee_v2(&policy, usage, 100, FeeAsset::SunreyCoin, 50_000, 80, false).is_err());
-        assert!(quote_fee_v2_for_asset_id(&policy, usage, 100, "SKYREY_COIN", 50_000, 0, false).is_err());
+        assert!(quote_fee_v2_for_asset_id(&policy, usage, 100, "SKYREY_COIN", 50_000, 0, false)
+            .is_err());
         let mut skyrey_flag = policy.clone();
         skyrey_flag.skyrey_fee_enabled = true;
-        assert!(quote_fee_v2_for_asset_id(&skyrey_flag, usage, 100, "SKYREY_COIN", 50_000, 0, false).is_err());
+        assert!(quote_fee_v2_for_asset_id(
+            &skyrey_flag,
+            usage,
+            100,
+            "SKYREY_COIN",
+            50_000,
+            0,
+            false
+        )
+        .is_err());
     }
 
     #[test]
