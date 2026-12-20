@@ -11,16 +11,34 @@ import {
 } from './constitution.ts';
 import { verifyGenesisAllocationManifest } from './genesis.ts';
 import { emptyAllocationManifest } from '../mainnet/allocation.ts';
-import { emissionOnlySupplyReconciles, snapshotOf, supplyModelForAsset, supplyReconciles, type AssetSupplyBook } from './supply.ts';
+import {
+  emptyBooksForPolicyState,
+  emissionOnlySupplyReconciles,
+  snapshotOf,
+  supplyModelForAsset,
+  supplyReconciles,
+  type AssetSupplyBook,
+} from './supply.ts';
 import {
   MONETARY_CONSTITUTION_SCHEMA_VERSION,
   NATIVE_ASSET_IDS,
   PRODUCTION_PARAMETER_UNCONFIGURED,
   TICKER_STATUS_NOT_ASSIGNED,
   type MonetaryPolicyAuditReport,
+  type MonetaryPolicyState,
   type NativeMonetaryAssetId,
   type NativeSupplyAuditReport,
 } from './types.ts';
+
+/** Merges partial rehearsal books with empty registered-asset books before supply audit. */
+export function registeredSupplyBooksForAudit(
+  partial: readonly AssetSupplyBook[],
+  state: MonetaryPolicyState = 'DEVELOPMENT_ACTIVE',
+): AssetSupplyBook[] {
+  const defaults = emptyBooksForPolicyState(state);
+  const byId = new Map(partial.map((book) => [book.assetId, book]));
+  return registeredMonetaryAssetIds().map((assetId) => byId.get(assetId) ?? defaults[assetId]);
+}
 
 export function auditSupply(
   books: readonly AssetSupplyBook[],

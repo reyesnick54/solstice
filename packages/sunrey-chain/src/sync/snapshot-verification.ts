@@ -5,7 +5,7 @@
  * economics auditor; never invented from a database dump.
  */
 
-import { auditSupply } from '../economics/auditor.ts';
+import { auditSupply, registeredSupplyBooksForAudit } from '../economics/auditor.ts';
 import { emptyBook, type AssetSupplyBook } from '../economics/supply.ts';
 import type { NativeMonetaryAssetId } from '../economics/types.ts';
 import { opsErr, opsOk } from '../ops/types.ts';
@@ -55,17 +55,19 @@ export function verifySnapshotSupply(supply: readonly SnapshotSupplyState[]): Sy
     }
   }
   const audit = auditSupply(
-    supply.map((row) => {
-      const book = toSupplyBook(row);
-      book.positions.set('snapshot-total', {
-        account: 'snapshot-total',
-        circulating: book.circulating,
-        locked: book.locked,
-        escrowed: book.escrowed,
-        feeReserved: book.feeReserved,
-      });
-      return book;
-    }),
+    registeredSupplyBooksForAudit(
+      supply.map((row) => {
+        const book = toSupplyBook(row);
+        book.positions.set('snapshot-total', {
+          account: 'snapshot-total',
+          circulating: book.circulating,
+          locked: book.locked,
+          escrowed: book.escrowed,
+          feeReserved: book.feeReserved,
+        });
+        return book;
+      }),
+    ),
   );
   if (!audit.ok) {
     return opsErr('SNAPSHOT_TAMPER', 'canonical supply audit failed');

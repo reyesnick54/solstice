@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { protocolFuzzNeverPanics } from '../../assurance/protocol.ts';
 import { SeededRng } from '../../assurance/rng.ts';
-import { verifyPolicy, auditSupply } from '../../economics/auditor.ts';
+import { auditSupply, registeredSupplyBooksForAudit, verifyPolicy } from '../../economics/auditor.ts';
 import { nativeAssetConstitution } from '../../economics/constitution.ts';
 import { verifyGenesisAllocationManifest } from '../../economics/genesis.ts';
 import { lock, reserveFee, transfer, burn } from '../../economics/operations.ts';
@@ -421,7 +421,9 @@ function qualifySupply(validatorBond: string, feeBurn: string, treasury: string)
   const moonreyBook = emptyBook('MOONREY_COIN', 'sunrey.monetary.constitution.v1');
   moonreyBook.issuedPostGenesis = 50n;
   creditCirculating(moonreyBook, 'producer', 50n);
-  const audit = auditSupply([burned.ok ? burned.book : afterReserve, moonreyBook]);
+  const audit = auditSupply(
+    registeredSupplyBooksForAudit([burned.ok ? burned.book : afterReserve, moonreyBook]),
+  );
   const ok = audit.ok && supplyReconciles(burned.ok ? burned.book : afterReserve) && supplyReconciles(moonreyBook);
   const live = burned.ok ? burned.book : afterReserve;
   return Object.freeze({

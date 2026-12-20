@@ -35,7 +35,7 @@ import {
   fixtureProductiveValueResult,
   simulationConversionPolicy,
 } from '../productive/policy-governance/value-settlement/index.ts';
-import { auditSupply } from './auditor.ts';
+import { auditSupply, registeredSupplyBooksForAudit } from './auditor.ts';
 import { nativeAssetConstitution } from './constitution.ts';
 import {
   authorizeIssuance,
@@ -568,7 +568,7 @@ export class IntegratedEconomicStack {
     const productiveMatchesConstitution = productive.issued === this.moonreyV1Issued;
     const canonicalMoonReyReconciles =
       this.moonrey.issuedPostGenesis === this.moonreyV1Issued + this.moonreyV2Issued;
-    const audit = auditSupply([this.sunrey, this.moonrey]);
+    const audit = auditSupply(registeredSupplyBooksForAudit([this.sunrey, this.moonrey]));
     const noHiddenNativeIssuance = this.sunrey.issuedPostGenesis === this.sunreyIssued;
     const treasuryDidNotMint = this.feeTreasury <= this.feeCharged;
     const ok =

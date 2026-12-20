@@ -28,7 +28,7 @@ import {
   supplyReconciles,
   type AssetSupplyBook,
 } from '../../../economics/supply.ts';
-import { auditSupply } from '../../../economics/auditor.ts';
+import { auditSupply, registeredSupplyBooksForAudit } from '../../../economics/auditor.ts';
 import { fixtureAttribution, fixtureContribution, fixtureEvent } from '../../../productive/policy-governance/value-settlement/fixtures.ts';
 import {
   convertGpuvToMoonRey,
@@ -129,7 +129,7 @@ export function runRehearsalOnlyEndToEnd(): RehearsalOnlyEndToEndResult {
     moonreyQty,
   });
 
-  const audit = auditSupply([sunreyBook, moonreyBook], MONETARY_POLICY_VERSION_ID);
+  const audit = auditSupply(registeredSupplyBooksForAudit([sunreyBook, moonreyBook]), MONETARY_POLICY_VERSION_ID);
   return Object.freeze({
     label: REHEARSAL_ONLY,
     sunreyPath: Object.freeze({

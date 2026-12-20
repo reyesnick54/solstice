@@ -4,7 +4,7 @@
  * invent a second supply equation. Does not activate production.
  */
 
-import { auditSupply } from '../../../economics/auditor.ts';
+import { auditSupply, registeredSupplyBooksForAudit } from '../../../economics/auditor.ts';
 import { emptyBook, supplyReconciles, type AssetSupplyBook } from '../../../economics/supply.ts';
 import { MONETARY_POLICY_VERSION_ID } from '../../../economics/types.ts';
 
@@ -253,7 +253,7 @@ export function auditCanonicalSupply(books: readonly AssetSupplyBook[]): {
 } {
   const sunrey = books.find((book) => book.assetId === 'SUNREY_COIN') ?? emptyBook('SUNREY_COIN', MONETARY_POLICY_VERSION_ID);
   const moonrey = books.find((book) => book.assetId === 'MOONREY_COIN') ?? emptyBook('MOONREY_COIN', MONETARY_POLICY_VERSION_ID);
-  const report = auditSupply([sunrey, moonrey], MONETARY_POLICY_VERSION_ID);
+  const report = auditSupply(registeredSupplyBooksForAudit([sunrey, moonrey]), MONETARY_POLICY_VERSION_ID);
   return Object.freeze({
     sunreyReconciles: supplyReconciles(sunrey) && report.ok,
     moonreyReconciles: supplyReconciles(moonrey) && report.ok,
