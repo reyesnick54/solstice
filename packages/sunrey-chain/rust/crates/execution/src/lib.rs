@@ -103,8 +103,7 @@ fn apply_native(
         return Ok(());
     }
     if EmitEpochPayload::looks_like(&tx.unsigned.payload) {
-        let payload =
-            EmitEpochPayload::decode(&tx.unsigned.payload).map_err(RejectReason::from)?;
+        let payload = EmitEpochPayload::decode(&tx.unsigned.payload).map_err(RejectReason::from)?;
         let apply_ctx = ApplyContext {
             height: ctx.height,
             network_id: ctx.network_id,

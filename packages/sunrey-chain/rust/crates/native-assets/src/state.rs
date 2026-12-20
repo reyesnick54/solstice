@@ -656,14 +656,16 @@ impl NativeAssetLedger {
             if input.is_empty() {
                 return Err(AssetError::SchemaInvalid);
             }
-            skyrey_last_emitted_epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-            let epoch_count = decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+            skyrey_last_emitted_epoch =
+                decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+            let epoch_count =
+                decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
             for _ in 0..epoch_count {
                 let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-                let emission_record_digest =
-                    sunrey_protocol::decode_bytes(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-                let distribution_root =
-                    sunrey_protocol::decode_bytes(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                let emission_record_digest = sunrey_protocol::decode_bytes(&mut input)
+                    .map_err(|_| AssetError::DecodeFailed)?;
+                let distribution_root = sunrey_protocol::decode_bytes(&mut input)
+                    .map_err(|_| AssetError::DecodeFailed)?;
                 if emission_record_digest.len() != 32 || distribution_root.len() != 32 {
                     return Err(AssetError::SchemaInvalid);
                 }
@@ -671,7 +673,8 @@ impl NativeAssetLedger {
                 let mut dr = [0u8; 32];
                 erd.copy_from_slice(&emission_record_digest);
                 dr.copy_from_slice(&distribution_root);
-                let total_quantity = decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                let total_quantity =
+                    decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
                 let height = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
                 let parameter_set_version =
                     decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;

@@ -32,10 +32,8 @@ pub fn distribution_merkle_root(entries: &[DistributionEntry]) -> Result<[u8; 32
     }
     let mut sorted: Vec<&DistributionEntry> = entries.iter().collect();
     sorted.sort_by(|a, b| a.recipient.cmp(&b.recipient));
-    let mut level: Vec<[u8; 32]> = sorted
-        .iter()
-        .map(|e| distribution_leaf_hash(&e.recipient, e.quantity))
-        .collect();
+    let mut level: Vec<[u8; 32]> =
+        sorted.iter().map(|e| distribution_leaf_hash(&e.recipient, e.quantity)).collect();
     while level.len() > 1 {
         let mut next = Vec::with_capacity(level.len().div_ceil(2));
         for pair in level.chunks(2) {

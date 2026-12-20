@@ -103,9 +103,7 @@ impl EmitEpochPayload {
 
     pub fn looks_like(bytes: &[u8]) -> bool {
         let mut input = bytes;
-        decode_string(&mut input)
-            .ok()
-            .is_some_and(|tag| tag == EMIT_EPOCH_PAYLOAD_TAG)
+        decode_string(&mut input).ok().is_some_and(|tag| tag == EMIT_EPOCH_PAYLOAD_TAG)
     }
 
     pub fn recomputed_distribution_root(&self) -> Result<[u8; 32], AssetError> {

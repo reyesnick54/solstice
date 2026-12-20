@@ -23,14 +23,13 @@ pub mod state;
 pub mod transaction;
 
 pub use apply::{apply_emit_epoch, apply_native_asset, ApplyContext};
-pub use distribution::{distribution_leaf_hash, distribution_merkle_root, DistributionEntry};
-pub use emit_epoch::{
-    EmitEpochPayload, EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION,
-    SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_EPOCH_CAP_DEVELOPMENT,
-    skyrey_network_allows_emission,
-};
 pub use authority::{AssetAuthority, AuthorityBoundary};
 pub use crypto_policy::{AssetCrypto, CryptoClass, CryptoPolicy};
+pub use distribution::{distribution_leaf_hash, distribution_merkle_root, DistributionEntry};
+pub use emit_epoch::{
+    skyrey_network_allows_emission, EmitEpochPayload, EMIT_EPOCH_PAYLOAD_TAG,
+    EMIT_EPOCH_TX_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_EPOCH_CAP_DEVELOPMENT,
+};
 pub use error::AssetError;
 pub use exchange::{
     NativeAssetSettlementAdapter, NativeAssetSettlementPort, SettlementDvp, SettlementHold,
@@ -43,8 +42,8 @@ pub use issuance::{
     DevelopmentMoonReyIssuanceAuthority, DevelopmentSkyReyEmissionAuthority,
     DevelopmentSunReyIssuanceAuthority, EconomicAuthorizationArtifact, IssuanceAuthorization,
     IssuanceVerifyCtx, MoonReyIssuanceAuthorityPort, SkyReyEmissionAuthorityPort,
-    SunReyNativeIssuanceAuthority, DEVELOPMENT_FAUCET_POLICY,
-    DEV_FAUCET_ISSUER, MOONREY_ISSUANCE_POLICY, SUNREY_ISSUANCE_POLICY,
+    SunReyNativeIssuanceAuthority, DEVELOPMENT_FAUCET_POLICY, DEV_FAUCET_ISSUER,
+    MOONREY_ISSUANCE_POLICY, SUNREY_ISSUANCE_POLICY,
 };
 pub use migration::AssetMigrationManifest;
 pub use monetary::{
@@ -775,7 +774,11 @@ mod tests {
         assert_eq!(b.available("bob", NativeAssetId::MoonReyCoin), 25);
     }
 
-    fn sample_emit_payload(epoch: u64, total: u128, entries: Vec<DistributionEntry>) -> EmitEpochPayload {
+    fn sample_emit_payload(
+        epoch: u64,
+        total: u128,
+        entries: Vec<DistributionEntry>,
+    ) -> EmitEpochPayload {
         let root = distribution_merkle_root(&entries).unwrap();
         EmitEpochPayload {
             version: EMIT_EPOCH_TX_VERSION,
@@ -951,7 +954,8 @@ mod tests {
         );
         wrong_asset.asset_id = NativeAssetId::SunReyCoin;
         assert_eq!(
-            apply_emit_epoch(&mut ledger, &wrong_asset, &ctx(2, &crypto, &policy, None)).unwrap_err(),
+            apply_emit_epoch(&mut ledger, &wrong_asset, &ctx(2, &crypto, &policy, None))
+                .unwrap_err(),
             AssetError::WrongAsset
         );
     }

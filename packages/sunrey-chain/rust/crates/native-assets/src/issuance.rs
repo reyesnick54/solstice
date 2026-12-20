@@ -211,7 +211,8 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
         if payload.epoch <= ledger.skyrey_last_emitted_epoch {
             return Err(AssetError::IssuanceReplay);
         }
-        let expected_epoch = ledger.skyrey_last_emitted_epoch.checked_add(1).ok_or(AssetError::Overflow)?;
+        let expected_epoch =
+            ledger.skyrey_last_emitted_epoch.checked_add(1).ok_or(AssetError::Overflow)?;
         if payload.epoch != expected_epoch {
             return Err(AssetError::StatefulInvalid);
         }

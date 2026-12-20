@@ -79,11 +79,12 @@ pub fn apply_payload(
             .map_err(|e| NodeError::Validation(e.to_string()))?;
         let crypto = NodeAssetCrypto;
         let policy = development_policy();
-        let environment = if genesis.network_id == DEV_NETWORK_ID && genesis.chain_id == DEV_CHAIN_ID {
-            "development"
-        } else {
-            "unknown"
-        };
+        let environment =
+            if genesis.network_id == DEV_NETWORK_ID && genesis.chain_id == DEV_CHAIN_ID {
+                "development"
+            } else {
+                "unknown"
+            };
         let ctx = ApplyContext {
             height,
             network_id: &genesis.network_id,
