@@ -3,6 +3,7 @@ use sunrey_protocol::{decode_string, decode_u64, encode_string, encode_u64};
 
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
 use crate::distribution::{distribution_merkle_root, validate_distribution};
+use crate::emit_epoch::SKYREY_TESTNET_PARAMETER_SET_VERSION_V3;
 use crate::emit_epoch::{
     skyrey_network_allows_emission, skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set,
     EmitEpochPayload, EMIT_EPOCH_TX_VERSION, EMIT_EPOCH_TX_VERSION_V2,
@@ -17,7 +18,6 @@ use crate::skyrey_settlement::{
     SkyReyAnchoredSettlement,
 };
 use crate::state::NativeAssetLedger;
-use crate::emit_epoch::SKYREY_TESTNET_PARAMETER_SET_VERSION_V3;
 use crate::wise::{wise_emission_total, wise_split_for_parameter_set};
 
 pub const ISSUANCE_AUTH_TAG: &str = "IssuanceAuthorizationV1";
@@ -337,7 +337,8 @@ fn verify_emit_epoch_v2(
         .iter()
         .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
         .collect();
-    let shares = wise_split_for_parameter_set(&payload.parameter_set_version, &pairs, expected_total)?;
+    let shares =
+        wise_split_for_parameter_set(&payload.parameter_set_version, &pairs, expected_total)?;
     let share_pairs: Vec<(String, u128)> =
         shares.iter().map(|s| (s.epoch_pseudonym.clone(), s.quantity)).collect();
     let expected_distribution_root =

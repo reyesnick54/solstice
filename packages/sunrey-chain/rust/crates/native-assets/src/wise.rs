@@ -1,9 +1,9 @@
 //! WISE (Work Integrity Scaled Emission) — integer and Q32.32 paths only.
 
-use crate::error::AssetError;
 use crate::emit_epoch::{
     SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
 };
+use crate::error::AssetError;
 
 pub const WISE_PHI_SCALE_PPM: u128 = 1_000_000;
 pub const Q32_SCALE: i128 = 1i128 << 32;
@@ -151,14 +151,9 @@ pub fn wise_split(
         let floor = product / work_total;
         let remainder = product % work_total;
         assigned = assigned.checked_add(floor).ok_or(AssetError::Overflow)?;
-        rows.push(Row {
-            pseudonym,
-            delta,
-            floor,
-            remainder,
-        });
+        rows.push(Row { pseudonym, delta, floor, remainder });
     }
-    let mut spare = emission_total.checked_sub(assigned).ok_or(AssetError::Overflow)?;
+    let spare = emission_total.checked_sub(assigned).ok_or(AssetError::Overflow)?;
     if spare as usize > rows.len() {
         return Err(AssetError::StatelessInvalid);
     }
@@ -210,8 +205,7 @@ mod tests {
     use std::path::PathBuf;
 
     fn vectors_dir() -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../tests/vectors/wise")
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../tests/vectors/wise")
     }
 
     #[test]
@@ -246,12 +240,15 @@ mod tests {
                 .expect("contributions")
                 .iter()
                 .map(|row| {
-                    let pseudonym = row.get("epochPseudonym").and_then(|v| v.as_str()).unwrap().to_string();
-                    let delta: u128 = row.get("deltaRMinor").and_then(|v| v.as_str()).unwrap().parse().unwrap();
+                    let pseudonym =
+                        row.get("epochPseudonym").and_then(|v| v.as_str()).unwrap().to_string();
+                    let delta: u128 =
+                        row.get("deltaRMinor").and_then(|v| v.as_str()).unwrap().parse().unwrap();
                     (pseudonym, delta)
                 })
                 .collect();
-            let shares = wise_split_for_parameter_set(version, &contributions, emission_total).unwrap();
+            let shares =
+                wise_split_for_parameter_set(version, &contributions, emission_total).unwrap();
             let expected: Vec<u128> = case
                 .get("quantitiesMinor")
                 .and_then(|v| v.as_array())
@@ -279,11 +276,8 @@ mod tests {
 
     #[test]
     fn v2_legacy_replay_differs_from_v3_on_skewed_weights() {
-        let contribs = vec![
-            ("a".to_string(), 1u128),
-            ("b".to_string(), 1u128),
-            ("c".to_string(), 98u128),
-        ];
+        let contribs =
+            vec![("a".to_string(), 1u128), ("b".to_string(), 1u128), ("c".to_string(), 98u128)];
         let legacy = wise_split_legacy_v2(&contribs, 10).unwrap();
         let modern = wise_split(&contribs, 10).unwrap();
         assert_ne!(

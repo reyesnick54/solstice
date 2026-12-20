@@ -3,7 +3,8 @@
 use super::settled_work::{total_settled_work_minor, SettledWork};
 use crate::error::AssetError;
 use crate::wise::{
-    validate_ascii_epoch_label, wise_emission_total, wise_split, work_minor_to_w_q32, WiseParameterSet,
+    validate_ascii_epoch_label, wise_emission_total, wise_split, work_minor_to_w_q32,
+    WiseParameterSet,
 };
 
 /// # I1 compile-time guard
@@ -63,9 +64,7 @@ fn aggregated_verifier_pairs(settled: &SettledWork) -> Result<Vec<(String, u128)
             if verifier.work_minor > 0 {
                 validate_ascii_epoch_label(&verifier.verifier_pseudonym)?;
                 let entry = merged.entry(verifier.verifier_pseudonym.clone()).or_insert(0);
-                *entry = entry
-                    .checked_add(verifier.work_minor)
-                    .ok_or(AssetError::Overflow)?;
+                *entry = entry.checked_add(verifier.work_minor).ok_or(AssetError::Overflow)?;
             }
         }
     }
@@ -84,10 +83,7 @@ pub fn allocate_emission_shares(
     let shares = wise_split(&pairs, emission_minor)?;
     Ok(shares
         .into_iter()
-        .map(|row| EmissionShare {
-            recipient: row.epoch_pseudonym,
-            quantity: row.quantity,
-        })
+        .map(|row| EmissionShare { recipient: row.epoch_pseudonym, quantity: row.quantity })
         .collect())
 }
 

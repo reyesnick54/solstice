@@ -4,7 +4,9 @@ use sha2::{Digest, Sha256};
 use sunrey_protocol::{domain_payload, encode_string, encode_u128, encode_u64};
 
 use crate::error::AssetError;
-use crate::wise::{validate_ascii_epoch_label, wise_split_for_parameter_set, work_minor_to_w_q32, WiseParameterSet};
+use crate::wise::{
+    validate_ascii_epoch_label, wise_split_for_parameter_set, work_minor_to_w_q32, WiseParameterSet,
+};
 
 pub const SETTLEMENT_CONTRIBUTION_LEAF_DOMAIN: &str =
     "sunrey/civic/settlement_contribution_leaf/v1";
@@ -251,8 +253,11 @@ impl SkyReySettlementAnchorPayload {
             .iter()
             .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
             .collect();
-        let shares =
-            wise_split_for_parameter_set(&self.parameter_set_version, &contrib_pairs, emission_total)?;
+        let shares = wise_split_for_parameter_set(
+            &self.parameter_set_version,
+            &contrib_pairs,
+            emission_total,
+        )?;
         let share_pairs: Vec<(String, u128)> =
             shares.iter().map(|s| (s.epoch_pseudonym.clone(), s.quantity)).collect();
         let distribution_root = settlement_distribution_root_digest(&self.mappings, &share_pairs)?;
