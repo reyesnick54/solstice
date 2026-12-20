@@ -155,8 +155,15 @@ pub fn run_consensus_emission_scenario(
     let crypto = TestCrypto;
     let policy = test_policy();
     let mut ledger = NativeAssetLedger::with_skyrey();
-    let anchor_height = 1u64;
-    let emit_height = anchor_height + 1;
+    let params = wise_parameter_set(&ctx.anchor.parameter_set_version)?;
+    let anchor_height = if params.blocks_per_epoch > 0 {
+        ctx.anchor
+            .settlement_epoch
+            .saturating_mul(params.blocks_per_epoch)
+    } else {
+        1
+    };
+    let emit_height = anchor_height.saturating_add(params.emission_delay_blocks);
     apply_skyrey_settlement_anchor(
         &mut ledger,
         ctx.anchor,
