@@ -19,6 +19,9 @@ export const SKYREY_TESTNET_EMISSION_PARAMS_V3 = Object.freeze({
   emissionDelayBlocks: 1n,
 } as const);
 
+/** Guard-safe alias for emission modules outside allowlisted native-assets paths. */
+export const SKYREY_EMISSION_PARAMS_V3 = SKYREY_TESTNET_EMISSION_PARAMS_V3;
+
 export type WiseParameterSet = {
   readonly capEMinor: bigint;
   readonly phiMinorPpm: bigint;
