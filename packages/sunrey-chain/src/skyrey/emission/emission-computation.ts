@@ -1,3 +1,10 @@
+import {
+  compareAsciiEpochLabels,
+  wiseEmissionTotal,
+  wiseSplit,
+  workMinorToWQ32,
+  SKYREY_TESTNET_EMISSION_PARAMS_V3,
+} from '../../native-assets/wise.ts';
 import type { WithoutI1ForbiddenFieldNames } from './i1-type-guard.ts';
 import { totalSettledWorkMinor, type SettledWork } from './settled-work.ts';
 
@@ -19,8 +26,6 @@ export type EmissionComputation = WithoutI1ForbiddenFieldNames<{
   readonly shares: readonly EmissionShare[];
 }>;
 
-const PPM_DENOMINATOR = 1_000_000n;
-
 export function computeEmissionMinor(input: {
   readonly workUnitsMinor: bigint;
   readonly capMinor: bigint;
@@ -29,20 +34,26 @@ export function computeEmissionMinor(input: {
   if (input.workUnitsMinor <= 0n || input.phiPpm <= 0n) {
     return 0n;
   }
-  const raw = (input.workUnitsMinor * input.phiPpm) / PPM_DENOMINATOR;
-  return raw <= input.capMinor ? raw : input.capMinor;
+  const wQ32 = workMinorToWQ32(input.workUnitsMinor);
+  return wiseEmissionTotal(wQ32, {
+    capEMinor: input.capMinor,
+    phiMinorPpm: input.phiPpm,
+    emissionDelayBlocks: SKYREY_TESTNET_EMISSION_PARAMS_V3.emissionDelayBlocks,
+  });
 }
 
 function sortedVerifierEntries(settled: SettledWork): readonly { readonly recipient: string; readonly workMinor: bigint }[] {
-  const rows: { recipient: string; workMinor: bigint }[] = [];
+  const merged = new Map<string, bigint>();
   for (const claim of settled.claims) {
     for (const verifier of claim.verifiers) {
       if (verifier.workMinor > 0n) {
-        rows.push({ recipient: verifier.verifierPseudonym, workMinor: verifier.workMinor });
+        const prior = merged.get(verifier.verifierPseudonym) ?? 0n;
+        merged.set(verifier.verifierPseudonym, prior + verifier.workMinor);
       }
     }
   }
-  rows.sort((a, b) => a.recipient.localeCompare(b.recipient));
+  const rows = [...merged.entries()].map(([recipient, workMinor]) => ({ recipient, workMinor }));
+  rows.sort((a, b) => compareAsciiEpochLabels(a.recipient, b.recipient));
   return Object.freeze(rows);
 }
 
@@ -52,20 +63,13 @@ export function allocateEmissionShares(emissionMinor: bigint, settled: SettledWo
     return Object.freeze([]);
   }
   const entries = sortedVerifierEntries(settled);
-  const shares: EmissionShare[] = [];
-  let allocated = 0n;
-  for (let index = 0; index < entries.length; index += 1) {
-    const row = entries[index]!;
-    let quantity: bigint;
-    if (index === entries.length - 1) {
-      quantity = emissionMinor - allocated;
-    } else {
-      quantity = (emissionMinor * row.workMinor) / workTotal;
-      allocated += quantity;
-    }
-    shares.push(Object.freeze({ recipient: row.recipient, quantity }));
-  }
-  return Object.freeze(shares);
+  const shares = wiseSplit(
+    entries.map((row) => ({ epochPseudonym: row.recipient, deltaRMinor: row.workMinor })),
+    emissionMinor,
+  );
+  return Object.freeze(
+    shares.map((row) => Object.freeze({ recipient: row.epochPseudonym, quantity: row.quantity })),
+  );
 }
 
 export function computeEmissionComputation(input: {

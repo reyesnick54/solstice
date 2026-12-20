@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 
 import { domainPayload, encodeString, encodeU32, encodeU64 } from '../blocks/codec.ts';
 import type { WithoutI1ForbiddenFieldNames } from '../skyrey/emission/i1-type-guard.ts';
+import { compareAsciiEpochLabels, validateAsciiEpochLabel } from './wise.ts';
 
 export const EMIT_EPOCH_PAYLOAD_TAG = 'NativeAssetEmitEpochV1' as const;
 export const EMIT_EPOCH_PAYLOAD_TAG_V2 = 'NativeAssetEmitEpochV2' as const;
@@ -74,7 +75,7 @@ export function distributionMerkleRoot(entries: readonly DistributionEntry[]): B
   if (entries.length === 0) {
     return domainHash(DISTRIBUTION_MERKLE_DOMAIN, Buffer.from('empty', 'utf8'));
   }
-  const sorted = [...entries].sort((a, b) => a.recipient.localeCompare(b.recipient));
+  const sorted = [...entries].sort((a, b) => compareAsciiEpochLabels(a.recipient, b.recipient));
   let level = sorted.map((entry) => distributionLeafHash(entry.recipient, entry.quantity));
   while (level.length > 1) {
     const next: Buffer[] = [];
@@ -180,6 +181,11 @@ export function validateEmitEpochPayload(payload: EmitEpochPayload): EmitEpochVa
   const seen = new Set<string>();
   let sum = 0n;
   for (const entry of payload.distribution) {
+    try {
+      validateAsciiEpochLabel(entry.recipient);
+    } catch {
+      return { ok: false, code: 'STATELESS_INVALID' };
+    }
     if (!entry.recipient || entry.quantity <= 0n) {
       return { ok: false, code: 'STATELESS_INVALID' };
     }

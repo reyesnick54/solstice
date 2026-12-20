@@ -18,7 +18,7 @@ use crate::skyrey_settlement::{
     SkyReyAnchoredSettlement,
 };
 use crate::state::NativeAssetLedger;
-use crate::wise::{wise_emission_total, wise_split};
+use crate::wise::{wise_emission_total, wise_split_for_parameter_set};
 
 pub const ISSUANCE_AUTH_TAG: &str = "IssuanceAuthorizationV1";
 pub const SUNREY_ISSUANCE_POLICY: &str = "sunrey.issuance.sunrey_coin.v1";
@@ -336,7 +336,8 @@ fn verify_emit_epoch_v2(
         .iter()
         .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
         .collect();
-    let shares = wise_split(&pairs, expected_total)?;
+    let shares =
+        wise_split_for_parameter_set(&payload.parameter_set_version, &pairs, expected_total)?;
     let share_pairs: Vec<(String, u128)> =
         shares.iter().map(|s| (s.epoch_pseudonym.clone(), s.quantity)).collect();
     let expected_distribution_root =

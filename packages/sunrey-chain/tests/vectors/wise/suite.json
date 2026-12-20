@@ -1,0 +1,148 @@
+{
+  "codecId": "skyrey.wise.vector.suite.v1",
+  "cases": [
+    {
+      "id": "zero-emission-no-work",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [],
+      "emissionTotal": "0",
+      "pseudonymsOrdered": [],
+      "quantitiesMinor": []
+    },
+    {
+      "id": "single-contributor",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [{ "epochPseudonym": "ver.solo", "deltaRMinor": "1000" }],
+      "emissionTotal": "42",
+      "pseudonymsOrdered": ["ver.solo"],
+      "quantitiesMinor": ["42"]
+    },
+    {
+      "id": "alpha-beta-proportional",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [
+        { "epochPseudonym": "ver.epo.pseudonym.alpha", "deltaRMinor": "600000" },
+        { "epochPseudonym": "ver.epo.pseudonym.beta", "deltaRMinor": "400000" }
+      ],
+      "emissionTotal": "500000",
+      "pseudonymsOrdered": ["ver.epo.pseudonym.alpha", "ver.epo.pseudonym.beta"],
+      "quantitiesMinor": ["300000", "200000"]
+    },
+    {
+      "id": "three-way-remainder-tie-v3",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [
+        { "epochPseudonym": "ver.a", "deltaRMinor": "1" },
+        { "epochPseudonym": "ver.b", "deltaRMinor": "1" },
+        { "epochPseudonym": "ver.c", "deltaRMinor": "1" }
+      ],
+      "emissionTotal": "10",
+      "pseudonymsOrdered": ["ver.a", "ver.b", "ver.c"],
+      "quantitiesMinor": ["4", "3", "3"]
+    },
+    {
+      "id": "weighted-heavy-v3",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [
+        { "epochPseudonym": "a", "deltaRMinor": "1" },
+        { "epochPseudonym": "b", "deltaRMinor": "1" },
+        { "epochPseudonym": "c", "deltaRMinor": "98" }
+      ],
+      "emissionTotal": "10",
+      "pseudonymsOrdered": ["a", "b", "c"],
+      "quantitiesMinor": ["0", "0", "10"]
+    },
+    {
+      "id": "weighted-heavy-legacy-v2",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v2",
+      "contributions": [
+        { "epochPseudonym": "a", "deltaRMinor": "1" },
+        { "epochPseudonym": "b", "deltaRMinor": "1" },
+        { "epochPseudonym": "c", "deltaRMinor": "98" }
+      ],
+      "emissionTotal": "10",
+      "pseudonymsOrdered": ["a", "b", "c"],
+      "quantitiesMinor": ["1", "0", "9"]
+    },
+    {
+      "id": "exact-divide-no-spare",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [
+        { "epochPseudonym": "east", "deltaRMinor": "25" },
+        { "epochPseudonym": "west", "deltaRMinor": "75" }
+      ],
+      "emissionTotal": "100",
+      "pseudonymsOrdered": ["east", "west"],
+      "quantitiesMinor": ["25", "75"]
+    },
+    {
+      "id": "remainder-tie-pseudonym-order",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [
+        { "epochPseudonym": "ver.a", "deltaRMinor": "1" },
+        { "epochPseudonym": "ver.b", "deltaRMinor": "1" },
+        { "epochPseudonym": "ver.c", "deltaRMinor": "1" }
+      ],
+      "emissionTotal": "10",
+      "pseudonymsOrdered": ["ver.a", "ver.b", "ver.c"],
+      "quantitiesMinor": ["4", "3", "3"]
+    },
+    {
+      "id": "four-way-remainder",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [
+        { "epochPseudonym": "n1", "deltaRMinor": "3" },
+        { "epochPseudonym": "n2", "deltaRMinor": "3" },
+        { "epochPseudonym": "n3", "deltaRMinor": "3" },
+        { "epochPseudonym": "n4", "deltaRMinor": "1" }
+      ],
+      "emissionTotal": "7",
+      "pseudonymsOrdered": ["n1", "n2", "n3", "n4"],
+      "quantitiesMinor": ["2", "2", "2", "1"]
+    },
+    {
+      "id": "large-work-near-cap",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [
+        { "epochPseudonym": "hi.a", "deltaRMinor": "18446744073709551615" },
+        { "epochPseudonym": "hi.b", "deltaRMinor": "1" }
+      ],
+      "emissionTotal": "999999",
+      "pseudonymsOrdered": ["hi.a", "hi.b"],
+      "quantitiesMinor": ["999999", "0"]
+    },
+    {
+      "id": "cap-style-tiny-emission",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [
+        { "epochPseudonym": "p1", "deltaRMinor": "9" },
+        { "epochPseudonym": "p2", "deltaRMinor": "1" }
+      ],
+      "emissionTotal": "1",
+      "pseudonymsOrdered": ["p1", "p2"],
+      "quantitiesMinor": ["1", "0"]
+    },
+    {
+      "id": "two-way-remainder-bias",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v3",
+      "contributions": [
+        { "epochPseudonym": "left", "deltaRMinor": "2" },
+        { "epochPseudonym": "right", "deltaRMinor": "1" }
+      ],
+      "emissionTotal": "5",
+      "pseudonymsOrdered": ["left", "right"],
+      "quantitiesMinor": ["3", "2"]
+    },
+    {
+      "id": "legacy-matches-old-alpha-beta",
+      "parameterSetVersion": "skyrey.emission.params.testnet.v2",
+      "contributions": [
+        { "epochPseudonym": "ver.epo.pseudonym.alpha", "deltaRMinor": "600000" },
+        { "epochPseudonym": "ver.epo.pseudonym.beta", "deltaRMinor": "400000" }
+      ],
+      "emissionTotal": "500000",
+      "pseudonymsOrdered": ["ver.epo.pseudonym.alpha", "ver.epo.pseudonym.beta"],
+      "quantitiesMinor": ["300000", "200000"]
+    }
+  ]
+}

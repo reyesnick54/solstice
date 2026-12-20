@@ -102,7 +102,8 @@ pub use state::{
 };
 pub use transaction::{NativeAssetOp, NativeAssetPayload};
 pub use wise::{
-    wise_emission_total, wise_split, work_minor_to_w_q32, WiseContributionShare, WiseParameterSet,
+    validate_ascii_epoch_label, wise_emission_total, wise_split, wise_split_for_parameter_set,
+    wise_split_legacy_v2, work_minor_to_w_q32, WiseContributionShare, WiseParameterSet,
     WISE_PHI_SCALE_PPM,
 };
 
@@ -1268,7 +1269,8 @@ mod tests {
         let w_q32 = crate::skyrey_settlement::aggregate_w_q32(&contributions).unwrap();
         let emission_total = wise_emission_total(w_q32, &params).unwrap();
         assert_eq!(emission_total, 500_000);
-        let share_pairs: Vec<(String, u128)> = crate::wise::wise_split(
+        let share_pairs: Vec<(String, u128)> = crate::wise::wise_split_for_parameter_set(
+            SKYREY_TESTNET_PARAMETER_SET_VERSION,
             &contributions
                 .iter()
                 .map(|c| (c.epoch_pseudonym.clone(), c.delta_r_minor))
