@@ -12,7 +12,7 @@ export const AUDIT_PROTOCOL_VERSION = '1' as const;
 export const AUDIT_TESTNET_NETWORK_ID = 'net_sunrey_testnet_1' as const;
 export const AUDIT_TESTNET_CHAIN_ID = 'chn_sunrey_testnet_1' as const;
 export const AUDIT_FIXTURE_GENESIS_HASH =
-  'cb31243a83383bd6b2d31ad50757b28da06c487c293aeade8b1cb1ffa3e1fbd6' as const;
+  'd1f499f441a87141ae553b5bd08067dc4e776e8b7cb00da27742cd3e0785726c' as const;
 export const AUDIT_GENERATED_AT_DETERMINISTIC = '1970-01-01T00:00:00Z' as const;
 export const AUDIT_CLAIMS_EXTERNAL_AUDIT = false as const;
 
