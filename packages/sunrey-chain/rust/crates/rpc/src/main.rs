@@ -790,12 +790,14 @@ fn run_wallet(command: WalletCommand) -> Result<(), Box<dyn std::error::Error>> 
             let assets = node.native_assets()?;
             let sun = assets.holding(&id, NativeAssetId::SunReyCoin);
             let moon = assets.holding(&id, NativeAssetId::MoonReyCoin);
+            let sky = assets.holding(&id, NativeAssetId::SkyReyCoin);
             println!(
                 "{}",
                 serde_json::json!({
                     "account_id": id,
                     "SUNREY_COIN": { "available": sun.available.to_string(), "locked": sun.locked.to_string() },
                     "MOONREY_COIN": { "available": moon.available.to_string(), "locked": moon.locked.to_string() },
+                    "SKYREY_COIN": { "available": sky.available.to_string(), "locked": sky.locked.to_string() },
                     "ticker_status": "NOT_ASSIGNED",
                 })
             );

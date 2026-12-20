@@ -5,6 +5,7 @@
  * are never printed.
  */
 
+import { formatWalletHoldings } from '../skyrey/wallet.ts';
 import { WalletEngine, createRecoveryPolicy } from './engine.ts';
 import { mobileWalletUsage, runMobileWalletCommand } from './mobile-sync/cli.ts';
 import { runWalletSecurityCommand, walletSecurityUsage } from './security/cli.ts';
@@ -133,13 +134,12 @@ export function runWalletCommand(args: readonly string[]): CliResult {
       return {
         ok: true,
         command,
-        payload: {
+        payload: formatWalletHoldings({
           accountId: account.accountId,
-          SUNREY_COIN: { available: sun.available.toString(), reserved: sun.reserved.toString(), locked: sun.locked.toString() },
-          MOONREY_COIN: { available: moon.available.toString(), reserved: moon.reserved.toString(), locked: moon.locked.toString() },
-          tickerStatus: 'NOT_ASSIGNED',
-          note: 'balances are canonical chain state, not wallet metadata',
-        },
+          sunrey: sun,
+          moonrey: moon,
+          skyrey: { available: wallet.skyreyBalance(account.accountId) },
+        }),
       };
     }
     case 'build': {

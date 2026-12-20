@@ -87,10 +87,12 @@ function qualifyMonetary(): { readonly ok: boolean; readonly digest: string; rea
   const constitution = nativeAssetConstitution();
   const sunrey = constitution.assets.find((row) => row.assetId === 'SUNREY_COIN');
   const moonrey = constitution.assets.find((row) => row.assetId === 'MOONREY_COIN');
+  const skyrey = constitution.assets.find((row) => row.assetId === 'SKYREY_COIN');
   const ok =
     policy.ok &&
-    constitution.assets.length === 2 &&
+    constitution.assets.length >= 3 &&
     sunrey?.assetId !== moonrey?.assetId &&
+    skyrey?.issuancePolicy.unrestrictedMintForbidden === true &&
     sunrey?.issuancePolicy.unrestrictedMintForbidden === true &&
     moonrey?.issuancePolicy.unrestrictedMintForbidden === true &&
     constitution.productionMainnetUnavailable === true;

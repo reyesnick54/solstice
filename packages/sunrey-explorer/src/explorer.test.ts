@@ -30,6 +30,8 @@ describe('sunrey explorer', () => {
     assert.equal(queries.transaction('tx_h1_1')?.type, 'NATIVE_TRANSFER');
     assert.equal(queries.account('sr1qfaucet000000000000000000000000001')?.notABankAccount, true);
     assert.equal(queries.asset('MOONREY_COIN')?.publicTickerStatus, 'NOT_ASSIGNED');
+    assert.equal(queries.asset('SKYREY_COIN')?.displayName, 'SkyRey Coin');
+    assert.equal(home.skyreyDevelopmentSupply, '120');
     assert.equal(queries.asset('MOONREY_COIN')?.notMarketCapitalization, true);
     assert.equal(indexer.store.projection().moonrey[0]?.formulaVersion, 'moonrey.issuance.formula.v1');
     assert.equal(indexer.store.projection().oracleFacts[0]?.artifactKind, 'PROTOCOL_VERIFIED_DATA_ARTIFACT');

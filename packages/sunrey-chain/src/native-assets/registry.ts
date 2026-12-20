@@ -34,7 +34,7 @@ export type NativeSupplyModel = (typeof SUPPLY_MODELS)[number];
 
 export type CanonicalNativeAssetRecord = {
   readonly assetId: NativeMonetaryAssetId;
-  readonly canonicalName: 'SunRey Coin' | 'MoonRey Coin';
+  readonly canonicalName: 'SunRey Coin' | 'MoonRey Coin' | 'SkyRey Coin';
   readonly ticker: typeof TICKER_STATUS_NOT_ASSIGNED;
   readonly tickerStatus: typeof TICKER_STATUS_NOT_ASSIGNED;
   readonly decimals: 6;
@@ -50,8 +50,8 @@ export type CanonicalNativeAssetRecord = {
   readonly issuancePolicyReference: string;
   readonly burnPolicyReference: string;
   readonly governanceReference: string;
-  readonly purpose: 'HUMAN_ECONOMIC_LAYER' | 'AUTONOMOUS_PRODUCTIVE_ECONOMY';
-  readonly associatedLayer: 'HIN_HUMAN_ECONOMIC' | 'PRODUCTIVE_ECONOMY';
+  readonly purpose: 'HUMAN_ECONOMIC_LAYER' | 'AUTONOMOUS_PRODUCTIVE_ECONOMY' | 'CIVIC_VERIFICATION_REWARD';
+  readonly associatedLayer: 'HIN_HUMAN_ECONOMIC' | 'PRODUCTIVE_ECONOMY' | 'CIVIC_INTEGRITY';
 };
 
 function statusOf(state: MonetaryPolicyState): NativeAssetProductStatus {
@@ -73,7 +73,12 @@ export function canonicalNativeAsset(
 ): CanonicalNativeAssetRecord {
   const constitution = nativeAssetConstitution(state);
   const policy = policyFor(constitution, assetId);
-  const sunrey = assetId === 'SUNREY_COIN';
+  const layer =
+    assetId === 'SUNREY_COIN'
+      ? 'HIN_HUMAN_ECONOMIC'
+      : assetId === 'MOONREY_COIN'
+        ? 'PRODUCTIVE_ECONOMY'
+        : 'CIVIC_INTEGRITY';
   return Object.freeze({
     assetId,
     canonicalName: policy.displayName,
@@ -93,21 +98,25 @@ export function canonicalNativeAsset(
     burnPolicyReference: policy.burnPolicy.policyVersion,
     governanceReference: policy.policyVersion.governanceReference,
     purpose: policy.assetPurpose,
-    associatedLayer: sunrey ? 'HIN_HUMAN_ECONOMIC' : 'PRODUCTIVE_ECONOMY',
+    associatedLayer: layer,
   });
 }
 
 export function nativeAssetRegistry(
   state: MonetaryPolicyState = 'DEVELOPMENT_ACTIVE',
 ): readonly CanonicalNativeAssetRecord[] {
-  return Object.freeze([canonicalNativeAsset('SUNREY_COIN', state), canonicalNativeAsset('MOONREY_COIN', state)]);
+  return Object.freeze([
+    canonicalNativeAsset('SUNREY_COIN', state),
+    canonicalNativeAsset('MOONREY_COIN', state),
+    canonicalNativeAsset('SKYREY_COIN', state),
+  ]);
 }
 
 export function requireNativeAssetRecord(
   assetId: string,
   state: MonetaryPolicyState = 'DEVELOPMENT_ACTIVE',
 ): CanonicalNativeAssetRecord {
-  if (assetId !== 'SUNREY_COIN' && assetId !== 'MOONREY_COIN') {
+  if (assetId !== 'SUNREY_COIN' && assetId !== 'MOONREY_COIN' && assetId !== 'SKYREY_COIN') {
     throw new TypeError(`invented asset rejected: ${assetId}`);
   }
   return canonicalNativeAsset(assetId, state);

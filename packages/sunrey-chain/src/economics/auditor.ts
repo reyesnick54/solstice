@@ -71,8 +71,10 @@ export function verifyPolicy(options?: {
   push('ticker', constitution.tickerStatus === TICKER_STATUS_NOT_ASSIGNED, constitution.tickerStatus);
   push('mainnet-unavailable', constitution.productionMainnetUnavailable, 'production mainnet unavailable');
   push('economic-activation-unavailable', constitution.productionEconomicActivationUnavailable, 'production economic activation unavailable');
-  push('two-assets', constitution.assets.length === 2, String(constitution.assets.length));
-  push('asset-separation', constitution.assets[0]?.assetId !== constitution.assets[1]?.assetId, 'SUNREY_COIN != MOONREY_COIN');
+  push('native-asset-registry', constitution.assets.length >= 3, String(constitution.assets.length));
+  const ids = new Set(constitution.assets.map((row) => row.assetId));
+  push('asset-separation', ids.size === constitution.assets.length, 'distinct asset ids');
+  push('skyrey-registered', ids.has('SKYREY_COIN'), 'SKYREY_COIN in constitution');
 
   if (options?.assetId) {
     try {

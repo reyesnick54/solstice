@@ -116,6 +116,8 @@ export class WalletEngine {
   private readonly recoveries = new Map<string, RecoveryPolicy>();
   private readonly watchOnly = new Set<string>();
   private readonly validators: WalletEngine[] = [];
+  /** Canonical SKYREY_COIN balances (not fee-eligible; separate from FeeEngine). */
+  private readonly skyreyAvailable = new Map<string, bigint>();
 
   constructor(input: {
     readonly networkId?: string;
@@ -162,6 +164,17 @@ export class WalletEngine {
 
   holdings(accountId: string, asset: FeeAssetId = 'SUNREY_COIN') {
     return this.fees.accounts.position(accountId, asset);
+  }
+
+  skyreyBalance(accountId: string): bigint {
+    return this.skyreyAvailable.get(accountId) ?? 0n;
+  }
+
+  creditSkyrey(accountId: string, amount: bigint): void {
+    if (amount < 0n) {
+      throw new TypeError('credit amount must be unsigned');
+    }
+    this.skyreyAvailable.set(accountId, (this.skyreyAvailable.get(accountId) ?? 0n) + amount);
   }
 
   createWallet(input: CreateWalletInput): WalletDescriptor | WalletRejection {

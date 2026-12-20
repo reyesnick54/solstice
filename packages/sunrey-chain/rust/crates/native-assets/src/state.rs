@@ -199,9 +199,12 @@ impl Default for NativeAssetLedger {
 
 impl NativeAssetLedger {
     pub fn development() -> Self {
-        let registry = NativeAssetRegistry::development();
+        Self::from_registry(NativeAssetRegistry::development())
+    }
+
+    pub fn from_registry(registry: NativeAssetRegistry) -> Self {
         let mut supplies = BTreeMap::new();
-        for id in NativeAssetId::all() {
+        for id in registry.registered_ids() {
             supplies.insert(id, AssetSupplyState::zero(id));
         }
         Self {
@@ -280,7 +283,7 @@ impl NativeAssetLedger {
     }
 
     pub fn reconcile_all(&self) -> Result<(), AssetError> {
-        for asset in NativeAssetId::all() {
+        for asset in self.registry.registered_ids() {
             let supply = self.supply(asset);
             supply.reconcile()?;
             let mut held_available = 0u128;

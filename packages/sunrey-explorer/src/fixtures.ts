@@ -33,7 +33,11 @@ export function developmentSnapshot(blockCount = 4): FinalizedChainSnapshot {
     blocks,
     transactions,
     accounts: [faucetAccount(), machineAccount()],
-    assets: [asset('SUNREY_COIN', '1000000', '1000', '5000'), asset('MOONREY_COIN', '250', '0', '10')],
+    assets: [
+      asset('SUNREY_COIN', '1000000', '1000', '5000'),
+      asset('MOONREY_COIN', '250', '0', '10'),
+      asset('SKYREY_COIN', '120', '0', '0'),
+    ],
     moonrey: [
       {
         issuanceId: 'iss_moonrey_1',
@@ -282,7 +286,12 @@ function blockId(height: number): string {
   return `blk_${height}`;
 }
 
-function asset(assetId: 'SUNREY_COIN' | 'MOONREY_COIN', issued: string, burned: string, locked: string): IndexedAsset {
+function asset(
+  assetId: 'SUNREY_COIN' | 'MOONREY_COIN' | 'SKYREY_COIN',
+  issued: string,
+  burned: string,
+  locked: string,
+): IndexedAsset {
   const circulating = String(BigInt(issued) - BigInt(burned) - BigInt(locked));
   return {
     assetId,
@@ -296,7 +305,12 @@ function asset(assetId: 'SUNREY_COIN' | 'MOONREY_COIN', issued: string, burned: 
     burned,
     locked,
     circulating,
-    issuancePolicy: assetId === 'MOONREY_COIN' ? 'VERIFIED_PRODUCTIVE_CONTRIBUTION' : 'DEVELOPMENT_GENESIS',
+    issuancePolicy:
+      assetId === 'MOONREY_COIN'
+        ? 'VERIFIED_PRODUCTIVE_CONTRIBUTION'
+        : assetId === 'SKYREY_COIN'
+          ? 'WORK_INDEXED_EPOCH_EMISSION'
+          : 'DEVELOPMENT_GENESIS',
     notMarketCapitalization: true,
     policyVersion: 'sunrey.monetary.constitution.v1',
     genesisAllocationTotal: '0',

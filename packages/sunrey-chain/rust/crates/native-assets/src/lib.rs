@@ -5,6 +5,7 @@
 //! `NATIVE_BLOCKCHAIN_AUTHORITY` and does not import application supply.
 
 pub mod apply;
+pub mod emit_epoch;
 pub mod authority;
 pub mod crypto_policy;
 pub mod error;
@@ -44,9 +45,12 @@ pub use monetary::{
 };
 pub use policy::{AssetPolicy, PolicyDecision, PolicyReason};
 pub use quantity::AssetQuantity;
+pub use emit_epoch::{EmitEpochDistribution, EpochAllocation};
 pub use registry::{
-    NativeAssetDefinition, NativeAssetId, NativeAssetRegistry, TICKER_STATUS_NOT_ASSIGNED,
+    NativeAssetDefinition, NativeAssetId, NativeAssetNetworkProfile, NativeAssetRegistry,
+    TICKER_STATUS_NOT_ASSIGNED,
 };
+pub use issuance::{SKYREY_EMIT_EPOCH_POLICY, SKYREY_EPOCH_ISSUER};
 pub use settlement::{
     apply_exchange_settlement, apply_settlement_batch, BatchApplyResult, BatchMode,
     ExchangeSettlementAuthority, ExchangeSettlementPayload, SettlementApplyContext,
@@ -68,6 +72,7 @@ pub const LEDGER_STORE_KEY: &[u8] = b"native-ledger-v1";
 mod tests {
     use super::*;
     use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
+    use crate::emit_epoch::emit_epoch_payload;
     use crate::faucet::FAUCET_ACTOR;
     use crate::issuance::DEV_FAUCET_ISSUER;
 
@@ -176,17 +181,77 @@ mod tests {
     }
 
     #[test]
-    fn sunrey_and_moonrey_are_distinct_and_tickers_unassigned() {
+    fn native_registry_includes_skyrey_and_tickers_unassigned() {
         let registry = NativeAssetRegistry::development();
         let sun = registry.get(NativeAssetId::SunReyCoin).unwrap();
         let moon = registry.get(NativeAssetId::MoonReyCoin).unwrap();
+        let sky = registry.get(NativeAssetId::SkyReyCoin).unwrap();
         assert_ne!(sun.asset_id, moon.asset_id);
+        assert_ne!(sky.asset_id, sun.asset_id);
         assert_eq!(sun.ticker_status, TICKER_STATUS_NOT_ASSIGNED);
         assert_eq!(moon.ticker_status, TICKER_STATUS_NOT_ASSIGNED);
+        assert_eq!(sky.ticker_status, TICKER_STATUS_NOT_ASSIGNED);
         assert_eq!(sun.display_name, "SunRey Coin");
         assert_eq!(moon.display_name, "MoonRey Coin");
+        assert_eq!(sky.display_name, "SkyRey Coin");
         assert_eq!(sun.precision, 6);
         assert_eq!(moon.precision, 6);
+        assert_eq!(sky.precision, 6);
+    }
+
+    #[test]
+    fn skyrey_generic_issue_refused_and_emit_epoch_credits() {
+        let mut ledger = NativeAssetLedger::development();
+        let crypto = TestCrypto;
+        let policy = policy();
+        let faucet_auth = signed_auth("sky-faucet", NativeAssetId::SkyReyCoin, "alice", 10, DEVELOPMENT_FAUCET_POLICY);
+        let faucet_payload = NativeAssetPayload {
+            version: 1,
+            op: NativeAssetOp::Issue,
+            actor_id: FAUCET_ACTOR.to_string(),
+            asset_id: NativeAssetId::SkyReyCoin,
+            quantity: 10,
+            counterparty: "alice".to_string(),
+            lock_id: String::new(),
+            lock_purpose: None,
+            expiration_height: None,
+            authorized_releaser: String::new(),
+            authorization_id: "sky-faucet".to_string(),
+            issuance_policy: DEVELOPMENT_FAUCET_POLICY.to_string(),
+            proof_reference: "faucet:sky-faucet".to_string(),
+            economic_unit_label: ECONOMIC_UNIT_LABEL_DEVELOPMENT.to_string(),
+        };
+        assert_eq!(
+            apply_native_asset(&mut ledger, &faucet_payload, &ctx(1, &crypto, &policy, Some(&faucet_auth)))
+                .unwrap_err(),
+            AssetError::UnauthorizedIssuance
+        );
+        let distribution = r#"{"epoch_id":"epoch-dev-1","allocations":[{"recipient":"verifier_a","quantity":"30"},{"recipient":"verifier_b","quantity":"20"}]}"#;
+        let total = 50u128;
+        let mut auth = IssuanceAuthorization {
+            authorization_id: "emit-auth-1".to_string(),
+            asset_id: NativeAssetId::SkyReyCoin,
+            recipient: "epoch".to_string(),
+            quantity: total,
+            issuance_policy: SKYREY_EMIT_EPOCH_POLICY.to_string(),
+            proof_reference: "epoch-dev-1".to_string(),
+            governance_policy_reference: "gov.native.skyrey_coin.v1".to_string(),
+            expiration_height: 10_000,
+            issuer: SKYREY_EPOCH_ISSUER.to_string(),
+            suite_id: "TEST_SUITE".to_string(),
+            algorithm_id: "TEST_ALG".to_string(),
+            public_key: vec![0x11; 32],
+            signature: vec![0x11; 32],
+            network_id: "net_sunrey_local_dev".to_string(),
+            chain_id: "chn_sunrey_local_dev".to_string(),
+        };
+        auth.signature = auth.public_key.clone();
+        let payload = emit_epoch_payload(distribution, "emit-auth-1").unwrap();
+        apply_native_asset(&mut ledger, &payload, &ctx(2, &crypto, &policy, Some(&auth))).unwrap();
+        assert_eq!(ledger.available("verifier_a", NativeAssetId::SkyReyCoin), 30);
+        assert_eq!(ledger.available("verifier_b", NativeAssetId::SkyReyCoin), 20);
+        assert_eq!(ledger.supply(NativeAssetId::SkyReyCoin).issued, 50);
+        ledger.reconcile_all().unwrap();
     }
 
     #[test]
@@ -419,6 +484,16 @@ mod tests {
         assert!(faucet_permitted("simulation", false, "net_sunrey_local_dev"));
         assert!(faucet_permitted("simulation", false, "net_sunrey_testnet_1"));
         assert!(!faucet_permitted("simulation", false, "net_sunrey_reserved_production"));
+    }
+
+    #[test]
+    fn legacy_dual_native_empty_ledger_canonical_bytes_unchanged() {
+        let ledger = NativeAssetLedger::from_registry(NativeAssetRegistry::legacy_dual_native());
+        let hex = hex::encode(ledger.canonical_bytes());
+        assert_eq!(
+            hex,
+            "00000001000000020000000b53554e5245595f434f494e0000000b53756e52657920436f696e0000001546554e4749424c455f4e41544956455f4153534554000000064b3b4ca85a86c47a098a223fffffffff0000001e73756e7265792e69737375616e63652e73756e7265795f636f696e2e76310000001e73756e7265792e7472616e736665722e73756e7265795f636f696e2e76310000001a73756e7265792e6275726e2e73756e7265795f636f696e2e763100000017454c494749424c455f41465445525f4348554e4b5f343200000019676f762e6e61746976652e73756e7265795f636f696e2e76310000000131000000000000000000000006414354495645000000010000000c4e4f545f41535349474e45440000000c4d4f4f4e5245595f434f494e0000000c4d6f6f6e52657920436f696e0000001546554e4749424c455f4e41544956455f4153534554000000064b3b4ca85a86c47a098a223fffffffff0000001f73756e7265792e69737375616e63652e6d6f6f6e7265795f636f696e2e76310000001f73756e7265792e7472616e736665722e6d6f6f6e7265795f636f696e2e76310000001b73756e7265792e6275726e2e6d6f6f6e7265795f636f696e2e76310000000c4e4f545f454c494749424c450000001a676f762e6e61746976652e6d6f6f6e7265795f636f696e2e76310000000131000000000000000000000006414354495645000000010000000c4e4f545f41535349474e4544000000020000000b53554e5245595f434f494e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000019444556454c4f504d454e545f45434f4e4f4d49435f554e49540000000c4d4f4f4e5245595f434f494e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000019444556454c4f504d454e545f45434f4e4f4d49435f554e49540000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        );
     }
 
     #[test]

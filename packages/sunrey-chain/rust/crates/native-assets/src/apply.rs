@@ -1,4 +1,5 @@
 use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
+use crate::emit_epoch::{apply_emit_epoch, EmitEpochDistribution};
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
 use crate::error::AssetError;
 use crate::faucet::{require_faucet_environment, FAUCET_ACTOR};
@@ -41,6 +42,7 @@ pub fn apply_native_asset(
         NativeAssetOp::Burn => apply_burn(ledger, payload, ctx),
         NativeAssetOp::Lock => apply_lock(ledger, payload, ctx),
         NativeAssetOp::Unlock => apply_unlock(ledger, payload, ctx),
+        NativeAssetOp::EmitEpoch => apply_emit_epoch_op(ledger, payload, ctx),
     };
     if result.is_ok() {
         ledger.reconcile_all()?;
@@ -72,11 +74,35 @@ fn apply_transfer(
     Ok(())
 }
 
+fn apply_emit_epoch_op(
+    ledger: &mut NativeAssetLedger,
+    payload: &NativeAssetPayload,
+    ctx: &ApplyContext<'_>,
+) -> Result<(), AssetError> {
+    let auth = ctx.authorization.ok_or(AssetError::UnauthorizedIssuance)?;
+    let distribution = EmitEpochDistribution::parse_json(payload.counterparty.as_bytes())?;
+    apply_emit_epoch(
+        ledger,
+        payload,
+        &distribution,
+        auth,
+        ctx.crypto,
+        ctx.crypto_policy,
+        ctx.height,
+        ctx.network_id,
+        ctx.chain_id,
+        ctx.production_network_enabled,
+    )
+}
+
 fn apply_issue(
     ledger: &mut NativeAssetLedger,
     payload: &NativeAssetPayload,
     ctx: &ApplyContext<'_>,
 ) -> Result<(), AssetError> {
+    if payload.asset_id == NativeAssetId::SkyReyCoin {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
     let auth = ctx.authorization.ok_or(AssetError::UnauthorizedIssuance)?;
     if auth.authorization_id != payload.authorization_id {
         return Err(AssetError::UnauthorizedIssuance);
@@ -110,6 +136,7 @@ fn apply_issue(
                 },
             )?;
         }
+        NativeAssetId::SkyReyCoin => return Err(AssetError::UnauthorizedIssuance),
         NativeAssetId::MoonReyCoin => {
             let artifact = EconomicAuthorizationArtifact {
                 artifact_id: auth.authorization_id.clone(),

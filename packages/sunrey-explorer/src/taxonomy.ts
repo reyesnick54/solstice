@@ -51,17 +51,19 @@ export const INDEXED_ENTITY_KINDS = [
 ] as const;
 export type IndexedEntityKind = (typeof INDEXED_ENTITY_KINDS)[number];
 
-export const NATIVE_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN'] as const;
+export const NATIVE_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN', 'SKYREY_COIN'] as const;
 export type NativeAssetId = (typeof NATIVE_ASSET_IDS)[number];
 
 export const NATIVE_ASSET_INTERNAL_IDS: { readonly [K in NativeAssetId]: string } = {
   SUNREY_COIN: 'sunrey.asset.sunrey_coin',
   MOONREY_COIN: 'sunrey.asset.moonrey_coin',
+  SKYREY_COIN: 'skyrey.asset.skyrey_coin',
 };
 
 export const NATIVE_ASSET_DISPLAY_NAMES: { readonly [K in NativeAssetId]: string } = {
   SUNREY_COIN: 'SunRey Coin',
   MOONREY_COIN: 'MoonRey Coin',
+  SKYREY_COIN: 'SkyRey Coin',
 };
 
 export const NATIVE_ASSET_PRECISION = 0 as const;

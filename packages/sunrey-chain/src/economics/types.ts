@@ -16,7 +16,7 @@ export const ENGINEERING_SIMULATION = 'ENGINEERING_SIMULATION' as const;
 export const REHEARSAL_ONLY = 'REHEARSAL_ONLY' as const;
 export const PROTOCOL_TREASURY_CLASS = 'SUNREY_BLOCKCHAIN_TREASURY' as const;
 
-export const NATIVE_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN'] as const;
+export const NATIVE_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN', 'SKYREY_COIN'] as const;
 export type NativeMonetaryAssetId = (typeof NATIVE_ASSET_IDS)[number];
 
 export const MONETARY_POLICY_STATES = [
@@ -66,7 +66,10 @@ export type SunReyIssuanceClass = (typeof SUNREY_ISSUANCE_CLASSES)[number];
 export const MOONREY_ISSUANCE_CLASSES = ['VERIFIED_PRODUCTIVE_CONTRIBUTION'] as const;
 export type MoonReyIssuanceClass = (typeof MOONREY_ISSUANCE_CLASSES)[number];
 
-export type IssuanceClass = SunReyIssuanceClass | MoonReyIssuanceClass;
+export const SKYREY_ISSUANCE_CLASSES = ['WORK_INDEXED_EPOCH_EMISSION'] as const;
+export type SkyReyIssuanceClass = (typeof SKYREY_ISSUANCE_CLASSES)[number];
+
+export type IssuanceClass = SunReyIssuanceClass | MoonReyIssuanceClass | SkyReyIssuanceClass;
 
 export const BURN_CLASSES = ['VOLUNTARY_USER_BURN', 'FEE_BURN', 'PROTOCOL_ECONOMIC_PENALTY'] as const;
 export type BurnClass = (typeof BURN_CLASSES)[number];
@@ -110,6 +113,7 @@ export type FeeEligibilityState = (typeof FEE_ELIGIBILITY_STATES)[number];
 export const ASSET_PURPOSES = {
   SUNREY_COIN: 'HUMAN_ECONOMIC_LAYER',
   MOONREY_COIN: 'AUTONOMOUS_PRODUCTIVE_ECONOMY',
+  SKYREY_COIN: 'CIVIC_VERIFICATION_REWARD',
 } as const;
 
 export type UnconfiguredQuantity = typeof PRODUCTION_PARAMETER_UNCONFIGURED;
@@ -165,7 +169,7 @@ export type MonetaryPolicyVersion = {
 export type NativeAssetMonetaryPolicy = {
   readonly assetId: NativeMonetaryAssetId;
   readonly assetPurpose: (typeof ASSET_PURPOSES)[NativeMonetaryAssetId];
-  readonly displayName: 'SunRey Coin' | 'MoonRey Coin';
+  readonly displayName: 'SunRey Coin' | 'MoonRey Coin' | 'SkyRey Coin';
   readonly precision: 6;
   readonly tickerStatus: typeof TICKER_STATUS_NOT_ASSIGNED;
   readonly policyVersion: MonetaryPolicyVersion;

@@ -4,9 +4,10 @@ use sunrey_crypto::{
     CryptoSuite, DevEd25519Sha256Suite, SigningSecret, DEV_ALGORITHM_ID, DEV_SUITE_ID,
 };
 use sunrey_native_assets::{
-    apply_exchange_settlement, apply_native_asset, ApplyContext, AssetCrypto, AssetError,
-    CryptoClass, CryptoPolicy, ExchangeSettlementPayload, IssuanceAuthorization, NativeAssetLedger,
-    NativeAssetPayload, SettlementApplyContext, LEDGER_STORE_KEY,
+    apply_exchange_settlement, apply_native_asset, emit_epoch::profile_from_network_id, ApplyContext,
+    AssetCrypto, AssetError, CryptoClass, CryptoPolicy, ExchangeSettlementPayload,
+    IssuanceAuthorization, NativeAssetLedger, NativeAssetRegistry, NativeAssetPayload,
+    SettlementApplyContext, LEDGER_STORE_KEY,
 };
 use sunrey_protocol::{
     decode_evidence_anchor_payload, decode_system_payload, hex_decode, RejectReason,
@@ -197,5 +198,6 @@ pub fn install_genesis_assets(view: &mut ChainView, genesis: &sunrey_protocol::G
         value.push(u8::from(asset.implemented));
         view.store.put(key, value);
     }
-    store_assets(view, &NativeAssetLedger::development());
+    let profile = profile_from_network_id(&genesis.network_id);
+    store_assets(view, &NativeAssetLedger::from_registry(NativeAssetRegistry::for_profile(profile)));
 }

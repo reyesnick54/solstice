@@ -326,10 +326,9 @@ export class ProtocolNativeSupplyAuthority {
     this.policyState = input?.policyState ?? 'DEVELOPMENT_ACTIVE';
     this.network = input?.network ?? 'DEVELOPMENT';
     const constitution = nativeAssetConstitution(this.policyState);
-    this.books = {
-      SUNREY_COIN: emptyBook('SUNREY_COIN', constitution.assets[0]!.policyVersion.versionId),
-      MOONREY_COIN: emptyBook('MOONREY_COIN', constitution.assets[1]!.policyVersion.versionId),
-    };
+    this.books = Object.fromEntries(
+      constitution.assets.map((asset) => [asset.assetId, emptyBook(asset.assetId, asset.policyVersion.versionId)]),
+    ) as Record<NativeMonetaryAssetId, AssetSupplyBook>;
   }
 
   book(assetId: NativeMonetaryAssetId): AssetSupplyBook {
@@ -337,10 +336,11 @@ export class ProtocolNativeSupplyAuthority {
   }
 
   snapshots(): Readonly<Record<NativeMonetaryAssetId, NativeSupplySnapshot>> {
-    return Object.freeze({
-      SUNREY_COIN: snapshotOf(this.books.SUNREY_COIN),
-      MOONREY_COIN: snapshotOf(this.books.MOONREY_COIN),
-    });
+    const out = {} as Record<NativeMonetaryAssetId, NativeSupplySnapshot>;
+    for (const assetId of Object.keys(this.books) as NativeMonetaryAssetId[]) {
+      out[assetId] = snapshotOf(this.books[assetId]);
+    }
+    return Object.freeze(out);
   }
 
   applyIssuance(input: {

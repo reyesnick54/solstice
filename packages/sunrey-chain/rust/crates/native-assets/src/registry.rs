@@ -18,14 +18,17 @@ pub const CREATION_PROTOCOL_VERSION: &str = "1";
 
 pub const SUNREY_COIN_ID: &str = "SUNREY_COIN";
 pub const MOONREY_COIN_ID: &str = "MOONREY_COIN";
+pub const SKYREY_COIN_ID: &str = "SKYREY_COIN";
 pub const SUNREY_COIN_DISPLAY: &str = "SunRey Coin";
 pub const MOONREY_COIN_DISPLAY: &str = "MoonRey Coin";
+pub const SKYREY_COIN_DISPLAY: &str = "SkyRey Coin";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum NativeAssetId {
     SunReyCoin,
     MoonReyCoin,
+    SkyReyCoin,
 }
 
 impl NativeAssetId {
@@ -33,6 +36,7 @@ impl NativeAssetId {
         match self {
             Self::SunReyCoin => SUNREY_COIN_ID,
             Self::MoonReyCoin => MOONREY_COIN_ID,
+            Self::SkyReyCoin => SKYREY_COIN_ID,
         }
     }
 
@@ -40,6 +44,7 @@ impl NativeAssetId {
         match self {
             Self::SunReyCoin => SUNREY_COIN_DISPLAY,
             Self::MoonReyCoin => MOONREY_COIN_DISPLAY,
+            Self::SkyReyCoin => SKYREY_COIN_DISPLAY,
         }
     }
 
@@ -47,13 +52,18 @@ impl NativeAssetId {
         match value {
             SUNREY_COIN_ID => Ok(Self::SunReyCoin),
             MOONREY_COIN_ID => Ok(Self::MoonReyCoin),
+            SKYREY_COIN_ID => Ok(Self::SkyReyCoin),
             _ => Err(AssetError::AssetUnknown),
         }
     }
+}
 
-    pub fn all() -> [Self; 2] {
-        [Self::SunReyCoin, Self::MoonReyCoin]
-    }
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum NativeAssetNetworkProfile {
+    Development,
+    Testnet,
+    Mainnet,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -167,6 +177,26 @@ fn sunrey_definition() -> NativeAssetDefinition {
     }
 }
 
+fn skyrey_definition(status: AssetStatus) -> NativeAssetDefinition {
+    NativeAssetDefinition {
+        asset_id: NativeAssetId::SkyReyCoin,
+        display_name: SKYREY_COIN_DISPLAY.to_string(),
+        asset_class: AssetClass::FungibleNativeAsset,
+        precision: ASSET_PRECISION,
+        maximum_quantity: MAX_ASSET_QUANTITY,
+        issuance_policy_id: "skyrey.issuance.skyrey_coin.emit_epoch.v1".to_string(),
+        transfer_policy_id: "skyrey.transfer.skyrey_coin.v1".to_string(),
+        burn_policy_id: "skyrey.burn.skyrey_coin.v1".to_string(),
+        fee_eligibility: FeeEligibility::NotEligible,
+        governance_policy_reference: "gov.native.skyrey_coin.v1".to_string(),
+        creation_protocol_version: CREATION_PROTOCOL_VERSION.to_string(),
+        activation_height: 0,
+        status,
+        metadata_schema_version: METADATA_SCHEMA_VERSION,
+        ticker_status: TICKER_STATUS_NOT_ASSIGNED.to_string(),
+    }
+}
+
 fn moonrey_definition() -> NativeAssetDefinition {
     NativeAssetDefinition {
         asset_id: NativeAssetId::MoonReyCoin,
@@ -194,11 +224,35 @@ pub struct NativeAssetRegistry {
 }
 
 impl NativeAssetRegistry {
-    pub fn development() -> Self {
+    /// Historical dual-native registry encoding (SunRey + MoonRey only). Used for
+    /// golden tests proving consensus bytes for existing fixtures stay stable.
+    pub fn legacy_dual_native() -> Self {
         let mut assets = BTreeMap::new();
         assets.insert(NativeAssetId::SunReyCoin, sunrey_definition());
         assets.insert(NativeAssetId::MoonReyCoin, moonrey_definition());
         Self { schema_version: REGISTRY_SCHEMA_VERSION, assets }
+    }
+
+    pub fn for_profile(profile: NativeAssetNetworkProfile) -> Self {
+        let mut assets = BTreeMap::new();
+        assets.insert(NativeAssetId::SunReyCoin, sunrey_definition());
+        assets.insert(NativeAssetId::MoonReyCoin, moonrey_definition());
+        let skyrey_status = match profile {
+            NativeAssetNetworkProfile::Mainnet => AssetStatus::Disabled,
+            NativeAssetNetworkProfile::Development | NativeAssetNetworkProfile::Testnet => {
+                AssetStatus::Active
+            }
+        };
+        assets.insert(NativeAssetId::SkyReyCoin, skyrey_definition(skyrey_status));
+        Self { schema_version: REGISTRY_SCHEMA_VERSION, assets }
+    }
+
+    pub fn development() -> Self {
+        Self::for_profile(NativeAssetNetworkProfile::Development)
+    }
+
+    pub fn registered_ids(&self) -> impl Iterator<Item = NativeAssetId> + '_ {
+        self.assets.keys().copied()
     }
 
     pub fn get(&self, asset_id: NativeAssetId) -> Result<&NativeAssetDefinition, AssetError> {

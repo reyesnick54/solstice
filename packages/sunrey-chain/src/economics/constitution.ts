@@ -15,6 +15,7 @@ import {
   MONETARY_POLICY_VERSION_ID,
   MOONREY_ISSUANCE_CLASSES,
   PRODUCTION_PARAMETER_UNCONFIGURED,
+  SKYREY_ISSUANCE_CLASSES,
   SUNREY_ISSUANCE_CLASSES,
   TICKER_STATUS_NOT_ASSIGNED,
   type GenesisSupplyPolicy,
@@ -72,6 +73,19 @@ export function moonreyIssuancePolicy(): IssuancePolicy {
   });
 }
 
+export function skyreyIssuancePolicy(): IssuancePolicy {
+  return Object.freeze({
+    policyVersion: 'skyrey.issuance.skyrey_coin.emit_epoch.v1',
+    permittedClasses: SKYREY_ISSUANCE_CLASSES,
+    productionActivation: PRODUCTION_PARAMETER_UNCONFIGURED,
+    unrestrictedMintForbidden: true,
+    aiAuthorizationForbidden: true,
+    oracleObservationCannotMint: true,
+    verifiedFactAloneCannotMint: true,
+    pdvConsentCleanRoomCannotMint: true,
+  });
+}
+
 export function currentPolicyVersion(
   state: MonetaryPolicyVersion['state'] = 'DEVELOPMENT_ACTIVE',
 ): MonetaryPolicyVersion {
@@ -98,25 +112,36 @@ function assetPolicy(
   version: MonetaryPolicyVersion,
 ): NativeAssetMonetaryPolicy {
   const sunrey = assetId === 'SUNREY_COIN';
+  const moonrey = assetId === 'MOONREY_COIN';
+  const skyrey = assetId === 'SKYREY_COIN';
+  const displayName = sunrey ? 'SunRey Coin' : moonrey ? 'MoonRey Coin' : 'SkyRey Coin';
   return Object.freeze({
     assetId,
     assetPurpose: ASSET_PURPOSES[assetId],
-    displayName: sunrey ? 'SunRey Coin' : 'MoonRey Coin',
+    displayName,
     precision: 6,
     tickerStatus: TICKER_STATUS_NOT_ASSIGNED,
     policyVersion: version,
     policyState: version.state,
     genesisPolicy: genesisSupplyPolicy(),
-    issuancePolicy: sunrey ? sunreyIssuancePolicy() : moonreyIssuancePolicy(),
+    issuancePolicy: sunrey ? sunreyIssuancePolicy() : moonrey ? moonreyIssuancePolicy() : skyreyIssuancePolicy(),
     burnPolicy: Object.freeze({
-      policyVersion: sunrey ? 'sunrey.burn.sunrey_coin.v1' : 'sunrey.burn.moonrey_coin.v1',
+      policyVersion: sunrey
+        ? 'sunrey.burn.sunrey_coin.v1'
+        : moonrey
+          ? 'sunrey.burn.moonrey_coin.v1'
+          : 'skyrey.burn.skyrey_coin.v1',
       permittedClasses: BURN_CLASSES,
       validatorMisconductCannotBurnCustomerAssets: true,
       onlyImplementedAuthorizedClassesActive: true,
     }),
-    permittedIssuanceClasses: sunrey ? SUNREY_ISSUANCE_CLASSES : MOONREY_ISSUANCE_CLASSES,
+    permittedIssuanceClasses: sunrey
+      ? SUNREY_ISSUANCE_CLASSES
+      : moonrey
+        ? MOONREY_ISSUANCE_CLASSES
+        : SKYREY_ISSUANCE_CLASSES,
     permittedBurnClasses: BURN_CLASSES,
-    feeEligibility: sunrey ? 'ELIGIBLE' : 'POLICY_DISABLED',
+    feeEligibility: sunrey ? 'ELIGIBLE' : 'NOT_ELIGIBLE',
     governanceAuthority: 'SUNREY_PROTOCOL_GOVERNANCE',
     supplyConstraints: Object.freeze({
       maximumSupply: PRODUCTION_PARAMETER_UNCONFIGURED,
@@ -141,7 +166,11 @@ export function nativeAssetConstitution(
     tickerStatus: TICKER_STATUS_NOT_ASSIGNED,
     productionMainnetUnavailable: true,
     productionEconomicActivationUnavailable: true,
-    assets: Object.freeze([assetPolicy('SUNREY_COIN', version), assetPolicy('MOONREY_COIN', version)]),
+    assets: Object.freeze([
+      assetPolicy('SUNREY_COIN', version),
+      assetPolicy('MOONREY_COIN', version),
+      assetPolicy('SKYREY_COIN', version),
+    ]),
   });
 }
 
@@ -157,7 +186,7 @@ export function policyFor(
 }
 
 export function requireKnownAsset(assetId: string): NativeMonetaryAssetId {
-  if (assetId === 'SUNREY_COIN' || assetId === 'MOONREY_COIN') {
+  if (assetId === 'SUNREY_COIN' || assetId === 'MOONREY_COIN' || assetId === 'SKYREY_COIN') {
     return assetId;
   }
   throw new TypeError(`invented asset rejected: ${assetId}`);
