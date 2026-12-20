@@ -19,13 +19,14 @@
     "./chain-intelligence/catalog-entries": "./src/chain-intelligence/catalog-entries.ts",
     "./environmental/catalog-entries": "./src/environmental/catalog-entries.ts",
     "./closed-native-economy": "./src/closed-native-economy/index.ts",
-    "./blocks": "./src/blocks/index.ts"
+    "./blocks": "./src/blocks/index.ts",
+    "./skyrey/emission": "./src/skyrey/emission/index.ts"
   },
   "files": [
     "src"
   ],
   "scripts": {
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/**/*.test.ts src/blocks/**/*.test.ts src/economic-proof/**/*.test.ts src/local-node/**/*.test.ts src/ops/**/*.test.ts src/pqc/**/*.test.ts src/human/**/*.test.ts src/economics/**/*.test.ts",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/**/*.test.ts src/blocks/**/*.test.ts src/economic-proof/**/*.test.ts src/local-node/**/*.test.ts src/ops/**/*.test.ts src/pqc/**/*.test.ts src/human/**/*.test.ts src/economics/**/*.test.ts src/skyrey/**/*.test.ts",
     "demo": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/demo.ts",
     "demo:local-node": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/local-node/demo.ts",
     "demo:governance": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/governance/demo.ts",

@@ -77,10 +77,34 @@ function stripComments(line: string): string {
 function isTestOrFixture(rel: string): boolean {
   return (
     /\.test\.ts$/.test(rel) ||
+    /\.type-test\.ts$/.test(rel) ||
     /\/__tests__\//.test(rel) ||
     rel.startsWith('tools/architectural-linter/fixtures/') ||
     /fixtures\.ts$/.test(rel)
   );
+}
+
+function isRustScoreBlindEmissionCrate(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  return (
+    p.startsWith('packages/sunrey-chain/rust/crates/native-assets/') ||
+    p.startsWith('packages/sunrey-chain/rust/crates/fees/') ||
+    p.startsWith('packages/sunrey-chain/rust/crates/rpc/')
+  );
+}
+
+function isTypeScriptEmissionSettlementModule(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (p.startsWith('packages/sunrey-chain/src/skyrey/emission/')) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/src/skyrey/settlement/')) {
+    return true;
+  }
+  if (p.includes('/skyrey/') && QUANTITY_PATH_SEGMENTS.test(p)) {
+    return true;
+  }
+  return false;
 }
 
 function isScoreBlindnessPath(rel: string): boolean {
@@ -100,10 +124,42 @@ function isScoreBlindnessPath(rel: string): boolean {
   if (p.startsWith('packages/sunrey-chain/src/economics/')) {
     return true;
   }
-  if (p.startsWith('packages/sunrey-chain/rust/crates/native-assets/')) {
+  if (isRustScoreBlindEmissionCrate(p)) {
+    return true;
+  }
+  if (isTypeScriptEmissionSettlementModule(p)) {
     return true;
   }
   if (p.includes('/emission/') && p.startsWith('packages/sunrey-chain/')) {
+    return true;
+  }
+  return false;
+}
+
+function stripQuotedStrings(line: string): string {
+  return line.replace(/'([^'\\]|\\.)*'/g, "''").replace(/"([^"\\]|\\.)*"/g, '""');
+}
+
+function lineUsesForbiddenI1Identifier(line: string): boolean {
+  const scrubbed = stripQuotedStrings(line);
+  if (/\b\w*(lens|score)\w*\b/i.test(scrubbed)) {
+    return true;
+  }
+  if (/\b\w*measure\w*\b/i.test(scrubbed) && !/\bmeasurement\w*/i.test(scrubbed)) {
+    return true;
+  }
+  return /\b(lens|measure|score)_[a-zA-Z0-9_]+\b/i.test(scrubbed);
+}
+
+function isRustI1IdentifierPath(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (p.includes('/native-assets/src/emission/')) {
+    return true;
+  }
+  if (p.includes('/fees/src/') && /skyrey/i.test(p)) {
+    return true;
+  }
+  if (p.includes('/rpc/') && /skyrey|emit_epoch|emit-epoch/i.test(p)) {
     return true;
   }
   return false;
@@ -227,7 +283,9 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
     }
     const line = stripComments(raw);
 
-    if (isScoreBlindnessPath(posix) && (line.includes('import ') || line.includes('require('))) {
+    const i1ImportScope = isScoreBlindnessPath(posix);
+
+    if (i1ImportScope && (line.includes('import ') || line.includes('require(') || line.includes('use '))) {
       for (const spec of parseImportSpecs(line)) {
         if (importViolatesScoreBlindness(spec)) {
           findings.push(
@@ -240,6 +298,37 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           );
         }
       }
+      const rustUse = line.match(/^\s*use\s+([a-zA-Z0-9_:]+)/);
+      if (rustUse) {
+        const spec = rustUse[1]!;
+        const normalizedUse = spec.replace(/::/g, '/');
+        if (
+          importViolatesScoreBlindness(normalizedUse) ||
+          /\/measures\b|\/lens\b|\/score\b/i.test(normalizedUse)
+        ) {
+          findings.push(
+            finding(
+              'cip-i1-score-blindness-import',
+              posix,
+              lineNo,
+              `CIP I1: score-blind path must not import civic measures, lens, measure, or score modules ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+
+    const i1IdentifierScope =
+      isRustI1IdentifierPath(posix) || isTypeScriptEmissionSettlementModule(posix);
+    if (i1IdentifierScope && lineUsesForbiddenI1Identifier(line)) {
+      findings.push(
+        finding(
+          'cip-i1-score-blindness-identifier',
+          posix,
+          lineNo,
+          'CIP I1: emission/settlement paths must not reference identifiers containing lens, measure, or score',
+        ),
+      );
     }
 
     if (isExchangeInstrumentPath(posix) && CIVIC_INSTRUMENT_FIELD_RE.test(line)) {
@@ -472,7 +561,10 @@ export function lintSkyReyCipBoundary(root: string): Finding[] {
     join(root, 'packages/sunrey-chain/src/wallet'),
     join(root, 'packages/sunrey-chain/src/native-assets'),
     join(root, 'packages/sunrey-chain/src/economics'),
+    join(root, 'packages/sunrey-chain/src/skyrey'),
     join(root, 'packages/sunrey-chain/rust/crates/native-assets'),
+    join(root, 'packages/sunrey-chain/rust/crates/fees'),
+    join(root, 'packages/sunrey-chain/rust/crates/rpc'),
   ];
   for (const dir of scanRoots) {
     if (!existsSync(dir)) {
