@@ -10,7 +10,7 @@ export const EXCHANGE_NATIVE_CATALOG_ASSET_IDS = Object.freeze({
 } as const satisfies Readonly<Record<string, NativeMonetaryAssetId>>);
 
 export function normalizeNativeAssetId(assetId: string): NativeMonetaryAssetId | null {
-  if (assetId === 'SUNREY_COIN' || assetId === 'MOONREY_COIN') {
+  if (assetId === 'SUNREY_COIN' || assetId === 'MOONREY_COIN' || assetId === 'SKYREY_COIN') {
     return assetId;
   }
   const catalog = EXCHANGE_NATIVE_CATALOG_ASSET_IDS[assetId as keyof typeof EXCHANGE_NATIVE_CATALOG_ASSET_IDS];
@@ -31,6 +31,9 @@ export function resolveNativeAssetFromLabel(label: string): NativeMonetaryAssetI
   }
   if (normalized === 'MOONREY_COIN' || normalized === 'MOONREY COIN') {
     return 'MOONREY_COIN';
+  }
+  if (normalized === 'SKYREY_COIN' || normalized === 'SKYREY COIN') {
+    return 'SKYREY_COIN';
   }
   for (const assetId of NATIVE_TRADING_ALLOWLIST_IDS) {
     if ((NATIVE_TRADING_SIMULATION_ALIASES[assetId] as readonly string[]).includes(normalized)) {
