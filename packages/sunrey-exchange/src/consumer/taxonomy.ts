@@ -79,7 +79,7 @@ export const CONSUMER_NOTIFICATION_KINDS = [
 ] as const;
 export type ConsumerNotificationKind = (typeof CONSUMER_NOTIFICATION_KINDS)[number];
 
-export const CONSUMER_NATIVE_ASSETS = ['SUNREY_COIN', 'MOONREY_COIN'] as const;
+export const CONSUMER_NATIVE_ASSETS = ['SUNREY_COIN', 'MOONREY_COIN', 'SKYREY_COIN'] as const;
 export type ConsumerNativeAsset = (typeof CONSUMER_NATIVE_ASSETS)[number];
 
 export const VALUE_SOURCE_KINDS = [

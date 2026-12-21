@@ -15,35 +15,6 @@ export const NATIVE_ASSET_PROTOCOL_KEYS: { readonly [K in NativeAssetId]: string
 
 export const NATIVE_ASSET_TICKER_STATUS = 'NOT_ASSIGNED' as const;
 
-/** Registry-backed native asset descriptors (no hard-coded asset count cap). */
-export const NATIVE_ASSET_DESCRIPTORS: {
-  readonly [K in NativeAssetId]: {
-    readonly assetId: K;
-    readonly protocolKey: (typeof NATIVE_ASSET_PROTOCOL_KEYS)[K];
-    readonly protoId: (typeof NATIVE_ASSET_PROTO_IDS)[K];
-    readonly tickerStatus: typeof NATIVE_ASSET_TICKER_STATUS;
-  };
-} = Object.freeze({
-  SUNREY_COIN: Object.freeze({
-    assetId: 'SUNREY_COIN',
-    protocolKey: NATIVE_ASSET_PROTOCOL_KEYS.SUNREY_COIN,
-    protoId: NATIVE_ASSET_PROTO_IDS.SUNREY_COIN,
-    tickerStatus: NATIVE_ASSET_TICKER_STATUS,
-  }),
-  MOONREY_COIN: Object.freeze({
-    assetId: 'MOONREY_COIN',
-    protocolKey: NATIVE_ASSET_PROTOCOL_KEYS.MOONREY_COIN,
-    protoId: NATIVE_ASSET_PROTO_IDS.MOONREY_COIN,
-    tickerStatus: NATIVE_ASSET_TICKER_STATUS,
-  }),
-  SKYREY_COIN: Object.freeze({
-    assetId: 'SKYREY_COIN',
-    protocolKey: NATIVE_ASSET_PROTOCOL_KEYS.SKYREY_COIN,
-    protoId: NATIVE_ASSET_PROTO_IDS.SKYREY_COIN,
-    tickerStatus: NATIVE_ASSET_TICKER_STATUS,
-  }),
-});
-
 /** Chunk 71 dual-economy native pair (SkyRey is a separate third native asset). */
 export const DUAL_ECONOMY_ASSET_IDS = Object.freeze(['SUNREY_COIN', 'MOONREY_COIN'] as const);
 export type DualEconomyAssetId = (typeof DUAL_ECONOMY_ASSET_IDS)[number];
@@ -94,3 +65,36 @@ export function moonreyIssuanceActivated(): false {
 export function skyreyGenericIssuePermitted(): false {
   return false;
 }
+
+export type NativeAssetDescriptor = Readonly<{
+  readonly id: NativeAssetId;
+  readonly protocolKey: string;
+  readonly protoId: number;
+  readonly emissionOnly: boolean;
+  readonly tickerStatus: typeof NATIVE_ASSET_TICKER_STATUS;
+}>;
+
+/** Registry-backed native asset descriptors (no hard-coded asset count cap). */
+export const NATIVE_ASSET_DESCRIPTORS: { readonly [K in NativeAssetId]: NativeAssetDescriptor } = Object.freeze({
+  SUNREY_COIN: Object.freeze({
+    id: 'SUNREY_COIN',
+    protocolKey: NATIVE_ASSET_PROTOCOL_KEYS.SUNREY_COIN,
+    protoId: NATIVE_ASSET_PROTO_IDS.SUNREY_COIN,
+    emissionOnly: false,
+    tickerStatus: NATIVE_ASSET_TICKER_STATUS,
+  }),
+  MOONREY_COIN: Object.freeze({
+    id: 'MOONREY_COIN',
+    protocolKey: NATIVE_ASSET_PROTOCOL_KEYS.MOONREY_COIN,
+    protoId: NATIVE_ASSET_PROTO_IDS.MOONREY_COIN,
+    emissionOnly: false,
+    tickerStatus: NATIVE_ASSET_TICKER_STATUS,
+  }),
+  SKYREY_COIN: Object.freeze({
+    id: 'SKYREY_COIN',
+    protocolKey: NATIVE_ASSET_PROTOCOL_KEYS.SKYREY_COIN,
+    protoId: NATIVE_ASSET_PROTO_IDS.SKYREY_COIN,
+    emissionOnly: true,
+    tickerStatus: NATIVE_ASSET_TICKER_STATUS,
+  }),
+});

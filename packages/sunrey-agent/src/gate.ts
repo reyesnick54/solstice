@@ -69,6 +69,26 @@ export class ProposalGate {
     if (input.mandate.policy.mode === 'SIMULATION_ONLY') {
       return { ok: false, code: 'SIMULATION_CANNOT_SUBMIT', detail: 'SIMULATION_ONLY mandates can never submit real transactions' };
     }
+    if (input.proposal.assetId === 'SKYREY_COIN') {
+      const intent: ActionIntent = Object.freeze({
+        id: asIntentId(`agi_${input.proposal.proposalHash.slice(0, 24)}`),
+        actionType: 'SKYREY_EXCHANGE_ORDER',
+        payload: Object.freeze({
+          tradingProfile: 'testnet',
+          instrumentRef: 'SKYREY_COIN',
+          jurisdiction: 'GB',
+          operation: 'ORDER',
+          mandateId: input.mandate.mandateId,
+          proposalHash: input.proposal.proposalHash,
+          quantity: input.proposal.quantity.toString(),
+        }),
+        idempotencyKey: input.proposal.proposalHash,
+        actorId: input.actorId,
+        requestedAt: input.proposal.createdAt,
+        purpose: 'CUSTOMER_DIGITAL_ASSET',
+      });
+      return { ok: true, intent };
+    }
     const actionType =
       input.proposal.intent === 'EXECUTE_BOUNDED_EXCHANGE_ORDER'
         ? ACTION_TYPES.PLACE_EXCHANGE_ORDER

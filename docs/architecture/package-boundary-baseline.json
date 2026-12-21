@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-17T14:56:14.902518+00:00",
+  "generatedAt": "2026-12-21T11:33:23.167108+00:00",
   "inventory": {
     "totalPackages": 53,
     "packageNames": [
@@ -113,9 +113,6 @@
         "personal-data-vault",
         "personal-economic-graph",
         "security"
-      ],
-      "civic-integrity": [
-        "domain"
       ],
       "config": [
         "domain"
@@ -390,11 +387,13 @@
       "sunrey-agent": [
         "agent",
         "ai-runtime",
+        "civic-integrity",
         "config",
         "domain",
         "events",
         "evidence",
         "identity",
+        "kernel",
         "model-registry",
         "permissions",
         "security",
@@ -509,14 +508,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 5072,
-      "serviceDeepImport": 711,
+      "packageDeepImport": 5082,
+      "serviceDeepImport": 709,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 5072,
+      "relativeCrossPackage": 5082,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5784
+      "total": 5791
     }
   },
   "violations": [
@@ -7404,15 +7403,6 @@
       "sourcePackage": "custody",
       "targetPackage": "security",
       "spec": "../../../security/src/hsm-kms.ts"
-    },
-    {
-      "file": "packages/custody/src/native-assets.ts",
-      "line": 11,
-      "rule": "package-deep-import",
-      "message": "'packages/custody/src/native-assets.ts' deep-imports 'sunrey-chain' internals via '../../sunrey-chain/src/protocol/assets.ts'",
-      "sourcePackage": "custody",
-      "targetPackage": "sunrey-chain",
-      "spec": "../../sunrey-chain/src/protocol/assets.ts"
     },
     {
       "file": "packages/custody/src/operation-recovery.test.ts",
@@ -31481,6 +31471,51 @@
       "spec": "../../identity/src/index.ts"
     },
     {
+      "file": "packages/sunrey-agent/src/skyrey-proposal-gate.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-agent/src/skyrey-proposal-gate.test.ts' deep-imports 'config' internals via '../../config/src/clock.ts'",
+      "sourcePackage": "sunrey-agent",
+      "targetPackage": "config",
+      "spec": "../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/sunrey-agent/src/skyrey-proposal-gate.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-agent/src/skyrey-proposal-gate.test.ts' deep-imports 'domain' internals via '../../domain/src/index.ts'",
+      "sourcePackage": "sunrey-agent",
+      "targetPackage": "domain",
+      "spec": "../../domain/src/index.ts"
+    },
+    {
+      "file": "packages/sunrey-agent/src/skyrey-proposal-gate.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-agent/src/skyrey-proposal-gate.test.ts' deep-imports 'domain' internals via '../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-agent",
+      "targetPackage": "domain",
+      "spec": "../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-agent/src/skyrey-proposal-gate.test.ts",
+      "line": 10,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-agent/src/skyrey-proposal-gate.test.ts' deep-imports 'civic-integrity' internals via '../../civic-integrity/src/policy/facts.ts'",
+      "sourcePackage": "sunrey-agent",
+      "targetPackage": "civic-integrity",
+      "spec": "../../civic-integrity/src/policy/facts.ts"
+    },
+    {
+      "file": "packages/sunrey-agent/src/skyrey-proposal-gate.test.ts",
+      "line": 11,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-agent/src/skyrey-proposal-gate.test.ts' deep-imports 'kernel' internals via '../../kernel/src/policy/create.ts'",
+      "sourcePackage": "sunrey-agent",
+      "targetPackage": "kernel",
+      "spec": "../../kernel/src/policy/create.ts"
+    },
+    {
       "file": "packages/sunrey-agent/src/tool-reference-flows.test.ts",
       "line": 4,
       "rule": "package-deep-import",
@@ -40049,6 +40084,15 @@
       "spec": "../../../domain/src/time.ts"
     },
     {
+      "file": "packages/sunrey-exchange/src/consumer/engine.ts",
+      "line": 41,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/consumer/engine.ts' deep-imports 'kernel' internals via '../../../kernel/src/policy/skyrey-consumer-gate.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "kernel",
+      "spec": "../../../kernel/src/policy/skyrey-consumer-gate.ts"
+    },
+    {
       "file": "packages/sunrey-exchange/src/consumer/notifications.ts",
       "line": 3,
       "rule": "package-deep-import",
@@ -40085,6 +40129,42 @@
       "spec": "../../../domain/src/time.ts"
     },
     {
+      "file": "packages/sunrey-exchange/src/consumer/quotes.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/consumer/quotes.ts' deep-imports 'kernel' internals via '../../../kernel/src/policy/skyrey-consumer-gate.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "kernel",
+      "spec": "../../../kernel/src/policy/skyrey-consumer-gate.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/consumer/skyrey-consumer.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/consumer/skyrey-consumer.test.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/consumer/skyrey-portfolio.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/consumer/skyrey-portfolio.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/consumer/skyrey-portfolio.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/consumer/skyrey-portfolio.ts' deep-imports 'kernel' internals via '../../../kernel/src/policy/skyrey-consumer-gate.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "kernel",
+      "spec": "../../../kernel/src/policy/skyrey-consumer-gate.ts"
+    },
+    {
       "file": "packages/sunrey-exchange/src/consumer/types.ts",
       "line": 1,
       "rule": "package-deep-import",
@@ -40092,6 +40172,15 @@
       "sourcePackage": "sunrey-exchange",
       "targetPackage": "domain",
       "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/consumer/types.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/consumer/types.ts' deep-imports 'kernel' internals via '../../../kernel/src/policy/skyrey-consumer-gate.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "kernel",
+      "spec": "../../../kernel/src/policy/skyrey-consumer-gate.ts"
     },
     {
       "file": "packages/sunrey-exchange/src/controls.test.ts",
@@ -50129,15 +50218,6 @@
       "spec": "../../../../packages/human-access-economy/src/service.ts"
     },
     {
-      "file": "services/api/src/consumer/handler.ts",
-      "line": 164,
-      "rule": "service-deep-import",
-      "message": "'services/api/src/consumer/handler.ts' deep-imports 'human-access-economy' internals via '../../../../packages/human-access-economy/src/hin-access.ts'",
-      "sourcePackage": "api",
-      "targetPackage": "human-access-economy",
-      "spec": "../../../../packages/human-access-economy/src/hin-access.ts"
-    },
-    {
       "file": "services/api/src/consumer/health-reference.ts",
       "line": 9,
       "rule": "service-deep-import",
@@ -52539,15 +52619,6 @@
       "sourcePackage": "reybeam-gateway",
       "targetPackage": "money",
       "spec": "../../../packages/money/src/money.ts"
-    },
-    {
-      "file": "services/reybeam-gateway/src/gateway.ts",
-      "line": 17,
-      "rule": "service-deep-import",
-      "message": "'services/reybeam-gateway/src/gateway.ts' deep-imports 'reybeam' internals via '../../../packages/reybeam/src/index.ts'",
-      "sourcePackage": "reybeam-gateway",
-      "targetPackage": "reybeam",
-      "spec": "../../../packages/reybeam/src/index.ts"
     },
     {
       "file": "services/strategy-lab/src/index.ts",
