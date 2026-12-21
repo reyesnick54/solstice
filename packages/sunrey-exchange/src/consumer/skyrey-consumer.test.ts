@@ -62,6 +62,27 @@ describe('consumer SkyRey trading (Kernel-gated)', () => {
       assert.fail(`order rejected: ${order.reason} ${(order.reasonCodes ?? []).join(',')}`);
     }
     assert.equal(order.marketId, SKYREY_COIN_SIMULATION_USD_MARKET_ID);
+    const duplicate = engine.submitConsumerTrade({
+      participantId: 'skyrey_trader',
+      now: NOW,
+      authorization: walletAuth(),
+      request: {
+        clientOrderId: 'skyrey_ord_1',
+        marketId: SKYREY_COIN_SIMULATION_USD_MARKET_ID,
+        flow: 'SELL',
+        side: 'SELL',
+        orderType: 'LIMIT',
+        quantity: 1_000_000n,
+        limitPriceUnits: 100n,
+        priceProtectionBps: null,
+        quoteId: quote.quoteId,
+        previewId: null,
+      },
+    });
+    if ('ok' in duplicate) {
+      assert.fail(`duplicate rejected: ${duplicate.reason}`);
+    }
+    assert.equal(duplicate.orderId, order.orderId);
   });
 
   it('blocks live profile with skyrey-exchange-live-trading LICENSE_REQUIRED', () => {

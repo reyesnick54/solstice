@@ -707,6 +707,13 @@ export class ConsumerExchangeEngine {
     readonly authorization: ConsumerAuthorization;
     readonly now: UtcInstant;
   }): ConsumerOrderStatus | { readonly ok: false; readonly reason: string; readonly reasonCodes: readonly string[] } {
+    const duplicate = this.ordersByClient.get(`${input.participantId}:${input.request.clientOrderId}`);
+    if (duplicate) {
+      const existing = this.orders.get(duplicate);
+      if (existing) {
+        return existing;
+      }
+    }
     const profile = this.requireProfile(input.participantId);
     const kernel = this.skyreyKernelGate(
       input.participantId,
