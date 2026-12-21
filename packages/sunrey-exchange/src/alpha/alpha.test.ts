@@ -4,9 +4,11 @@ import { describe, it } from 'node:test';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import {
   ALPHA_MARKET_INSTRUMENT_MRC_USD,
+  ALPHA_MARKET_INSTRUMENT_SKRC_USD,
   ALPHA_MARKET_INSTRUMENT_SRC_MRC,
   ALPHA_MARKET_INSTRUMENT_SRC_USD,
   MRC_USD_ALPHA_MARKET_ID,
+  SKRC_USD_ALPHA_MARKET_ID,
   SRC_MRC_ALPHA_MARKET_ID,
   SRC_USD_ALPHA_MARKET_ID,
   SUNREY_COIN_USD_MARKET_ID,
@@ -18,9 +20,10 @@ import { createAlphaExchangeSandbox } from './sandbox.ts';
 const NOW = asUtcInstant('2026-09-10T12:00:00.000Z');
 
 describe('Internal Alpha Exchange markets', () => {
-  it('registers canonical SRC-USD, MRC-USD, and SRC-MRC identifiers', () => {
+  it('registers canonical SRC-USD, MRC-USD, SKRC-USD, and SRC-MRC identifiers', () => {
     assert.equal(resolveAlphaMarketRef('SRC-USD')?.marketId, SRC_USD_ALPHA_MARKET_ID);
     assert.equal(resolveAlphaMarketRef('MRC-USD')?.marketId, MRC_USD_ALPHA_MARKET_ID);
+    assert.equal(resolveAlphaMarketRef('SKRC-USD')?.marketId, SKRC_USD_ALPHA_MARKET_ID);
     assert.equal(resolveAlphaMarketRef('SRC-MRC')?.marketId, SRC_MRC_ALPHA_MARKET_ID);
   });
 
@@ -70,8 +73,9 @@ describe('Internal Alpha Exchange markets', () => {
     assert.equal(snapshot!.lastTrade?.price.priceUnits, 250n);
     assert.equal(snapshot!.volume.scaledUnits, 100_000n);
     const listed = world.api.markets();
-    assert.equal(listed.items.length, 3);
+    assert.equal(listed.items.length, 4);
     assert.ok(listed.items.some((item) => item.instrument === ALPHA_MARKET_INSTRUMENT_MRC_USD));
+    assert.ok(listed.items.some((item) => item.instrument === ALPHA_MARKET_INSTRUMENT_SKRC_USD));
   });
 
   it('matches native SRC-MRC through the canonical clearing path', () => {
