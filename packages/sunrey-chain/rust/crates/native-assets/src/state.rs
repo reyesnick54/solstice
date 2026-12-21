@@ -282,6 +282,7 @@ pub struct NativeAssetLedger {
     pub skyrey_challenge_lock_index: BTreeMap<(u64, String), String>,
     pub skyrey_distribution_reversals: BTreeMap<String, SkyReyDistributionReversalRecord>,
     pub skyrey_reversal_evidence: BTreeMap<String, DistributionReversalEvidence>,
+    pub skyrey_settlement_authorities: BTreeMap<String, Vec<u8>>,
 }
 
 impl Default for NativeAssetLedger {
@@ -326,6 +327,7 @@ impl NativeAssetLedger {
             skyrey_challenge_lock_index: BTreeMap::new(),
             skyrey_distribution_reversals: BTreeMap::new(),
             skyrey_reversal_evidence: BTreeMap::new(),
+            skyrey_settlement_authorities: BTreeMap::new(),
         }
     }
 
@@ -607,6 +609,11 @@ impl NativeAssetLedger {
                 encode_u128_local(&mut out, ev.burns_total);
                 encode_u64(&mut out, ev.height);
             }
+            encode_u32(&mut out, self.skyrey_settlement_authorities.len() as u32);
+            for (issuer, key) in &self.skyrey_settlement_authorities {
+                encode_string(&mut out, issuer);
+                sunrey_protocol::encode_bytes(&mut out, key);
+            }
         }
         out
     }
@@ -833,6 +840,7 @@ impl NativeAssetLedger {
         let mut skyrey_challenge_lock_index = BTreeMap::new();
         let mut skyrey_distribution_reversals = BTreeMap::new();
         let mut skyrey_reversal_evidence = BTreeMap::new();
+        let mut skyrey_settlement_authorities = BTreeMap::new();
         if registry.skyrey_active_in_registry() {
             if input.is_empty() {
                 return Err(AssetError::SchemaInvalid);
@@ -980,6 +988,19 @@ impl NativeAssetLedger {
                     );
                 }
             }
+            if !input.is_empty() {
+                let auth_count =
+                    decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+                for _ in 0..auth_count {
+                    let issuer = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let key = sunrey_protocol::decode_bytes(&mut input)
+                        .map_err(|_| AssetError::DecodeFailed)?;
+                    if key.is_empty() {
+                        return Err(AssetError::SchemaInvalid);
+                    }
+                    skyrey_settlement_authorities.insert(issuer, key);
+                }
+            }
         }
         if !input.is_empty() {
             return Err(AssetError::SchemaInvalid);
@@ -1006,6 +1027,7 @@ impl NativeAssetLedger {
             skyrey_challenge_lock_index,
             skyrey_distribution_reversals,
             skyrey_reversal_evidence,
+            skyrey_settlement_authorities,
         })
     }
 

@@ -146,6 +146,8 @@ export const INFORMATION_RIGHT_MARKET_ID = asExchangeMarketId('market:informatio
 export const SUNREY_COIN_NATIVE_ASSET_ID = 'SUNREY_COIN';
 export const MOONREY_COIN_NATIVE_ASSET_ID = 'MOONREY_COIN';
 export const SKYREY_COIN_NATIVE_ASSET_ID = 'SKYREY_COIN';
+export const SKYREY_COIN_USD_MARKET_ID = asExchangeMarketId('market:skyrey-coin-usd-simulation');
+export const SKRC_USD_ALPHA_MARKET_ID = asExchangeMarketId('market:skrc-usd-alpha');
 export const SUNREY_COIN_NATIVE_LISTING_ID = asListingId('listing:sunrey-coin-native');
 export const MOONREY_COIN_NATIVE_LISTING_ID = asListingId('listing:moonrey-coin-native');
 export const AGGREGATE_RESEARCH_LISTING_ID = asListingId('listing:aggregate-consumer-research-cohort');
@@ -155,17 +157,22 @@ export const SIMULATION_FEE_SCHEDULE_ID = 'fees:simulation-v1' as FeeScheduleId;
 export const ALPHA_MARKET_INSTRUMENT_SRC_USD = 'SRC-USD';
 export const ALPHA_MARKET_INSTRUMENT_MRC_USD = 'MRC-USD';
 export const ALPHA_MARKET_INSTRUMENT_SRC_MRC = 'SRC-MRC';
+export const ALPHA_MARKET_INSTRUMENT_SKRC_USD = 'SKRC-USD';
 
 export type AlphaMarketInstrument =
   | typeof ALPHA_MARKET_INSTRUMENT_SRC_USD
   | typeof ALPHA_MARKET_INSTRUMENT_MRC_USD
-  | typeof ALPHA_MARKET_INSTRUMENT_SRC_MRC;
+  | typeof ALPHA_MARKET_INSTRUMENT_SRC_MRC
+  | typeof ALPHA_MARKET_INSTRUMENT_SKRC_USD;
 
 export type AlphaMarketDefinition = {
   readonly marketId: ExchangeMarketId;
   readonly instrument: AlphaMarketInstrument;
   readonly symbol: string;
-  readonly baseAssetId: typeof SUNREY_COIN_NATIVE_ASSET_ID | typeof MOONREY_COIN_NATIVE_ASSET_ID;
+  readonly baseAssetId:
+    | typeof SUNREY_COIN_NATIVE_ASSET_ID
+    | typeof MOONREY_COIN_NATIVE_ASSET_ID
+    | typeof SKYREY_COIN_NATIVE_ASSET_ID;
   readonly quoteAssetId: 'USD' | typeof MOONREY_COIN_NATIVE_ASSET_ID;
   readonly quoteKind: 'FIAT_MONEY' | 'ASSET';
   readonly legacyMarketIds: readonly ExchangeMarketId[];
@@ -207,6 +214,17 @@ const ALPHA_MARKETS: readonly AlphaMarketDefinition[] = Object.freeze([
     legacyInstruments: Object.freeze(['SUNREY_COIN-MOONREY_COIN', 'SUNREY/MOONREY']),
     state: 'OPEN',
   }),
+  Object.freeze({
+    marketId: SKRC_USD_ALPHA_MARKET_ID,
+    instrument: ALPHA_MARKET_INSTRUMENT_SKRC_USD,
+    symbol: 'SKYREY/USD',
+    baseAssetId: SKYREY_COIN_NATIVE_ASSET_ID,
+    quoteAssetId: 'USD',
+    quoteKind: 'FIAT_MONEY',
+    legacyMarketIds: Object.freeze([SKYREY_COIN_USD_MARKET_ID]),
+    legacyInstruments: Object.freeze(['SKYREY_COIN-USD', 'SKYREY/USD', 'SKRC-USD']),
+    state: 'OPEN',
+  }),
 ]);
 
 export function canonicalAlphaMarkets(): readonly AlphaMarketDefinition[] {
@@ -231,7 +249,15 @@ export function resolveAlphaMarketRef(ref: string): AlphaMarketDefinition | unde
 }
 
 export function isAlphaUsdMarket(marketId: ExchangeMarketId): boolean {
-  return marketId === SRC_USD_ALPHA_MARKET_ID || marketId === MRC_USD_ALPHA_MARKET_ID;
+  return (
+    marketId === SRC_USD_ALPHA_MARKET_ID ||
+    marketId === MRC_USD_ALPHA_MARKET_ID ||
+    marketId === SKRC_USD_ALPHA_MARKET_ID
+  );
+}
+
+export function isSkyreySimulationMarket(marketId: ExchangeMarketId): boolean {
+  return marketId === SKYREY_COIN_USD_MARKET_ID || marketId === SKRC_USD_ALPHA_MARKET_ID;
 }
 
 export function isAlphaNativePairMarket(marketId: ExchangeMarketId): boolean {

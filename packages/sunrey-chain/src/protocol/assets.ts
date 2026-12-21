@@ -15,6 +15,10 @@ export const NATIVE_ASSET_PROTOCOL_KEYS: { readonly [K in NativeAssetId]: string
 
 export const NATIVE_ASSET_TICKER_STATUS = 'NOT_ASSIGNED' as const;
 
+/** Chunk 71 dual-economy native pair (SkyRey is a separate third native asset). */
+export const DUAL_ECONOMY_ASSET_IDS = Object.freeze(['SUNREY_COIN', 'MOONREY_COIN'] as const);
+export type DualEconomyAssetId = (typeof DUAL_ECONOMY_ASSET_IDS)[number];
+
 export const NATIVE_ASSET_OPERATION = {
   TRANSFER: 'TRANSFER',
   ISSUE: 'ISSUE',
@@ -70,6 +74,7 @@ export type NativeAssetDescriptor = Readonly<{
   readonly tickerStatus: typeof NATIVE_ASSET_TICKER_STATUS;
 }>;
 
+/** Registry-backed native asset descriptors (no hard-coded asset count cap). */
 export const NATIVE_ASSET_DESCRIPTORS: { readonly [K in NativeAssetId]: NativeAssetDescriptor } = Object.freeze({
   SUNREY_COIN: Object.freeze({
     id: 'SUNREY_COIN',
@@ -93,6 +98,3 @@ export const NATIVE_ASSET_DESCRIPTORS: { readonly [K in NativeAssetId]: NativeAs
     tickerStatus: NATIVE_ASSET_TICKER_STATUS,
   }),
 });
-
-/** Registry-native assets in the dual-economy monetary constitution (SunRey, MoonRey, SkyRey). */
-export const DUAL_ECONOMY_ASSET_IDS = NATIVE_ASSET_IDS;

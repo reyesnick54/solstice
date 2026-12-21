@@ -14,6 +14,11 @@ import type {
   IndexedOracleProvider,
   IndexedProductiveObject,
   IndexedSettlement,
+  IndexedSkyReyAnchor,
+  IndexedSkyReyEpoch,
+  IndexedSkyReyReversal,
+  IndexedSkyReySupply,
+  IndexedSkyReyTrade,
   IndexedTransaction,
   IndexedValidator,
 } from './types.ts';
@@ -45,6 +50,11 @@ export type FinalizedChainSnapshot = {
   readonly interopPackets: readonly IndexedInteropPacket[];
   readonly machines: readonly IndexedMachine[];
   readonly settlements: readonly IndexedSettlement[];
+  readonly skyreySupply: IndexedSkyReySupply | null;
+  readonly skyreyEpochs: readonly IndexedSkyReyEpoch[];
+  readonly skyreyAnchors: readonly IndexedSkyReyAnchor[];
+  readonly skyreyReversals: readonly IndexedSkyReyReversal[];
+  readonly skyreyTrades: readonly IndexedSkyReyTrade[];
 };
 
 export type ChainEventKind =
@@ -177,5 +187,10 @@ function cloneSnapshot(snapshot: FinalizedChainSnapshot): FinalizedChainSnapshot
     interopPackets: [...snapshot.interopPackets],
     machines: [...snapshot.machines],
     settlements: [...snapshot.settlements],
+    skyreySupply: snapshot.skyreySupply,
+    skyreyEpochs: [...snapshot.skyreyEpochs],
+    skyreyAnchors: [...snapshot.skyreyAnchors],
+    skyreyReversals: [...snapshot.skyreyReversals],
+    skyreyTrades: [...snapshot.skyreyTrades],
   };
 }

@@ -17,6 +17,11 @@ import type {
   IndexedOracleProvider,
   IndexedProductiveObject,
   IndexedSettlement,
+  IndexedSkyReyAnchor,
+  IndexedSkyReyEpoch,
+  IndexedSkyReyReversal,
+  IndexedSkyReySupply,
+  IndexedSkyReyTrade,
   IndexedTransaction,
   IndexedValidator,
 } from './types.ts';
@@ -44,6 +49,11 @@ export type ExplorerIndexStore = {
   putInteropPacket(row: IndexedInteropPacket): void;
   putMachine(row: IndexedMachine): void;
   putSettlement(row: IndexedSettlement): void;
+  putSkyReySupply(row: IndexedSkyReySupply | null): void;
+  putSkyReyEpoch(row: IndexedSkyReyEpoch): void;
+  putSkyReyAnchor(row: IndexedSkyReyAnchor): void;
+  putSkyReyReversal(row: IndexedSkyReyReversal): void;
+  putSkyReyTrade(row: IndexedSkyReyTrade): void;
   dropDerived(): void;
   projection(): CanonicalProjection;
 };
@@ -74,6 +84,11 @@ export class InMemoryExplorerIndex implements ExplorerIndexStore {
   readonly interopPackets = new Map<string, IndexedInteropPacket>();
   readonly machines = new Map<string, IndexedMachine>();
   readonly settlements = new Map<string, IndexedSettlement>();
+  skyreySupply: IndexedSkyReySupply | null = null;
+  readonly skyreyEpochs = new Map<string, IndexedSkyReyEpoch>();
+  readonly skyreyAnchors = new Map<string, IndexedSkyReyAnchor>();
+  readonly skyreyReversals = new Map<string, IndexedSkyReyReversal>();
+  readonly skyreyTrades = new Map<string, IndexedSkyReyTrade>();
 
   checkpoint(): IndexCheckpoint | null {
     return this.current;
@@ -184,6 +199,31 @@ export class InMemoryExplorerIndex implements ExplorerIndexStore {
     this.invalidateProjection();
   }
 
+  putSkyReySupply(row: IndexedSkyReySupply | null): void {
+    this.skyreySupply = row;
+    this.invalidateProjection();
+  }
+
+  putSkyReyEpoch(row: IndexedSkyReyEpoch): void {
+    this.skyreyEpochs.set(row.epoch, row);
+    this.invalidateProjection();
+  }
+
+  putSkyReyAnchor(row: IndexedSkyReyAnchor): void {
+    this.skyreyAnchors.set(row.settlementEpoch, row);
+    this.invalidateProjection();
+  }
+
+  putSkyReyReversal(row: IndexedSkyReyReversal): void {
+    this.skyreyReversals.set(row.reversalId, row);
+    this.invalidateProjection();
+  }
+
+  putSkyReyTrade(row: IndexedSkyReyTrade): void {
+    this.skyreyTrades.set(row.tradeId, row);
+    this.invalidateProjection();
+  }
+
   dropDerived(): void {
     this.current = null;
     this.invalidateProjection();
@@ -206,6 +246,11 @@ export class InMemoryExplorerIndex implements ExplorerIndexStore {
     this.interopPackets.clear();
     this.machines.clear();
     this.settlements.clear();
+    this.skyreySupply = null;
+    this.skyreyEpochs.clear();
+    this.skyreyAnchors.clear();
+    this.skyreyReversals.clear();
+    this.skyreyTrades.clear();
   }
 
   blockByHeight(height: number): IndexedBlock | undefined {
@@ -250,6 +295,11 @@ export class InMemoryExplorerIndex implements ExplorerIndexStore {
       interopPackets: sortBy((row) => row.packetId, [...this.interopPackets.values()]),
       machines: sortBy((row) => row.machineId, [...this.machines.values()]),
       settlements: sortBy((row) => row.settlementId, [...this.settlements.values()]),
+      skyreySupply: this.skyreySupply,
+      skyreyEpochs: sortBy((row) => row.epoch, [...this.skyreyEpochs.values()]),
+      skyreyAnchors: sortBy((row) => row.settlementEpoch, [...this.skyreyAnchors.values()]),
+      skyreyReversals: sortBy((row) => row.reversalId, [...this.skyreyReversals.values()]),
+      skyreyTrades: sortBy((row) => row.tradeId, [...this.skyreyTrades.values()]),
     };
     return this.cachedProjection;
   }
