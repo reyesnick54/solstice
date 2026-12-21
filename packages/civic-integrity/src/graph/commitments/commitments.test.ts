@@ -169,46 +169,88 @@ describe('CIP Wave 4 — institutional commitment registration', () => {
 
   it('registers a commitment after two-person review with replayable digest', () => {
     const { nodeStore, edgeStore, snapshotLookup, evidence, sealed } = fixtures();
-  let regStore = createCommitmentRegistrationStore();
-  const draft = baseDraft();
+    let regStore = createCommitmentRegistrationStore();
+    const draft = baseDraft();
 
-  const proposed = proposeCommitmentRegistration(regStore, 'curator.alice', draft);
-  assert.equal(proposed.ok, true);
-  if (!proposed.ok) throw new Error('propose failed');
-  regStore = proposed.store;
+    const proposed = proposeCommitmentRegistration(regStore, 'curator.alice', draft);
+    assert.equal(proposed.ok, true);
+    if (!proposed.ok) throw new Error('propose failed');
+    regStore = proposed.store;
 
-  const digestBefore = commitmentRegistrationReplayDigest(draft, REG_AT);
+    const digestBefore = commitmentRegistrationReplayDigest(draft, REG_AT);
 
-  const approved = approveCommitmentRegistration({
-    store: regStore,
-    registrationId: draft.registrationId,
-    reviewerId: 'curator.bob',
-    nodeStore,
-    edgeStore,
-    snapshotLookup,
-    evidence,
-    registeredAtUtc: REG_AT,
+    const approved = approveCommitmentRegistration({
+      store: regStore,
+      registrationId: draft.registrationId,
+      reviewerId: 'curator.bob',
+      nodeStore,
+      edgeStore,
+      snapshotLookup,
+      evidence,
+      registeredAtUtc: REG_AT,
+    });
+    assert.equal(approved.ok, true);
+    if (!approved.ok) throw new Error('approve failed');
+
+    assert.equal(approved.commitmentDigest, digestBefore);
+    assert.equal(approved.commitmentDigest, commitmentRegistrationReplayDigest(draft, REG_AT));
+    assert.equal(approved.nodeStore.nodes.has(draft.commitmentId), true);
+    assert.equal(sealed.length, 1);
+    assert.equal((sealed[0] as { kind: string }).kind, 'CIP_COMMITMENT_REGISTRATION_EVIDENCE');
+
+    const selfReview = approveCommitmentRegistration({
+      store: approved.store,
+      registrationId: 'cip.reg.other',
+      reviewerId: 'curator.alice',
+      nodeStore: approved.nodeStore,
+      edgeStore: approved.edgeStore,
+      snapshotLookup,
+      evidence,
+      registeredAtUtc: REG_AT,
+    });
+    assert.equal(selfReview.ok, false);
+    if (selfReview.ok) throw new Error('expected missing pending');
   });
-  assert.equal(approved.ok, true);
-  if (!approved.ok) throw new Error('approve failed');
 
-  assert.equal(approved.commitmentDigest, digestBefore);
-  assert.equal(approved.commitmentDigest, commitmentRegistrationReplayDigest(draft, REG_AT));
-  assert.equal(approved.nodeStore.nodes.has(draft.commitmentId), true);
-  assert.equal(sealed.length, 1);
-  assert.equal((sealed[0] as { kind: string }).kind, 'CIP_COMMITMENT_REGISTRATION_EVIDENCE');
+  it('refuses approval when the commitment node id already exists in the graph', () => {
+    const { nodeStore, edgeStore, snapshotLookup, evidence } = fixtures();
+    const draft = baseDraft();
+    let regStore = createCommitmentRegistrationStore();
+    const proposed = proposeCommitmentRegistration(regStore, 'curator.alice', draft);
+    if (!proposed.ok) throw new Error('propose failed');
+    regStore = proposed.store;
+    const first = approveCommitmentRegistration({
+      store: regStore,
+      registrationId: draft.registrationId,
+      reviewerId: 'curator.bob',
+      nodeStore,
+      edgeStore,
+      snapshotLookup,
+      evidence,
+      registeredAtUtc: REG_AT,
+    });
+    if (!first.ok) throw new Error('first approve failed');
 
-  const selfReview = approveCommitmentRegistration({
-    store: approved.store,
-    registrationId: 'cip.reg.other',
-    reviewerId: 'curator.alice',
-    nodeStore: approved.nodeStore,
-    edgeStore: approved.edgeStore,
-    snapshotLookup,
-    evidence,
-    registeredAtUtc: REG_AT,
-  });
-  assert.equal(selfReview.ok, false);
-  if (selfReview.ok) throw new Error('expected missing pending');
+    const secondRegistrationId = 'cip.reg.budget-allocation.002';
+    const secondProposed = proposeCommitmentRegistration(
+      createCommitmentRegistrationStore(),
+      'curator.alice',
+      baseDraft({ registrationId: secondRegistrationId }),
+    );
+    if (!secondProposed.ok) throw new Error('second propose failed');
+
+    const duplicate = approveCommitmentRegistration({
+      store: secondProposed.store,
+      registrationId: secondRegistrationId,
+      reviewerId: 'curator.bob',
+      nodeStore: first.nodeStore,
+      edgeStore: first.edgeStore,
+      snapshotLookup,
+      evidence,
+      registeredAtUtc: REG_AT,
+    });
+    assert.equal(duplicate.ok, false);
+    if (duplicate.ok) throw new Error('expected duplicate refusal');
+    assert.equal(duplicate.code, 'DUPLICATE_COMMITMENT_NODE');
   });
 });

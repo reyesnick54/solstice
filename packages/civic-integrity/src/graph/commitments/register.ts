@@ -30,6 +30,7 @@ export const CIP_WAVE4_UNLINKED_CLAIM_ID = 'cip.claim.unlinked.v1' as const;
 export type CommitmentRegistrationRefusalCode =
   | 'CATALOG_VERSION_UNSUPPORTED'
   | 'DUPLICATE_REGISTRATION'
+  | 'DUPLICATE_COMMITMENT_NODE'
   | 'SELF_REVIEW'
   | 'PENDING_NOT_FOUND'
   | 'PENDING_ALREADY_FINALIZED'
@@ -278,6 +279,14 @@ export function approveCommitmentRegistration(args: {
   }
 
   const draft = pending.draft;
+  if (args.nodeStore.nodes.has(draft.commitmentId)) {
+    return {
+      ok: false,
+      code: 'DUPLICATE_COMMITMENT_NODE',
+      detail: draft.commitmentId,
+      store: args.store,
+    };
+  }
   const commitmentNode = Object.freeze({
     nodeId: draft.commitmentId,
     kind: 'COMMITMENT' as const,
