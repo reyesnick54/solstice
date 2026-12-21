@@ -20,6 +20,7 @@ import {
   type CegNode,
   type CegSubjectNode,
 } from '../graph/nodes.ts';
+import { civicSnapshotSliceSha256 } from '../graph/commitments/byte-span.ts';
 import { asCegVersion } from '../graph/time.ts';
 import {
   WAVE4_DISPUTED_ABSENCE_SOURCE_ID,
@@ -120,7 +121,17 @@ function instrumentForBudget(doc: Wave4SyntheticDocument, recordedAt: UtcInstant
   });
 }
 
-function commitmentForBudget(doc: Wave4SyntheticDocument, recordedAt: UtcInstant): CegCommitmentNode {
+function commitmentForBudget(
+  doc: Wave4SyntheticDocument,
+  recordedAt: UtcInstant,
+  context: Readonly<{
+    readonly subjectNodeId: string;
+    readonly instrumentNodeId: string;
+    readonly snapshotId: string;
+    readonly content: Uint8Array;
+  }>,
+): CegCommitmentNode {
+  const byteLength = BigInt(context.content.length);
   return Object.freeze({
     nodeId: `ceg.commitment.${doc.key}`,
     kind: 'COMMITMENT',
@@ -129,8 +140,21 @@ function commitmentForBudget(doc: Wave4SyntheticDocument, recordedAt: UtcInstant
     knowableAt: doc.knowableAt,
     recordedAt,
     commitmentRef: `commit.${doc.key}`,
+    subjectNodeId: context.subjectNodeId,
+    instrumentNodeId: context.instrumentNodeId,
     predicate: Object.freeze({ predicateId: 'cip.predicate.reporting_cadence.v1', schemaVersion: '1' }),
     unit: Object.freeze({ unitId: 'cip.unit.calendar_quarter.v1', dimension: 'time' }),
+    targetValueMinor: 0n,
+    deadline: doc.validTime,
+    scope: `synthetic.wave4.${doc.key}`,
+    byteSpanRefs: Object.freeze([
+      Object.freeze({
+        snapshotId: context.snapshotId,
+        offset: 0n,
+        length: byteLength,
+        contentSha256: civicSnapshotSliceSha256(context.content),
+      }),
+    ]),
     description: 'Maintain statutory reporting cadence for execution reports.',
     legalReviewState: 'RESEARCH_REQUIRED',
   });
@@ -355,7 +379,12 @@ export function runCivicEvidencePipeline(
 
       if (doc.key === 'borealis.budget.en.v1') {
         const instrument = instrumentForBudget(doc, recordedAt);
-        const commitment = commitmentForBudget(doc, recordedAt);
+        const commitment = commitmentForBudget(doc, recordedAt, {
+          subjectNodeId: subj.nodeId,
+          instrumentNodeId: instrument.nodeId,
+          snapshotId: `civic.snap.${doc.key}.v${seq}`,
+          content: fetch.bytes,
+        });
         nodes.push(instrument, commitment);
         edges.push(createsEdge(`ceg.edge.creates.${doc.key}`, instrument.nodeId, commitment.nodeId, recordedAt, doc.knowableAt));
         edges.push(bindEdge(`ceg.edge.binds.${doc.key}`, commitment.nodeId, subj.nodeId, recordedAt, doc.knowableAt));

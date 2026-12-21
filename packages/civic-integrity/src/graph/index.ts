@@ -24,6 +24,7 @@ export type {
 export { createCegEdgeStore } from './edges.ts';
 export type {
   CegByteSpanRef,
+  CegCommitmentByteSpanRef,
   CegClaimNode,
   CegCommitmentNode,
   CegEventNode,
@@ -99,6 +100,7 @@ export {
   validateBitemporalRecord,
   validateByteSpansAgainstSnapshot,
   validateCegClaimNode,
+  validateCegCommitmentNode,
   validateCegEdge,
   validateCegEventNode,
   validateCegNode,
@@ -107,3 +109,11 @@ export {
   validationResultSignature,
   type CegGraphEndpointContext,
 } from './validate.ts';
+export {
+  CIP_PREDICATE_CATALOG_VERSION,
+  CIP_COMMITMENT_UNIT_REFS,
+  resolveCommitmentUnit,
+  resolvePredicateDefinition,
+  type CivicPredicateDefinition,
+} from './predicates/catalog.ts';
+export * from './commitments/index.ts';

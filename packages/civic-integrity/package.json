@@ -12,6 +12,7 @@
     "./gate": "./src/gate/index.ts",
     "./graph": "./src/graph/index.ts",
     "./graph/denylist": "./src/graph/denylist.ts",
+    "./graph/commitments": "./src/graph/commitments/index.ts",
     "./sources": "./src/sources/index.ts",
     "./policy/facts": "./src/policy/facts.ts"
   },

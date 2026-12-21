@@ -8,3 +8,5 @@ export * from './registry.ts';
 export * from './spans.ts';
 export * from './translation.ts';
 export * from './types.ts';
+export type { CivicSnapshotLookupPort } from './ports.ts';
+export { createInMemoryCivicSnapshotLookup } from './in-memory.ts';

@@ -5,7 +5,14 @@ import {
   CIVIC_POLITICAL_DATA_FIELD_DENYLIST,
 } from './denylist.ts';
 import type { CegEdge, CegLinkJustification } from './edges.ts';
-import type { CegByteSpanRef, CegClaimNode, CegEventNode, CegNode, CegSubjectNode } from './nodes.ts';
+import type {
+  CegByteSpanRef,
+  CegClaimNode,
+  CegCommitmentNode,
+  CegEventNode,
+  CegNode,
+  CegSubjectNode,
+} from './nodes.ts';
 import { extractBitemporalTimes, recordedAtNotBeforeKnowableAt } from './time.ts';
 
 export type CegValidationCode =
@@ -13,6 +20,7 @@ export type CegValidationCode =
   | 'NATURAL_PERSON_SUBJECT_FIELD'
   | 'RECORDED_BEFORE_KNOWABLE'
   | 'CLAIM_WITHOUT_EVIDENCE'
+  | 'COMMITMENT_WITHOUT_BYTE_SPAN'
   | 'POLITICAL_DATA_FIELD'
   | 'EVALUATION_FIELD'
   | 'INVALID_BYTE_SPAN'
@@ -216,6 +224,44 @@ export function validateCegSubjectNode(node: CegSubjectNode): CegValidationResul
   return { ok: true };
 }
 
+export function validateCegCommitmentNode(node: CegCommitmentNode): CegValidationResult {
+  const issues: CegValidationIssue[] = [...collectCegFieldPolicyViolations(node)];
+
+  if (node.byteSpanRefs.length === 0) {
+    issues.push(
+      issue('COMMITMENT_WITHOUT_BYTE_SPAN', 'byteSpanRefs', 'commitment requires at least one byte span'),
+    );
+  }
+  for (const [index, span] of node.byteSpanRefs.entries()) {
+    if (span.offset < 0n || span.length <= 0n) {
+      issues.push(
+        issue('INVALID_BYTE_SPAN', `byteSpanRefs[${index}]`, 'byte span offset and length must be positive integers'),
+      );
+    }
+    if (span.snapshotId.length === 0) {
+      issues.push(issue('INVALID_BYTE_SPAN', `byteSpanRefs[${index}].snapshotId`, 'snapshot id required'));
+    }
+    if (!/^[0-9a-f]{64}$/.test(span.contentSha256)) {
+      issues.push(
+        issue('INVALID_BYTE_SPAN', `byteSpanRefs[${index}].contentSha256`, 'content sha256 must be 64 hex chars'),
+      );
+    }
+  }
+  if (node.targetValueMinor < 0n) {
+    issues.push(issue('INVALID_BYTE_SPAN', 'targetValueMinor', 'target value must be non-negative integer'));
+  }
+  if (node.scope.trim().length === 0) {
+    issues.push(issue('INVALID_BYTE_SPAN', 'scope', 'scope must be non-empty'));
+  }
+
+  issues.push(...validateBitemporalRecord(node, ''));
+
+  if (issues.length > 0) {
+    return { ok: false, issues: sortIssues(issues) };
+  }
+  return { ok: true };
+}
+
 export function validateCegEventNode(
   node: CegEventNode,
   snapshotByteLengths?: ReadonlyMap<string, bigint>,
@@ -273,6 +319,10 @@ export function validateCegNode(
 
   if (node.kind === 'EVENT') {
     return validateCegEventNode(node, context.snapshotByteLengths);
+  }
+
+  if (node.kind === 'COMMITMENT') {
+    return validateCegCommitmentNode(node);
   }
 
   const issues: CegValidationIssue[] = [...collectCegFieldPolicyViolations(node)];

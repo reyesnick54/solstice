@@ -44,10 +44,22 @@ export type DistributionReversalEvidenceV1 = {
   readonly legalReviewState: 'RESEARCH_REQUIRED';
 };
 
+export type CommitmentRegistrationEvidenceV1 = {
+  readonly schemaVersion: 'cip.commitment_registration_evidence.v1';
+  readonly commitmentId: string;
+  readonly commitmentDigest: string;
+  readonly curatorId: string;
+  readonly reviewerId: string;
+  readonly predicateCatalogVersion: string;
+  readonly inputDigests: readonly string[];
+  readonly legalReviewState: 'RESEARCH_REQUIRED';
+};
+
 export const CIP_EVIDENCE_VAULT_KINDS = [
   'CIP_GATE_DECISION_EVIDENCE',
   'CIP_EMISSION_EVIDENCE',
   'CIP_DISTRIBUTION_REVERSAL_EVIDENCE',
+  'CIP_COMMITMENT_REGISTRATION_EVIDENCE',
   'CIP_CONDUCT_EVENT_EVIDENCE',
   'CIP_CONDUCT_LINK_EVIDENCE',
 ] as const;
