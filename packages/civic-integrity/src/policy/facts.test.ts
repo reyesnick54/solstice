@@ -88,6 +88,7 @@ describe('Civic Integrity policy facts (Wave 0)', () => {
       jurisdiction: asJurisdiction('GB'),
       jurisdictionDigitalAssetsPermitted: true,
       instrumentRef: 'SKYREY_SIM',
+      operation: 'ORDER',
       requestedAt: CIVIC_POLICY_FIXTURE_NOW,
       idempotencyKey: 'idem_sim_trade',
     });
@@ -102,6 +103,7 @@ describe('Civic Integrity policy facts (Wave 0)', () => {
       jurisdiction: asJurisdiction('GB'),
       jurisdictionDigitalAssetsPermitted: true,
       instrumentRef: 'SKYREY_LIVE',
+      operation: 'ORDER',
       requestedAt: CIVIC_POLICY_FIXTURE_NOW,
       idempotencyKey: 'idem_live_trade',
       liveEnv: { SUNREY_LIVE_CAPABILITIES: SKYREY_LIVE_CAPABILITY_IDS.exchangeLiveTrading },

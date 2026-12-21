@@ -269,6 +269,7 @@ pub struct NativeAssetLedger {
     pub transfers: BTreeMap<String, AssetTransferRecord>,
     pub used_authorizations: BTreeMap<String, String>,
     pub exchange_authorities: BTreeMap<String, Vec<u8>>,
+    pub skyrey_settlement_authorities: BTreeMap<String, Vec<u8>>,
     pub used_settlements: BTreeMap<String, String>,
     pub used_settlement_nonces: BTreeMap<(String, u64), String>,
     pub settled_trades: BTreeMap<String, u128>,
@@ -313,6 +314,7 @@ impl NativeAssetLedger {
             transfers: BTreeMap::new(),
             used_authorizations: BTreeMap::new(),
             exchange_authorities: BTreeMap::new(),
+            skyrey_settlement_authorities: BTreeMap::new(),
             used_settlements: BTreeMap::new(),
             used_settlement_nonces: BTreeMap::new(),
             settled_trades: BTreeMap::new(),
@@ -992,6 +994,7 @@ impl NativeAssetLedger {
             transfers,
             used_authorizations,
             exchange_authorities,
+            skyrey_settlement_authorities: BTreeMap::new(),
             used_settlements,
             used_settlement_nonces,
             settled_trades,
@@ -1197,6 +1200,39 @@ impl NativeAssetLedger {
             return Ok(());
         }
         self.register_exchange_authority(issuer, public_key.to_vec())
+    }
+
+    pub fn register_skyrey_settlement_authority(
+        &mut self,
+        issuer: impl Into<String>,
+        public_key: Vec<u8>,
+    ) -> Result<(), AssetError> {
+        let issuer = issuer.into();
+        if issuer.is_empty() || public_key.is_empty() {
+            return Err(AssetError::WrongAuthority);
+        }
+        if let Some(existing) = self.skyrey_settlement_authorities.get(&issuer) {
+            if existing != &public_key {
+                return Err(AssetError::WrongAuthority);
+            }
+            return Ok(());
+        }
+        self.skyrey_settlement_authorities.insert(issuer, public_key);
+        Ok(())
+    }
+
+    pub fn require_skyrey_settlement_authority(
+        &mut self,
+        issuer: &str,
+        public_key: &[u8],
+    ) -> Result<(), AssetError> {
+        if let Some(existing) = self.skyrey_settlement_authorities.get(issuer) {
+            if existing != public_key {
+                return Err(AssetError::WrongAuthority);
+            }
+            return Ok(());
+        }
+        self.register_skyrey_settlement_authority(issuer, public_key.to_vec())
     }
 
     pub fn public_supply(&self, asset: NativeAssetId) -> serde_json::Value {

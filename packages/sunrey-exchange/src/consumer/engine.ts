@@ -3,17 +3,26 @@ import { randomUUID } from 'node:crypto';
 import type { UtcInstant } from '../../../domain/src/time.ts';
 import {
   MOONREY_COIN_NATIVE_ASSET_ID,
+  SKYREY_COIN_NATIVE_ASSET_ID,
+  SKYREY_COIN_SIMULATION_USD_MARKET_ID,
+  SIMULATION_USD_QUOTE_ASSET_ID,
   SUNREY_COIN_NATIVE_ASSET_ID,
   SUNREY_MOONREY_MARKET_ID,
   asExchangeAccountId,
   type ExchangeAccountId,
+  type ExchangeMarketId,
   type OrderId,
 } from '../ids.ts';
+import { guardSkyreyConsumerApi } from '../closed-native-economy/api-guard.ts';
+import { validateClosedNativeTradingPair } from '../closed-native-economy/order-guard.ts';
+import { NativeClearingEngine } from '../native-clearing/engine.ts';
+import { isSkyreySimulationUsdMarket, skyreySimulationUsdMarket } from '../native-clearing/markets.ts';
 import { measureLiquidity } from '../ops/liquidity.ts';
 import { resolveReferencePrice } from '../ops/reference-price.ts';
 import { MarketOperationsEngine } from '../ops/engine.ts';
 import type { InternalAlphaMarketMaker } from '../alpha/internal-market-maker.ts';
 import { createInternalAlphaMarketMaker } from '../alpha/internal-market-maker.ts';
+import type { DigitalOrder } from '../types.ts';
 import type { InstitutionalOrderRequest, TradingCredential, TradingSession } from '../ops/types.ts';
 import { createFavoriteMarket, createPriceAlert, alertTriggered } from './alerts.ts';
 import { evaluateConsumerAuthorization } from './authorization.ts';
@@ -25,6 +34,12 @@ import {
 } from './notifications.ts';
 import { CONSUMER_TRADING_RATE_POLICY, defaultConsumerExchangePolicy, type ConsumerExchangePolicy } from './policy.ts';
 import { projectPortfolio } from './portfolio.ts';
+import {
+  consumerSkyreyStateEnvelope,
+  consumerSkyreyTradingProfile,
+  evaluateSkyreyConsumerKernel,
+} from '../../../kernel/src/policy/skyrey-consumer-gate.ts';
+import { projectSkyreyHolding } from './skyrey-portfolio.ts';
 import { buildConsumerTradePreview, conversionSide, protectionBreached } from './preview.ts';
 import { buildConsumerQuote, quoteIsStale, walkBookEstimate } from './quotes.ts';
 import { createConsumerSandbox, type ConsumerSandboxContext } from './sandbox.ts';
@@ -111,16 +126,103 @@ export class ConsumerExchangeEngine {
     { readonly credential: TradingCredential; session: TradingSession }
   >();
   alphaMarketMaker: InternalAlphaMarketMaker | null = null;
+  readonly skyreyClearing: NativeClearingEngine;
+  readonly skyreyChallengeHeld = new Map<ExchangeAccountId, bigint>();
+  readonly skyreyAccountByParticipant = new Map<string, ExchangeAccountId>();
+  readonly skyreyOrders = new Map<string, DigitalOrder>();
   private seq = 0n;
 
   constructor(input: { readonly now: UtcInstant; readonly policy?: ConsumerExchangePolicy; readonly ports?: ConsumerEnginePorts }) {
     this.policy = input.policy ?? defaultConsumerExchangePolicy();
     this.ops = input.ports?.ops ?? new MarketOperationsEngine({ now: input.now });
     this.notifications = input.ports?.notifications ?? new InMemoryConsumerNotificationPort();
+    this.skyreyClearing = new NativeClearingEngine({ market: skyreySimulationUsdMarket() });
   }
 
   nativeMarketId() {
     return this.policy.nativeMarket.marketId;
+  }
+
+  creditSkyreyTestCoins(input: {
+    readonly participantId: string;
+    readonly available: bigint;
+    readonly challengeHeld?: bigint;
+  }): void {
+    const skyreyAccountId = this.requireSkyreyAccount(input.participantId);
+    if (input.available > 0n) {
+      this.skyreyClearing.faucetToCustody(skyreyAccountId, SKYREY_COIN_NATIVE_ASSET_ID, input.available);
+    }
+    const held = input.challengeHeld ?? 0n;
+    if (held > 0n) {
+      this.skyreyChallengeHeld.set(
+        skyreyAccountId,
+        (this.skyreyChallengeHeld.get(skyreyAccountId) ?? 0n) + held,
+      );
+    }
+  }
+
+  private requireSkyreyAccount(participantId: string): ExchangeAccountId {
+    const existing = this.skyreyAccountByParticipant.get(participantId);
+    if (existing) {
+      return existing;
+    }
+    const created = this.skyreyClearing.openExchangeAccount(participantId);
+    this.skyreyAccountByParticipant.set(participantId, created);
+    return created;
+  }
+
+  private skyreyTradingProfileFor(participantId: string) {
+    const profile = this.requireProfile(participantId);
+    return consumerSkyreyTradingProfile({
+      environment: profile.environment,
+      ...(profile.skyreyNetwork ? { skyreyNetwork: profile.skyreyNetwork } : {}),
+    });
+  }
+
+  private skyreyKernelGate(
+    participantId: string,
+    operation: 'QUOTE' | 'ORDER' | 'WITHDRAWAL',
+    idempotencyKey: string,
+    now: UtcInstant,
+  ): { readonly ok: true } | { readonly ok: false; readonly reason: string; readonly reasonCodes: readonly string[] } {
+    const profile = this.requireProfile(participantId);
+    const tradingProfile = this.skyreyTradingProfileFor(participantId);
+    const api = guardSkyreyConsumerApi({
+      route: 'consumer/skyrey',
+      nativeAssetId: SKYREY_COIN_NATIVE_ASSET_ID,
+      marketId: SKYREY_COIN_SIMULATION_USD_MARKET_ID,
+      tradingProfile,
+    });
+    if (!api.allowed) {
+      return Object.freeze({ ok: false, reason: api.reasonCodes[0] ?? 'SKYREY_API_DENIED', reasonCodes: api.reasonCodes });
+    }
+    const pair = validateClosedNativeTradingPair({
+      nowUtc: now,
+      baseAssetId: SKYREY_COIN_NATIVE_ASSET_ID,
+      quoteAssetId: SIMULATION_USD_QUOTE_ASSET_ID,
+      marketId: SKYREY_COIN_SIMULATION_USD_MARKET_ID,
+      tradingProfile,
+    });
+    if (!pair.ok) {
+      return Object.freeze({ ok: false, reason: pair.code, reasonCodes: pair.reasonCodes });
+    }
+    const kernel = evaluateSkyreyConsumerKernel({
+      actorId: participantId,
+      jurisdictionCode: profile.jurisdiction,
+      tradingProfile,
+      operation,
+      instrumentRef: SKYREY_COIN_NATIVE_ASSET_ID,
+      idempotencyKey,
+      requestedAt: now,
+    });
+    if (!kernel.allowed) {
+      return Object.freeze({
+        ok: false,
+        reason: kernel.reasonCodes[0] ?? kernel.decision,
+        reasonCodes: kernel.reasonCodes,
+      });
+    }
+    return { ok: true };
   }
 
   registerConsumer(input: {
@@ -133,6 +235,7 @@ export class ConsumerExchangeEngine {
     readonly environment?: ConsumerEnvironment;
     readonly exchangeCapabilityActive?: boolean;
     readonly reservation?: bigint;
+    readonly skyreyNetwork?: 'simulation' | 'testnet';
   }): ConsumerTradingProfile {
     const registered = this.ops.registerParticipant({
       participantId: input.participantId,
@@ -150,8 +253,11 @@ export class ConsumerExchangeEngine {
       complianceState: input.complianceState ?? 'CLEAR',
       environment: input.environment ?? 'SIMULATION',
       exchangeCapabilityActive: input.exchangeCapabilityActive ?? true,
+      ...(input.skyreyNetwork ? { skyreyNetwork: input.skyreyNetwork } : {}),
     });
     this.profiles.set(input.participantId, profile);
+    const skyreyAccountId = this.skyreyClearing.openExchangeAccount(input.participantId);
+    this.skyreyAccountByParticipant.set(input.participantId, skyreyAccountId);
     this.sessions.set(`cses_${input.participantId}`, { participantId: input.participantId, authenticated: true });
     this.opsBindings.set(input.participantId, {
       credential: registered.credential,
@@ -281,9 +387,34 @@ export class ConsumerExchangeEngine {
     readonly kind?: ConsumerQuoteKind;
     readonly now: UtcInstant;
     readonly clientCachedMarketData?: boolean;
+    readonly marketId?: ConsumerQuote['marketId'];
   }): ConsumerQuote | { readonly ok: false; readonly reason: string } {
     if (input.clientCachedMarketData) {
       return Object.freeze({ ok: false, reason: 'CLIENT_CACHE_NOT_AUTHORITATIVE' });
+    }
+    const marketId = input.marketId ?? this.nativeMarketId();
+    if (isSkyreySimulationUsdMarket(marketId)) {
+      const kernel = this.skyreyKernelGate(input.participantId, 'QUOTE', `quote_${input.participantId}_${input.quantity}`, input.now);
+      if (!kernel.ok) {
+        return Object.freeze({ ok: false, reason: kernel.reason });
+      }
+      const tradingProfile = this.skyreyTradingProfileFor(input.participantId);
+      const skyreyState = consumerSkyreyStateEnvelope(tradingProfile);
+      const quote = buildConsumerQuote({
+        quoteId: id('cquote_skyrey'),
+        marketId: SKYREY_COIN_SIMULATION_USD_MARKET_ID,
+        side: input.side,
+        quantity: input.quantity,
+        notional: input.notional ?? null,
+        requestedKind: input.kind ?? 'INDICATIVE',
+        orders: [...this.skyreyOrders.values()],
+        policy: this.policy,
+        sequence: 1n,
+        now: input.now,
+        skyreyState,
+      });
+      this.quotes.set(quote.quoteId, quote);
+      return quote;
     }
     const gate = this.eligibility(input.participantId);
     if (!gate.allowed && gate.reasonCodes.includes('WRONG_JURISDICTION')) {
@@ -291,7 +422,7 @@ export class ConsumerExchangeEngine {
     }
     const quote = buildConsumerQuote({
       quoteId: id('cquote'),
-      marketId: this.nativeMarketId(),
+      marketId,
       side: input.side,
       quantity: input.quantity,
       notional: input.notional ?? null,
@@ -314,7 +445,41 @@ export class ConsumerExchangeEngine {
     readonly protectionBps?: bigint | null;
     readonly quoteId?: string | null;
     readonly now: UtcInstant;
+    readonly marketId?: ExchangeMarketId;
   }): ConsumerTradePreview | { readonly ok: false; readonly reason: string; readonly reasonCodes: readonly string[] } {
+    if (input.marketId != null && isSkyreySimulationUsdMarket(input.marketId)) {
+      const kernel = this.skyreyKernelGate(input.participantId, 'ORDER', `preview_${input.participantId}`, input.now);
+      if (!kernel.ok) {
+        return Object.freeze({ ok: false, reason: kernel.reason, reasonCodes: kernel.reasonCodes });
+      }
+      const tradingProfile = this.skyreyTradingProfileFor(input.participantId);
+      const skyreyState = consumerSkyreyStateEnvelope(tradingProfile);
+      const quote = input.quoteId ? this.quotes.get(input.quoteId) ?? null : null;
+      const reference = this.reference();
+      const preview = buildConsumerTradePreview({
+        previewId: id('cprev_skyrey'),
+        flow: input.flow,
+        side: input.side,
+        orderType: input.orderType,
+        quantity: input.quantity,
+        protectionBps: input.protectionBps ?? null,
+        quote,
+        orders: [...this.skyreyOrders.values()],
+        policy: this.policy,
+        marketState: this.ops.marketState().state,
+        referenceUnits: reference.priceUnits,
+        referenceSource: (reference.source ?? 'UNAVAILABLE') as ValueSourceKind,
+        sequence: 1n,
+        now: input.now,
+      });
+      const enveloped: ConsumerTradePreview = Object.freeze({
+        ...preview,
+        dataState: skyreyState.dataState,
+        networkState: skyreyState.networkState,
+      });
+      this.previews.set(enveloped.previewId, enveloped);
+      return enveloped;
+    }
     const gate = this.eligibility(input.participantId);
     if (!gate.allowed) {
       return Object.freeze({ ok: false, reason: gate.reasonCodes[0] ?? 'INELIGIBLE', reasonCodes: gate.reasonCodes });
@@ -348,6 +513,9 @@ export class ConsumerExchangeEngine {
     readonly now: UtcInstant;
     readonly targetEnvironment?: ConsumerEnvironment;
   }): ConsumerOrderStatus | { readonly ok: false; readonly reason: string; readonly reasonCodes: readonly string[] } {
+    if (isSkyreySimulationUsdMarket(input.request.marketId)) {
+      return this.submitSkyreyConsumerTrade(input);
+    }
     const duplicate = this.ordersByClient.get(`${input.participantId}:${input.request.clientOrderId}`);
     if (duplicate) {
       const existing = this.orders.get(duplicate);
@@ -533,6 +701,75 @@ export class ConsumerExchangeEngine {
     return next;
   }
 
+  submitSkyreyConsumerTrade(input: {
+    readonly participantId: string;
+    readonly request: ConsumerOrderRequest;
+    readonly authorization: ConsumerAuthorization;
+    readonly now: UtcInstant;
+  }): ConsumerOrderStatus | { readonly ok: false; readonly reason: string; readonly reasonCodes: readonly string[] } {
+    const profile = this.requireProfile(input.participantId);
+    const kernel = this.skyreyKernelGate(
+      input.participantId,
+      'ORDER',
+      input.request.clientOrderId,
+      input.now,
+    );
+    if (!kernel.ok) {
+      return this.reject(kernel.reason, kernel.reasonCodes);
+    }
+    const auth = evaluateConsumerAuthorization({
+      profile,
+      authorization: input.authorization,
+      expectedIntentDisplay: null,
+    });
+    if (!auth.allowed) {
+      return this.reject(auth.reasonCodes[0] ?? 'UNAUTHORIZED', auth.reasonCodes);
+    }
+    const skyreyAccountId = this.requireSkyreyAccount(input.participantId);
+    const challengeHeld = this.skyreyChallengeHeld.get(skyreyAccountId) ?? 0n;
+    if (input.request.side === 'SELL') {
+      const available = this.skyreyClearing.position(skyreyAccountId, SKYREY_COIN_NATIVE_ASSET_ID).available;
+      if (available < input.request.quantity) {
+        return this.reject('INSUFFICIENT_AVAILABLE_SKYREY');
+      }
+      if (challengeHeld > 0n && available - input.request.quantity < challengeHeld) {
+        return this.reject('CHALLENGE_HELD_SKYREY_NOT_TRADABLE');
+      }
+    }
+    const limitPrice = input.request.limitPriceUnits ?? 100n;
+    try {
+      const order = this.skyreyClearing.placeOrder({
+        accountId: skyreyAccountId,
+        side: input.request.side,
+        quantity: input.request.quantity,
+        priceUnits: limitPrice,
+        now: input.now,
+      });
+      this.skyreyOrders.set(order.orderId, order);
+      const status: ConsumerOrderStatus = Object.freeze({
+        clientOrderId: input.request.clientOrderId,
+        orderId: order.orderId,
+        canonicalOrderId: order.orderId,
+        view: mapOrderStatusView(order.status),
+        side: input.request.side,
+        orderType: input.request.orderType,
+        quantity: input.request.quantity,
+        remaining: order.remaining.scaledUnits,
+        marketId: SKYREY_COIN_SIMULATION_USD_MARKET_ID,
+        environment: profile.environment,
+        origin: input.authorization.origin,
+        matchingPriority: 'NONE',
+        order,
+      });
+      this.orders.set(status.orderId ?? input.request.clientOrderId, status);
+      this.ordersByClient.set(`${input.participantId}:${input.request.clientOrderId}`, status.orderId ?? input.request.clientOrderId);
+      return status;
+    } catch (error) {
+      const code = error instanceof Error && 'code' in error ? String((error as { code: string }).code) : 'REJECTED';
+      return this.reject(code);
+    }
+  }
+
   getConsumerOrder(participantId: string, clientOrderId: string): ConsumerOrderStatus | null {
     const key = this.ordersByClient.get(`${participantId}:${clientOrderId}`);
     return key ? (this.orders.get(key) ?? null) : null;
@@ -558,7 +795,7 @@ export class ConsumerExchangeEngine {
     );
     const fills = [...this.receipts.values()].flatMap((receipt) => receipt.fills);
     const pending = this.settlementProjections(profile.accountId);
-    return projectPortfolio({
+    const base = projectPortfolio({
       engine: this.ops.clearing,
       accountId: profile.accountId,
       environment: profile.environment,
@@ -569,6 +806,27 @@ export class ConsumerExchangeEngine {
       pendingSettlement: pending,
       now: input.now,
       includeCostBasis: input.includeAnalytics ?? false,
+    });
+    const tradingProfile = this.skyreyTradingProfileFor(input.participantId);
+    const skyreyState = consumerSkyreyStateEnvelope(tradingProfile);
+    const skyreyAccountId = this.skyreyAccountByParticipant.get(input.participantId);
+    const skyreyHolding =
+      skyreyAccountId == null
+        ? null
+        : projectSkyreyHolding({
+            engine: this.skyreyClearing,
+            accountId: skyreyAccountId,
+            challengeHeld: this.skyreyChallengeHeld.get(skyreyAccountId) ?? 0n,
+            state: skyreyState,
+            referenceUnits: reference.priceUnits,
+            valueSource: (reference.source ?? 'UNAVAILABLE') as ValueSourceKind,
+            now: input.now,
+          });
+    return Object.freeze({
+      ...base,
+      skyreyHolding,
+      dataState: skyreyState.dataState,
+      networkState: skyreyState.networkState,
     });
   }
 
@@ -634,15 +892,45 @@ export class ConsumerExchangeEngine {
 
   requestWithdrawal(input: {
     readonly participantId: string;
-    readonly assetId: ConsumerNativeAsset;
+    readonly assetId: ConsumerNativeAsset | 'SKYREY_COIN';
     readonly quantity: bigint;
     readonly destination: string;
     readonly bypassSecurity?: boolean;
+    readonly now?: UtcInstant;
   }): { readonly ok: true; readonly withdrawalId: string } | { readonly ok: false; readonly reason: string } {
     if (input.bypassSecurity || input.destination === 'BYPASS') {
       return Object.freeze({ ok: false, reason: 'WITHDRAWAL_BYPASS_REJECTED' });
     }
     const profile = this.requireProfile(input.participantId);
+    if (input.assetId === 'SKYREY_COIN') {
+      const kernel = this.skyreyKernelGate(
+        input.participantId,
+        'WITHDRAWAL',
+        `wd_${input.participantId}_${input.quantity}`,
+        input.now ?? (new Date().toISOString() as UtcInstant),
+      );
+      if (!kernel.ok) {
+        return Object.freeze({ ok: false, reason: kernel.reason });
+      }
+      const skyreyAccountId = this.requireSkyreyAccount(input.participantId);
+      const available = this.skyreyClearing.position(skyreyAccountId, SKYREY_COIN_NATIVE_ASSET_ID).available;
+      const challengeHeld = this.skyreyChallengeHeld.get(skyreyAccountId) ?? 0n;
+      if (available < input.quantity || challengeHeld > 0n) {
+        return Object.freeze({ ok: false, reason: 'CHALLENGE_HELD_SKYREY_NOT_WITHDRAWABLE' });
+      }
+      try {
+        const withdrawal = this.skyreyClearing.requestWithdrawal(
+          skyreyAccountId,
+          SKYREY_COIN_NATIVE_ASSET_ID,
+          input.quantity,
+          input.destination,
+        );
+        return Object.freeze({ ok: true, withdrawalId: withdrawal.withdrawalId });
+      } catch (error) {
+        const code = error instanceof Error && 'code' in error ? String((error as { code: string }).code) : 'WITHDRAWAL_REJECTED';
+        return Object.freeze({ ok: false, reason: code });
+      }
+    }
     try {
       const withdrawal = this.ops.clearing.requestWithdrawal(
         profile.accountId,

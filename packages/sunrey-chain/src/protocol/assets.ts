@@ -61,3 +61,38 @@ export function moonreyIssuanceActivated(): false {
 export function skyreyGenericIssuePermitted(): false {
   return false;
 }
+
+export type NativeAssetDescriptor = Readonly<{
+  readonly id: NativeAssetId;
+  readonly protocolKey: string;
+  readonly protoId: number;
+  readonly emissionOnly: boolean;
+  readonly tickerStatus: typeof NATIVE_ASSET_TICKER_STATUS;
+}>;
+
+export const NATIVE_ASSET_DESCRIPTORS: { readonly [K in NativeAssetId]: NativeAssetDescriptor } = Object.freeze({
+  SUNREY_COIN: Object.freeze({
+    id: 'SUNREY_COIN',
+    protocolKey: NATIVE_ASSET_PROTOCOL_KEYS.SUNREY_COIN,
+    protoId: NATIVE_ASSET_PROTO_IDS.SUNREY_COIN,
+    emissionOnly: false,
+    tickerStatus: NATIVE_ASSET_TICKER_STATUS,
+  }),
+  MOONREY_COIN: Object.freeze({
+    id: 'MOONREY_COIN',
+    protocolKey: NATIVE_ASSET_PROTOCOL_KEYS.MOONREY_COIN,
+    protoId: NATIVE_ASSET_PROTO_IDS.MOONREY_COIN,
+    emissionOnly: false,
+    tickerStatus: NATIVE_ASSET_TICKER_STATUS,
+  }),
+  SKYREY_COIN: Object.freeze({
+    id: 'SKYREY_COIN',
+    protocolKey: NATIVE_ASSET_PROTOCOL_KEYS.SKYREY_COIN,
+    protoId: NATIVE_ASSET_PROTO_IDS.SKYREY_COIN,
+    emissionOnly: true,
+    tickerStatus: NATIVE_ASSET_TICKER_STATUS,
+  }),
+});
+
+/** Registry-native assets in the dual-economy monetary constitution (SunRey, MoonRey, SkyRey). */
+export const DUAL_ECONOMY_ASSET_IDS = NATIVE_ASSET_IDS;
