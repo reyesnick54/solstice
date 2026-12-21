@@ -1,3 +1,5 @@
+import type { UtcInstant } from '@solstice/domain';
+
 import type { CegRevisionMetadata, CegVersion } from './time.ts';
 
 export type CegNodeKind =
@@ -63,9 +65,17 @@ export type CegCommitmentNode = CegNodeBase<'COMMITMENT'> & {
 };
 
 export type CegEventNode = CegNodeBase<'EVENT'> & {
+  /** Versioned conduct catalogue id (e.g. `cip.conduct.event_kind.v1`). */
+  readonly eventKindCatalogueVersion: string;
   readonly eventKind: string;
   readonly eventRef: string;
   readonly summary: string;
+  /** CEG SUBJECT node id for the acting institution (I2). */
+  readonly subjectNodeId: string;
+  /** When the conduct occurred in the world (UTC). */
+  readonly eventTime: UtcInstant;
+  readonly snapshotDigest: string;
+  readonly byteSpanRefs: readonly CegByteSpanRef[];
 };
 
 export type CegEvidenceNode = CegNodeBase<'EVIDENCE'> & {

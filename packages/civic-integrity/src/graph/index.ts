@@ -1,11 +1,14 @@
 export {
+  CIVIC_EVALUATION_FIELD_DENYLIST,
   CIVIC_FORBIDDEN_SUBJECT_TYPES,
   CIVIC_GRAPH_FIELD_DENYLIST,
   CIVIC_NATURAL_PERSON_SUBJECT_FIELD_DENYLIST,
   CIVIC_POLITICAL_DATA_FIELD_DENYLIST,
+  type CivicEvaluationField,
   type CivicGraphDeniedField,
   type CivicPoliticalDataField,
 } from './denylist.ts';
+export * from './conduct/index.ts';
 export type {
   CegBindsEdge,
   CegConcernsEdge,
@@ -14,6 +17,7 @@ export type {
   CegEdgeKind,
   CegEdgeStore,
   CegEvidencesEdge,
+  CegLinkJustification,
   CegRepliesToEdge,
   CegSupersedesEdge,
 } from './edges.ts';
@@ -59,12 +63,17 @@ export type {
   CegValidationResult,
 } from './validate.ts';
 export {
+  collectCegFieldPolicyViolations,
+  collectEvaluationFieldViolations,
   collectPoliticalDataFieldViolations,
   validateBitemporalRecord,
+  validateByteSpansAgainstSnapshot,
   validateCegClaimNode,
   validateCegEdge,
+  validateCegEventNode,
   validateCegNode,
   validateCegNodeDeterministic,
   validateCegSubjectNode,
   validationResultSignature,
+  type CegGraphEndpointContext,
 } from './validate.ts';

@@ -80,3 +80,36 @@ export const CIVIC_FORBIDDEN_SUBJECT_TYPES = Object.freeze([
   'CITIZEN',
   'VOTER',
 ] as const);
+
+/**
+ * Wave 4 L1: conduct recording must not carry verdict, score, or fulfilment fields (I1, I4).
+ * Claimed fulfilment/breach belongs in Wave 5+ only.
+ */
+export const CIVIC_EVALUATION_FIELD_DENYLIST = Object.freeze([
+  'breaksCommitment',
+  'commitmentBroken',
+  'commitmentFulfilled',
+  'commitmentScore',
+  'commitmentStatus',
+  'conductGap',
+  'conductScore',
+  'evaluated',
+  'evaluation',
+  'evaluationOutcome',
+  'fulfilled',
+  'fulfilment',
+  'fulfillment',
+  'fulfilsCommitment',
+  'fulfillsCommitment',
+  'gapRatio',
+  'institutionRank',
+  'institutionRanking',
+  'institutionScore',
+  'rank',
+  'ranking',
+  'score',
+  'verdict',
+  'violatesCommitment',
+] as const);
+
+export type CivicEvaluationField = (typeof CIVIC_EVALUATION_FIELD_DENYLIST)[number];

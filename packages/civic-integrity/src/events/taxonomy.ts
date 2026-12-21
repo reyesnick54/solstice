@@ -25,4 +25,6 @@ export const CIVIC_EVENT_SCHEMA_REFS: { readonly [K in CivicEventTypeName]: stri
   SkyVoucherIssued: 'sunrey.civic_integrity.sky_voucher_issued/1',
   SkyVoucherRedeemed: 'sunrey.civic_integrity.sky_voucher_redeemed/1',
   SkyListingApproved: 'sunrey.civic_integrity.sky_listing_approved/1',
+  ConductEventRecorded: 'sunrey.civic_integrity.conduct_event_recorded/1',
+  ConductLinkRecorded: 'sunrey.civic_integrity.conduct_link_recorded/1',
 };
