@@ -22,6 +22,7 @@ export {
   fieldNameViolatesI1,
   I1_FORBIDDEN_FIELD_FRAGMENTS,
   type I1ForbiddenFieldFragment,
+  type WithoutI1ForbiddenFieldNames,
 } from './i1-type-guard.ts';
 export {
   buildMetamorphicEmitPayload,
