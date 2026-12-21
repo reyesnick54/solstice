@@ -14,6 +14,9 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/rebuttal_anchor/v1',
   'sunrey/civic/emission_record/v1',
   'sunrey/civic/settlement_root/v1',
+  'sunrey/civic/extracted_text/v1',
+  'sunrey/civic/text_excerpt/v1',
+  'sunrey/civic/translation_record/v1',
   'sunrey/civic/conduct_event/v1',
   'sunrey/civic/conduct_link/v1',
 ] as const;
