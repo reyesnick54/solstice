@@ -42,6 +42,7 @@ export {
 } from './wave.ts';
 
 export * from './graph/index.ts';
+export * from './sources/index.ts';
 export * from './claim-engine/index.ts';
 export { CIVIC_MEASURES_MODULE_PLACEHOLDER } from './measures/index.ts';
 export {

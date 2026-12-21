@@ -20,6 +20,7 @@ export type {
 export { createCegEdgeStore } from './edges.ts';
 export type {
   CegByteSpanRef,
+  CegCommitmentByteSpanRef,
   CegClaimNode,
   CegCommitmentNode,
   CegEventNode,
@@ -62,9 +63,18 @@ export {
   collectPoliticalDataFieldViolations,
   validateBitemporalRecord,
   validateCegClaimNode,
+  validateCegCommitmentNode,
   validateCegEdge,
   validateCegNode,
   validateCegNodeDeterministic,
   validateCegSubjectNode,
   validationResultSignature,
 } from './validate.ts';
+export {
+  CIP_PREDICATE_CATALOG_VERSION,
+  CIP_COMMITMENT_UNIT_REFS,
+  resolveCommitmentUnit,
+  resolvePredicateDefinition,
+  type CivicPredicateDefinition,
+} from './predicates/catalog.ts';
+export * from './commitments/index.ts';

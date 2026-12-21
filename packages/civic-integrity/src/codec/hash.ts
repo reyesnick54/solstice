@@ -92,6 +92,56 @@ export function verificationEpochRootHeaderDigest(input: {
   return civicDomainDigest('sunrey/civic/verification_epoch_root/v1', payload);
 }
 
+export function encodeCommitmentPayload(input: {
+  readonly commitmentRef: string;
+  readonly subjectNodeId: string;
+  readonly instrumentNodeId: string;
+  readonly predicateId: string;
+  readonly predicateSchemaVersion: string;
+  readonly unitId: string;
+  readonly unitDimension: string;
+  readonly targetValueMinor: bigint;
+  readonly deadlineUtc: string;
+  readonly scope: string;
+  readonly byteSpans: readonly {
+    readonly snapshotId: string;
+    readonly offset: bigint;
+    readonly length: bigint;
+    readonly contentSha256: string;
+  }[];
+}): Buffer {
+  const spanParts = input.byteSpans.map((span) =>
+    Buffer.concat([
+      encodeString(span.snapshotId),
+      encodeU64(span.offset),
+      encodeU64(span.length),
+      encodeString(span.contentSha256),
+    ]),
+  );
+  const spanBlock = Buffer.concat([
+    encodeU64(BigInt(input.byteSpans.length)),
+    ...spanParts,
+  ]);
+  return Buffer.concat([
+    encodeString(input.commitmentRef),
+    encodeString(input.subjectNodeId),
+    encodeString(input.instrumentNodeId),
+    encodeString(input.predicateId),
+    encodeString(input.predicateSchemaVersion),
+    encodeString(input.unitId),
+    encodeString(input.unitDimension),
+    encodeString(input.targetValueMinor.toString()),
+    encodeString(input.deadlineUtc),
+    encodeString(input.scope),
+    spanBlock,
+  ]);
+}
+
+export function civicCommitmentDigest(input: Parameters<typeof encodeCommitmentPayload>[0]): string {
+  const payload = encodeCommitmentPayload(input);
+  return civicDomainDigest('sunrey/civic/commitment/v1', payload);
+}
+
 export function settlementRootHeaderDigest(input: {
   readonly settlementId: string;
   readonly epochId: string;
