@@ -278,6 +278,55 @@ export type IndexedSettlement = {
   readonly finalizedHeight: number;
 };
 
+export type IndexedSkyReySupply = {
+  readonly assetId: 'SKYREY_COIN';
+  readonly issued: QuantityString;
+  readonly held: QuantityString;
+  readonly released: QuantityString;
+  readonly burnedHolder: QuantityString;
+  readonly burnedReversal: QuantityString;
+  readonly burnedProtocolSink: QuantityString;
+  readonly legalReviewState: 'RESEARCH_REQUIRED';
+};
+
+export type IndexedSkyReyEpoch = {
+  readonly epoch: string;
+  readonly wMinor: QuantityString;
+  readonly capEMinor: QuantityString;
+  readonly emittedMinor: QuantityString;
+  readonly parameterSetVersion: string;
+  readonly height: number;
+  readonly settlementRootDigest: string | null;
+  readonly legalReviewState: 'RESEARCH_REQUIRED';
+};
+
+export type IndexedSkyReyAnchor = {
+  readonly settlementEpoch: string;
+  readonly settlementRootDigest: string;
+  readonly wQ32: string;
+  readonly parameterSetVersion: string;
+  readonly anchorHeight: number;
+};
+
+export type IndexedSkyReyReversal = {
+  readonly reversalId: string;
+  readonly epoch: string;
+  readonly reasonCode: string;
+  readonly burnsTotal: QuantityString;
+  readonly height: number;
+  readonly evidenceDigest: string;
+};
+
+/** Exchange trade print only — no civic scores or pseudonym-person links (I1, I3). */
+export type IndexedSkyReyTrade = {
+  readonly tradeId: string;
+  readonly marketId: string;
+  readonly priceUnits: QuantityString;
+  readonly quantity: QuantityString;
+  readonly matchedAt: string;
+  readonly priceLabel: 'SIMULATION_MARKET_PRICE';
+};
+
 export type SearchHit = {
   readonly kind: IndexedEntityKind;
   readonly id: string;
@@ -328,4 +377,9 @@ export type CanonicalProjection = {
   readonly interopPackets: readonly IndexedInteropPacket[];
   readonly machines: readonly IndexedMachine[];
   readonly settlements: readonly IndexedSettlement[];
+  readonly skyreySupply: IndexedSkyReySupply | null;
+  readonly skyreyEpochs: readonly IndexedSkyReyEpoch[];
+  readonly skyreyAnchors: readonly IndexedSkyReyAnchor[];
+  readonly skyreyReversals: readonly IndexedSkyReyReversal[];
+  readonly skyreyTrades: readonly IndexedSkyReyTrade[];
 };

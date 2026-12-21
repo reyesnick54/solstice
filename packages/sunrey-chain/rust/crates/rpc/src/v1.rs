@@ -10,6 +10,41 @@ use sunrey_protocol::{environment_for_network, observe, FinalitySource, Transact
 
 use crate::{block_by_height, status_json, submit, tx_lookup, wallet_account, wallet_fee_estimate};
 
+fn observation_states(node: &Mutex<LocalNode>) -> (Value, Value) {
+    match node.lock() {
+        Ok(guard) => {
+            let status = guard.status();
+            let network_state = json!({
+                "network_id": status.network_id,
+                "chain_id": status.chain_id,
+                "environment": status.environment,
+                "height": status.height,
+                "mainnet_active": false,
+                "production_network_enabled": false,
+            });
+            let data_state = if status.network_id.contains("mainnet") {
+                "UNAVAILABLE"
+            } else {
+                "SIMULATED"
+            };
+            (network_state, json!(data_state))
+        }
+        Err(_) => (
+            json!({"error": "NOT_READY"}),
+            json!("UNAVAILABLE"),
+        ),
+    }
+}
+
+pub fn wrap_v1_response(node: &Mutex<LocalNode>, data: Value) -> Value {
+    let (network_state, data_state) = observation_states(node);
+    json!({
+        "dataState": data_state,
+        "networkState": network_state,
+        "data": data,
+    })
+}
+
 pub fn dispatch_v1(
     node: &Mutex<LocalNode>,
     method: &str,
@@ -18,7 +53,7 @@ pub fn dispatch_v1(
     body: &str,
 ) -> Option<(&'static str, Value)> {
     let route = path.split('?').next().unwrap_or(path);
-    match (method, route) {
+    let inner = match (method, route) {
         ("GET", "/v1/chain/status")
         | ("GET", "/v1/network/status")
         | ("GET", "/v1/network/phase") => Some(network_status(node)),
@@ -52,11 +87,19 @@ pub fn dispatch_v1(
         ("GET", "/v1/monetary/burns") => Some(monetary_burns(node)),
         ("GET", "/v1/monetary/supply/skyrey/epochs") => Some(skyrey_epoch_supply(node)),
         ("GET", "/v1/monetary/emission/skyrey/testnet") => Some(skyrey_testnet_emission_params()),
+        ("GET", "/v1/monetary/emission/skyrey/cap") => Some(skyrey_epoch_cap(node, query)),
         _ if route.starts_with("/v1/") => {
             Some(("404 Not Found", json!({"error": "NOT_FOUND", "api": "v1"})))
         }
         _ => None,
-    }
+    };
+    inner.map(|(status, payload)| {
+        if payload.get("dataState").is_some() && payload.get("networkState").is_some() {
+            (status, payload)
+        } else {
+            (status, wrap_v1_response(node, payload))
+        }
+    })
 }
 
 fn network_status(node: &Mutex<LocalNode>) -> (&'static str, Value) {
@@ -240,6 +283,43 @@ fn skyrey_testnet_emission_params() -> (&'static str, Value) {
             "settlement_anchor_tag": SKYREY_TESTNET_V3_SETTLEMENT_ANCHOR_TAG,
             "wise_split_rule_id": SKYREY_TESTNET_V3_WISE_SPLIT_RULE_ID,
             "cap_schedule_first_520_epochs": schedule_preview,
+            "legal_review_state": "RESEARCH_REQUIRED",
+        }),
+    )
+}
+
+fn skyrey_epoch_cap(node: &Mutex<LocalNode>, query: &str) -> (&'static str, Value) {
+    use sunrey_native_assets::{
+        skyrey_testnet_v3_epoch_cap, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+    };
+    let epoch = query
+        .split('&')
+        .find_map(|pair| {
+            let mut parts = pair.splitn(2, '=');
+            let key = parts.next()?;
+            if key == "epoch" {
+                parts.next()?.parse::<u64>().ok()
+            } else {
+                None
+            }
+        })
+        .or_else(|| {
+            node.lock().ok().and_then(|guard| {
+                guard
+                    .native_assets()
+                    .ok()
+                    .map(|assets| assets.skyrey_last_emitted_epoch)
+                    .filter(|e| *e > 0)
+            })
+        })
+        .unwrap_or(1);
+    let cap = skyrey_testnet_v3_epoch_cap(epoch).unwrap_or(0);
+    (
+        "200 OK",
+        json!({
+            "epoch": epoch,
+            "cap_e_minor": cap.to_string(),
+            "parameter_set_version": SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
             "legal_review_state": "RESEARCH_REQUIRED",
         }),
     )

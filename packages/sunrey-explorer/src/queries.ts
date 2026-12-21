@@ -213,6 +213,20 @@ export class ExplorerQueryService {
     });
   }
 
+  skyrey() {
+    const projection = this.indexer.store.projection();
+    return this.public({
+      ...this.lag(),
+      supply: projection.skyreySupply,
+      epochs: projection.skyreyEpochs,
+      anchors: projection.skyreyAnchors,
+      reversals: projection.skyreyReversals,
+      trades: projection.skyreyTrades,
+      legalReviewState: 'RESEARCH_REQUIRED' as const,
+      note: 'Score-blind chain and simulation exchange projection. No civic measure fields.',
+    });
+  }
+
   treasury() {
     return this.public({
       ...this.lag(),
@@ -292,6 +306,10 @@ function firstId(row: Record<string, unknown>): string {
     'packetId',
     'machineId',
     'settlementId',
+    'epoch',
+    'tradeId',
+    'reversalId',
+    'settlementEpoch',
   ]) {
     const value = row[key];
     if (typeof value === 'string' || typeof value === 'number') {

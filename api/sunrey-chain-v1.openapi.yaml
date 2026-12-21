@@ -237,6 +237,18 @@ paths:
       responses:
         "200":
           description: Declining epoch cap schedule constants and first 520 (epoch, cap) pairs (RESEARCH_REQUIRED)
+  /v1/monetary/emission/skyrey/cap:
+    get:
+      tags: [MONETARY]
+      summary: SkyRey epoch cap (Cap_e) for testnet v3
+      parameters:
+        - in: query
+          name: epoch
+          required: false
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Current or requested epoch Cap_e with dataState and networkState envelope (RESEARCH_REQUIRED)
   /v1/treasury:
     get:
       tags: [TREASURY]
