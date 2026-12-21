@@ -2,6 +2,10 @@ import type { Jurisdiction } from '../../../domain/src/jurisdiction.ts';
 import { asInstrumentId, type ExchangeMarketId, type FeeScheduleId, type InstrumentId } from '../ids.ts';
 import type { ListingStatus, MarketState, SettlementModel } from '../taxonomy.ts';
 import type { ExchangeListing, ExchangeMarket, FeeSchedule } from '../types.ts';
+import {
+  evaluateProductizedInstrumentI1Listing,
+  i1ListingReasonCodes,
+} from '../skyrey/i1-listing-guard.ts';
 
 /**
  * Server-authoritative productized market statuses. Existing operational
@@ -45,13 +49,33 @@ export type ProductizedInstrument = {
   readonly liveTradingEnabled: false;
 };
 
+export type ProductizedListingAdmission =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reasonCodes: readonly string[] };
+
+export function evaluateProductizedListingAdmission(
+  instrument: ProductizedInstrument,
+): ProductizedListingAdmission {
+  const admission = evaluateProductizedInstrumentI1Listing(instrument);
+  const reasonCodes = i1ListingReasonCodes(admission);
+  if (reasonCodes.length > 0) {
+    return Object.freeze({ ok: false, reasonCodes });
+  }
+  return Object.freeze({ ok: true });
+}
+
 export class ProductizedInstrumentRegistry {
   private readonly byInstrument = new Map<string, ProductizedInstrument>();
   private readonly byMarket = new Map<string, ProductizedInstrument>();
 
-  put(instrument: ProductizedInstrument): void {
+  put(instrument: ProductizedInstrument): ProductizedListingAdmission {
+    const admission = evaluateProductizedListingAdmission(instrument);
+    if (!admission.ok) {
+      return admission;
+    }
     this.byInstrument.set(instrument.instrumentId, instrument);
     this.byMarket.set(instrument.marketId, instrument);
+    return admission;
   }
 
   get(instrumentId: InstrumentId | string): ProductizedInstrument | undefined {

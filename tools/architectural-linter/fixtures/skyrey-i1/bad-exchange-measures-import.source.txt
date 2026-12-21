@@ -1,0 +1,2 @@
+import { CIVIC_MEASURES_MODULE_PLACEHOLDER } from '../../../../civic-integrity/src/measures/index.ts';
+void CIVIC_MEASURES_MODULE_PLACEHOLDER;

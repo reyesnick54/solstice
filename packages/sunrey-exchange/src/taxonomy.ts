@@ -157,6 +157,12 @@ export const EXCHANGE_DISPUTE_KINDS = [
 ] as const;
 export type ExchangeDisputeKind = (typeof EXCHANGE_DISPUTE_KINDS)[number];
 
+/** CIP I1 — Exchange listing must not price civic measures (Wave 3). */
+export const CIP_I1_LISTING_REASON = 'I1_NO_SCORE_LINKED_REWARDS' as const;
+
+/** SkyRey is spot-only on the Exchange (Wave 3). */
+export const SKYREY_SPOT_ONLY_LISTING_REASON = 'SKYREY_SPOT_ONLY' as const;
+
 export const ELIGIBILITY_REASON_CODES = [
   'ELIGIBLE',
   'IDENTITY_INELIGIBLE',

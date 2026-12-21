@@ -14,6 +14,10 @@ import {
   type LegalReviewState,
   type MarketFamily,
 } from './taxonomy.ts';
+import {
+  evaluateExchangeInstrumentI1Listing,
+  i1ListingReasonCodes,
+} from './skyrey/i1-listing-guard.ts';
 
 export function isCanonicalFamily(family: MarketFamily): family is CanonicalMarketFamily {
   return (CANONICAL_MARKET_FAMILIES as readonly string[]).includes(family);
@@ -83,9 +87,12 @@ export function evaluateListingGovernance(instrument: ExchangeInstrument): Listi
       ? 'COUNSEL_REVIEW_REQUIRED'
       : 'RESEARCH_REQUIRED';
   const closedNativeReasons = closedNativeListingReasonCodes(instrument);
+  const i1Admission = evaluateExchangeInstrumentI1Listing(instrument);
+  const i1Reasons = i1ListingReasonCodes(i1Admission);
   const reasonCodes = [
     ...schemaReasons,
     ...closedNativeReasons,
+    ...i1Reasons,
     ...(familyPolicyOk ? [] : ['FAMILY_POLICY_DENIED']),
     ...(rightsOk ? [] : ['RIGHTS_REQUIREMENTS_UNMET']),
     ...(oracleOk ? [] : ['ORACLE_REQUIREMENTS_UNMET']),
@@ -95,9 +102,11 @@ export function evaluateListingGovernance(instrument: ExchangeInstrument): Listi
       : ['STATUS_NOT_LISTABLE']),
   ];
   const closedNativeOk = closedNativeReasons.length === 0;
+  const i1Ok = i1Reasons.length === 0;
   const accepted =
     schemaReasons.length === 0 &&
     closedNativeOk &&
+    i1Ok &&
     familyPolicyOk &&
     rightsOk &&
     oracleOk &&

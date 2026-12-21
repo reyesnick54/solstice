@@ -7,6 +7,7 @@
  */
 
 import { asUtcInstant } from '../../../../domain/src/time.ts';
+import { scanTextBundleForI1, skyreyNonSpotViolation } from '../../skyrey/i1-listing-guard.ts';
 import type {
   ContinuousResearchSeriesSpec,
   FuturesContractMonthCode,
@@ -91,6 +92,38 @@ export const GOLD_FUTURES_CONTINUOUS: ContinuousResearchSeriesSpec = continuous(
 
 const REGISTERED_FUTURES: readonly (FuturesFamilySpec | FuturesContractSpec | ContinuousResearchSeriesSpec)[] =
   Object.freeze([GOLD_FUTURES_FAMILY, GOLD_FUTURES_GCZ2026, GOLD_FUTURES_CONTINUOUS]);
+
+export type FuturesListingAdmission =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: string; readonly detail: string };
+
+export function evaluateFuturesListingAdmission(
+  row: FuturesFamilySpec | FuturesContractSpec | ContinuousResearchSeriesSpec,
+): FuturesListingAdmission {
+  const id = resolveFuturesId(row);
+  const texts = [id, row.rootSymbol, row.currency, row.venue.venueId, row.venue.displayName];
+  const civic = scanTextBundleForI1(texts);
+  if (!civic.allowed) {
+    return Object.freeze({ ok: false, reason: civic.reason, detail: civic.detail });
+  }
+  const skyrey = skyreyNonSpotViolation({
+    assetClass: 'FUTURE',
+    instrumentId: id,
+    underlyingReference: row.rootSymbol,
+    settlementAssets: [row.currency],
+  });
+  if (!skyrey.allowed) {
+    return Object.freeze({ ok: false, reason: skyrey.reason, detail: skyrey.detail });
+  }
+  return Object.freeze({ ok: true });
+}
+
+for (const row of REGISTERED_FUTURES) {
+  const admission = evaluateFuturesListingAdmission(row);
+  if (!admission.ok) {
+    throw new Error(`invalid futures listing ${resolveFuturesId(row)}: ${admission.reason} ${admission.detail}`);
+  }
+}
 
 const byId = new Map(REGISTERED_FUTURES.map((row) => [resolveFuturesId(row), row]));
 

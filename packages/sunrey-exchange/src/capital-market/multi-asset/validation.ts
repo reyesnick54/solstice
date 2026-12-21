@@ -3,6 +3,10 @@
  */
 
 import { MULTI_ASSET_CLASSES, type CanonicalMultiAssetInstrument, type MultiAssetClass } from './types.ts';
+import {
+  evaluateMultiAssetInstrumentI1Listing,
+  i1ListingReasonCodes,
+} from '../../skyrey/i1-listing-guard.ts';
 
 export type MultiAssetInstrumentValidationResult =
   | { readonly ok: true }
@@ -55,6 +59,16 @@ export function validateMultiAssetInstrument(record: CanonicalMultiAssetInstrume
     if (!mapping.providerId.trim() || !mapping.symbol.trim()) {
       return { ok: false, code: 'INVALID_PROVIDER_MAPPING', message: 'provider mapping requires providerId and symbol' };
     }
+  }
+
+  const i1Admission = evaluateMultiAssetInstrumentI1Listing(record);
+  const i1Codes = i1ListingReasonCodes(i1Admission);
+  if (i1Codes.length > 0) {
+    return {
+      ok: false,
+      code: i1Codes[0]!,
+      message: i1Admission.allowed ? 'unexpected' : i1Admission.detail,
+    };
   }
 
   return { ok: true };
