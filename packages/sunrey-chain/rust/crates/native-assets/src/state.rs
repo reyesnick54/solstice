@@ -269,6 +269,8 @@ pub struct NativeAssetLedger {
     pub transfers: BTreeMap<String, AssetTransferRecord>,
     pub used_authorizations: BTreeMap<String, String>,
     pub exchange_authorities: BTreeMap<String, Vec<u8>>,
+    #[serde(skip)]
+    pub skyrey_settlement_authorities: BTreeMap<String, Vec<u8>>,
     pub used_settlements: BTreeMap<String, String>,
     pub used_settlement_nonces: BTreeMap<(String, u64), String>,
     pub settled_trades: BTreeMap<String, u128>,
@@ -281,7 +283,6 @@ pub struct NativeAssetLedger {
     pub skyrey_challenge_lock_index: BTreeMap<(u64, String), String>,
     pub skyrey_distribution_reversals: BTreeMap<String, SkyReyDistributionReversalRecord>,
     pub skyrey_reversal_evidence: BTreeMap<String, DistributionReversalEvidence>,
-    pub skyrey_settlement_authorities: BTreeMap<String, Vec<u8>>,
 }
 
 impl Default for NativeAssetLedger {
@@ -314,6 +315,7 @@ impl NativeAssetLedger {
             transfers: BTreeMap::new(),
             used_authorizations: BTreeMap::new(),
             exchange_authorities: BTreeMap::new(),
+            skyrey_settlement_authorities: BTreeMap::new(),
             used_settlements: BTreeMap::new(),
             used_settlement_nonces: BTreeMap::new(),
             settled_trades: BTreeMap::new(),
@@ -325,7 +327,6 @@ impl NativeAssetLedger {
             skyrey_challenge_lock_index: BTreeMap::new(),
             skyrey_distribution_reversals: BTreeMap::new(),
             skyrey_reversal_evidence: BTreeMap::new(),
-            skyrey_settlement_authorities: BTreeMap::new(),
         }
     }
 
@@ -1207,20 +1208,6 @@ impl NativeAssetLedger {
         Ok(())
     }
 
-    pub fn require_exchange_authority(
-        &mut self,
-        issuer: &str,
-        public_key: &[u8],
-    ) -> Result<(), AssetError> {
-        if let Some(existing) = self.exchange_authorities.get(issuer) {
-            if existing != public_key {
-                return Err(AssetError::WrongAuthority);
-            }
-            return Ok(());
-        }
-        self.register_exchange_authority(issuer, public_key.to_vec())
-    }
-
     pub fn register_skyrey_settlement_authority(
         &mut self,
         issuer: impl Into<String>,
@@ -1241,17 +1228,30 @@ impl NativeAssetLedger {
     }
 
     pub fn require_skyrey_settlement_authority(
+        &self,
+        issuer: &str,
+        public_key: &[u8],
+    ) -> Result<(), AssetError> {
+        match self.skyrey_settlement_authorities.get(issuer) {
+            Some(existing) if existing == public_key => Ok(()),
+            Some(_) => Err(AssetError::WrongAuthority),
+            None if self.skyrey_settlement_authorities.is_empty() => Ok(()),
+            None => Err(AssetError::WrongAuthority),
+        }
+    }
+
+    pub fn require_exchange_authority(
         &mut self,
         issuer: &str,
         public_key: &[u8],
     ) -> Result<(), AssetError> {
-        if let Some(existing) = self.skyrey_settlement_authorities.get(issuer) {
+        if let Some(existing) = self.exchange_authorities.get(issuer) {
             if existing != public_key {
                 return Err(AssetError::WrongAuthority);
             }
             return Ok(());
         }
-        self.register_skyrey_settlement_authority(issuer, public_key.to_vec())
+        self.register_exchange_authority(issuer, public_key.to_vec())
     }
 
     pub fn public_supply(&self, asset: NativeAssetId) -> serde_json::Value {

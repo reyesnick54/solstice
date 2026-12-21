@@ -307,3 +307,8 @@ pub fn skyrey_network_allows_v1_arbitrary_emit(network_id: &str) -> bool {
         || network_id.contains("development")
         || network_id.contains("simulation")
 }
+
+pub fn is_skyrey_development_parameter_set(parameter_set_version: &str) -> bool {
+    parameter_set_version == SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION
+        || parameter_set_version == SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2
+}

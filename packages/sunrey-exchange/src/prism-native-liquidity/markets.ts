@@ -4,6 +4,10 @@ import { asUtcInstant } from '../../../domain/src/time.ts';
 import {
   MOONREY_COIN_NATIVE_ASSET_ID,
   MOONREY_COIN_USD_MARKET_ID,
+  SKYREY_COIN_NATIVE_ASSET_ID,
+  SKYREY_COIN_USD_MARKET_ID,
+  SKYREY_MOONREY_MARKET_ID,
+  SKYREY_SUNREY_MARKET_ID,
   SUNREY_COIN_NATIVE_ASSET_ID,
   SUNREY_COIN_USD_MARKET_ID,
   SUNREY_MOONREY_MARKET_ID,
@@ -52,7 +56,7 @@ function baseConfig(
   });
 }
 
-/** Approved SunRey Coin / MoonRey Coin native cryptocurrency markets only. */
+/** Approved native cryptocurrency markets (simulation / testnet profiles). */
 export function approvedNativeMarketConfigurations(): readonly NativeMarketConfiguration[] {
   return Object.freeze([
     baseConfig(SUNREY_MOONREY_MARKET_ID, SUNREY_COIN_NATIVE_ASSET_ID, MOONREY_COIN_NATIVE_ASSET_ID, [
@@ -61,7 +65,19 @@ export function approvedNativeMarketConfigurations(): readonly NativeMarketConfi
       'PERIODIC_BATCH_AUCTION',
       'AUTHORIZED_BILATERAL_INSTITUTIONAL',
     ]),
+    baseConfig(SKYREY_SUNREY_MARKET_ID, SKYREY_COIN_NATIVE_ASSET_ID, SUNREY_COIN_NATIVE_ASSET_ID, [
+      'CENTRAL_LIMIT_ORDER_BOOK',
+      'INSTITUTIONAL_RFQ',
+    ]),
+    baseConfig(SKYREY_MOONREY_MARKET_ID, SKYREY_COIN_NATIVE_ASSET_ID, MOONREY_COIN_NATIVE_ASSET_ID, [
+      'CENTRAL_LIMIT_ORDER_BOOK',
+      'INSTITUTIONAL_RFQ',
+    ]),
     baseConfig(SUNREY_COIN_USD_MARKET_ID, SUNREY_COIN_NATIVE_ASSET_ID, 'SIMULATION_USD', [
+      'CENTRAL_LIMIT_ORDER_BOOK',
+      'INSTITUTIONAL_RFQ',
+    ]),
+    baseConfig(SKYREY_COIN_USD_MARKET_ID, SKYREY_COIN_NATIVE_ASSET_ID, 'SIMULATION_USD', [
       'CENTRAL_LIMIT_ORDER_BOOK',
       'INSTITUTIONAL_RFQ',
     ]),
@@ -80,7 +96,7 @@ export function nativeMarketConfiguration(marketId: string): NativeMarketConfigu
 export function assertApprovedNativeMarket(marketId: string): NativeMarketConfiguration {
   const config = nativeMarketConfiguration(marketId);
   if (!config) {
-    throw new TypeError(`market ${marketId} is not an approved SR/MR native market`);
+    throw new TypeError(`market ${marketId} is not an approved native simulation market`);
   }
   return config;
 }

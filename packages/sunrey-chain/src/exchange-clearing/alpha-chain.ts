@@ -245,7 +245,7 @@ export class AlphaExchangeClearingChain implements ExchangeClearingChainPort {
   }
 
   reconcile(): void {
-    for (const assetId of ['SUNREY_COIN', 'MOONREY_COIN'] as const) {
+    for (const assetId of ['SUNREY_COIN', 'MOONREY_COIN', 'SKYREY_COIN'] as const) {
       let held = 0n;
       for (const [key, holding] of this.holdings) {
         if (key.endsWith(`:${assetId}`)) {
