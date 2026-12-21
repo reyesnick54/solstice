@@ -788,4 +788,18 @@ describe('versioned SQL migrations', () => {
     assert.equal(/CREATE TABLE reybeam\.journal/i.test(v078.sql), false);
     assert.equal(/\bbalance\b/i.test(v078.sql), false);
   });
+
+  it('customer V079 persists append-only Civic Evidence Graph revisions', () => {
+    const files = listMigrationFiles(migrationsRoot(REPO_ROOT, 'customer'));
+    const v079 = files.find((file) => file.version === 79);
+    assert.ok(v079);
+    assert.equal(v079.filename, 'V079__civic_evidence_graph.sql');
+    assert.match(v079.sql, /CREATE SCHEMA IF NOT EXISTS civic_integrity/);
+    assert.match(v079.sql, /CREATE TABLE civic_integrity\.ceg_node/);
+    assert.match(v079.sql, /CREATE TABLE civic_integrity\.ceg_edge/);
+    assert.match(v079.sql, /ceg_node_recorded_at_idx/);
+    assert.match(v079.sql, /ceg_node_knowable_at_idx/);
+    assert.match(v079.sql, /REVOKE UPDATE, DELETE, TRUNCATE ON TABLE civic_integrity\.ceg_node/);
+    assert.equal(/CREATE TABLE civic_integrity\.journal/i.test(v079.sql), false);
+  });
 });
