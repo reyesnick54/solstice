@@ -365,7 +365,12 @@ export class AlphaExchangeClearingChain implements ExchangeClearingChainPort {
   }
 
   private assertAsset(assetId: string): void {
-    if (assetId !== 'SUNREY_COIN' && assetId !== 'MOONREY_COIN') {
+    if (
+      assetId !== 'SUNREY_COIN' &&
+      assetId !== 'MOONREY_COIN' &&
+      assetId !== 'SKYREY_COIN' &&
+      assetId !== 'SIMULATION_USD'
+    ) {
       throw Object.assign(new Error('WRONG_ASSET'), { code: 'WRONG_ASSET' });
     }
   }

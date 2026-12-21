@@ -2,6 +2,7 @@ import type { UtcInstant } from '../../../domain/src/time.ts';
 import { sortBook } from '../matching.ts';
 import type { DigitalOrder } from '../types.ts';
 import type { ConsumerExchangePolicy } from './policy.ts';
+import type { ConsumerSkyreyStateEnvelope } from '../../../kernel/src/policy/skyrey-consumer-gate.ts';
 import type { ConsumerFeeDisclosure, ConsumerQuote } from './types.ts';
 import type { ConsumerQuoteKind, ConsumerSide } from './taxonomy.ts';
 
@@ -69,6 +70,7 @@ export function buildConsumerQuote(input: {
   readonly policy: ConsumerExchangePolicy;
   readonly sequence: bigint;
   readonly now: UtcInstant;
+  readonly skyreyState?: ConsumerSkyreyStateEnvelope;
 }): ConsumerQuote {
   const estimate = walkBookEstimate({
     side: input.side,
@@ -97,6 +99,12 @@ export function buildConsumerQuote(input: {
     marketDataSequence: input.sequence,
     marketDataReference: `seq:${input.sequence.toString()}`,
     createdAt: input.now,
+    ...(input.skyreyState
+      ? Object.freeze({
+          dataState: input.skyreyState.dataState,
+          networkState: input.skyreyState.networkState,
+        })
+      : {}),
   });
 }
 

@@ -99,6 +99,18 @@ function civicRulesForPack(packId: PolicyPackId): readonly PolicyRule[] {
     }),
     Object.freeze({
       ...common,
+      ruleId: 'skyrey-exchange-live-license-required',
+      actionTypes: [SKYREY_EXCHANGE_ORDER_ACTION_TYPE],
+      predicate: {
+        op: 'eq',
+        fact: 'capability.environment',
+        value: 'live',
+      } satisfies PolicyPredicate,
+      effect: 'BLOCK',
+      reasonCode: CIVIC_POLICY_REASON_CODES.EXCHANGE_LIVE_LICENSE_REQUIRED,
+    }),
+    Object.freeze({
+      ...common,
       ruleId: 'skyrey-live-trading-capability-required',
       actionTypes: [SKYREY_EXCHANGE_ORDER_ACTION_TYPE],
       predicate: {

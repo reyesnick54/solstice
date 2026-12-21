@@ -13,6 +13,37 @@ export type ExchangeApiGuardDecision = {
   readonly reasonCodes: readonly string[];
 };
 
+export type SkyreyConsumerApiGuardInput = {
+  readonly route: string;
+  readonly nativeAssetId: string;
+  readonly marketId: string;
+  readonly tradingProfile: 'simulation' | 'testnet' | 'live';
+};
+
+export function guardSkyreyConsumerApi(input: SkyreyConsumerApiGuardInput): ExchangeApiGuardDecision {
+  if (input.tradingProfile === 'live') {
+    return Object.freeze({
+      allowed: false,
+      reasonCodes: Object.freeze(['skyrey-exchange-live-trading LICENSE_REQUIRED']),
+    });
+  }
+  if (input.nativeAssetId !== 'SKYREY_COIN') {
+    return Object.freeze({ allowed: false, reasonCodes: Object.freeze(['SKYREY_ASSET_REQUIRED']) });
+  }
+  if (!input.marketId.includes('skyrey-coin-simulation-usd')) {
+    return Object.freeze({ allowed: false, reasonCodes: Object.freeze(['SKYREY_MARKET_NOT_LISTED']) });
+  }
+  const decision = evaluateClosedNativeAdmission({
+    action: 'NATIVE_LIST',
+    nativeAssetId: input.nativeAssetId,
+    marketFamily: 'DIGITAL_ASSET',
+  });
+  return Object.freeze({
+    allowed: decision.allowed,
+    reasonCodes: decision.reasonCodes,
+  });
+}
+
 export function guardExchangeApiBypass(attempt: ExchangeApiBypassAttempt): ExchangeApiGuardDecision {
   if (attempt.bypassHeader === 'X-SUNREY-SKIP-LISTING-GOVERNANCE') {
     return Object.freeze({ allowed: false, reasonCodes: Object.freeze(['API_GOVERNANCE_BYPASS_FORBIDDEN']) });
