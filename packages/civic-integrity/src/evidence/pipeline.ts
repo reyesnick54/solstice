@@ -4,7 +4,13 @@ import { EvidenceVault, type EvidenceRecord } from '@solstice/evidence';
 
 import { digestCivicEvidence } from '../codec/records.ts';
 import { evidenceBatchLeafDigest, sourceVersionHeadDigest } from '../codec/hash.ts';
-import { createCegEdgeStore, type CegEdge, type CegEvidencesEdge } from '../graph/edges.ts';
+import { CIP_CONDUCT_EVENT_KIND_CATALOGUE_VERSION } from '../graph/conduct/event-catalogue.ts';
+import {
+  createCegEdgeStore,
+  type CegEdge,
+  type CegEvidencesEdge,
+  type CegLinkJustification,
+} from '../graph/edges.ts';
 import {
   createCegNodeStore,
   type CegCommitmentNode,
@@ -49,6 +55,7 @@ export type CivicEvidencePipelineResult = Readonly<{
 }>;
 
 const GENESIS_HEAD = '0'.repeat(64);
+const WAVE4_PIPELINE_CURATOR_ID = 'curator-wave4-pipeline-synthetic';
 
 function sealEvent(vault: EvidenceVault, kind: string, payload: unknown): EvidenceRecord {
   return vault.seal(kind, payload);
@@ -129,19 +136,35 @@ function commitmentForBudget(doc: Wave4SyntheticDocument, recordedAt: UtcInstant
   });
 }
 
-function conductEvent(doc: Wave4SyntheticDocument, recordedAt: UtcInstant): CegEventNode {
-  const node: CegEventNode = {
+function conductEvent(
+  doc: Wave4SyntheticDocument,
+  recordedAt: UtcInstant,
+  snapshotDigest: string,
+  byteLength: bigint,
+): CegEventNode {
+  return Object.freeze({
     nodeId: `ceg.event.${doc.key}`,
     kind: 'EVENT',
     version: 0n,
     validTime: doc.validTime,
     knowableAt: doc.knowableAt,
     recordedAt,
-    eventKind: 'INSTITUTIONAL_CONDUCT',
+    eventKindCatalogueVersion: CIP_CONDUCT_EVENT_KIND_CATALOGUE_VERSION,
+    eventKind: 'BUDGET_EXECUTION_FIGURE',
     eventRef: `conduct.${doc.key}`,
     summary: 'Disbursement batch posted to institutional ledger (synthetic).',
-  };
-  return Object.freeze(node);
+    subjectNodeId: `ceg.subject.${doc.subjectId}`,
+    eventTime: doc.validTime,
+    snapshotDigest,
+    byteSpanRefs: Object.freeze([Object.freeze({ offset: 0n, length: byteLength })]),
+  });
+}
+
+function linkJustification(snapshotDigest: string, byteLength: bigint): CegLinkJustification {
+  return Object.freeze({
+    snapshotDigest,
+    byteSpanRefs: Object.freeze([Object.freeze({ offset: 0n, length: byteLength })]),
+  });
 }
 
 function bindEdge(id: string, from: string, to: string, recordedAt: UtcInstant, knowableAt: UtcInstant): CegEdge {
@@ -163,8 +186,9 @@ function evidencesEdge(
   to: string,
   recordedAt: UtcInstant,
   knowableAt: UtcInstant,
+  justification: CegLinkJustification,
 ): CegEvidencesEdge {
-  const edge: CegEvidencesEdge = {
+  return Object.freeze({
     edgeId: id,
     kind: 'EVIDENCES',
     version: 0n,
@@ -173,8 +197,9 @@ function evidencesEdge(
     recordedAt,
     fromNodeId: from,
     toNodeId: to,
-  };
-  return Object.freeze(edge);
+    curatorId: WAVE4_PIPELINE_CURATOR_ID,
+    justification,
+  });
 }
 
 function createsEdge(id: string, from: string, to: string, recordedAt: UtcInstant, knowableAt: UtcInstant): CegEdge {
@@ -313,8 +338,6 @@ export function runCivicEvidencePipeline(
       if (!nodes.some((n) => n.nodeId === subj.nodeId)) {
         nodes.push(subj);
       }
-      edges.push(evidencesEdge(`ceg.edge.evidences.${doc.key}.v${seq}`, evidenceId, subj.nodeId, recordedAt, doc.knowableAt));
-
       if (doc.revisionOf) {
         const priorDigest = digestByDocKey.get(doc.revisionOf);
         if (priorDigest) {
@@ -336,7 +359,6 @@ export function runCivicEvidencePipeline(
         nodes.push(instrument, commitment);
         edges.push(createsEdge(`ceg.edge.creates.${doc.key}`, instrument.nodeId, commitment.nodeId, recordedAt, doc.knowableAt));
         edges.push(bindEdge(`ceg.edge.binds.${doc.key}`, commitment.nodeId, subj.nodeId, recordedAt, doc.knowableAt));
-        edges.push(evidencesEdge(`ceg.edge.evidences.commitment.${doc.key}`, evidenceId, commitment.nodeId, recordedAt, doc.knowableAt));
         sealEvent(vault, 'cip.commitment.registered.v1', {
           commitmentId: commitment.commitmentRef,
           claimId: 'none.wave4.no_claims',
@@ -347,11 +369,23 @@ export function runCivicEvidencePipeline(
       }
 
       if (doc.key === 'borealis.execution.en.v1') {
-        const event = conductEvent(doc, recordedAt);
+        const event = conductEvent(doc, recordedAt, fetch.snapshotDigest, BigInt(fetch.bytes.length));
         nodes.push(event);
-        const budgetDoc = wave4DocumentByKey('borealis.budget.en.v1');
         const budgetEvidenceId = `civic.evidence.borealis.budget.en.v1.v1`;
-        edges.push(evidencesEdge(`ceg.edge.evidences.conduct.${doc.key}`, budgetEvidenceId, event.nodeId, recordedAt, doc.knowableAt));
+        const budgetDigest = digestByDocKey.get('borealis.budget.en.v1');
+        const budgetBytes = budgetDigest ? snapshotStore.get(budgetDigest) : undefined;
+        if (budgetDigest && budgetBytes) {
+          edges.push(
+            evidencesEdge(
+              `ceg.edge.evidences.conduct.${doc.key}`,
+              budgetEvidenceId,
+              event.nodeId,
+              recordedAt,
+              doc.knowableAt,
+              linkJustification(budgetDigest, BigInt(budgetBytes.length)),
+            ),
+          );
+        }
       }
     }
   }
