@@ -990,8 +990,7 @@ impl NativeAssetLedger {
                 let auth_count =
                     decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
                 for _ in 0..auth_count {
-                    let issuer =
-                        decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let issuer = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
                     let key = sunrey_protocol::decode_bytes(&mut input)
                         .map_err(|_| AssetError::DecodeFailed)?;
                     if key.is_empty() {

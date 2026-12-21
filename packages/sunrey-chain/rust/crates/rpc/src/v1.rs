@@ -22,17 +22,11 @@ fn observation_states(node: &Mutex<LocalNode>) -> (Value, Value) {
                 "mainnet_active": false,
                 "production_network_enabled": false,
             });
-            let data_state = if status.network_id.contains("mainnet") {
-                "UNAVAILABLE"
-            } else {
-                "SIMULATED"
-            };
+            let data_state =
+                if status.network_id.contains("mainnet") { "UNAVAILABLE" } else { "SIMULATED" };
             (network_state, json!(data_state))
         }
-        Err(_) => (
-            json!({"error": "NOT_READY"}),
-            json!("UNAVAILABLE"),
-        ),
+        Err(_) => (json!({"error": "NOT_READY"}), json!("UNAVAILABLE")),
     }
 }
 
