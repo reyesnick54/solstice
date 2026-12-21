@@ -146,6 +146,7 @@ describe('SkyRey / Civic Integrity kernel policy pack rules', () => {
       jurisdiction: asJurisdiction('GB'),
       jurisdictionDigitalAssetsPermitted: true,
       instrumentRef: 'SKYREY',
+      operation: 'ORDER' as const,
       requestedAt: NOW,
       idempotencyKey: 'kernel_live_trade',
       liveEnv: { SUNREY_LIVE_CAPABILITIES: SKYREY_LIVE_CAPABILITY_IDS.exchangeLiveTrading },
@@ -165,9 +166,25 @@ describe('SkyRey / Civic Integrity kernel policy pack rules', () => {
     );
     assert.equal(decision.decision, 'BLOCK');
     assert.equal(
-      decision.reasonCodes.includes(SKYREY_CIVIC_POLICY_REASON_CODES.LIVE_TRADING_CAPABILITY_INACTIVE),
+      decision.reasonCodes.includes(SKYREY_CIVIC_POLICY_REASON_CODES.EXCHANGE_LIVE_LICENSE_REQUIRED),
       true,
     );
+  });
+
+  it('allows SkyRey testnet consumer orders for eligible accounts', () => {
+    const proposed = {
+      kind: 'skyrey_trading' as const,
+      actorId: 'trader_testnet',
+      tradingProfile: 'testnet' as const,
+      jurisdiction: asJurisdiction('GB'),
+      jurisdictionDigitalAssetsPermitted: true,
+      instrumentRef: 'SKYREY_COIN',
+      operation: 'ORDER' as const,
+      requestedAt: NOW,
+      idempotencyKey: 'kernel_testnet_trade',
+    };
+    const result = evaluateCivicAtJurisdiction(proposed, asJurisdiction('GB'));
+    assert.equal(result.decision, 'ALLOW');
   });
 
   it('covers civic verification, right of reply, and exchange order action types', () => {

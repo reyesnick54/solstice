@@ -17,6 +17,18 @@ export { evaluateEligibility, filterEligibleCounterparties } from './eligibility
 export { familyMarketData } from './family-market-data.ts';
 export { observeFamilyMarket } from './family-surveillance.ts';
 export {
+  SKYREY_COIN_NATIVE_ASSET_ID,
+  SKYREY_COIN_NATIVE_LISTING_ID,
+  SKYREY_MOONREY_MARKET_ID,
+  SKYREY_SIMULATION_USD_MARKET_ID,
+  SKYREY_SPOT_MARKET_IDS,
+  SKYREY_SUNREY_MARKET_ID,
+  approvedSkyReySpotMarketConfigurations,
+  isSkyReySpotMarketId,
+  observeSkyReyExchangeMarket,
+  skyreySpotMarketConfiguration,
+} from './skyrey/index.ts';
+export {
   AGGREGATE_RESEARCH_LISTING_ID,
   EXCHANGE_FEE_BOOK,
   GPU_COMPUTE_MARKET_ID,
@@ -200,6 +212,7 @@ export type {
 export { UniversalExchangeEngine, moonreyPrice } from './universal.ts';
 export { exchangeUsage, runExchangeCommand } from './cli.ts';
 export * as marketData from './market-data/index.ts';
+export * as skyreyMarketData from './skyrey-market-data/index.ts';
 export * as marketReference from './market-reference/index.ts';
 export * as cryptoMarket from './crypto-market/index.ts';
 export {

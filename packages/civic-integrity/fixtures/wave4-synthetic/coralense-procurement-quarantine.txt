@@ -1,0 +1,4 @@
+SYNTHETIC PROCUREMENT NOTICE — Coralense Federation (fiction) — QUARANTINE FIXTURE
+Notice PROC-2026-4401 draft containing planted private-person data for scanner tests.
+PRIVATE_PERSON_PLANT: name=Synthetic Citizen Ada, national-id=000-00-0000, home-address=1 Example Lane
+Institutional procurement summary follows; personal plant must trigger quarantine.

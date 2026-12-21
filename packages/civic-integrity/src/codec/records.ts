@@ -1,5 +1,6 @@
 import {
   ballotCommitmentDigest,
+  civicCommitmentDigest,
   civicRecordDigest,
   evidenceBatchLeafDigest,
   settlementRootHeaderDigest,
@@ -61,6 +62,29 @@ export type CivicRebuttalAnchorRecordV1 = {
   readonly filedAtUtc: string;
 };
 
+export type CivicCommitmentRecordV1 = {
+  readonly schemaVersion: 'cip.commitment.v1';
+  readonly commitmentId: string;
+  readonly commitmentRef: string;
+  readonly subjectNodeId: string;
+  readonly instrumentNodeId: string;
+  readonly predicateId: string;
+  readonly predicateSchemaVersion: string;
+  readonly unitId: string;
+  readonly unitDimension: string;
+  readonly targetValueMinor: string;
+  readonly deadlineUtc: string;
+  readonly scope: string;
+  readonly byteSpans: readonly {
+    readonly snapshotId: string;
+    readonly offset: string;
+    readonly length: string;
+    readonly contentSha256: string;
+  }[];
+  readonly registeredAtUtc: string;
+  readonly legalReviewState: 'RESEARCH_REQUIRED';
+};
+
 export type CivicEmissionRecordV1 = {
   readonly schemaVersion: 'cip.emission_record.v1';
   readonly emissionId: string;
@@ -71,6 +95,29 @@ export type CivicEmissionRecordV1 = {
   readonly emissionMinor: string;
   readonly inputDigests: readonly string[];
 };
+
+export function digestCivicCommitment(record: CivicCommitmentRecordV1): string {
+  return civicCommitmentDigest({
+    commitmentRef: record.commitmentRef,
+    subjectNodeId: record.subjectNodeId,
+    instrumentNodeId: record.instrumentNodeId,
+    predicateId: record.predicateId,
+    predicateSchemaVersion: record.predicateSchemaVersion,
+    unitId: record.unitId,
+    unitDimension: record.unitDimension,
+    targetValueMinor: BigInt(record.targetValueMinor),
+    deadlineUtc: record.deadlineUtc,
+    scope: record.scope,
+    byteSpans: record.byteSpans.map((span) =>
+      Object.freeze({
+        snapshotId: span.snapshotId,
+        offset: BigInt(span.offset),
+        length: BigInt(span.length),
+        contentSha256: span.contentSha256,
+      }),
+    ),
+  });
+}
 
 export function digestCivicEvidence(record: CivicEvidenceRecordV1): string {
   return civicRecordDigest('sunrey/civic/evidence/v1', record);
@@ -98,6 +145,7 @@ export function digestEmissionRecord(record: CivicEmissionRecordV1): string {
 
 export {
   ballotCommitmentDigest,
+  civicCommitmentDigest,
   evidenceBatchLeafDigest,
   settlementRootHeaderDigest,
   sourceVersionHeadDigest,

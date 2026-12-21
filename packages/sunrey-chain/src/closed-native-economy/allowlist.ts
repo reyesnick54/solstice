@@ -5,8 +5,10 @@ import { NATIVE_TRADING_ALLOWLIST_IDS, NATIVE_TRADING_SIMULATION_ALIASES, type P
 export const EXCHANGE_NATIVE_CATALOG_ASSET_IDS = Object.freeze({
   'asset:sunrey-coin': 'SUNREY_COIN',
   'asset:moonrey-coin': 'MOONREY_COIN',
+  'asset:skyrey-coin': 'SKYREY_COIN',
   asset_sunrey_coin_native: 'SUNREY_COIN',
   asset_moonrey_coin_native: 'MOONREY_COIN',
+  asset_skyrey_coin_native: 'SKYREY_COIN',
 } as const satisfies Readonly<Record<string, NativeMonetaryAssetId>>);
 
 export function normalizeNativeAssetId(assetId: string): NativeMonetaryAssetId | null {

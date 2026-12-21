@@ -5,6 +5,8 @@ import type { EvidenceVault } from '../../evidence/src/vault.ts';
 import type { DomainEventLog } from '../../events/src/events.ts';
 import { openComplianceCase, type ComplianceCase } from '../../kernel/src/compliance/cases.ts';
 import { detectSurveillanceAlerts } from './detectors.ts';
+import type { SkyReyMarketObservationInput } from './skyrey/observe.ts';
+import { observeSkyReySpotMarket } from './skyrey/observe.ts';
 import { EVIDENCE_KIND_SURVEILLANCE } from './taxonomy.ts';
 import type { MarketSnapshot, RestrictionProposal, SurveillanceAlert } from './types.ts';
 
@@ -28,6 +30,38 @@ export class MarketSurveillanceService {
 
   observe(snapshot: MarketSnapshot): readonly SurveillanceAlert[] {
     const found = detectSurveillanceAlerts(snapshot, this.clock.now());
+    for (const alert of found) {
+      this.alerts.push(alert);
+      this.events.append({
+        eventType: 'SurveillanceAlertRaised' as never,
+        schemaVersion: 1,
+        occurredAt: this.clock.now(),
+        payload: {
+          alertId: alert.alertId,
+          kind: alert.kind,
+          marketId: alert.marketId,
+          legalConclusion: false,
+        },
+      } as never);
+      this.evidence.seal(`${EVIDENCE_KIND_SURVEILLANCE}:alert`, {
+        alertId: alert.alertId,
+        kind: alert.kind,
+        legalConclusion: false,
+      });
+    }
+    return found;
+  }
+
+  observeSkyReySpot(input: SkyReyMarketObservationInput): readonly SurveillanceAlert[] {
+    this.evidence.seal(`${EVIDENCE_KIND_SURVEILLANCE}:skyrey_input`, {
+      marketId: input.marketId,
+      chainEventIds: input.chainEvents.map((row) => row.eventId),
+      tradeCount: input.trades.length,
+      orderCount: input.orders.length,
+      currentBlockHeight: input.currentBlockHeight.toString(),
+      legalConclusion: false,
+    });
+    const found = observeSkyReySpotMarket(input, this.clock.now());
     for (const alert of found) {
       this.alerts.push(alert);
       this.events.append({

@@ -10,7 +10,7 @@ export const EXPLORER_PRODUCT_NAME = 'SunRey Explorer' as const;
 export const EXPLORER_PRODUCT_BRAND = 'SunRey' as const;
 
 export const EXPLORER_SCHEMA_VERSION = 1 as const;
-export const EXPLORER_INDEXER_SCHEMA_VERSION = 1 as const;
+export const EXPLORER_INDEXER_SCHEMA_VERSION = 2 as const;
 export const EXPLORER_POLICY_VERSION = 'explorer.exposure.v1' as const;
 export const PUBLIC_TICKER_STATUS = 'NOT_ASSIGNED' as const;
 
@@ -44,6 +44,10 @@ export const INDEXED_ENTITY_KINDS = [
   'PRODUCTIVE_OBJECT',
   'PRODUCTIVE_CONTRIBUTION',
   'MOONREY_ISSUANCE',
+  'SKYREY_EPOCH',
+  'SKYREY_ANCHOR',
+  'SKYREY_REVERSAL',
+  'SKYREY_TRADE',
   'MACHINE',
   'INTEROP_PACKET',
   'EXCHANGE_SETTLEMENT',

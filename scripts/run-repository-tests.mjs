@@ -89,6 +89,7 @@ export const REPOSITORY_TEST_GLOBS = [
   "packages/sunrey-chain/src/local-node/*.test.ts",
   "packages/sunrey-chain/src/native-assets/*.test.ts",
   "packages/sunrey-chain/src/skyrey/**/*.test.ts",
+  "packages/sunrey-chain/src/testnet/*.test.ts",
   "packages/sunrey-chain/src/pqc/*.test.ts",
   "packages/sunrey-chain/src/production-ceremony/*.test.ts",
   "packages/sunrey-chain/src/productive/economy-data/*.test.ts",

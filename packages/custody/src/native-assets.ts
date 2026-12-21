@@ -5,7 +5,7 @@
  * duplicates such as sunrey_coin / moonrey_coin.
  */
 
-export const NATIVE_CUSTODY_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN'] as const;
+export const NATIVE_CUSTODY_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN', 'SKYREY_COIN'] as const;
 export type NativeCustodyAssetId = (typeof NATIVE_CUSTODY_ASSET_IDS)[number];
 
 export function isNativeCustodyAssetId(value: string): value is NativeCustodyAssetId {

@@ -105,6 +105,8 @@ export type ProposedCivicRightOfReplyAction = Readonly<{
   readonly idempotencyKey: string;
 }>;
 
+export type SkyreyConsumerTradingOperation = 'QUOTE' | 'ORDER' | 'WITHDRAWAL';
+
 export type ProposedSkyreyTradingAction = Readonly<{
   readonly kind: 'skyrey_trading';
   readonly actorId: string;
@@ -112,6 +114,7 @@ export type ProposedSkyreyTradingAction = Readonly<{
   readonly jurisdiction: Jurisdiction;
   readonly jurisdictionDigitalAssetsPermitted: boolean;
   readonly instrumentRef: string;
+  readonly operation: SkyreyConsumerTradingOperation;
   readonly requestedAt: UtcInstant;
   readonly idempotencyKey: string;
   readonly liveEnv?: LiveCapabilityEnv;
@@ -161,6 +164,7 @@ export const CIVIC_POLICY_REASON_CODES = Object.freeze({
   PROHIBITED_DATA_CATEGORY: 'CIVIC_DATA_CATEGORY_PROHIBITED',
   SUBJECT_TYPE: 'CIVIC_SUBJECT_TYPE_NOT_ALLOWED',
   LIVE_TRADING_CAPABILITY_INACTIVE: 'SKYREY_EXCHANGE_LIVE_TRADING_INACTIVE',
+  EXCHANGE_LIVE_LICENSE_REQUIRED: 'skyrey-exchange-live-trading LICENSE_REQUIRED',
   JURISDICTION_DIGITAL_ASSETS: 'SKYREY_JURISDICTION_DIGITAL_ASSETS_DENIED',
 } as const);
 
@@ -313,6 +317,7 @@ export type SkyreyExchangeOrderIntentPayload = Readonly<{
   readonly tradingProfile: SkyreyTradingProfile;
   readonly instrumentRef: string;
   readonly jurisdiction: string;
+  readonly operation: SkyreyConsumerTradingOperation;
 }>;
 
 /** Structural match to `packages/permissions` ActionIntent; civic-integrity does not import permissions. */
@@ -379,6 +384,7 @@ export function materializeCivicActionIntent(
       tradingProfile: action.tradingProfile,
       instrumentRef: action.instrumentRef,
       jurisdiction: String(action.jurisdiction),
+      operation: action.operation,
     }),
   });
 }

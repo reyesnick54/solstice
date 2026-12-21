@@ -21,7 +21,7 @@ import {
   type TradeId,
 } from '../ids.ts';
 import { applyFill, matchIncoming, sortBook } from '../matching.ts';
-import { exchangePrice, quoteAssetQuantity, type ExchangePrice, type PriceRounding } from '../price.ts';
+import { exchangePrice, quoteAssetQuantity, quoteForQuantity, type ExchangePrice, type PriceRounding } from '../price.ts';
 import type { DigitalOrder } from '../types.ts';
 import { requireCanonicalAssetId, sunreyMoonreyMarket } from './markets.ts';
 import {
@@ -83,9 +83,10 @@ export class NativeClearingEngine {
     readonly chain?: ExchangeClearingChainPort;
     readonly fees?: NativeClearingFees;
     readonly exchangeSignature?: string;
+    readonly market?: MarketDefinition;
   }) {
     this.chain = input?.chain ?? createAlphaExchangeClearingChain();
-    this.market = sunreyMoonreyMarket();
+    this.market = input?.market ?? sunreyMoonreyMarket();
     this.fees = input?.fees ?? ZERO_FEES;
     this.networkId = this.chain.networkId;
     this.chainId = this.chain.chainId;
@@ -215,9 +216,12 @@ export class NativeClearingEngine {
     }
     const price = this.price(input.priceUnits, input.quoteRounding);
     const quantity = AssetQuantity.fromScaledUnits(input.quantity, market.baseAsset);
-    const quote = quoteAssetQuantity(price, quantity);
+    const quoteMinor =
+      price.quoteKind === 'FIAT_MONEY'
+        ? quoteForQuantity(price, quantity)
+        : quoteAssetQuantity(price, quantity).scaledUnits;
     const reserveAsset = input.side === 'SELL' ? market.baseAsset : market.quoteAsset;
-    const reserveQty = input.side === 'SELL' ? input.quantity : quote.scaledUnits + this.fees.tradingFeeQuote;
+    const reserveQty = input.side === 'SELL' ? input.quantity : quoteMinor + this.fees.tradingFeeQuote;
     const required = input.side === 'SELL' ? reserveQty + this.fees.networkFeeBase : reserveQty;
     const available = this.position(input.accountId, reserveAsset).available;
     if (available < required) {
@@ -420,10 +424,12 @@ export class NativeClearingEngine {
 
   queryTransaction(transactionId: string): ChainQueryResult {
     const queried = this.chain.query(transactionId);
+    const finality =
+      queried.finality === 'UNKNOWN' || queried.finality === 'REJECTED' ? 'UNKNOWN' : queried.finality;
     return {
       transactionId,
       found: queried.found,
-      finality: queried.finality,
+      finality,
       settlementId: queried.settlementId,
       blockHeight: queried.blockHeight,
       networkId: this.networkId,
@@ -673,10 +679,13 @@ export class NativeClearingEngine {
   }
 
   private price(priceUnits: bigint, rounding: PriceRounding = 'EXACT'): ExchangePrice {
+    const market = this.market;
+    const quoteKind =
+      market.quoteAsset === 'SIMULATION_USD' || market.quoteAsset.endsWith('_CASH') ? 'FIAT_MONEY' : 'ASSET';
     return exchangePrice({
-      baseAssetId: SUNREY_COIN_NATIVE_ASSET_ID,
-      quoteAssetId: MOONREY_COIN_NATIVE_ASSET_ID,
-      quoteKind: 'ASSET',
+      baseAssetId: market.baseAsset,
+      quoteAssetId: market.quoteAsset,
+      quoteKind,
       priceUnits,
       quoteScale: 6,
       basePrecision: 6,

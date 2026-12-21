@@ -177,5 +177,18 @@ export class ExplorerIndexer {
     for (const row of snapshot.settlements) {
       this.store.putSettlement(row);
     }
+    this.store.putSkyReySupply(snapshot.skyreySupply);
+    for (const row of snapshot.skyreyEpochs) {
+      this.store.putSkyReyEpoch(row);
+    }
+    for (const row of snapshot.skyreyAnchors) {
+      this.store.putSkyReyAnchor(row);
+    }
+    for (const row of snapshot.skyreyReversals) {
+      this.store.putSkyReyReversal(row);
+    }
+    for (const row of snapshot.skyreyTrades) {
+      this.store.putSkyReyTrade(row);
+    }
   }
 }

@@ -1,3 +1,5 @@
+import type { UtcInstant } from '@solstice/domain';
+
 import type { CegRevisionMetadata, CegVersion } from './time.ts';
 
 export type CegNodeKind =
@@ -15,6 +17,8 @@ export type CegSubjectType = 'PUBLIC_AUTHORITY' | 'INSTITUTION' | 'JURISDICTION'
 export type CegInstrumentKind =
   | 'CONSTITUTION'
   | 'LAW'
+  | 'REGULATION'
+  | 'PLAN'
   | 'TREATY'
   | 'BUDGET'
   | 'CONTRACT'
@@ -23,6 +27,13 @@ export type CegInstrumentKind =
 export type CegByteSpanRef = {
   readonly offset: bigint;
   readonly length: bigint;
+};
+
+/** Byte span tied to a specific admitted snapshot artefact. */
+export type CegCommitmentByteSpanRef = CegByteSpanRef & {
+  readonly snapshotId: string;
+  /** SHA-256 (hex) of the snapshot slice; checked on commitment registration. */
+  readonly contentSha256: string;
 };
 
 export type CegPredicateRef = {
@@ -56,16 +67,31 @@ export type CegInstrumentNode = CegNodeBase<'INSTRUMENT'> & {
 
 export type CegCommitmentNode = CegNodeBase<'COMMITMENT'> & {
   readonly commitmentRef: string;
+  readonly subjectNodeId: string;
+  readonly instrumentNodeId: string;
   readonly predicate: CegPredicateRef;
   readonly unit: CegUnitRef;
+  /** Integer target quantity in the commitment unit (never floating-point). */
+  readonly targetValueMinor: bigint;
+  readonly deadline: UtcInstant;
+  readonly scope: string;
+  readonly byteSpanRefs: readonly CegCommitmentByteSpanRef[];
   readonly description: string;
   readonly legalReviewState: 'RESEARCH_REQUIRED';
 };
 
 export type CegEventNode = CegNodeBase<'EVENT'> & {
+  /** Versioned conduct catalogue id (e.g. `cip.conduct.event_kind.v1`). */
+  readonly eventKindCatalogueVersion: string;
   readonly eventKind: string;
   readonly eventRef: string;
   readonly summary: string;
+  /** CEG SUBJECT node id for the acting institution (I2). */
+  readonly subjectNodeId: string;
+  /** When the conduct occurred in the world (UTC). */
+  readonly eventTime: UtcInstant;
+  readonly snapshotDigest: string;
+  readonly byteSpanRefs: readonly CegByteSpanRef[];
 };
 
 export type CegEvidenceNode = CegNodeBase<'EVIDENCE'> & {

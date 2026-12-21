@@ -224,6 +224,18 @@ export type SkyEmissionComputedEvent = {
   };
 };
 
+/** Matches `skyrey_network_allows_development_parameter_sets` in emit_epoch.rs. */
+export function skyreyNetworkAllowsDevelopmentParameterSets(networkId: string): boolean {
+  if (networkId.includes('mainnet') || networkId.includes('testnet')) {
+    return false;
+  }
+  return (
+    networkId.includes('local_dev') ||
+    networkId.includes('development') ||
+    networkId.includes('simulation')
+  );
+}
+
 export function skyEmissionComputedEvent(input: {
   readonly epoch: bigint;
   readonly totalQuantity: bigint;

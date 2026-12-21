@@ -50,8 +50,9 @@ pub use emission::{
     EMIT_EPOCH_TX_VERSION_V2,
 };
 pub use emit_epoch::{
-    is_testnet_wise_parameter_set, skyrey_challenge_window_blocks,
-    skyrey_challenge_window_for_parameter_set, skyrey_network_allows_emission,
+    is_skyrey_development_parameter_set, is_testnet_wise_parameter_set,
+    skyrey_challenge_window_blocks, skyrey_challenge_window_for_parameter_set,
+    skyrey_network_allows_development_parameter_sets, skyrey_network_allows_emission,
     skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set, EmitEpochPayload,
     EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,

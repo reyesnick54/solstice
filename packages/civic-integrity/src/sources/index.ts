@@ -1,0 +1,12 @@
+export * from './canonical-text.ts';
+export * from './citation.ts';
+export * from './evidence-batch.ts';
+export * from './fixtures.ts';
+export * from './machine-translation-proposal.ts';
+export * from './present.ts';
+export * from './registry.ts';
+export * from './spans.ts';
+export * from './translation.ts';
+export * from './types.ts';
+export type { CivicSnapshotLookupPort } from './ports.ts';
+export { createInMemoryCivicSnapshotLookup } from './in-memory.ts';

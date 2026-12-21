@@ -269,6 +269,8 @@ pub struct NativeAssetLedger {
     pub transfers: BTreeMap<String, AssetTransferRecord>,
     pub used_authorizations: BTreeMap<String, String>,
     pub exchange_authorities: BTreeMap<String, Vec<u8>>,
+    #[serde(skip)]
+    pub skyrey_settlement_authorities: BTreeMap<String, Vec<u8>>,
     pub used_settlements: BTreeMap<String, String>,
     pub used_settlement_nonces: BTreeMap<(String, u64), String>,
     pub settled_trades: BTreeMap<String, u128>,
@@ -313,6 +315,7 @@ impl NativeAssetLedger {
             transfers: BTreeMap::new(),
             used_authorizations: BTreeMap::new(),
             exchange_authorities: BTreeMap::new(),
+            skyrey_settlement_authorities: BTreeMap::new(),
             used_settlements: BTreeMap::new(),
             used_settlement_nonces: BTreeMap::new(),
             settled_trades: BTreeMap::new(),
@@ -605,6 +608,11 @@ impl NativeAssetLedger {
                 encode_u128_local(&mut out, ev.burns_total);
                 encode_u64(&mut out, ev.height);
             }
+            encode_u32(&mut out, self.skyrey_settlement_authorities.len() as u32);
+            for (issuer, key) in &self.skyrey_settlement_authorities {
+                encode_string(&mut out, issuer);
+                sunrey_protocol::encode_bytes(&mut out, key);
+            }
         }
         out
     }
@@ -831,6 +839,7 @@ impl NativeAssetLedger {
         let mut skyrey_challenge_lock_index = BTreeMap::new();
         let mut skyrey_distribution_reversals = BTreeMap::new();
         let mut skyrey_reversal_evidence = BTreeMap::new();
+        let mut skyrey_settlement_authorities = BTreeMap::new();
         if registry.skyrey_active_in_registry() {
             if input.is_empty() {
                 return Err(AssetError::SchemaInvalid);
@@ -978,6 +987,19 @@ impl NativeAssetLedger {
                     );
                 }
             }
+            if !input.is_empty() {
+                let auth_count =
+                    decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+                for _ in 0..auth_count {
+                    let issuer = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let key = sunrey_protocol::decode_bytes(&mut input)
+                        .map_err(|_| AssetError::DecodeFailed)?;
+                    if key.is_empty() {
+                        return Err(AssetError::SchemaInvalid);
+                    }
+                    skyrey_settlement_authorities.insert(issuer, key);
+                }
+            }
         }
         if !input.is_empty() {
             return Err(AssetError::SchemaInvalid);
@@ -1003,6 +1025,7 @@ impl NativeAssetLedger {
             skyrey_challenge_lock_index,
             skyrey_distribution_reversals,
             skyrey_reversal_evidence,
+            skyrey_settlement_authorities,
         })
     }
 
@@ -1183,6 +1206,38 @@ impl NativeAssetLedger {
         }
         self.exchange_authorities.insert(issuer, public_key);
         Ok(())
+    }
+
+    pub fn register_skyrey_settlement_authority(
+        &mut self,
+        issuer: impl Into<String>,
+        public_key: Vec<u8>,
+    ) -> Result<(), AssetError> {
+        let issuer = issuer.into();
+        if issuer.is_empty() || public_key.is_empty() {
+            return Err(AssetError::WrongAuthority);
+        }
+        if let Some(existing) = self.skyrey_settlement_authorities.get(&issuer) {
+            if existing != &public_key {
+                return Err(AssetError::WrongAuthority);
+            }
+            return Ok(());
+        }
+        self.skyrey_settlement_authorities.insert(issuer, public_key);
+        Ok(())
+    }
+
+    pub fn require_skyrey_settlement_authority(
+        &self,
+        issuer: &str,
+        public_key: &[u8],
+    ) -> Result<(), AssetError> {
+        match self.skyrey_settlement_authorities.get(issuer) {
+            Some(existing) if existing == public_key => Ok(()),
+            Some(_) => Err(AssetError::WrongAuthority),
+            None if self.skyrey_settlement_authorities.is_empty() => Ok(()),
+            None => Err(AssetError::WrongAuthority),
+        }
     }
 
     pub fn require_exchange_authority(

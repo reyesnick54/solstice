@@ -28,6 +28,8 @@ export type { EconomicObject, EconomicObjectType } from './economic-object.ts';
 
 export {
   NATIVE_ASSET_IDS,
+  NATIVE_ASSET_DESCRIPTORS,
+  DUAL_ECONOMY_ASSET_IDS,
   NATIVE_ASSET_PROTOCOL_KEYS,
   NATIVE_ASSET_TICKER_STATUS,
   NATIVE_ASSET_OPERATION,

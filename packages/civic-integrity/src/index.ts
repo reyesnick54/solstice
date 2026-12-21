@@ -42,6 +42,7 @@ export {
 } from './wave.ts';
 
 export * from './graph/index.ts';
+export * from './sources/index.ts';
 export * from './claim-engine/index.ts';
 export { CIVIC_MEASURES_MODULE_PLACEHOLDER } from './measures/index.ts';
 export {
@@ -60,7 +61,8 @@ export {
 export { SKYREY_REWARD_MODULE_PLACEHOLDER } from './reward/index.ts';
 
 export * from './events/index.ts';
-export * from './evidence/records.ts';
+export * from './evidence/index.ts';
+export * from './sources/index.ts';
 export * from './codec/index.ts';
 
 export {
@@ -93,6 +95,7 @@ export {
   type ProposedCivicVerificationAction,
   type ProposedSkyreyTradingAction,
   type SkyreyCivicKernelFactMap,
+  type SkyreyConsumerTradingOperation,
   type SkyreyTradingProfile,
 } from './policy/facts.ts';
 
