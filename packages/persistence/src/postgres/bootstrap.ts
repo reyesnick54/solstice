@@ -263,6 +263,8 @@ export async function resetPersistedData(env: PersistenceEnv): Promise<void> {
               model_registry.validation,
               model_registry.model_version,
               model_registry.artifact,
+              civic_integrity.ceg_edge,
+              civic_integrity.ceg_node,
               reybeam.identity_mailbox_message,
               reybeam.identity_mailbox_dedup,
               reybeam.quarantine,

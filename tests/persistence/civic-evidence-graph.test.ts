@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { runCegStoreContractSuite } from '@solstice/civic-integrity/graph';
@@ -7,6 +6,7 @@ import {
   closePersistencePools,
   createPersistencePools,
 } from '../../packages/persistence/src/postgres/pools.ts';
+import { resetPersistedData } from '../../packages/persistence/src/index.ts';
 
 import { persistenceAvailable, preparePersistence } from './helpers.ts';
 
@@ -20,9 +20,8 @@ describe('Civic Evidence Graph persistence', () => {
     const pools = createPersistencePools(env);
     try {
       await runCegStoreContractSuite(async () => {
-        const store = createPgCegStore(pools.customer);
-        assert.ok(store);
-        return store;
+        await resetPersistedData(env);
+        return createPgCegStore(pools.customer);
       });
     } finally {
       await closePersistencePools(pools);
