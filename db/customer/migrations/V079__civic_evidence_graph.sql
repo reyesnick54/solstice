@@ -39,5 +39,12 @@ CREATE INDEX ceg_edge_recorded_at_idx ON civic_integrity.ceg_edge (recorded_at);
 CREATE INDEX ceg_edge_knowable_at_idx ON civic_integrity.ceg_edge (knowable_at);
 CREATE INDEX ceg_edge_kind_idx ON civic_integrity.ceg_edge (kind);
 
+REVOKE ALL ON TABLE civic_integrity.ceg_node FROM PUBLIC;
+REVOKE ALL ON TABLE civic_integrity.ceg_edge FROM PUBLIC;
+
+GRANT USAGE ON SCHEMA civic_integrity TO customer_app;
+GRANT SELECT, INSERT ON TABLE civic_integrity.ceg_node TO customer_app;
+GRANT SELECT, INSERT ON TABLE civic_integrity.ceg_edge TO customer_app;
+
 REVOKE UPDATE, DELETE, TRUNCATE ON TABLE civic_integrity.ceg_node FROM customer_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON TABLE civic_integrity.ceg_edge FROM customer_app;

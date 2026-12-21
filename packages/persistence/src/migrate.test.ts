@@ -799,6 +799,8 @@ describe('versioned SQL migrations', () => {
     assert.match(v079.sql, /CREATE TABLE civic_integrity\.ceg_edge/);
     assert.match(v079.sql, /ceg_node_recorded_at_idx/);
     assert.match(v079.sql, /ceg_node_knowable_at_idx/);
+    assert.match(v079.sql, /GRANT USAGE ON SCHEMA civic_integrity TO customer_app/);
+    assert.match(v079.sql, /GRANT SELECT, INSERT ON TABLE civic_integrity\.ceg_node TO customer_app/);
     assert.match(v079.sql, /REVOKE UPDATE, DELETE, TRUNCATE ON TABLE civic_integrity\.ceg_node/);
     assert.equal(/CREATE TABLE civic_integrity\.journal/i.test(v079.sql), false);
   });
