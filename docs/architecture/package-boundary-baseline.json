@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-21T11:33:23.167108+00:00",
+  "generatedAt": "2026-12-21T12:40:28.241198+00:00",
   "inventory": {
     "totalPackages": 53,
     "packageNames": [
@@ -508,14 +508,14 @@
       ]
     },
     "violationCounts": {
-      "packageDeepImport": 5082,
+      "packageDeepImport": 5100,
       "serviceDeepImport": 709,
       "undeclaredPackageExport": 0,
-      "relativeCrossPackage": 5082,
+      "relativeCrossPackage": 5100,
       "aliasDeepImport": 0,
       "economicAuthorityDag": 0,
       "packageImportsService": 0,
-      "total": 5791
+      "total": 5809
     }
   },
   "violations": [
@@ -17870,6 +17870,96 @@
       "sourcePackage": "market-surveillance",
       "targetPackage": "kernel",
       "spec": "../../kernel/src/compliance/cases.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/observe.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/observe.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/service.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/service.ts' deep-imports 'kernel' internals via '../../../kernel/src/compliance/fabric.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "kernel",
+      "spec": "../../../kernel/src/compliance/fabric.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/service.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/service.ts' deep-imports 'kernel' internals via '../../../kernel/src/compliance/production-candidate/cases.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "kernel",
+      "spec": "../../../kernel/src/compliance/production-candidate/cases.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/service.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/service.ts' deep-imports 'kernel' internals via '../../../kernel/src/compliance/production-candidate/findings.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "kernel",
+      "spec": "../../../kernel/src/compliance/production-candidate/findings.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/settlement-window.ts",
+      "line": 3,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/settlement-window.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts' deep-imports 'config' internals via '../../../config/src/clock.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "config",
+      "spec": "../../../config/src/clock.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts' deep-imports 'evidence' internals via '../../../evidence/src/vault.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "evidence",
+      "spec": "../../../evidence/src/vault.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts",
+      "line": 7,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts' deep-imports 'events' internals via '../../../events/src/events.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "events",
+      "spec": "../../../events/src/events.ts"
+    },
+    {
+      "file": "packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts",
+      "line": 8,
+      "rule": "package-deep-import",
+      "message": "'packages/market-surveillance/src/skyrey/skyrey-surveillance.test.ts' deep-imports 'kernel' internals via '../../../kernel/src/compliance/fabric.ts'",
+      "sourcePackage": "market-surveillance",
+      "targetPackage": "kernel",
+      "spec": "../../../kernel/src/compliance/fabric.ts"
     },
     {
       "file": "packages/market-surveillance/src/surveillance.test.ts",
@@ -42584,6 +42674,78 @@
       "sourcePackage": "sunrey-exchange",
       "targetPackage": "domain",
       "spec": "../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/skyrey/markets.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/skyrey/markets.ts' deep-imports 'domain' internals via '../../../domain/src/jurisdiction.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/jurisdiction.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/skyrey/markets.ts",
+      "line": 2,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/skyrey/markets.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/skyrey/markets.ts",
+      "line": 9,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/skyrey/markets.ts' deep-imports 'market-surveillance' internals via '../../../market-surveillance/src/skyrey/markets.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "market-surveillance",
+      "spec": "../../../market-surveillance/src/skyrey/markets.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/skyrey/markets.ts",
+      "line": 23,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/skyrey/markets.ts' deep-imports 'market-surveillance' internals via '../../../market-surveillance/src/skyrey/markets.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "market-surveillance",
+      "spec": "../../../market-surveillance/src/skyrey/markets.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/skyrey/surveillance.ts",
+      "line": 1,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/skyrey/surveillance.ts' deep-imports 'domain' internals via '../../../domain/src/time.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "domain",
+      "spec": "../../../domain/src/time.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/skyrey/surveillance.ts",
+      "line": 4,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/skyrey/surveillance.ts' deep-imports 'market-surveillance' internals via '../../../market-surveillance/src/types.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "market-surveillance",
+      "spec": "../../../market-surveillance/src/types.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/skyrey/surveillance.ts",
+      "line": 5,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/skyrey/surveillance.ts' deep-imports 'market-surveillance' internals via '../../../market-surveillance/src/skyrey/observe.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "market-surveillance",
+      "spec": "../../../market-surveillance/src/skyrey/observe.ts"
+    },
+    {
+      "file": "packages/sunrey-exchange/src/skyrey/surveillance.ts",
+      "line": 6,
+      "rule": "package-deep-import",
+      "message": "'packages/sunrey-exchange/src/skyrey/surveillance.ts' deep-imports 'market-surveillance' internals via '../../../market-surveillance/src/skyrey/settlement-window.ts'",
+      "sourcePackage": "sunrey-exchange",
+      "targetPackage": "market-surveillance",
+      "spec": "../../../market-surveillance/src/skyrey/settlement-window.ts"
     },
     {
       "file": "packages/sunrey-exchange/src/templates.ts",
