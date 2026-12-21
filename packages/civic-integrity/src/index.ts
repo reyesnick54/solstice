@@ -93,6 +93,7 @@ export {
   type ProposedCivicVerificationAction,
   type ProposedSkyreyTradingAction,
   type SkyreyCivicKernelFactMap,
+  type SkyreyConsumerTradingOperation,
   type SkyreyTradingProfile,
 } from './policy/facts.ts';
 

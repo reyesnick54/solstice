@@ -293,6 +293,11 @@ pub fn skyrey_network_allows_emission(network_id: &str, production_network_enabl
         || network_id.contains("testnet")
 }
 
+/// Development / simulation emission parameter sets (`development.v1` / `development.v2`).
+pub fn skyrey_network_allows_development_parameter_sets(network_id: &str) -> bool {
+    skyrey_network_allows_v1_arbitrary_emit(network_id)
+}
+
 /// Wave 1 arbitrary-total emission — development / simulation profiles only.
 pub fn skyrey_network_allows_v1_arbitrary_emit(network_id: &str) -> bool {
     if network_id.contains("mainnet") || network_id.contains("testnet") {

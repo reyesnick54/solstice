@@ -3,6 +3,8 @@ import type { ExchangeAccountId, ExchangeMarketId, OrderId, TradeId } from '../i
 import type { DigitalOrder, ImmutableTrade } from '../types.ts';
 import type { MarketState } from '../taxonomy.ts';
 import type { NativeSettlementStatus } from '../taxonomy.ts';
+import type { ConsumerSkyreyStateEnvelope } from '../../../kernel/src/policy/skyrey-consumer-gate.ts';
+import type { ConsumerSkyreyHoldingProjection } from './skyrey-portfolio.ts';
 import type {
   ConsumerAccountStatus,
   ConsumerEnvironment,
@@ -32,6 +34,7 @@ export type ConsumerTradingProfile = {
   readonly complianceState: 'CLEAR' | 'RESTRICTED' | 'BLOCKED';
   readonly environment: ConsumerEnvironment;
   readonly exchangeCapabilityActive: boolean;
+  readonly skyreyNetwork?: 'simulation' | 'testnet';
 };
 
 export type ConsumerEligibilityDecision = {
@@ -79,6 +82,9 @@ export type ConsumerPortfolioProjection = {
   readonly environment: ConsumerEnvironment;
   readonly productionLabel: 'NON_PRODUCTION' | 'SIMULATION';
   readonly holdings: readonly ConsumerHoldingProjection[];
+  readonly skyreyHolding: ConsumerSkyreyHoldingProjection | null;
+  readonly dataState: ConsumerSkyreyStateEnvelope['dataState'] | null;
+  readonly networkState: ConsumerSkyreyStateEnvelope['networkState'] | null;
   readonly openOrders: readonly ConsumerOrderStatus[];
   readonly recentTrades: ConsumerTradeReceipt['fills'];
   readonly pendingSettlement: readonly ConsumerSettlementProjection[];
@@ -145,6 +151,8 @@ export type ConsumerPriceProtection = {
 export type ConsumerQuote = {
   readonly quoteId: string;
   readonly marketId: ExchangeMarketId;
+  readonly dataState?: ConsumerSkyreyStateEnvelope['dataState'];
+  readonly networkState?: ConsumerSkyreyStateEnvelope['networkState'];
   readonly side: ConsumerSide;
   readonly requestedQuantity: bigint;
   readonly requestedNotional: bigint | null;
@@ -163,6 +171,8 @@ export type ConsumerQuote = {
 
 export type ConsumerTradePreview = {
   readonly previewId: string;
+  readonly dataState?: ConsumerSkyreyStateEnvelope['dataState'];
+  readonly networkState?: ConsumerSkyreyStateEnvelope['networkState'];
   readonly flow: ConsumerFlow;
   readonly side: ConsumerSide;
   readonly assetReceived: ConsumerNativeAsset;

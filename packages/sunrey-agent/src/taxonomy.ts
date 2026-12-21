@@ -68,6 +68,7 @@ export type HighRiskActionClass = (typeof HIGH_RISK_ACTION_CLASSES)[number];
 export const AGENT_ASSET_IDS = [
   'SUNREY_COIN',
   'MOONREY_COIN',
+  'SKYREY_COIN',
   'FIAT_ACCOUNT',
   'LISTED_ASSET',
 ] as const;
