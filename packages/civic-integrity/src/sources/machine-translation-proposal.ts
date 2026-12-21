@@ -22,9 +22,9 @@ export function createMachineTranslationProposal(
   },
 ): CivicMachineTranslationProposalV1 {
   return Object.freeze({
+    ...input,
     schemaVersion: 'cip.machine_translation_proposal.v1',
     legalReviewState: 'RESEARCH_REQUIRED',
-    ...input,
   });
 }
 

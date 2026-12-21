@@ -5,7 +5,7 @@ import {
   type CipSnapshotContentType,
 } from './canonical-text.ts';
 import type { CipTranslationRecordV1 } from './translation.ts';
-import { sliceCanonicalBytes, type CipByteSpan } from './spans.ts';
+import { sliceCanonicalBytes, spansEqual, type CipByteSpan } from './spans.ts';
 
 export type PresentedSourceExcerpt = Readonly<{
   readonly snapshotDigest: string;
@@ -42,6 +42,9 @@ export function presentCanonicalExcerpt(input: {
   if (input.translation) {
     if (input.translation.sourceSnapshotDigest !== snapshotDigest) {
       throw new TypeError('translation sourceSnapshotDigest does not match canonical snapshot');
+    }
+    if (!spansEqual(input.byteSpan, input.translation.sourceByteSpan)) {
+      throw new TypeError('translation sourceByteSpan does not match presentation byteSpan');
     }
     const translator = input.translation.translator;
     presentation = Object.freeze(
