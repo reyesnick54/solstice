@@ -1,4 +1,11 @@
-import { asExchangeMarketId, asListingId, MOONREY_COIN_NATIVE_ASSET_ID, SUNREY_COIN_NATIVE_ASSET_ID, SUNREY_MOONREY_MARKET_ID } from '../ids.ts';
+import {
+  asExchangeMarketId,
+  asListingId,
+  MOONREY_COIN_NATIVE_ASSET_ID,
+  SKYREY_COIN_NATIVE_ASSET_ID,
+  SUNREY_COIN_NATIVE_ASSET_ID,
+  SUNREY_MOONREY_MARKET_ID,
+} from '../ids.ts';
 import { NATIVE_FEE_POLICY, NATIVE_SETTLEMENT_POLICY, NATIVE_TICKER_STATUS, type MarketDefinition } from './types.ts';
 
 export const NATIVE_ASSET_PRECISION = 6;
@@ -36,7 +43,11 @@ export function isCanonicalNativeMarket(marketId: string): boolean {
 }
 
 export function requireCanonicalAssetId(assetId: string): string {
-  if (assetId !== SUNREY_COIN_NATIVE_ASSET_ID && assetId !== MOONREY_COIN_NATIVE_ASSET_ID) {
+  if (
+    assetId !== SUNREY_COIN_NATIVE_ASSET_ID &&
+    assetId !== MOONREY_COIN_NATIVE_ASSET_ID &&
+    assetId !== SKYREY_COIN_NATIVE_ASSET_ID
+  ) {
     throw new TypeError(`canonical native asset id required, got ${assetId}`);
   }
   return assetId;

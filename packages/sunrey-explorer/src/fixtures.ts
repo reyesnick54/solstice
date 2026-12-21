@@ -218,6 +218,48 @@ export function developmentSnapshot(blockCount = 4): FinalizedChainSnapshot {
         finalizedHeight: 1,
       },
     ],
+    skyreySupply: {
+      assetId: 'SKYREY_COIN',
+      issued: '120',
+      held: '15',
+      released: '105',
+      burnedHolder: '0',
+      burnedReversal: '0',
+      burnedProtocolSink: '0',
+      legalReviewState: 'RESEARCH_REQUIRED',
+    },
+    skyreyEpochs: [
+      {
+        epoch: '1',
+        wMinor: '80000000',
+        capEMinor: '10000000000000',
+        emittedMinor: '40000000',
+        parameterSetVersion: 'skyrey.emission.params.testnet.v3',
+        height: 2,
+        settlementRootDigest: 'abc123settlementroot00000000000000001',
+        legalReviewState: 'RESEARCH_REQUIRED',
+      },
+    ],
+    skyreyAnchors: [
+      {
+        settlementEpoch: '1',
+        settlementRootDigest: 'abc123settlementroot00000000000000001',
+        wQ32: '80000000',
+        parameterSetVersion: 'skyrey.emission.params.testnet.v3',
+        anchorHeight: 2,
+      },
+    ],
+    skyreyReversals: [],
+    skyreyTrades: [
+      {
+        tradeId: 'xtrd_skyrey_dev_1',
+        marketId: 'market:skrc-usd-alpha',
+        priceUnits: '1050000',
+        quantity: '25000000',
+        matchedAt: '2026-12-21T00:00:00.000Z',
+        priceLabel: 'SIMULATION_MARKET_PRICE',
+      },
+    ],
   };
 }
 

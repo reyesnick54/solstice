@@ -136,6 +136,15 @@ export function handleExplorerRequest(
   if (path === '/v1/moonrey') {
     return json(200, queries.collection('moonrey', request.query['cursor'], parseLimit(request.query['limit'])));
   }
+  if (path === '/v1/skyrey' || path === '/v1/skyrey/supply') {
+    return json(200, queries.skyrey());
+  }
+  if (path === '/v1/skyrey/epochs') {
+    return json(200, queries.collection('skyreyEpochs', request.query['cursor'], parseLimit(request.query['limit'])));
+  }
+  if (path === '/v1/skyrey/trades') {
+    return json(200, queries.collection('skyreyTrades', request.query['cursor'], parseLimit(request.query['limit'])));
+  }
   if (path === '/v1/dual-economy') {
     return json(200, {
       label: 'SIMULATION',
@@ -150,7 +159,6 @@ export function handleExplorerRequest(
     return json(200, queries.fees());
   }
   if (path === '/v1/treasury') {
-    return json(200, { ...queries.treasury(), ...queries.protocolTreasury() });
     return json(200, {
       ...queries.treasury(),
       ...queries.protocolTreasury(),
