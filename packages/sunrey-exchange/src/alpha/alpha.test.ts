@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { asUtcInstant } from '../../../domain/src/time.ts';
 import {
   ALPHA_MARKET_INSTRUMENT_MRC_USD,
+  ALPHA_MARKET_INSTRUMENT_SKRC_USD,
   ALPHA_MARKET_INSTRUMENT_SRC_MRC,
   ALPHA_MARKET_INSTRUMENT_SRC_USD,
   MRC_USD_ALPHA_MARKET_ID,
@@ -70,8 +71,9 @@ describe('Internal Alpha Exchange markets', () => {
     assert.equal(snapshot!.lastTrade?.price.priceUnits, 250n);
     assert.equal(snapshot!.volume.scaledUnits, 100_000n);
     const listed = world.api.markets();
-    assert.equal(listed.items.length, 3);
+    assert.equal(listed.items.length, 4);
     assert.ok(listed.items.some((item) => item.instrument === ALPHA_MARKET_INSTRUMENT_MRC_USD));
+    assert.ok(listed.items.some((item) => item.instrument === ALPHA_MARKET_INSTRUMENT_SKRC_USD));
   });
 
   it('matches native SRC-MRC through the canonical clearing path', () => {
