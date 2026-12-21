@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.conduct_event_recorded/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventNodeId",
+    "eventRef",
+    "eventKind",
+    "eventKindCatalogueVersion",
+    "subjectNodeId",
+    "snapshotDigest",
+    "conductDigest",
+    "curatorId",
+    "recordedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "eventNodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eventRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eventKind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eventKindCatalogueVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subjectNodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshotDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "conductDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "curatorId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recordedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

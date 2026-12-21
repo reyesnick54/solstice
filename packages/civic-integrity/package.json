@@ -19,7 +19,7 @@
     "tests"
   ],
   "scripts": {
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/**/*.test.ts tests/**/*.test.ts"
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'src/**/*.test.ts' 'src/**/**/*.test.ts' tests/**/*.test.ts"
   },
   "engines": {
     "node": ">=22"
