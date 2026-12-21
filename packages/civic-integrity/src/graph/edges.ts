@@ -1,4 +1,10 @@
+import type { CegByteSpanRef } from './nodes.ts';
 import type { CegRevisionMetadata } from './time.ts';
+
+export type CegLinkJustification = {
+  readonly snapshotDigest: string;
+  readonly byteSpanRefs: readonly CegByteSpanRef[];
+};
 
 export type CegEdgeKind =
   | 'CREATES'
@@ -30,14 +36,18 @@ export type CegEvidencesEdge = CegRevisionMetadata & {
   readonly kind: 'EVIDENCES';
   readonly fromNodeId: string;
   readonly toNodeId: string;
+  readonly curatorId: string;
+  readonly justification: CegLinkJustification;
 };
 
-/** Claim -> Commitment or Event */
+/** Event -> Commitment (Wave 4 conduct); Claim -> Commitment or Event (Wave 5+). */
 export type CegConcernsEdge = CegRevisionMetadata & {
   readonly edgeId: string;
   readonly kind: 'CONCERNS';
   readonly fromNodeId: string;
   readonly toNodeId: string;
+  readonly curatorId: string;
+  readonly justification: CegLinkJustification;
 };
 
 /** Rebuttal -> Claim */

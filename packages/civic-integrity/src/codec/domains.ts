@@ -17,6 +17,8 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/extracted_text/v1',
   'sunrey/civic/text_excerpt/v1',
   'sunrey/civic/translation_record/v1',
+  'sunrey/civic/conduct_event/v1',
+  'sunrey/civic/conduct_link/v1',
   'sunrey/civic/ceg_snapshot/v1',
   'sunrey/civic/ceg_node_revision/v1',
   'sunrey/civic/ceg_edge_revision/v1',

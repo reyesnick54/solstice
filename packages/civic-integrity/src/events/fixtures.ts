@@ -189,6 +189,28 @@ export const CIVIC_EVENT_SAMPLES: { readonly [K in CivicEventTypeName]: unknown 
     approvedAtUtc: NOW,
     legalReviewState: CIVIC_LEGAL_REVIEW_STATE,
   },
+  ConductEventRecorded: {
+    eventNodeId: 'civic.event.fixture.001',
+    eventRef: 'official:enactment:fixture-001',
+    eventKind: 'ENACTMENT',
+    eventKindCatalogueVersion: 'cip.conduct.event_kind.v1',
+    subjectNodeId: 'inst.fixture.uk.parliament',
+    snapshotDigest: DIGEST_A,
+    conductDigest: DIGEST_B,
+    curatorId: 'civic.curator.fixture.001',
+    recordedAtUtc: NOW,
+    legalReviewState: CIVIC_LEGAL_REVIEW_STATE,
+  },
+  ConductLinkRecorded: {
+    edgeId: 'civic.link.fixture.001',
+    edgeKind: 'CONCERNS',
+    fromNodeId: 'civic.event.fixture.001',
+    toNodeId: 'civic.commit.fixture.001',
+    linkDigest: DIGEST_B,
+    curatorId: 'civic.curator.fixture.001',
+    recordedAtUtc: NOW,
+    legalReviewState: CIVIC_LEGAL_REVIEW_STATE,
+  },
 };
 
 export const CIVIC_EVENT_INVALID_IDENTITY_SAMPLE = {
