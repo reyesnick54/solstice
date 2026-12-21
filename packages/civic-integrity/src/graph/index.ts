@@ -82,7 +82,11 @@ export {
 } from './query.ts';
 export type { CegStoreAppendResult, CegStorePort } from './port.ts';
 export { createInMemoryCegStore, type InMemoryCegStore } from './memory-store.ts';
-export { registerCegStoreContractTests, runCegStoreContractSmoke } from './store.contract.ts';
+export {
+  registerCegStoreContractTests,
+  runCegStoreContractSmoke,
+  runCegStoreContractSuite,
+} from './store.contract.ts';
 export type {
   CegValidationCode,
   CegValidationIssue,
