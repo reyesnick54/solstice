@@ -4,7 +4,7 @@ import { EvidenceVault, type EvidenceRecord } from '@solstice/evidence';
 
 import { digestCivicEvidence } from '../codec/records.ts';
 import { evidenceBatchLeafDigest, sourceVersionHeadDigest } from '../codec/hash.ts';
-import { createCegEdgeStore, type CegEdge } from '../graph/edges.ts';
+import { createCegEdgeStore, type CegEdge, type CegEvidencesEdge } from '../graph/edges.ts';
 import {
   createCegNodeStore,
   type CegCommitmentNode,
@@ -130,7 +130,7 @@ function commitmentForBudget(doc: Wave4SyntheticDocument, recordedAt: UtcInstant
 }
 
 function conductEvent(doc: Wave4SyntheticDocument, recordedAt: UtcInstant): CegEventNode {
-  return Object.freeze({
+  const node: CegEventNode = {
     nodeId: `ceg.event.${doc.key}`,
     kind: 'EVENT',
     version: 0n,
@@ -140,7 +140,8 @@ function conductEvent(doc: Wave4SyntheticDocument, recordedAt: UtcInstant): CegE
     eventKind: 'INSTITUTIONAL_CONDUCT',
     eventRef: `conduct.${doc.key}`,
     summary: 'Disbursement batch posted to institutional ledger (synthetic).',
-  });
+  };
+  return Object.freeze(node);
 }
 
 function bindEdge(id: string, from: string, to: string, recordedAt: UtcInstant, knowableAt: UtcInstant): CegEdge {
@@ -156,8 +157,14 @@ function bindEdge(id: string, from: string, to: string, recordedAt: UtcInstant, 
   });
 }
 
-function evidencesEdge(id: string, from: string, to: string, recordedAt: UtcInstant, knowableAt: UtcInstant): CegEdge {
-  return Object.freeze({
+function evidencesEdge(
+  id: string,
+  from: string,
+  to: string,
+  recordedAt: UtcInstant,
+  knowableAt: UtcInstant,
+): CegEvidencesEdge {
+  const edge: CegEvidencesEdge = {
     edgeId: id,
     kind: 'EVIDENCES',
     version: 0n,
@@ -166,7 +173,8 @@ function evidencesEdge(id: string, from: string, to: string, recordedAt: UtcInst
     recordedAt,
     fromNodeId: from,
     toNodeId: to,
-  });
+  };
+  return Object.freeze(edge);
 }
 
 function createsEdge(id: string, from: string, to: string, recordedAt: UtcInstant, knowableAt: UtcInstant): CegEdge {
