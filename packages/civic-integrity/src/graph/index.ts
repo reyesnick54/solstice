@@ -57,6 +57,36 @@ export {
   parseCegBitemporalTimes,
   recordedAtNotBeforeKnowableAt,
 } from './time.ts';
+export {
+  CEG_CANONICAL_INSTANT_PATTERN,
+  canonicalizeCegUtcInstant,
+  isCanonicalCegUtcInstant,
+  requireCanonicalCegUtcInstant,
+} from './canonical-instant.ts';
+export {
+  cegEntityCanonicalJson,
+  normalizeCegEdgeTimes,
+  normalizeCegNodeTimes,
+  parseCegEdgeCanonical,
+  parseCegNodeCanonical,
+} from './serialize.ts';
+export type { CegGraphQueryMode, CegGraphSnapshot } from './query.ts';
+export {
+  asKnown,
+  asPublished,
+  buildCegGraphSnapshot,
+  cegGraphSnapshotDigest,
+  queryCegEdges,
+  queryCegNodes,
+  validAt,
+} from './query.ts';
+export type { CegStoreAppendResult, CegStorePort } from './port.ts';
+export { createInMemoryCegStore, type InMemoryCegStore } from './memory-store.ts';
+export {
+  registerCegStoreContractTests,
+  runCegStoreContractSmoke,
+  runCegStoreContractSuite,
+} from './store.contract.ts';
 export type {
   CegValidationCode,
   CegValidationIssue,
