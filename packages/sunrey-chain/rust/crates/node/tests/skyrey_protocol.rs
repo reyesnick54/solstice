@@ -337,3 +337,54 @@ fn skyrey_testnet_v2_history_replay_parameter_set_still_valid() {
     apply_emit_epoch(&mut ledger, &emit, &ctx(101)).unwrap();
     ledger.reconcile_all().unwrap();
 }
+
+#[test]
+fn skyrey_wave3_preconditions_hold_blocks_exchange_lock() {
+    use sunrey_native_assets::emit_epoch::skyrey_network_allows_development_parameter_sets;
+    use sunrey_native_assets::{NativeAssetOp, NativeAssetPayload};
+
+    assert!(skyrey_network_allows_development_parameter_sets(
+        "net_sunrey_local_dev"
+    ));
+    assert!(!skyrey_network_allows_development_parameter_sets(
+        "net_sunrey_testnet_1"
+    ));
+
+    let params = testnet_wise_v3_params();
+    let mut cluster = TestnetCluster::open_ephemeral();
+    let mut seed = DeterministicSeed::new(0x7733);
+    wait_until_height(&mut cluster, min_anchor_height(1));
+    let (anchor, emit) = build_epoch_bundle(1, &mut seed, &params);
+    cluster.sign_and_push_all("settlement.authority", anchor.encode(), "w3-anc");
+    cluster.drive_one_block(512);
+    cluster.drive_one_block(512);
+    cluster.sign_and_push_all("relayer", emit.encode(), "w3-emit");
+    cluster.drive_one_block(512);
+
+    let held_recipient = emit.distribution.first().map(|d| d.recipient.as_str()).unwrap();
+    let lock_before_release = NativeAssetPayload {
+        version: 1,
+        op: NativeAssetOp::Lock,
+        actor_id: held_recipient.to_string(),
+        asset_id: NativeAssetId::SkyReyCoin,
+        quantity: 1,
+        counterparty: String::new(),
+        lock_id: "w3-exchange-lock-held".to_string(),
+        lock_purpose: Some(sunrey_native_assets::LockPurpose::ExchangeOrder),
+        expiration_height: Some(cluster.height() + 100),
+        authorized_releaser: String::new(),
+        authorization_id: String::new(),
+        issuance_policy: String::new(),
+        proof_reference: String::new(),
+        economic_unit_label: String::new(),
+    };
+    let tx = cluster.sign_native(held_recipient, lock_before_release.encode(), "w3-lock-held");
+    expect_rejected_all(&mut cluster, tx);
+
+    let hold_release = cluster.height() + SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS + 2;
+    wait_until_height(&mut cluster, hold_release);
+    cluster.assert_uniform_roots();
+    let ledger = cluster.ledger("val_a");
+    ledger.reconcile_all().unwrap();
+    assert!(ledger.supply(NativeAssetId::SkyReyCoin).circulating > 0);
+}

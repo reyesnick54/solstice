@@ -94,3 +94,25 @@ export function moonreyIssuanceActivated(): false {
 export function skyreyGenericIssuePermitted(): false {
   return false;
 }
+
+/** Registry-backed native asset descriptors (wallet, explorer, Exchange simulation). */
+export const NATIVE_ASSET_DESCRIPTORS = Object.freeze({
+  SUNREY_COIN: Object.freeze({
+    internalAssetId: NATIVE_ASSET_PROTOCOL_KEYS.SUNREY_COIN,
+    displayName: 'SunRey Coin',
+  }),
+  MOONREY_COIN: Object.freeze({
+    internalAssetId: NATIVE_ASSET_PROTOCOL_KEYS.MOONREY_COIN,
+    displayName: 'MoonRey Coin',
+  }),
+  SKYREY_COIN: Object.freeze({
+    internalAssetId: NATIVE_ASSET_PROTOCOL_KEYS.SKYREY_COIN,
+    displayName: 'SkyRey Coin',
+  }),
+} as const satisfies Readonly<
+  Record<NativeAssetId, { readonly internalAssetId: string; readonly displayName: string }>
+>);
+
+/** Chunk 71 dual-native monetary constitution (SkyRey is a separate third native asset). */
+export const DUAL_ECONOMY_ASSET_IDS = ['SUNREY_COIN', 'MOONREY_COIN'] as const;
+export type DualEconomyAssetId = (typeof DUAL_ECONOMY_ASSET_IDS)[number];

@@ -245,7 +245,7 @@ export class AlphaExchangeClearingChain implements ExchangeClearingChainPort {
   }
 
   reconcile(): void {
-    for (const assetId of ['SUNREY_COIN', 'MOONREY_COIN'] as const) {
+    for (const assetId of ['SUNREY_COIN', 'MOONREY_COIN', 'SKYREY_COIN'] as const) {
       let held = 0n;
       for (const [key, holding] of this.holdings) {
         if (key.endsWith(`:${assetId}`)) {
@@ -365,7 +365,12 @@ export class AlphaExchangeClearingChain implements ExchangeClearingChainPort {
   }
 
   private assertAsset(assetId: string): void {
-    if (assetId !== 'SUNREY_COIN' && assetId !== 'MOONREY_COIN') {
+    if (
+      assetId !== 'SUNREY_COIN' &&
+      assetId !== 'MOONREY_COIN' &&
+      assetId !== 'SKYREY_COIN' &&
+      assetId !== 'SIMULATION_USD'
+    ) {
       throw Object.assign(new Error('WRONG_ASSET'), { code: 'WRONG_ASSET' });
     }
   }

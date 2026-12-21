@@ -116,6 +116,8 @@ describe('SFF3-003 closed native-asset economic constitution', () => {
     assert.equal(nativePairAllowlisted(SUNREY_COIN_NATIVE_ASSET_ID, MOONREY_COIN_NATIVE_ASSET_ID), true);
     assert.equal(nativePairAllowlisted(SUNREY_COIN_ASSET_ID, MOONREY_COIN_ASSET_ID), true);
     assert.equal(nativePairAllowlisted('BTC', 'USD'), false);
+    assert.equal(nativePairAllowlisted('SKYREY_COIN', 'SUNREY_COIN'), true);
+    assert.equal(nativePairAllowlisted('SKYREY_COIN', 'SIMULATION_USD'), true);
   });
 
   it('permits authorized fiat settlement consideration without minting', () => {
