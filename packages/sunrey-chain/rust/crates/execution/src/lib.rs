@@ -252,6 +252,44 @@ pub fn encode_issue_bytes(
     Ok(out)
 }
 
+#[cfg(test)]
+mod civic_evidence_anchor_tests {
+    use super::*;
+    use sunrey_protocol::{
+        encode_evidence_anchor_payload, EvidenceAnchorPayload, SignedTransaction, UnsignedTransaction,
+        SCHEMA_VERSION, SRCB_CODEC_ID,
+    };
+    use sunrey_state::ChainView;
+
+    #[test]
+    fn anchors_civic_evidence_batch_via_evidence_anchor_family() {
+        let mut view = ChainView::default();
+        let vault_hash = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+        let payload = encode_evidence_anchor_payload(&EvidenceAnchorPayload {
+            vault_record_hash: vault_hash.to_string(),
+            schema_id: "sunrey.civic_integrity.evidence_batch.v1".to_string(),
+            purpose: "cip.evidence.batch.anchor:civic.batch.skyrey-wave4-evidence-fixture-seed-v1"
+                .to_string(),
+        });
+        let tx = SignedTransaction {
+            unsigned: UnsignedTransaction {
+                network_id: "net_sunrey_testnet_1".into(),
+                chain_id: "chn_sunrey_testnet_1".into(),
+                codec_id: SRCB_CODEC_ID.to_string(),
+                schema_version: SCHEMA_VERSION,
+                family: TransactionFamily::EvidenceAnchor,
+                nonce: 0,
+                idempotency_key: "civic-wave4-evidence-anchor".into(),
+                payload,
+            },
+            auth: Vec::new(),
+        };
+        apply_evidence_anchor(&mut view, &tx).expect("anchor applies");
+        let key = ObjectStore::namespaced(NS_EVIDENCE, vault_hash.as_bytes());
+        assert!(view.store.contains(&key));
+    }
+}
+
 pub fn install_genesis_assets(view: &mut ChainView, genesis: &sunrey_protocol::GenesisV1) {
     for asset in &genesis.native_assets {
         let key = ObjectStore::namespaced(NS_ASSET, asset.asset_id.as_bytes());

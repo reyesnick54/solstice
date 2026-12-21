@@ -61,7 +61,8 @@ export {
 export { SKYREY_REWARD_MODULE_PLACEHOLDER } from './reward/index.ts';
 
 export * from './events/index.ts';
-export * from './evidence/records.ts';
+export * from './evidence/index.ts';
+export * from './sources/index.ts';
 export * from './codec/index.ts';
 
 export {

@@ -14,9 +14,19 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/rebuttal_anchor/v1',
   'sunrey/civic/emission_record/v1',
   'sunrey/civic/settlement_root/v1',
+<<<<<<< HEAD
   'sunrey/civic/extracted_text/v1',
   'sunrey/civic/text_excerpt/v1',
   'sunrey/civic/translation_record/v1',
+=======
+  'sunrey/civic/snapshot_content/v1',
+  'sunrey/civic/evidence_batch_root/v1',
+  'sunrey/civic/evidence_batch_internal/v1',
+  'sunrey/civic/ceg_node/v1',
+  'sunrey/civic/ceg_edge/v1',
+  'sunrey/civic/ceg_graph_root/v1',
+  'sunrey/civic/translation_link/v1',
+>>>>>>> ee01cdfa1 (P4.1: Reproducible Wave 4 civic evidence layer (L0/L1))
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];
