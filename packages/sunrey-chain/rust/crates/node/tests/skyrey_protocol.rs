@@ -343,12 +343,8 @@ fn skyrey_wave3_preconditions_hold_blocks_exchange_lock() {
     use sunrey_native_assets::emit_epoch::skyrey_network_allows_development_parameter_sets;
     use sunrey_native_assets::{NativeAssetOp, NativeAssetPayload};
 
-    assert!(skyrey_network_allows_development_parameter_sets(
-        "net_sunrey_local_dev"
-    ));
-    assert!(!skyrey_network_allows_development_parameter_sets(
-        "net_sunrey_testnet_1"
-    ));
+    assert!(skyrey_network_allows_development_parameter_sets("net_sunrey_local_dev"));
+    assert!(!skyrey_network_allows_development_parameter_sets("net_sunrey_testnet_1"));
 
     let params = testnet_wise_v3_params();
     let mut cluster = TestnetCluster::open_ephemeral();
