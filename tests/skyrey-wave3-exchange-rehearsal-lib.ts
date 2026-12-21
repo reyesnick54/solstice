@@ -62,7 +62,7 @@ import {
   recordSkyReyBurn,
   type SkyReyEpochAggregate,
 } from '../packages/sunrey-chain/src/economics/skyrey-epoch-supply.ts';
-import { emissionOnlySupplyReconciles, emptyBook, type SupplyBook } from '../packages/sunrey-chain/src/economics/supply.ts';
+import { emissionOnlySupplyReconciles, emptyBook, type AssetSupplyBook } from '../packages/sunrey-chain/src/economics/supply.ts';
 import { nativeAssetConstitution, policyFor } from '../packages/sunrey-chain/src/economics/constitution.ts';
 
 const CHALLENGE_WINDOW = 10n;
@@ -126,7 +126,7 @@ function runEmissionEpoch(
   epoch: number,
   seed: bigint,
   holderLedger: HolderLedger,
-  supplyBook: SupplyBook,
+  supplyBook: AssetSupplyBook,
   aggregates: Map<bigint, SkyReyEpochAggregate>,
 ): bigint {
   const parameterSetVersion = SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion;
@@ -318,23 +318,28 @@ export function runSkyreyExchangeRehearsal(seed = 0x7e57n): SkyreyExchangeRehear
       {
         orderId: 'ord_reh_1',
         accountId: 'xacct_seller',
+        beneficialParticipantId: 'part_seller',
+        marketId: SKYREY_SUNREY_MARKET_ID,
         side: 'SELL',
-        price: 2n,
         quantity: tradeQty,
-        remainingQuantity: 0n,
+        remaining: 0n,
         status: 'FILLED',
-        placedAt: now,
+        createdAt: now,
       },
     ],
     trades: [
       {
         tradeId: 'xtrd-skyrey-1',
         marketId: SKYREY_SUNREY_MARKET_ID,
-        price: 2n,
+        makerOrderId: 'ord_reh_1',
+        takerOrderId: 'ord_reh_2',
+        makerAccountId: 'xacct_seller',
+        takerAccountId: 'xacct_buyer',
+        makerParticipantId: 'part_seller',
+        takerParticipantId: 'part_buyer',
         quantity: tradeQty,
-        buyerAccountId: 'xacct_buyer',
-        sellerAccountId: 'xacct_seller',
-        executedAt: now,
+        priceUnits: 2n,
+        matchedAt: now,
       },
     ],
     now,
