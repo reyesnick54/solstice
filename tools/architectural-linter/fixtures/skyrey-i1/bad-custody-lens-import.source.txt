@@ -1,0 +1,2 @@
+import { CIVIC_LENS_MODULE_PLACEHOLDER } from '../../../../civic-integrity/src/lens/index.ts';
+void CIVIC_LENS_MODULE_PLACEHOLDER;
