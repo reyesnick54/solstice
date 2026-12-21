@@ -252,6 +252,19 @@ pub fn encode_issue_bytes(
     Ok(out)
 }
 
+pub fn install_genesis_assets(view: &mut ChainView, genesis: &sunrey_protocol::GenesisV1) {
+    for asset in &genesis.native_assets {
+        let key = ObjectStore::namespaced(NS_ASSET, asset.asset_id.as_bytes());
+        let mut value = Vec::new();
+        value.extend_from_slice(asset.ticker_status.as_bytes());
+        value.push(0);
+        value.extend_from_slice(&asset.genesis_supply.to_be_bytes());
+        value.push(u8::from(asset.implemented));
+        view.store.put(key, value);
+    }
+    store_assets(view, &NativeAssetLedger::for_network(&genesis.network_id));
+}
+
 #[cfg(test)]
 mod civic_evidence_anchor_tests {
     use super::*;
@@ -288,17 +301,4 @@ mod civic_evidence_anchor_tests {
         let key = ObjectStore::namespaced(NS_EVIDENCE, vault_hash.as_bytes());
         assert!(view.store.contains(&key));
     }
-}
-
-pub fn install_genesis_assets(view: &mut ChainView, genesis: &sunrey_protocol::GenesisV1) {
-    for asset in &genesis.native_assets {
-        let key = ObjectStore::namespaced(NS_ASSET, asset.asset_id.as_bytes());
-        let mut value = Vec::new();
-        value.extend_from_slice(asset.ticker_status.as_bytes());
-        value.push(0);
-        value.extend_from_slice(&asset.genesis_supply.to_be_bytes());
-        value.push(u8::from(asset.implemented));
-        view.store.put(key, value);
-    }
-    store_assets(view, &NativeAssetLedger::for_network(&genesis.network_id));
 }
