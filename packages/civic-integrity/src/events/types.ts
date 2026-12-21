@@ -222,6 +222,35 @@ export type SkyVoucherIssuedV1 = CivicVersionedEvent<'SkyVoucherIssued', 1, SkyV
 export type SkyVoucherRedeemedV1 = CivicVersionedEvent<'SkyVoucherRedeemed', 1, SkyVoucherRedeemedPayloadV1>;
 export type SkyListingApprovedV1 = CivicVersionedEvent<'SkyListingApproved', 1, SkyListingApprovedPayloadV1>;
 
+export type ConductEventRecordedPayloadV1 = CivicBase & {
+  readonly eventNodeId: string;
+  readonly eventRef: string;
+  readonly eventKind: string;
+  readonly eventKindCatalogueVersion: string;
+  readonly subjectNodeId: string;
+  readonly snapshotDigest: string;
+  readonly conductDigest: string;
+  readonly curatorId: string;
+  readonly recordedAtUtc: UtcInstant;
+};
+
+export type ConductLinkRecordedPayloadV1 = CivicBase & {
+  readonly edgeId: string;
+  readonly edgeKind: 'EVIDENCES' | 'CONCERNS';
+  readonly fromNodeId: string;
+  readonly toNodeId: string;
+  readonly linkDigest: string;
+  readonly curatorId: string;
+  readonly recordedAtUtc: UtcInstant;
+};
+
+export type ConductEventRecordedV1 = CivicVersionedEvent<
+  'ConductEventRecorded',
+  1,
+  ConductEventRecordedPayloadV1
+>;
+export type ConductLinkRecordedV1 = CivicVersionedEvent<'ConductLinkRecorded', 1, ConductLinkRecordedPayloadV1>;
+
 export type CivicDomainEvent =
   | CivicSourceAdmittedV1
   | CivicSourceSuspendedV1
@@ -245,4 +274,6 @@ export type CivicDomainEvent =
   | SkyDistributionReversedV1
   | SkyVoucherIssuedV1
   | SkyVoucherRedeemedV1
-  | SkyListingApprovedV1;
+  | SkyListingApprovedV1
+  | ConductEventRecordedV1
+  | ConductLinkRecordedV1;

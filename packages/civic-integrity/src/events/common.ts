@@ -70,6 +70,8 @@ export const CIVIC_EVENT_TYPES = [
   'SkyVoucherIssued',
   'SkyVoucherRedeemed',
   'SkyListingApproved',
+  'ConductEventRecorded',
+  'ConductLinkRecorded',
 ] as const;
 
 export type CivicEventTypeName = (typeof CIVIC_EVENT_TYPES)[number];

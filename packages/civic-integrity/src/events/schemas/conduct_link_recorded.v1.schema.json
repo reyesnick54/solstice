@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.conduct_link_recorded/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "edgeId",
+    "edgeKind",
+    "fromNodeId",
+    "toNodeId",
+    "linkDigest",
+    "curatorId",
+    "recordedAtUtc",
+    "legalReviewState"
+  ],
+  "properties": {
+    "edgeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "edgeKind": {
+      "type": "string",
+      "enum": ["EVIDENCES", "CONCERNS"]
+    },
+    "fromNodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "toNodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "linkDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "curatorId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recordedAtUtc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "legalReviewState": {
+      "type": "string",
+      "const": "RESEARCH_REQUIRED"
+    }
+  }
+}

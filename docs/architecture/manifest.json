@@ -308,12 +308,13 @@
         "packages/config",
         "packages/sunrey-agent",
         "packages/sunrey-exchange",
-        "packages/reybeam"
+        "packages/reybeam",
+        "packages/civic-integrity"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "PostgreSQL adapter behind existing Ledger, Evidence Vault, and store ports. Not a second ledger. Persists security key metadata only. Exchange-core snapshots reuse this adapter; not a second Exchange. ReyBeam durable evidence bindings and relational durable adapters live under packages/persistence/src/reybeam."
+      "notes": "PostgreSQL adapter behind existing Ledger, Evidence Vault, and store ports. Not a second ledger. Persists security key metadata only. Exchange-core snapshots reuse this adapter; not a second Exchange. ReyBeam durable evidence bindings and relational durable adapters live under packages/persistence/src/reybeam. Civic Evidence Graph (CIP L1) append-only adapters live under packages/persistence/src/civic-integrity."
     },
     {
       "id": "services/compliance",
