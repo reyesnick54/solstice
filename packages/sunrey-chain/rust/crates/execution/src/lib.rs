@@ -256,8 +256,8 @@ pub fn encode_issue_bytes(
 mod civic_evidence_anchor_tests {
     use super::*;
     use sunrey_protocol::{
-        encode_evidence_anchor_payload, EvidenceAnchorPayload, SignedTransaction, UnsignedTransaction,
-        SCHEMA_VERSION, SRCB_CODEC_ID,
+        encode_evidence_anchor_payload, EvidenceAnchorPayload, SignedTransaction,
+        UnsignedTransaction, SCHEMA_VERSION, SRCB_CODEC_ID,
     };
     use sunrey_state::ChainView;
 
