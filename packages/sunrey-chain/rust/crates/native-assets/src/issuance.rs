@@ -4,7 +4,8 @@ use sunrey_protocol::{decode_string, decode_u64, encode_string, encode_u64};
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
 use crate::distribution::{distribution_merkle_root, validate_distribution};
 use crate::emit_epoch::{
-    skyrey_network_allows_emission, skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set,
+    skyrey_network_allows_development_parameter_sets, skyrey_network_allows_emission,
+    skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set,
     EmitEpochPayload, EMIT_EPOCH_TX_VERSION, EMIT_EPOCH_TX_VERSION_V2,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
     SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_MAX_EPOCHS_V3,
@@ -239,7 +240,7 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
         match payload.version {
             EMIT_EPOCH_TX_VERSION => verify_emit_epoch_v1(payload, network_id),
             EMIT_EPOCH_TX_VERSION_V2 => {
-                verify_emit_epoch_v2_router(payload, ledger, current_height)
+                verify_emit_epoch_v2_router(payload, ledger, network_id, current_height)
             }
             _ => Err(AssetError::SchemaInvalid),
         }
@@ -249,6 +250,7 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
 fn verify_emit_epoch_v2_router(
     payload: &EmitEpochPayload,
     ledger: &NativeAssetLedger,
+    network_id: &str,
     current_height: u64,
 ) -> Result<(), AssetError> {
     match payload.parameter_set_version.as_str() {
@@ -256,6 +258,9 @@ fn verify_emit_epoch_v2_router(
             verify_emit_epoch_v2(payload, ledger, current_height)
         }
         SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 => {
+            if !skyrey_network_allows_development_parameter_sets(network_id) {
+                return Err(AssetError::UnauthorizedIssuance);
+            }
             if payload.total_quantity > SKYREY_EPOCH_CAP_DEVELOPMENT {
                 return Err(AssetError::UnauthorizedIssuance);
             }

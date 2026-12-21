@@ -37,7 +37,7 @@ import {
   MOONREY_COIN_NATIVE_ASSET_ID,
 } from '../packages/sunrey-exchange/src/ids.ts';
 import { NATIVE_ASSET_DISPLAY_NAMES } from '../packages/sunrey-explorer/src/taxonomy.ts';
-import { SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2 } from '../packages/sunrey-chain/src/native-assets/emit-epoch.ts';
+import { skyreyNetworkAllowsDevelopmentParameterSets } from '../packages/sunrey-chain/src/native-assets/emit-epoch.ts';
 import { SKYREY_TESTNET_EMISSION_PARAMS_V3 } from '../packages/sunrey-chain/src/native-assets/skyrey-emission-schedule.ts';
 import {
   wiseEmissionTotal,
@@ -454,7 +454,8 @@ export function runSkyreyExchangeAttackBattery(): ReadonlyArray<{ readonly name:
   }
 
   const devOnTestnetRejected =
-    SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion !== SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2;
+    !skyreyNetworkAllowsDevelopmentParameterSets('net_sunrey_testnet_1') &&
+    skyreyNetworkAllowsDevelopmentParameterSets('net_sunrey_local_dev');
 
   return Object.freeze([
     push('trading_challenge_held_skyrey', heldTradeRejected),
