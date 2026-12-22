@@ -23,6 +23,7 @@ import {
 import { civicSnapshotSliceSha256 } from '../graph/commitments/byte-span.ts';
 import { asCegVersion } from '../graph/time.ts';
 import {
+  readWave4SyntheticBytes,
   WAVE4_DISPUTED_ABSENCE_SOURCE_ID,
   WAVE4_FOUR_VALIDATOR_FETCHERS,
   WAVE4_PIPELINE_SEED,
@@ -46,6 +47,7 @@ import {
   stableLeafOrder,
   type CivicMerkleInclusionProof,
 } from './merkle.ts';
+import { buildFixtureObserverCells, observeSourceWithCells, type FixtureCellBehaviour } from './observer-fixtures.ts';
 import { registerTranslationLink } from './translate.ts';
 import { simulatedCivicSourceFetch } from './simulated-transport.ts';
 import { createInMemorySnapshotStore, type SnapshotStore, snapshotContentDigest } from './snapshot.ts';
@@ -287,6 +289,41 @@ export function runCivicEvidencePipeline(
   const graphDigestTimes: UtcInstant[] = [];
   const batchLeaves: { batchId: string; leaves: string[] }[] = [];
   const quarantinedSnapshotDigests = new Set<string>();
+  const observerLeafDigests: string[] = [];
+  const observers = buildFixtureObserverCells();
+  const sealCorroboration = (
+    sourceId: string,
+    behaviours: Readonly<Record<string, FixtureCellBehaviour>>,
+    anchoredDigest: string | null,
+    observedAt: UtcInstant,
+  ) => {
+    const result = observeSourceWithCells({ observers, sourceId, behaviours, anchoredDigest, observedAt });
+    for (const attestation of [...result.attestations, ...result.rejectedAttestations]) {
+      sealEvent(vault, 'cip.source.observer_attestation.v1', attestation);
+      observerLeafDigests.push(attestation.attestationDigest);
+    }
+    const resultKind =
+      result.outcome === 'RECORDED'
+        ? 'cip.source.absence_attested.v1'
+        : result.outcome === 'DISPUTED'
+          ? 'cip.source.absence_disputed.v1'
+          : 'cip.source.observation_insufficient.v1';
+    sealEvent(vault, resultKind, {
+      sourceId,
+      outcome: result.outcome,
+      kind: result.kind,
+      observedDigest: result.observedDigest,
+      agreeingCells: result.agreeingCells,
+      contradictingCells: result.contradictingCells,
+      attestationDigests: result.attestations.map((row) => row.attestationDigest),
+      resultDigest: result.resultDigest,
+      observedAtUtc: observedAt,
+      legalReviewState: 'RESEARCH_REQUIRED',
+    });
+    sealEvent(vault, 'cip.source.observer_corroboration.v1', { resultDigest: result.resultDigest });
+    observerLeafDigests.push(result.resultDigest);
+    return result;
+  };
   const snapshotByEvidenceDigest = new Map<string, string>();
 
   for (const admission of registry.byId.values()) {
@@ -358,16 +395,13 @@ export function runCivicEvidencePipeline(
       }
 
       if (doc.deleted && seq === 2n) {
-        for (const validator of WAVE4_FOUR_VALIDATOR_FETCHERS) {
-          sealEvent(vault, 'cip.source.absence_attested.v1', {
-            sourceId: doc.sourceId,
-            absenceReasonCode: 'OFFICIAL_WITHDRAWAL',
-            attestedAtUtc: recordedAt,
-            attesterId: fetcherPseudonym(validator),
-            legalReviewState: 'RESEARCH_REQUIRED',
-            corroboratedDeletion: true,
-          });
-        }
+        // Independent observer cells re-fetch the withdrawn notice; cell.d times out.
+        sealCorroboration(
+          doc.sourceId,
+          { 'cell.a': { http: 410 }, 'cell.b': { http: 410 }, 'cell.c': { http: 410 }, 'cell.d': { error: 'TIMEOUT' } },
+          fetch.snapshotDigest,
+          recordedAt,
+        );
       }
 
       const evidenceId = `civic.evidence.${doc.key}.v${seq}`;
@@ -452,16 +486,19 @@ export function runCivicEvidencePipeline(
     absenceProbe: true,
   });
   if (!absenceFetch.ok && absenceFetch.code === 'HTTP_404') {
-    for (const validator of ['val_a', 'val_b'] as const) {
-      sealEvent(vault, 'cip.source.absence_attested.v1', {
-        sourceId: WAVE4_DISPUTED_ABSENCE_SOURCE_ID,
-        absenceReasonCode: 'HTTP_404',
-        attestedAtUtc: absenceAt,
-        attesterId: fetcherPseudonym(validator),
-        legalReviewState: 'RESEARCH_REQUIRED',
-        disputed: true,
-      });
-    }
+    // Two cells see 404, one still sees the page, one times out: disputed, not recorded.
+    const presentDigest = snapshotContentDigest(readWave4SyntheticBytes('alpina-gazette-en-v1.txt'));
+    sealCorroboration(
+      WAVE4_DISPUTED_ABSENCE_SOURCE_ID,
+      {
+        'cell.a': { http: 404 },
+        'cell.b': { http: 404 },
+        'cell.c': { http: 200, bodyDigest: presentDigest },
+        'cell.d': { error: 'TIMEOUT' },
+      },
+      presentDigest,
+      absenceAt,
+    );
   }
 
   // Translation links
@@ -527,7 +564,7 @@ export function runCivicEvidencePipeline(
 
   const batchId = `civic.batch.${WAVE4_PIPELINE_SEED}`;
   const orderedEntries = stableLeafOrder(
-    evidenceDigests.map((digest, index) => ({ digest, index: BigInt(index) })),
+    [...evidenceDigests, ...observerLeafDigests].map((digest, index) => ({ digest, index: BigInt(index) })),
     (entry) => entry.digest,
   );
   const orderedLeaves = orderedEntries.map((entry, leafIndex) =>

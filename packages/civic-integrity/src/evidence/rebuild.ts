@@ -129,6 +129,15 @@ export function rebuildCivicEvidenceFromAnchors(input: CivicEvidenceRebuildInput
     );
   }
 
+  // Observer attestations and corroboration results are batch leaves too (F4).
+  for (const record of vault.list()) {
+    if (record.kind === 'cip.source.observer_attestation.v1') {
+      evidenceDigests.push((record.payload as { attestationDigest: string }).attestationDigest);
+    } else if (record.kind === 'cip.source.observer_corroboration.v1') {
+      evidenceDigests.push((record.payload as { resultDigest: string }).resultDigest);
+    }
+  }
+
   const batchRoots = new Map<string, string>();
   for (const anchored of input.anchoredBatches) {
     const batchId = anchored.batchId;

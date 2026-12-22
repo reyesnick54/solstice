@@ -647,6 +647,7 @@
         "packages/config",
         "packages/evidence",
         "packages/provider-sdk",
+        "packages/security",
         "packages/sunrey-chain"
       ],
       "codeowners": [
