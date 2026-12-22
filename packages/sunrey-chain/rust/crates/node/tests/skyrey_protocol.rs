@@ -3,9 +3,9 @@
 mod skyrey_harness;
 
 use skyrey_harness::{
-    build_epoch_bundle, encode_reversal_tx, expect_rejected_all, min_anchor_height,
-    reversal_payload_v3, signed_reversal_auth, testnet_genesis, testnet_wise_v3_params,
-    wait_until_height, DeterministicSeed, TestnetCluster,
+    build_epoch_bundle, civic_evidence_anchor_payload, encode_reversal_tx, expect_rejected_all,
+    min_anchor_height, reversal_payload_v3, signed_reversal_auth, testnet_genesis,
+    testnet_wise_v3_params, wait_until_height, DeterministicSeed, TestnetCluster,
 };
 use sunrey_consensus::ConsensusAdapter;
 use sunrey_crypto::development_fixture_secret;
@@ -384,3 +384,26 @@ fn skyrey_wave3_preconditions_hold_blocks_exchange_lock() {
     ledger.reconcile_all().unwrap();
     assert!(ledger.supply(NativeAssetId::SkyReyCoin).circulating > 0);
 }
+
+#[test]
+fn skyrey_anchor_without_registered_authority_rejected() {
+    let mut cluster = TestnetCluster::open_ephemeral();
+    let vault_hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let batch_id = "civic.batch.unauthorized-replay";
+    let payload_no_auth = civic_evidence_anchor_payload(vault_hash, batch_id, false, false);
+    let tx = cluster.sign_evidence_anchor("relayer", payload_no_auth, "evi-no-auth");
+    expect_rejected_all(&mut cluster, tx);
+
+    let payload_wrong_issuer = civic_evidence_anchor_payload(vault_hash, batch_id, true, true);
+    let tx = cluster.sign_evidence_anchor("relayer", payload_wrong_issuer, "evi-wrong-issuer");
+    expect_rejected_all(&mut cluster, tx);
+
+    let vault_ok = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    let batch_ok = "civic.batch.authorized-smoke";
+    let payload_ok = civic_evidence_anchor_payload(vault_ok, batch_ok, true, false);
+    let tx = cluster.sign_evidence_anchor("evidence.batch.authority", payload_ok, "evi-ok");
+    cluster.push_all(tx);
+    assert!(cluster.drive_one_block(512));
+    cluster.assert_uniform_roots();
+}
+

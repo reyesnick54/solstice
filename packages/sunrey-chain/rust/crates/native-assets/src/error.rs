@@ -35,6 +35,7 @@ pub enum AssetError {
     ReservationMismatch,
     BatchLimitExceeded,
     UnauthorizedCivicSettlement,
+    UnauthorizedCivicEvidenceAnchor,
     ReversalReplay,
     ReversalWindowClosed,
     ChallengeHoldNotFound,
@@ -76,6 +77,7 @@ impl AssetError {
             Self::ReservationMismatch => "RESERVATION_MISMATCH",
             Self::BatchLimitExceeded => "BATCH_LIMIT_EXCEEDED",
             Self::UnauthorizedCivicSettlement => "UNAUTHORIZED_CIVIC_SETTLEMENT",
+            Self::UnauthorizedCivicEvidenceAnchor => "UNAUTHORIZED_CIVIC_EVIDENCE_ANCHOR",
             Self::ReversalReplay => "REVERSAL_REPLAY",
             Self::ReversalWindowClosed => "REVERSAL_WINDOW_CLOSED",
             Self::ChallengeHoldNotFound => "CHALLENGE_HOLD_NOT_FOUND",
@@ -115,6 +117,7 @@ impl AssetError {
             | Self::ReservationMismatch
             | Self::BatchLimitExceeded
             | Self::UnauthorizedCivicSettlement
+            | Self::UnauthorizedCivicEvidenceAnchor
             | Self::ReversalReplay
             | Self::ReversalWindowClosed
             | Self::ChallengeHoldNotFound => RejectReason::StatefulInvalid,

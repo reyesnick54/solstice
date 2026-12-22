@@ -242,12 +242,19 @@ pub fn encode_evidence_anchor_payload(payload: &EvidenceAnchorPayload) -> Vec<u8
 }
 
 pub fn decode_evidence_anchor_payload(bytes: &[u8]) -> Result<EvidenceAnchorPayload, RejectReason> {
+    let (payload, rest) = decode_evidence_anchor_payload_prefix(bytes)?;
+    if !rest.is_empty() {
+        return Err(RejectReason::SchemaInvalid);
+    }
+    Ok(payload)
+}
+
+pub fn decode_evidence_anchor_payload_prefix(
+    bytes: &[u8],
+) -> Result<(EvidenceAnchorPayload, &[u8]), RejectReason> {
     let mut input = bytes;
     let vault_record_hash = decode_string(&mut input).map_err(|_| RejectReason::DecodeFailed)?;
     let schema_id = decode_string(&mut input).map_err(|_| RejectReason::DecodeFailed)?;
     let purpose = decode_string(&mut input).map_err(|_| RejectReason::DecodeFailed)?;
-    if !input.is_empty() {
-        return Err(RejectReason::SchemaInvalid);
-    }
-    Ok(EvidenceAnchorPayload { vault_record_hash, schema_id, purpose })
+    Ok((EvidenceAnchorPayload { vault_record_hash, schema_id, purpose }, input))
 }

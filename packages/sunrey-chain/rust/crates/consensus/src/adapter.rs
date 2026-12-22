@@ -10,11 +10,14 @@ use std::collections::VecDeque;
 use sunrey_crypto::{
     suite_by_id, CryptoSuite, DevEd25519Sha256Suite, SigningSecret, DEV_ALGORITHM_ID, DEV_SUITE_ID,
 };
-use sunrey_execution::{apply_transaction, install_genesis_assets, ExecutionContext};
-use sunrey_native_assets::IssuanceAuthorization;
+use sunrey_execution::{apply_transaction, install_genesis_assets, load_assets, store_assets, ExecutionContext};
+use sunrey_native_assets::{
+    IssuanceAuthorization, SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET,
+};
 use sunrey_protocol::{
     transaction_id, transaction_root, unsigned_signature_payload, GenesisV1, Hash32, RejectReason,
     SignatureDescriptor, SignedTransaction, TransactionFamily, UnsignedTransaction,
+    TESTNET_1_NETWORK_ID,
 };
 use sunrey_state::ChainView;
 
@@ -52,6 +55,17 @@ impl ExecutionConsensusAdapter {
     pub fn development(genesis: GenesisV1) -> Self {
         let mut view = ChainView::default();
         install_genesis_assets(&mut view, &genesis);
+        if genesis.network_id == TESTNET_1_NETWORK_ID {
+            let mut ledger = load_assets(&view).expect("genesis ledger");
+            let secret = crate::harness::development_secret("evidence.batch.authority");
+            ledger
+                .register_civic_evidence_anchor_authority(
+                    SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET,
+                    secret.public_key(),
+                )
+                .expect("register civic evidence anchor authority");
+            store_assets(&mut view, &ledger);
+        }
         Self { genesis, view, suite: DevEd25519Sha256Suite, height: 0, mempool: VecDeque::new() }
     }
 

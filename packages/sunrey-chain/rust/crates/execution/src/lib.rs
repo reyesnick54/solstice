@@ -5,14 +5,16 @@ use sunrey_crypto::{
 };
 use sunrey_native_assets::{
     apply_civic_settlement_reversal, apply_emit_epoch, apply_exchange_settlement,
-    apply_native_asset, apply_skyrey_settlement_anchor, ApplyContext, AssetCrypto, AssetError,
-    CivicSettlementApplyContext, CivicSettlementReversalPayload, CryptoClass, CryptoPolicy,
-    EmitEpochPayload, ExchangeSettlementPayload, IssuanceAuthorization, NativeAssetLedger,
-    NativeAssetPayload, SettlementApplyContext, SkyReySettlementAnchorPayload, LEDGER_STORE_KEY,
+    apply_native_asset, apply_skyrey_settlement_anchor, civic_evidence_batch_requires_registered_authority,
+    verify_civic_evidence_anchor_authorization, ApplyContext, AssetCrypto, AssetError, CryptoClass,
+    CryptoPolicy, CivicSettlementApplyContext, CivicSettlementReversalPayload, EmitEpochPayload,
+    ExchangeSettlementPayload, IssuanceAuthorization, IssuanceVerifyCtx, NativeAssetLedger,
+    NativeAssetPayload, SettlementApplyContext, SkyReySettlementAnchorPayload,
+    LEDGER_STORE_KEY,
 };
 use sunrey_protocol::{
-    decode_evidence_anchor_payload, decode_system_payload, hex_decode, RejectReason,
-    SignedTransaction, TransactionFamily,
+    decode_evidence_anchor_payload_prefix, decode_system_payload,
+    hex_decode, RejectReason, SignedTransaction, TransactionFamily, TESTNET_1_NETWORK_ID,
 };
 use sunrey_state::{ChainView, ObjectStore, NS_ASSET, NS_EVIDENCE, NS_OBJECT, NS_SYSTEM};
 
@@ -72,7 +74,7 @@ pub fn apply_transaction(
 ) -> Result<(), RejectReason> {
     match tx.unsigned.family {
         TransactionFamily::System => apply_system(view, tx)?,
-        TransactionFamily::EvidenceAnchor => apply_evidence_anchor(view, tx)?,
+        TransactionFamily::EvidenceAnchor => apply_evidence_anchor(view, tx, ctx)?,
         TransactionFamily::NativeAsset => apply_native(view, tx, ctx)?,
         TransactionFamily::Identity => return Err(RejectReason::TransactionNotActivated),
         TransactionFamily::Oracle => apply_oracle_anchor(view, tx)?,
@@ -216,13 +218,57 @@ fn apply_oracle_anchor(view: &mut ChainView, tx: &SignedTransaction) -> Result<(
     Ok(())
 }
 
-fn apply_evidence_anchor(view: &mut ChainView, tx: &SignedTransaction) -> Result<(), RejectReason> {
-    let payload = decode_evidence_anchor_payload(&tx.unsigned.payload)?;
+fn apply_evidence_anchor(
+    view: &mut ChainView,
+    tx: &SignedTransaction,
+    ctx: &ExecutionContext<'_>,
+) -> Result<(), RejectReason> {
+    let (payload, rest) =
+        decode_evidence_anchor_payload_prefix(&tx.unsigned.payload).map_err(RejectReason::from)?;
     if payload.vault_record_hash.len() != 64 || hex_decode(&payload.vault_record_hash).is_err() {
         return Err(RejectReason::StatelessInvalid);
     }
     if payload.schema_id.is_empty() || payload.purpose.is_empty() {
         return Err(RejectReason::StatelessInvalid);
+    }
+    let mut ledger = load_assets(view)?;
+    let civic_batch = civic_evidence_batch_requires_registered_authority(&payload.schema_id);
+    let enforce_authority =
+        civic_batch && ctx.network_id == TESTNET_1_NETWORK_ID && !ledger.civic_evidence_anchor_authorities.is_empty();
+    if enforce_authority {
+        let authorization = if rest.is_empty() {
+            None
+        } else {
+            Some(IssuanceAuthorization::decode(rest).map_err(RejectReason::from)?)
+        };
+        let auth = authorization.ok_or(RejectReason::UnauthorizedIssuance)?;
+        let crypto = SuiteCrypto { suite: DevEd25519Sha256Suite };
+        let policy = CryptoPolicy::development_classical(DEV_SUITE_ID, DEV_ALGORITHM_ID);
+        let verify_ctx = IssuanceVerifyCtx {
+            crypto: &crypto,
+            policy: &policy,
+            height: ctx.height,
+            network_id: ctx.network_id,
+            chain_id: ctx.chain_id,
+        };
+        verify_civic_evidence_anchor_authorization(
+            &ledger,
+            &payload.vault_record_hash,
+            &auth,
+            &verify_ctx,
+        )
+        .map_err(RejectReason::from)?;
+        if ledger.used_authorizations.contains_key(&auth.authorization_id) {
+            return Err(RejectReason::UnauthorizedIssuance);
+        }
+        ledger
+            .used_authorizations
+            .insert(auth.authorization_id.clone(), payload.vault_record_hash.clone());
+        store_assets(view, &ledger);
+    } else if civic_batch && ctx.network_id == TESTNET_1_NETWORK_ID && !rest.is_empty() {
+        return Err(RejectReason::SchemaInvalid);
+    } else if !civic_batch && !rest.is_empty() {
+        return Err(RejectReason::SchemaInvalid);
     }
     let key = ObjectStore::namespaced(NS_EVIDENCE, payload.vault_record_hash.as_bytes());
     if view.store.contains(&key) {
@@ -297,7 +343,15 @@ mod civic_evidence_anchor_tests {
             },
             auth: Vec::new(),
         };
-        apply_evidence_anchor(&mut view, &tx).expect("anchor applies");
+        let ctx = ExecutionContext {
+            height: 1,
+            network_id: "net_sunrey_testnet_1",
+            chain_id: "chn_sunrey_testnet_1",
+            environment: "simulation",
+            production_network_enabled: false,
+            authorization: None,
+        };
+        apply_evidence_anchor(&mut view, &tx, &ctx).expect("anchor applies");
         let key = ObjectStore::namespaced(NS_EVIDENCE, vault_hash.as_bytes());
         assert!(view.store.contains(&key));
     }
