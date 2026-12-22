@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use sunrey_protocol::{
-    encode_bytes, encode_string, encode_u32, decode_bytes, decode_string, decode_u32, RejectReason,
+    decode_bytes, decode_string, decode_u32, encode_bytes, encode_string, encode_u32, RejectReason,
 };
 use sunrey_state::{ChainView, ObjectStore, NS_OBJECT};
 
