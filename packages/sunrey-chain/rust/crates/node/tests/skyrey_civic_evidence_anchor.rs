@@ -5,7 +5,9 @@ mod skyrey_harness;
 use skyrey_harness::testnet_genesis;
 use sunrey_consensus::{development_secret, ExecutionConsensusAdapter};
 use sunrey_crypto::DevEd25519Sha256Suite;
-use sunrey_execution::{apply_transaction, install_genesis_assets, TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID};
+use sunrey_execution::{
+    apply_transaction, install_genesis_assets, TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
+};
 use sunrey_protocol::{
     encode_evidence_anchor_payload, EvidenceAnchorPayload, SignedTransaction, TransactionFamily,
     UnsignedTransaction, SCHEMA_VERSION, SRCB_CODEC_ID, TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID,
@@ -46,7 +48,13 @@ fn skyrey_anchor_without_registered_authority_rejected() {
     install_genesis_assets(&mut view, &genesis);
     let adapter = ExecutionConsensusAdapter::development(genesis.clone());
     let vault_hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    let tx = claim_batch_anchor_tx(&adapter, vault_hash, "f1-unauth", 0, "unregistered.anchor.authority");
+    let tx = claim_batch_anchor_tx(
+        &adapter,
+        vault_hash,
+        "f1-unauth",
+        0,
+        "unregistered.anchor.authority",
+    );
     let err = apply_transaction(
         &mut view,
         &tx,
@@ -79,7 +87,8 @@ fn skyrey_registered_evidence_anchor_authority_applies() {
         TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
     );
     adapter.validate_tx(&tx, &adapter.view).expect("registered authority validates");
-    ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx, 1).expect("anchor applies");
+    ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx, 1)
+        .expect("anchor applies");
     let key = ObjectStore::namespaced(NS_EVIDENCE, vault_hash.as_bytes());
     assert!(view.store.contains(&key));
 }
@@ -99,7 +108,8 @@ fn skyrey_duplicate_evidence_anchor_rejected() {
         0,
         TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
     );
-    ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx1, 1).expect("first anchor");
+    ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx1, 1)
+        .expect("first anchor");
     let tx2 = claim_batch_anchor_tx(
         &adapter,
         vault_hash,
