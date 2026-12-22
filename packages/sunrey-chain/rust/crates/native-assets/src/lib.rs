@@ -6,6 +6,7 @@
 
 pub mod apply;
 pub mod authority;
+pub mod civic_evidence_anchor;
 pub mod civic_settlement;
 pub mod crypto_policy;
 pub mod distribution;
@@ -33,6 +34,11 @@ pub use apply::{
     apply_emit_epoch, apply_native_asset, apply_skyrey_settlement_anchor, ApplyContext,
 };
 pub use authority::{AssetAuthority, AuthorityBoundary};
+pub use civic_evidence_anchor::{
+    civic_evidence_batch_requires_registered_authority, verify_civic_evidence_anchor_authorization,
+    SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET, SKYREY_CIVIC_EVIDENCE_ANCHOR_POLICY,
+    SKYREY_CIVIC_EVIDENCE_ANCHOR_SCHEMA,
+};
 pub use civic_settlement::{
     apply_civic_settlement_reversal, verify_civic_settlement_reversal_authorization,
     CivicSettlementApplyContext, CivicSettlementReversalPayload, CIVIC_SETTLEMENT_REVERSAL_OP,
@@ -405,6 +411,64 @@ mod tests {
         apply_native_asset(&mut ledger, &unlock, &ctx(4, &crypto, &policy, None)).unwrap();
         apply_native_asset(&mut ledger, &spend_locked, &ctx(5, &crypto, &policy, None)).unwrap();
         assert_eq!(ledger.available("bob", NativeAssetId::MoonReyCoin), 40);
+    }
+
+    #[test]
+    fn skyrey_third_party_challenge_bond_escrow_cannot_spend() {
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        ledger.credit_available("member.challenger", NativeAssetId::SkyReyCoin, 100_000).unwrap();
+        let mut supply = ledger.supply(NativeAssetId::SkyReyCoin);
+        supply.issued = supply.issued.checked_add(100_000).unwrap();
+        supply.circulating = supply.circulating.checked_add(100_000).unwrap();
+        ledger.supplies.insert(NativeAssetId::SkyReyCoin, supply);
+        let crypto = TestCrypto;
+        let policy = policy();
+        let testnet_ctx = |h| ApplyContext {
+            height: h,
+            network_id: sunrey_protocol::TESTNET_1_NETWORK_ID,
+            chain_id: sunrey_protocol::TESTNET_1_CHAIN_ID,
+            environment: "simulation",
+            production_network_enabled: false,
+            protocol_version: 1,
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        let bond_minor = 50_000u128;
+        let lock = NativeAssetPayload {
+            version: 1,
+            op: NativeAssetOp::Lock,
+            actor_id: "member.challenger".to_string(),
+            asset_id: NativeAssetId::SkyReyCoin,
+            quantity: bond_minor,
+            counterparty: String::new(),
+            lock_id: "cip.challenge.bond.fixture.001".to_string(),
+            lock_purpose: Some(LockPurpose::Escrow),
+            expiration_height: None,
+            authorized_releaser: String::new(),
+            authorization_id: String::new(),
+            issuance_policy: String::new(),
+            proof_reference: String::new(),
+            economic_unit_label: String::new(),
+        };
+        apply_native_asset(&mut ledger, &lock, &testnet_ctx(2)).unwrap();
+        let lock_record = ledger.locks.get("cip.challenge.bond.fixture.001").unwrap();
+        assert_eq!(lock_record.purpose, LockPurpose::Escrow);
+        assert_eq!(lock_record.status, LockStatus::Locked);
+
+        let spend_locked = NativeAssetPayload::transfer(
+            "member.challenger",
+            "someone.else",
+            AssetQuantity::new(NativeAssetId::SkyReyCoin, 100_000).unwrap(),
+        );
+        assert_eq!(
+            apply_native_asset(&mut ledger, &spend_locked, &testnet_ctx(3)).unwrap_err(),
+            AssetError::AssetLocked
+        );
+        assert_eq!(
+            ledger.locks.get("cip.challenge.bond.fixture.001").unwrap().quantity,
+            bond_minor
+        );
     }
 
     #[test]

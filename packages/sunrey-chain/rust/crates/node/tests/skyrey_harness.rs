@@ -110,6 +110,28 @@ impl TestnetCluster {
         &self.nodes[id].app
     }
 
+    pub fn sign_evidence_anchor(
+        &mut self,
+        signer_label: &str,
+        payload: Vec<u8>,
+        idempotency_key: &str,
+    ) -> SignedTransaction {
+        let secret = development_secret(signer_label);
+        let nonce = self.nonce_by_signer.entry(signer_label.to_string()).or_insert(0);
+        let unsigned = UnsignedTransaction {
+            network_id: TESTNET_1_NETWORK_ID.to_string(),
+            chain_id: TESTNET_1_CHAIN_ID.to_string(),
+            codec_id: SRCB_CODEC_ID.to_string(),
+            schema_version: SCHEMA_VERSION,
+            family: TransactionFamily::EvidenceAnchor,
+            nonce: *nonce,
+            idempotency_key: idempotency_key.to_string(),
+            payload,
+        };
+        *nonce += 1;
+        self.nodes["val_a"].app.sign_dev_tx(unsigned, &secret).unwrap()
+    }
+
     pub fn sign_native(
         &mut self,
         signer_label: &str,
