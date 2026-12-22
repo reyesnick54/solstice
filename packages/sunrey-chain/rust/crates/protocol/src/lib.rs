@@ -44,9 +44,10 @@ pub use network::{
 };
 pub use reject::RejectReason;
 pub use transaction::{
-    decode_evidence_anchor_payload, decode_system_payload, encode_evidence_anchor_payload,
-    encode_system_payload, EvidenceAnchorPayload, SignatureDescriptor, SignedTransaction,
-    SystemPayload, TransactionFamily, UnsignedTransaction, MAX_TX_BYTES,
+    decode_evidence_anchor_payload, decode_evidence_anchor_payload_prefix, decode_system_payload,
+    encode_evidence_anchor_payload, encode_system_payload, EvidenceAnchorPayload,
+    SignatureDescriptor, SignedTransaction, SystemPayload, TransactionFamily, UnsignedTransaction,
+    MAX_TX_BYTES,
 };
 
 pub const DOMAIN_TX_ID: &str = "sunrey.txid.v1";

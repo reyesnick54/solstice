@@ -9,6 +9,7 @@ use skyrey_harness::{
 };
 use sunrey_consensus::ConsensusAdapter;
 use sunrey_crypto::development_fixture_secret;
+use sunrey_execution::TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID;
 use sunrey_execution::{encode_issue_bytes, load_assets};
 use sunrey_native_assets::{
     distribution_merkle_root, DistributionEntry, EmitEpochPayload, IssuanceAuthorization,
@@ -16,6 +17,7 @@ use sunrey_native_assets::{
     EMIT_EPOCH_TX_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
     SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS,
 };
+use sunrey_protocol::{encode_evidence_anchor_payload, EvidenceAnchorPayload};
 use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
 
 #[test]
@@ -383,4 +385,30 @@ fn skyrey_wave3_preconditions_hold_blocks_exchange_lock() {
     let ledger = cluster.ledger("val_a");
     ledger.reconcile_all().unwrap();
     assert!(ledger.supply(NativeAssetId::SkyReyCoin).circulating > 0);
+}
+
+#[test]
+fn skyrey_anchor_without_registered_authority_rejected() {
+    let mut cluster = TestnetCluster::open_ephemeral();
+    let vault_hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let purpose = "cip.evidence.batch.anchor:civic.batch.unauthorized-replay";
+    let payload = encode_evidence_anchor_payload(&EvidenceAnchorPayload {
+        vault_record_hash: vault_hash.to_string(),
+        schema_id: "sunrey.civic_integrity.evidence_batch.v1".to_string(),
+        purpose: purpose.to_string(),
+    });
+    let tx = cluster.sign_evidence_anchor("relayer", payload, "evi-unauth");
+    expect_rejected_all(&mut cluster, tx);
+
+    let vault_ok = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    let payload_ok = encode_evidence_anchor_payload(&EvidenceAnchorPayload {
+        vault_record_hash: vault_ok.to_string(),
+        schema_id: "sunrey.civic_integrity.evidence_batch.v1".to_string(),
+        purpose: "cip.evidence.batch.anchor:civic.batch.authorized-smoke".to_string(),
+    });
+    let mut tx = cluster.sign_evidence_anchor("relayer", payload_ok, "evi-ok");
+    tx.auth[0].key_id = TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID.to_string();
+    cluster.push_all(tx);
+    assert!(cluster.drive_one_block(512));
+    cluster.assert_uniform_roots();
 }
