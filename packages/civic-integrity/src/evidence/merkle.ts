@@ -4,6 +4,11 @@ import { encodeString } from '@solstice/sunrey-chain/blocks';
 
 import { civicDomainDigest } from '../codec/hash.ts';
 
+/** Code-unit order (never locale-aware); equals byte order for lowercase hex digests. */
+function compareCodeUnits(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function internalHash(left: string, right: string): string {
   const payload = Buffer.concat([encodeString(left), encodeString(right)]);
   return civicDomainDigest('sunrey/civic/evidence_batch_internal/v1', payload);
@@ -30,7 +35,7 @@ export function civicEvidenceBatchRoot(leafDigests: readonly string[]): string {
 }
 
 export function stableLeafOrder<T>(items: readonly T[], key: (item: T) => string): readonly T[] {
-  return Object.freeze([...items].sort((a, b) => key(a).localeCompare(key(b))));
+  return Object.freeze([...items].sort((a, b) => compareCodeUnits(key(a), key(b))));
 }
 
 export function hashSortedHexList(values: readonly string[]): string {
@@ -53,7 +58,7 @@ export function civicEvidenceBatchInclusionProof(
   leafDigests: readonly string[],
   leafDigest: string,
 ): CivicMerkleInclusionProof | null {
-  const sorted = [...leafDigests].sort((a, b) => a.localeCompare(b));
+  const sorted = [...leafDigests].sort(compareCodeUnits);
   const leafIndex = sorted.indexOf(leafDigest);
   if (leafIndex < 0) {
     return null;
@@ -97,7 +102,7 @@ export function verifyCivicEvidenceBatchInclusion(
   }
   let hash = proof.leafDigest;
   let index = proof.leafIndex;
-  let level = [...sortedLeafDigests].sort((a, b) => a.localeCompare(b));
+  let level = [...sortedLeafDigests].sort(compareCodeUnits);
   let siblingCursor = 0;
   while (level.length > 1) {
     const siblingIndex = index % 2 === 0 ? index + 1 : index - 1;

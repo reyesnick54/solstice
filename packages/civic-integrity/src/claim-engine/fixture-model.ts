@@ -30,6 +30,30 @@ function excerptCitation(snapshotDigest: string, offset: bigint, length: bigint)
   });
 }
 
+/**
+ * Cite `excerpt` byte-exactly when the snapshot bytes are available and contain
+ * it; otherwise fall back to a fixed span (which entailment will reject).
+ */
+function quotedCitation(
+  snapshotDigest: string,
+  snapshotBytes: Uint8Array | undefined,
+  excerpt: string,
+  fallbackOffset: bigint,
+): CipCanonicalCitationRef & { readonly quoteUtf8: string } {
+  const quote = Buffer.from(excerpt, 'utf8');
+  const index = snapshotBytes ? Buffer.from(snapshotBytes).indexOf(quote) : -1;
+  const offset = index >= 0 ? BigInt(index) : fallbackOffset;
+  return Object.freeze({
+    ...excerptCitation(snapshotDigest, offset, BigInt(quote.length)),
+    quoteUtf8: excerpt,
+  });
+}
+
+export const FIXTURE_BOREALIS_EXCERPT =
+  'Quarter ended 2026-03-31: obligations recorded against budget chapter BC-14.';
+export const FIXTURE_CORALENSE_EXCERPT =
+  'Retail price index preview, reference month 2026-02, institutional methodology note CC-STAT-02.';
+
 function extractionDigest(statementUtf8: string, sourceId: string): string {
   return createHash('sha256')
     .update(`${CIP_FIXTURE_MODEL_RELEASE_ID}|${sourceId}|${statementUtf8}`, 'utf8')
@@ -44,6 +68,8 @@ export function runFixtureModelScenario(input: {
   readonly subjectKind: CivicClaimProposalBodyV1['subjectKind'];
   readonly sourceId: string;
   readonly snapshotDigest: string;
+  /** Original snapshot bytes, when the engine's evidence port has them. */
+  readonly snapshotBytes?: Uint8Array | undefined;
 }): FixtureModelOutput {
   if (input.scenario === 'suspended') {
     return Object.freeze({ kind: 'none', reason: 'MODEL_SUSPENDED' });
@@ -153,7 +179,8 @@ export function runFixtureModelScenario(input: {
     });
   }
   if (input.scenario === 'coralense_stats_view') {
-    const statementUtf8 = 'Coralense reported unemployment moved within the prior forecast band.';
+    const statementUtf8 =
+      'Coralense previewed its retail price index for reference month 2026-02 under methodology note CC-STAT-02.';
     return Object.freeze({
       kind: 'proposal',
       body: Object.freeze({
@@ -164,14 +191,15 @@ export function runFixtureModelScenario(input: {
         sourceId: input.sourceId,
         claimKind: 'VIEW' as CipClaimKind,
         statementUtf8,
-        citations: [excerptCitation(input.snapshotDigest, 512n, 96n)],
+        citations: [quotedCitation(input.snapshotDigest, input.snapshotBytes, FIXTURE_CORALENSE_EXCERPT, 512n)],
         confidenceQ32: 3350000000n,
         modelReleaseId: CIP_FIXTURE_MODEL_RELEASE_ID,
         extractionDigest: extractionDigest(statementUtf8, input.sourceId),
       }),
     });
   }
-  const statementUtf8 = 'Borealis execution report shows procurement line item 42 funded.';
+  const statementUtf8 =
+    'Borealis recorded obligations against budget chapter BC-14 for the quarter ended 2026-03-31.';
   return Object.freeze({
     kind: 'proposal',
     body: Object.freeze({
@@ -182,7 +210,7 @@ export function runFixtureModelScenario(input: {
       sourceId: input.sourceId,
       claimKind: 'FACT' as CipClaimKind,
       statementUtf8,
-      citations: [excerptCitation(input.snapshotDigest, 256n, 80n)],
+      citations: [quotedCitation(input.snapshotDigest, input.snapshotBytes, FIXTURE_BOREALIS_EXCERPT, 256n)],
       confidenceQ32: 3400000000n,
       modelReleaseId: CIP_FIXTURE_MODEL_RELEASE_ID,
       extractionDigest: extractionDigest(statementUtf8, input.sourceId),

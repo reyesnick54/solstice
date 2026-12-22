@@ -1,11 +1,13 @@
 import { err, isOk, ok, type Result, type UtcInstant } from '@solstice/domain';
 
 import { claimId, createProposedClaim, type Claim } from '../status/status.ts';
-import { calibrateProposalConfidence } from './calibration.ts';
 import { digestChallengeBond, type CivicChallengeBondV1, CIP_MIN_CHALLENGE_BOND_MINOR } from './challenge.ts';
 import { CIP_FIXTURE_MODEL_RELEASE_ID, runFixtureModelScenario, type FixtureModelScenario } from './fixture-model.ts';
 import { recordAbstention, recordSubjectRebuttal, submitForVerification } from './intake.ts';
+import { NO_ANCHORED_EVIDENCE } from './evidence-port.ts';
+import { CipCalibrationRegistry } from './isotonic.ts';
 import { CipModelKillSwitch } from './model-controls.ts';
+import { checkSpanEntailment, type CipEntailmentCitation, type CipSpanEntailmentReasonCode, type CipSpanEvidencePort } from './span-entailment.ts';
 import {
   digestClaimProposalBody,
   proposalEligibleForVerificationIntake,
@@ -17,18 +19,41 @@ import { CipHumanReviewQueue } from './review-queue.ts';
 import { sealRebuttalAnchor, type CivicRebuttalDraftV1 } from './rebuttal.ts';
 
 export type ClaimEngineIntakeOutcome =
-  | { readonly kind: 'PROPOSAL'; readonly proposal: CivicClaimProposal; readonly body: CivicClaimProposalBodyV1 }
-  | { readonly kind: 'ABSTAINED'; readonly claim: Claim }
+  | {
+      readonly kind: 'PROPOSAL';
+      readonly proposal: CivicClaimProposal;
+      readonly body: CivicClaimProposalBodyV1;
+      readonly calibratedQ32: bigint;
+      readonly calibrationTableDigest: string;
+      readonly thresholdsDigest: string;
+    }
+  | {
+      readonly kind: 'ABSTAINED';
+      readonly claim: Claim;
+      readonly reason: 'MODEL_ABSTAINED' | 'NO_CALIBRATION' | 'BELOW_THRESHOLD';
+      readonly reviewTaskId?: string;
+    }
   | { readonly kind: 'VALUE_RECORDED'; readonly proposal: CivicClaimProposal; readonly body: CivicClaimProposalBodyV1 }
   | { readonly kind: 'HUMAN_REVIEW'; readonly claim: Claim; readonly taskId: string }
-  | { readonly kind: 'REJECTED'; readonly reason: string }
+  | { readonly kind: 'REJECTED'; readonly reason: string; readonly entailmentReason?: CipSpanEntailmentReasonCode }
   | { readonly kind: 'NO_OUTPUT'; readonly reason: string };
+
+export type ClaimEngineDeps = Readonly<{
+  /** Anchored original snapshots for span entailment. Default: none (every citation fails closed). */
+  readonly evidence?: CipSpanEvidencePort;
+  /** Published calibration tables and thresholds. Default: none (every proposal abstains). */
+  readonly calibration?: CipCalibrationRegistry;
+}>;
 
 export class ClaimEngine {
   readonly modelControls = new CipModelKillSwitch();
   readonly reviewQueue = new CipHumanReviewQueue();
+  private readonly evidence: CipSpanEvidencePort;
+  private readonly calibration: CipCalibrationRegistry;
 
-  constructor() {
+  constructor(deps: ClaimEngineDeps = {}) {
+    this.evidence = deps.evidence ?? NO_ANCHORED_EVIDENCE;
+    this.calibration = deps.calibration ?? new CipCalibrationRegistry(null);
     this.modelControls.register(CIP_FIXTURE_MODEL_RELEASE_ID, 'ACTIVE');
   }
 
@@ -40,6 +65,8 @@ export class ClaimEngine {
     readonly sourceId: string;
     readonly snapshotDigest: string;
     readonly recordedAt: UtcInstant;
+    /** Language of the cited original (selects the calibration table). */
+    readonly language?: string;
   }): ClaimEngineIntakeOutcome {
     if (input.scenario === 'suspended') {
       this.modelControls.suspend(CIP_FIXTURE_MODEL_RELEASE_ID);
@@ -54,6 +81,7 @@ export class ClaimEngine {
       subjectKind: input.subjectKind,
       sourceId: input.sourceId,
       snapshotDigest: input.snapshotDigest,
+      snapshotBytes: this.evidence.snapshotBytes(input.snapshotDigest),
     });
     if (modelOut.kind === 'none') {
       return Object.freeze({ kind: 'NO_OUTPUT', reason: modelOut.reason });
@@ -67,9 +95,12 @@ export class ClaimEngine {
       if (!isOk(abstained)) {
         return Object.freeze({ kind: 'REJECTED', reason: abstained.error.message });
       }
-      return Object.freeze({ kind: 'ABSTAINED', claim: abstained.value });
+      return Object.freeze({ kind: 'ABSTAINED', claim: abstained.value, reason: 'MODEL_ABSTAINED' as const });
     }
     const body = modelOut.body;
+    if (!this.modelControls.mayEmit(body.modelReleaseId)) {
+      return Object.freeze({ kind: 'NO_OUTPUT', reason: 'MODEL_NOT_ACTIVE' });
+    }
     if (body.claimKind === 'VALUE') {
       const proposal = proposeCivicClaim({
         claimId: body.claimId,
@@ -91,7 +122,23 @@ export class ClaimEngine {
         reason: error instanceof Error ? error.message : 'INVALID_PROPOSAL',
       });
     }
-    const calibration = calibrateProposalConfidence(body.confidenceQ32);
+    const entailment = checkSpanEntailment(
+      { assertionUtf8: body.statementUtf8, citations: body.citations as readonly CipEntailmentCitation[] },
+      this.evidence,
+    );
+    if (!entailment.ok) {
+      return Object.freeze({
+        kind: 'REJECTED',
+        reason: `SPAN_ENTAILMENT_${entailment.reason}`,
+        entailmentReason: entailment.reason,
+      });
+    }
+    const calibration = this.calibration.decide({
+      modelReleaseId: body.modelReleaseId,
+      claimKind: body.claimKind,
+      language: input.language ?? 'en',
+      rawScoreQ32: body.confidenceQ32,
+    });
     const proposed = createProposedClaim({
       claimId: claimId(input.claimId),
       recordedAt: input.recordedAt,
@@ -101,20 +148,25 @@ export class ClaimEngine {
       if (!isOk(abstained)) {
         return Object.freeze({ kind: 'REJECTED', reason: abstained.error.message });
       }
-      return Object.freeze({ kind: 'ABSTAINED', claim: abstained.value });
-    }
-    if (calibration.decision === 'HUMAN_REVIEW') {
-      const taskId = `review.${input.claimId}`;
+      if (calibration.reason === 'NO_CALIBRATION') {
+        return Object.freeze({ kind: 'ABSTAINED', claim: abstained.value, reason: 'NO_CALIBRATION' as const });
+      }
+      const reviewTaskId = `review.${input.claimId}`;
       this.reviewQueue.enqueue(
         Object.freeze({
-          taskId,
+          taskId: reviewTaskId,
           claimId: input.claimId,
-          reason: 'BORDERLINE_CONFIDENCE',
+          reason: 'BELOW_THRESHOLD',
           enqueuedAt: input.recordedAt,
           modelReleaseId: body.modelReleaseId,
         }),
       );
-      return Object.freeze({ kind: 'HUMAN_REVIEW', claim: proposed, taskId });
+      return Object.freeze({
+        kind: 'ABSTAINED',
+        claim: abstained.value,
+        reason: 'BELOW_THRESHOLD' as const,
+        reviewTaskId,
+      });
     }
     const submitted = submitForVerification(proposed, input.recordedAt);
     if (!isOk(submitted)) {
@@ -127,7 +179,14 @@ export class ClaimEngine {
       proposerRole: 'AI_ASSISTANT',
       contentHash: digestClaimProposalBody(body),
     });
-    return Object.freeze({ kind: 'PROPOSAL', proposal, body });
+    return Object.freeze({
+      kind: 'PROPOSAL',
+      proposal,
+      body,
+      calibratedQ32: calibration.calibratedQ32,
+      calibrationTableDigest: calibration.tableDigest,
+      thresholdsDigest: calibration.thresholdsDigest,
+    });
   }
 
   fileRebuttal(

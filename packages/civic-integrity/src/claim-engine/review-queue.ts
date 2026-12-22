@@ -3,7 +3,7 @@ import type { UtcInstant } from '@solstice/domain';
 export type HumanReviewTaskV1 = Readonly<{
   readonly taskId: string;
   readonly claimId: string;
-  readonly reason: 'BORDERLINE_CONFIDENCE' | 'FACT_VIEW_SCREEN' | 'PROMPT_INJECTION_FLAG';
+  readonly reason: 'BELOW_THRESHOLD' | 'BORDERLINE_CONFIDENCE' | 'FACT_VIEW_SCREEN' | 'PROMPT_INJECTION_FLAG';
   readonly enqueuedAt: UtcInstant;
   readonly modelReleaseId: string;
 }>;

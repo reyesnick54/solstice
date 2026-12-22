@@ -40,7 +40,12 @@ import {
   type CivicEvidenceGraphState,
   type CivicTranslationLink,
 } from './digest.ts';
-import { civicEvidenceBatchRoot, stableLeafOrder } from './merkle.ts';
+import {
+  civicEvidenceBatchInclusionProof,
+  civicEvidenceBatchRoot,
+  stableLeafOrder,
+  type CivicMerkleInclusionProof,
+} from './merkle.ts';
 import { registerTranslationLink } from './translate.ts';
 import { simulatedCivicSourceFetch } from './simulated-transport.ts';
 import { createInMemorySnapshotStore, type SnapshotStore, snapshotContentDigest } from './snapshot.ts';
@@ -53,6 +58,20 @@ export type CivicEvidencePipelineResult = Readonly<{
   anchoredBatches: readonly CivicAnchoredEvidenceBatch[];
   versionHeads: ReadonlyMap<string, string>;
   graphDigests: ReadonlyMap<string, string>;
+  /** Snapshot digests quarantined for personal data (never anchored as evidence). */
+  quarantinedSnapshotDigests: ReadonlySet<string>;
+  /** Per anchored snapshot: the batch leaf and its inclusion proof. */
+  anchoredSnapshotInclusions: readonly CivicAnchoredSnapshotInclusion[];
+  /** Ordered leaves per anchored batch id (for proof verification). */
+  anchoredBatchLeaves: ReadonlyMap<string, readonly string[]>;
+}>;
+
+export type CivicAnchoredSnapshotInclusion = Readonly<{
+  snapshotDigest: string;
+  evidenceDigest: string;
+  batchId: string;
+  leafIndex: number;
+  proof: CivicMerkleInclusionProof;
 }>;
 
 const GENESIS_HEAD = '0'.repeat(64);
@@ -267,6 +286,8 @@ export function runCivicEvidencePipeline(
   const anchoredBatches: CivicAnchoredEvidenceBatch[] = [];
   const graphDigestTimes: UtcInstant[] = [];
   const batchLeaves: { batchId: string; leaves: string[] }[] = [];
+  const quarantinedSnapshotDigests = new Set<string>();
+  const snapshotByEvidenceDigest = new Map<string, string>();
 
   for (const admission of registry.byId.values()) {
     sealEvent(vault, 'cip.civic_source.admitted.v1', {
@@ -310,6 +331,7 @@ export function runCivicEvidencePipeline(
       sealEvent(vault, 'cip.evidence.snapshot_recorded.v1', snapshotEvent);
 
       if (fetch.quarantined) {
+        quarantinedSnapshotDigests.add(fetch.snapshotDigest);
         continue;
       }
 
@@ -492,22 +514,23 @@ export function runCivicEvidencePipeline(
     if (node.kind !== 'EVIDENCE') {
       continue;
     }
-    evidenceDigests.push(
-      digestCivicEvidence({
-        schemaVersion: 'cip.evidence.v1',
-        evidenceId: node.nodeId,
-        sourceId: node.sourceId,
-        snapshotDigest: node.snapshotDigest,
-        recordedAtUtc: node.recordedAt as string,
-      }),
-    );
+    const evidenceDigest = digestCivicEvidence({
+      schemaVersion: 'cip.evidence.v1',
+      evidenceId: node.nodeId,
+      sourceId: node.sourceId,
+      snapshotDigest: node.snapshotDigest,
+      recordedAtUtc: node.recordedAt as string,
+    });
+    evidenceDigests.push(evidenceDigest);
+    snapshotByEvidenceDigest.set(evidenceDigest, node.snapshotDigest);
   }
 
   const batchId = `civic.batch.${WAVE4_PIPELINE_SEED}`;
-  const orderedLeaves = stableLeafOrder(
+  const orderedEntries = stableLeafOrder(
     evidenceDigests.map((digest, index) => ({ digest, index: BigInt(index) })),
     (entry) => entry.digest,
-  ).map((entry, leafIndex) =>
+  );
+  const orderedLeaves = orderedEntries.map((entry, leafIndex) =>
     evidenceBatchLeafDigest({
       batchId,
       leafIndex: BigInt(leafIndex),
@@ -533,6 +556,17 @@ export function runCivicEvidencePipeline(
     }),
   );
   batchLeaves.push({ batchId, leaves: orderedLeaves });
+  const anchoredSnapshotInclusions: CivicAnchoredSnapshotInclusion[] = [];
+  orderedEntries.forEach((entry, leafIndex) => {
+    const snapshotDigest = snapshotByEvidenceDigest.get(entry.digest);
+    const leafDigest = orderedLeaves[leafIndex]!;
+    const proof = civicEvidenceBatchInclusionProof(orderedLeaves, leafDigest);
+    if (snapshotDigest && proof) {
+      anchoredSnapshotInclusions.push(
+        Object.freeze({ snapshotDigest, evidenceDigest: entry.digest, batchId, leafIndex, proof }),
+      );
+    }
+  });
 
   const graphDigests = new Map<string, string>();
   const state = graphState();
@@ -548,5 +582,8 @@ export function runCivicEvidencePipeline(
     anchoredBatches: Object.freeze(anchoredBatches),
     versionHeads,
     graphDigests,
+    quarantinedSnapshotDigests,
+    anchoredSnapshotInclusions: Object.freeze(anchoredSnapshotInclusions),
+    anchoredBatchLeaves: new Map(batchLeaves.map((row) => [row.batchId, Object.freeze([...row.leaves])])),
   });
 }
