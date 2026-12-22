@@ -15,7 +15,6 @@ use sunrey_native_assets::IssuanceAuthorization;
 use sunrey_protocol::{
     transaction_id, transaction_root, unsigned_signature_payload, GenesisV1, Hash32, RejectReason,
     SignatureDescriptor, SignedTransaction, TransactionFamily, UnsignedTransaction,
-    TESTNET_1_NETWORK_ID,
 };
 use sunrey_state::ChainView;
 
