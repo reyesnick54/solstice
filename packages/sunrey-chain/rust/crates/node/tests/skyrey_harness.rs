@@ -10,20 +10,18 @@ use sunrey_consensus::{
     ConsensusStep, EngineConfig, EnginePaths, ExecutionConsensusAdapter, Round, HARNESS_VALIDATORS,
 };
 use sunrey_crypto::{schema_registry_hash, DevEd25519Sha256Suite};
-use sunrey_crypto::{CryptoSuite, DEV_ALGORITHM_ID, DEV_SUITE_ID};
 use sunrey_execution::load_assets;
 use sunrey_native_assets::{
     wise_emission_total, wise_split_for_parameter_set, CivicSettlementReversalPayload,
     DistributionEntry, EmitEpochPayload, IssuanceAuthorization, NativeAssetId, NativeAssetLedger,
     PseudonymAddressMapping, SettlementContribution, SkyReySettlementAnchorPayload,
     WiseParameterSet, CIVIC_SETTLEMENT_REVERSAL_TX_VERSION_V2, EMIT_EPOCH_TX_VERSION_V2,
-    SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET, SKYREY_CIVIC_EVIDENCE_ANCHOR_POLICY,
-    SKYREY_CIVIC_EVIDENCE_ANCHOR_SCHEMA, SKYREY_CIVIC_SETTLEMENT_ISSUER_TESTNET,
+    SKYREY_CIVIC_SETTLEMENT_ISSUER_TESTNET,
     SKYREY_CIVIC_SETTLEMENT_REVERSAL_POLICY, SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3,
     SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_V3_PARAMETER_SET_VERSION,
 };
 use sunrey_protocol::{
-    encode_evidence_anchor_payload, local_dev_genesis, testnet_1_genesis, EvidenceAnchorPayload,
+    local_dev_genesis, testnet_1_genesis,
     GenesisV1, SignedTransaction, TransactionFamily, UnsignedTransaction, SCHEMA_VERSION,
     SRCB_CODEC_ID, TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID,
 };
