@@ -3,7 +3,7 @@
 mod civic_evidence_anchor;
 
 pub use civic_evidence_anchor::{
-    civic_evidence_schema_requires_registered_authority,
+    civic_evidence_anchor_object_key_reserved, civic_evidence_schema_requires_registered_authority,
     install_testnet_civic_evidence_anchor_authorities,
     is_registered_civic_evidence_anchor_authority, register_civic_evidence_anchor_authority,
     tx_has_registered_civic_evidence_anchor_authority,
@@ -209,6 +209,11 @@ fn apply_system(view: &mut ChainView, tx: &SignedTransaction) -> Result<(), Reje
     if payload.object_key.is_empty() || payload.object_key.len() > 256 {
         return Err(RejectReason::StatelessInvalid);
     }
+    if payload.op == "SET_OBJECT"
+        && civic_evidence_anchor_object_key_reserved(&payload.object_key)
+    {
+        return Err(RejectReason::GovernanceRejected);
+    }
     let prefix = if payload.op == "NOTE" { NS_SYSTEM } else { NS_OBJECT };
     let key = ObjectStore::namespaced(prefix, payload.object_key.as_bytes());
     view.store.put(key, payload.object_value);
@@ -361,5 +366,36 @@ mod civic_evidence_anchor_tests {
             }],
         };
         assert_eq!(apply_evidence_anchor(&mut view, &tx), Err(RejectReason::GovernanceRejected));
+    }
+
+    #[test]
+    fn set_object_cannot_self_register_civic_evidence_anchor_authority() {
+        use sunrey_protocol::{encode_system_payload, SystemPayload};
+        let mut view = ChainView::default();
+        let payload = encode_system_payload(&SystemPayload {
+            op: "SET_OBJECT".to_string(),
+            object_key: "civic.evidence_anchor.authority.attacker".to_string(),
+            object_value: vec![1],
+        });
+        let tx = SignedTransaction {
+            unsigned: UnsignedTransaction {
+                network_id: "net_sunrey_testnet_1".into(),
+                chain_id: "chn_sunrey_testnet_1".into(),
+                codec_id: SRCB_CODEC_ID.to_string(),
+                schema_version: SCHEMA_VERSION,
+                family: TransactionFamily::System,
+                nonce: 0,
+                idempotency_key: "civic-anchor-set-object-bypass".into(),
+                payload,
+            },
+            auth: vec![sunrey_protocol::SignatureDescriptor {
+                suite_id: DEV_SUITE_ID.to_string(),
+                algorithm_id: DEV_ALGORITHM_ID.to_string(),
+                key_id: "dev".to_string(),
+                public_key: vec![0u8; 32],
+                signature: vec![0u8; 64],
+            }],
+        };
+        assert_eq!(apply_system(&mut view, &tx), Err(RejectReason::GovernanceRejected));
     }
 }

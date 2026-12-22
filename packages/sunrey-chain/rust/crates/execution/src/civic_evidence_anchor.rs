@@ -13,6 +13,13 @@ pub fn civic_evidence_schema_requires_registered_authority(schema_id: &str) -> b
     schema_id.starts_with("sunrey.civic_integrity.")
 }
 
+/// Reserved for genesis / governance registration — not arbitrary `SET_OBJECT` writes.
+pub fn civic_evidence_anchor_object_key_reserved(object_key: &str) -> bool {
+    object_key
+        .as_bytes()
+        .starts_with(CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PREFIX)
+}
+
 fn authority_object_key(key_id: &str) -> Vec<u8> {
     let mut raw = Vec::with_capacity(CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PREFIX.len() + key_id.len());
     raw.extend_from_slice(CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PREFIX);
