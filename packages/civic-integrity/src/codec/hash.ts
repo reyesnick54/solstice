@@ -158,3 +158,55 @@ export function settlementRootHeaderDigest(input: {
   ]);
   return civicDomainDigest('sunrey/civic/settlement_root/v1', payload);
 }
+
+export function claimEngineBindingDigest(input: {
+  readonly modelId: string;
+  readonly modelVersion: string;
+  readonly promptTemplateVersion: string;
+  readonly segmenterVersion: string;
+  readonly normalizerVersion: string;
+  readonly calibrationTableVersion: string;
+  readonly goldSetVersion: string;
+}): string {
+  const payload = Buffer.concat([
+    encodeString(input.modelId),
+    encodeString(input.modelVersion),
+    encodeString(input.promptTemplateVersion),
+    encodeString(input.segmenterVersion),
+    encodeString(input.normalizerVersion),
+    encodeString(input.calibrationTableVersion),
+    encodeString(input.goldSetVersion),
+  ]);
+  return civicDomainDigest('sunrey/civic/claim_engine_proposal_binding/v1', payload);
+}
+
+export function claimEngineProposalDigest(input: {
+  readonly claimId: string;
+  readonly subjectId: string;
+  readonly contentHash: string;
+  readonly structuredOutputDigest: string;
+  readonly bindingDigest: string;
+}): string {
+  const record = Object.freeze({
+    schemaVersion: 'cip.claim_engine_proposal.v1',
+    claimId: input.claimId,
+    subjectId: input.subjectId,
+    contentHash: input.contentHash,
+    structuredOutputDigest: input.structuredOutputDigest,
+    bindingDigest: input.bindingDigest,
+  });
+  return civicRecordDigest('sunrey/civic/claim_engine_record/v1', record);
+}
+
+export function claimProposalBatchLeafDigest(input: {
+  readonly batchId: string;
+  readonly leafIndex: bigint;
+  readonly recordDigest: string;
+}): string {
+  const payload = Buffer.concat([
+    encodeString(input.batchId),
+    encodeU64(input.leafIndex),
+    encodeString(input.recordDigest),
+  ]);
+  return civicDomainDigest('sunrey/civic/claim_proposal_batch_leaf/v1', payload);
+}

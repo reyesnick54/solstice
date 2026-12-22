@@ -11,6 +11,7 @@ pub const TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID: &str = "civic-testnet-
 
 pub fn civic_evidence_schema_requires_registered_authority(schema_id: &str) -> bool {
     schema_id.starts_with("sunrey.civic_integrity.")
+        || schema_id.starts_with("cip.claim_proposal_batch.")
 }
 
 fn authority_object_key(key_id: &str) -> Vec<u8> {

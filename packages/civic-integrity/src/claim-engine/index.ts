@@ -57,3 +57,15 @@ export type {
 } from './ports.ts';
 export { presentClaimDossier } from './dossier.ts';
 export { digestRebuttalBody } from './rebuttal-body.ts';
+export { claimProposalBatchLeafDigest } from '../codec/hash.ts';
+export { civicEvidenceBatchInclusionProof } from '../evidence/merkle.ts';
+export { digestClaimEngineBinding, WAVE5_FIXTURE_BINDING_VERSIONS } from './bindings.ts';
+export * from './batch.ts';
+export * from './records.ts';
+export * from './replay.ts';
+export { verifyClaimEngineRecordInclusion } from './verify.ts';
+export {
+  runClaimEngineFixturePipeline,
+  WAVE5_CLAIM_ENGINE_BATCH_SEED,
+  type ClaimEnginePipelineResult,
+} from './batch-fixture-pipeline.ts';
