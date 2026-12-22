@@ -67,10 +67,12 @@ fn skyrey_registered_evidence_anchor_authority_applies() {
     let adapter = ExecutionConsensusAdapter::development(genesis.clone());
     let suite = DevEd25519Sha256Suite;
     let vault_hash = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
-    let tx = evidence_anchor_tx(&adapter, "civic.evidence.anchor.authority", vault_hash, "f1-auth", 0);
+    let tx =
+        evidence_anchor_tx(&adapter, "civic.evidence.anchor.authority", vault_hash, "f1-auth", 0);
     adapter.validate_tx(&tx, &adapter.view).expect("registered authority validates");
     let mut view = adapter.view.clone();
-    ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx, 1).expect("anchor applies");
+    ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx, 1)
+        .expect("anchor applies");
 }
 
 #[test]
@@ -80,9 +82,12 @@ fn skyrey_duplicate_evidence_anchor_rejected() {
     let suite = DevEd25519Sha256Suite;
     let mut view = adapter.view.clone();
     let vault_hash = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
-    let tx1 = evidence_anchor_tx(&adapter, "civic.evidence.anchor.authority", vault_hash, "f1-dup-1", 0);
-    ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx1, 1).expect("first anchor");
-    let tx2 = evidence_anchor_tx(&adapter, "civic.evidence.anchor.authority", vault_hash, "f1-dup-2", 1);
+    let tx1 =
+        evidence_anchor_tx(&adapter, "civic.evidence.anchor.authority", vault_hash, "f1-dup-1", 0);
+    ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx1, 1)
+        .expect("first anchor");
+    let tx2 =
+        evidence_anchor_tx(&adapter, "civic.evidence.anchor.authority", vault_hash, "f1-dup-2", 1);
     let exec = ExecutionContext {
         height: 2,
         network_id: &genesis.network_id,

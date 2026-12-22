@@ -63,10 +63,7 @@ pub fn require_civic_evidence_anchor_signer(
     if registry.is_empty() {
         return Ok(());
     }
-    let descriptor = tx
-        .auth
-        .first()
-        .ok_or(RejectReason::InvalidSignatureDescriptor)?;
+    let descriptor = tx.auth.first().ok_or(RejectReason::InvalidSignatureDescriptor)?;
     if registry.values().any(|pk| pk == &descriptor.public_key) {
         return Ok(());
     }

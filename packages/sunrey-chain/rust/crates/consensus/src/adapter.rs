@@ -11,7 +11,8 @@ use sunrey_crypto::{
     suite_by_id, CryptoSuite, DevEd25519Sha256Suite, SigningSecret, DEV_ALGORITHM_ID, DEV_SUITE_ID,
 };
 use sunrey_execution::{
-    apply_transaction, install_genesis_assets, require_civic_evidence_anchor_signer, ExecutionContext,
+    apply_transaction, install_genesis_assets, require_civic_evidence_anchor_signer,
+    ExecutionContext,
 };
 use sunrey_native_assets::IssuanceAuthorization;
 use sunrey_protocol::{
