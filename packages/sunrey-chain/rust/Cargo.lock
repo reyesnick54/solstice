@@ -724,14 +724,11 @@ dependencies = [
 name = "sunrey-execution"
 version = "0.1.0"
 dependencies = [
- "hex",
- "sha2",
  "sunrey-crypto",
  "sunrey-fees",
  "sunrey-native-assets",
  "sunrey-protocol",
  "sunrey-state",
- "sunrey-validators",
  "thiserror",
 ]
 

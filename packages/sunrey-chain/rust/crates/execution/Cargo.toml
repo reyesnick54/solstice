@@ -11,7 +11,4 @@ sunrey-fees.workspace = true
 sunrey-native-assets.workspace = true
 sunrey-protocol.workspace = true
 sunrey-state.workspace = true
-sunrey-validators.workspace = true
-hex.workspace = true
-sha2.workspace = true
 thiserror.workspace = true
