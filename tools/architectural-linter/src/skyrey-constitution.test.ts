@@ -142,6 +142,15 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     assert.ok(hit);
   });
 
+  it('CIP I5 rejects direct claim.status assignment in claim-engine', () => {
+    const rel = 'packages/civic-integrity/src/claim-engine/bypass.ts';
+    const source = 'export function mutate(claim: { status: string }) { claim.status = "CORROBORATED"; }\n';
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'cip-i5-claim-engine-status-mutation',
+    );
+    assert.ok(hit);
+  });
+
   it('CIP I6 rejects floats in reward paths', () => {
     const rel = 'packages/civic-integrity/src/reward/bad.ts';
     const source = 'export const fee = 1.5;\n';

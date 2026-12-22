@@ -1,13 +1,40 @@
 import { err, ok, type Result, type UtcInstant } from '@solstice/domain';
 
+import { civicRecordDigest } from '../codec/hash.ts';
 import { validateEvidenceCitationRef } from '../sources/citation.ts';
 import type { CipCanonicalCitationRef } from '../sources/citation.ts';
 import type { Claim } from '../status/status.ts';
-import { transitionClaimToChallenged } from './transition-to-challenged.ts';
 import type { CivicClaimDossier, CivicThirdPartyChallengeRecord } from './claim-context.ts';
 import { CIVIC_THIRD_PARTY_CHALLENGE_BOND_MINOR_UNITS } from './params.ts';
 import type { DueProcessRefusal } from './propose-intake.ts';
 import type { ChallengeBondPort } from './ports.ts';
+import { transitionClaimToChallenged } from './transition-to-challenged.ts';
+
+/** Bonded challenge metadata (Wave 5 pipeline) — bond is recorded, not settled (Wave 6+). */
+export type CivicChallengeBondV1 = Readonly<{
+  readonly schemaVersion: 'cip.claim_challenge_bond.v1';
+  readonly challengeId: string;
+  readonly claimId: string;
+  readonly bondMinor: bigint;
+  readonly bondAssetId: 'SKYREY_COIN';
+  readonly challengerPseudonymRef: string;
+  readonly filedAtUtc: string;
+}>;
+
+export function digestChallengeBond(bond: CivicChallengeBondV1): string {
+  return civicRecordDigest('sunrey/civic/claim_challenge_bond/v1', {
+    schemaVersion: bond.schemaVersion,
+    challengeId: bond.challengeId,
+    claimId: bond.claimId,
+    bondMinor: bond.bondMinor.toString(),
+    bondAssetId: bond.bondAssetId,
+    challengerPseudonymRef: bond.challengerPseudonymRef,
+    filedAtUtc: bond.filedAtUtc,
+  });
+}
+
+/** Legacy pipeline constant; due-process intake uses {@link CIVIC_THIRD_PARTY_CHALLENGE_BOND_MINOR_UNITS}. */
+export const CIP_MIN_CHALLENGE_BOND_MINOR = 1_000_000n;
 
 export type FileChallengeInput = Readonly<{
   readonly challengeId: string;

@@ -1,15 +1,45 @@
 import { err, ok, type Result, type UtcInstant } from '@solstice/domain';
 
+import { civicRecordDigest } from '../codec/hash.ts';
 import { digestRebuttalAnchor, type CivicRebuttalAnchorRecordV1 } from '../codec/records.ts';
 import { CIVIC_LEGAL_REVIEW_STATE } from '../events/common.ts';
 import { validateEvidenceCitationRef } from '../sources/citation.ts';
 import type { CipCanonicalCitationRef } from '../sources/citation.ts';
 import type { Claim } from '../status/status.ts';
-import { transitionClaimToChallenged } from './transition-to-challenged.ts';
 import type { CivicClaimContext, CivicClaimDossier, CivicRebuttalRecord } from './claim-context.ts';
 import type { DueProcessRefusal } from './propose-intake.ts';
 import type { InstitutionalAuthPort } from './ports.ts';
 import { digestRebuttalBody } from './rebuttal-body.ts';
+import { transitionClaimToChallenged } from './transition-to-challenged.ts';
+
+export type CivicRebuttalDraftV1 = Readonly<{
+  readonly rebuttalId: string;
+  readonly claimId: string;
+  readonly subjectKind: CivicRebuttalAnchorRecordV1['subjectKind'];
+  readonly subjectId: string;
+  readonly bodyUtf8: string;
+  readonly filedAtUtc: string;
+}>;
+
+export function sealRebuttalAnchor(draft: CivicRebuttalDraftV1): {
+  readonly record: CivicRebuttalAnchorRecordV1;
+  readonly digest: string;
+} {
+  const bodyDigest = civicRecordDigest('sunrey/civic/extracted_text/v1', {
+    textUtf8: draft.bodyUtf8,
+    sourceLabel: 'INSTITUTIONAL_RIGHT_OF_REPLY',
+  });
+  const record: CivicRebuttalAnchorRecordV1 = Object.freeze({
+    schemaVersion: 'cip.rebuttal_anchor.v1',
+    rebuttalId: draft.rebuttalId,
+    claimId: draft.claimId,
+    subjectKind: draft.subjectKind,
+    subjectId: draft.subjectId,
+    bodyDigest,
+    filedAtUtc: draft.filedAtUtc,
+  });
+  return Object.freeze({ record, digest: digestRebuttalAnchor(record) });
+}
 
 export type FileRebuttalInput = Readonly<{
   readonly rebuttalId: string;

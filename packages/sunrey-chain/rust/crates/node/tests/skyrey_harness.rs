@@ -484,48 +484,6 @@ pub fn reversal_payload_v3(
     }
 }
 
-pub fn civic_evidence_anchor_payload(
-    vault_hash: &str,
-    batch_id: &str,
-    include_registered_authority: bool,
-    wrong_issuer: bool,
-) -> Vec<u8> {
-    let mut payload = encode_evidence_anchor_payload(&EvidenceAnchorPayload {
-        vault_record_hash: vault_hash.to_string(),
-        schema_id: SKYREY_CIVIC_EVIDENCE_ANCHOR_SCHEMA.to_string(),
-        purpose: format!("cip.evidence.batch.anchor:{batch_id}"),
-    });
-    if include_registered_authority {
-        let secret = development_secret("evidence.batch.authority");
-        let issuer = if wrong_issuer {
-            "skyrey.civic.evidence.anchor.authority.unregistered"
-        } else {
-            SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET
-        };
-        let suite = DevEd25519Sha256Suite;
-        let mut auth = IssuanceAuthorization {
-            authorization_id: format!("civic.evidence.anchor:{batch_id}"),
-            asset_id: NativeAssetId::SkyReyCoin,
-            recipient: batch_id.to_string(),
-            quantity: 0,
-            issuance_policy: SKYREY_CIVIC_EVIDENCE_ANCHOR_POLICY.to_string(),
-            proof_reference: vault_hash.to_string(),
-            governance_policy_reference: "gov.civic.evidence.anchor.testnet.v1".to_string(),
-            expiration_height: 10_000_000,
-            issuer: issuer.to_string(),
-            suite_id: DEV_SUITE_ID.to_string(),
-            algorithm_id: DEV_ALGORITHM_ID.to_string(),
-            public_key: secret.public_key(),
-            signature: vec![],
-            network_id: TESTNET_1_NETWORK_ID.to_string(),
-            chain_id: TESTNET_1_CHAIN_ID.to_string(),
-        };
-        auth.signature = suite.sign(&secret, &auth.unsigned_bytes()).expect("sign anchor auth");
-        payload.extend_from_slice(&auth.encode());
-    }
-    payload
-}
-
 pub fn expect_rejected_all(cluster: &mut TestnetCluster, tx: SignedTransaction) {
     use sunrey_consensus::ConsensusAdapter;
     let before_roots: Vec<_> = cluster.nodes.values().map(|n| n.app.state_commitment()).collect();
