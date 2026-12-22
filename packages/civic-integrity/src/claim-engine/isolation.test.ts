@@ -39,7 +39,7 @@ describe('Claim engine isolation (I5)', () => {
       snapshotDigest: SNAP,
       recordedAt: T0,
     };
-    for (const scenario of ['uncited', 'translation_citation', 'value_stance_only'] as const) {
+    for (const scenario of ['uncited', 'translation_citation', 'quarantine_citation', 'value_stance_only'] as const) {
       const outcome = engine.processFixtureScenario({ ...base, scenario });
       if (scenario === 'value_stance_only') {
         assert.equal(outcome.kind, 'VALUE_RECORDED');

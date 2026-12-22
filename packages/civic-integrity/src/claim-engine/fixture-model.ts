@@ -70,6 +70,25 @@ export function runFixtureModelScenario(input: {
       }),
     });
   }
+  if (input.scenario === 'quarantine_citation') {
+    const statementUtf8 = 'Claim cites bytes from a quarantined snapshot (simulation).';
+    return Object.freeze({
+      kind: 'proposal',
+      body: Object.freeze({
+        schemaVersion: 'cip.claim_proposal_body.v1',
+        claimId: input.claimId,
+        subjectId: input.subjectId,
+        subjectKind: input.subjectKind,
+        sourceId: input.sourceId,
+        claimKind: 'FACT' as CipClaimKind,
+        statementUtf8,
+        citations: [],
+        confidenceQ32: 3400000000n,
+        modelReleaseId: CIP_FIXTURE_MODEL_RELEASE_ID,
+        extractionDigest: extractionDigest(statementUtf8, input.sourceId),
+      }),
+    });
+  }
   if (input.scenario === 'translation_citation') {
     const statementUtf8 = 'Translation record cited as evidence.';
     return Object.freeze({
