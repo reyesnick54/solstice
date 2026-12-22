@@ -34,12 +34,12 @@ export function intakeProposedClaim(
   notifications: SubjectNotificationPort,
 ): Result<{ readonly proposal: CivicClaimProposal; readonly context: CivicClaimContext }, DueProcessRefusal> {
   const proposal = proposeCivicClaim({
-    proposalId: input.proposalId,
     claimId: input.claimId,
     subjectId: input.subjectId,
     proposedAt: input.proposedAt,
     proposerRole: input.proposerRole,
     contentHash: input.contentHash,
+    ...(input.proposalId !== undefined ? { proposalId: input.proposalId } : {}),
   });
   const claim = createProposedClaim({
     claimId: claimId(input.claimId),

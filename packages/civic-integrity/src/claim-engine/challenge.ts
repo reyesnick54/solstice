@@ -3,7 +3,7 @@ import { err, ok, type Result, type UtcInstant } from '@solstice/domain';
 import { validateEvidenceCitationRef } from '../sources/citation.ts';
 import type { CipCanonicalCitationRef } from '../sources/citation.ts';
 import type { Claim } from '../status/status.ts';
-import { applyTransition } from '../status/transitions.ts';
+import { transitionClaimToChallenged } from './transition-to-challenged.ts';
 import type { CivicClaimDossier, CivicThirdPartyChallengeRecord } from './claim-context.ts';
 import { CIVIC_THIRD_PARTY_CHALLENGE_BOND_MINOR_UNITS } from './params.ts';
 import type { DueProcessRefusal } from './propose-intake.ts';
@@ -41,12 +41,8 @@ export function fileThirdPartyChallenge(
   if (!bondOk) {
     return err({ code: 'MISSING_BOND', message: 'third-party challenge requires escrow bond lock' });
   }
-  const fromStatus = input.dossier.context.claim.status;
-  const challenged = applyTransition(
-    input.dossier.context.claim as Claim & { status: typeof fromStatus },
-    'CHALLENGED',
-    input.filedAtUtc,
-  );
+  const claim = input.dossier.context.claim;
+  const challenged = transitionClaimToChallenged(claim, input.filedAtUtc);
   if (!challenged.ok) {
     return err({ code: 'ILLEGAL_STATUS', message: challenged.error.message });
   }
