@@ -7,8 +7,7 @@ use sunrey_state::{ChainView, ObjectStore, NS_OBJECT};
 
 pub const CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PREFIX: &[u8] = b"civic.evidence_anchor.authority.";
 
-pub const TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID: &str =
-    "civic-testnet-evidence-anchor-v1";
+pub const TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID: &str = "civic-testnet-evidence-anchor-v1";
 
 pub fn civic_evidence_schema_requires_registered_authority(schema_id: &str) -> bool {
     schema_id.starts_with("sunrey.civic_integrity.")
@@ -47,6 +46,9 @@ pub fn tx_has_registered_civic_evidence_anchor_authority(
 
 pub fn install_testnet_civic_evidence_anchor_authorities(view: &mut ChainView, network_id: &str) {
     if network_id == "net_sunrey_testnet_1" || network_id == "net_sunrey_devnet_1" {
-        register_civic_evidence_anchor_authority(view, TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID);
+        register_civic_evidence_anchor_authority(
+            view,
+            TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
+        );
     }
 }
