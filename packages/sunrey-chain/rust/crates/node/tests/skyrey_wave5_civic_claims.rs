@@ -5,12 +5,10 @@ mod skyrey_harness;
 use skyrey_harness::testnet_genesis;
 use sunrey_consensus::{development_secret, ExecutionConsensusAdapter};
 use sunrey_crypto::DevEd25519Sha256Suite;
-use sunrey_execution::{
-    install_genesis_assets, TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
-};
+use sunrey_execution::{install_genesis_assets, TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID};
 use sunrey_protocol::{
-    encode_evidence_anchor_payload, EvidenceAnchorPayload, TransactionFamily,
-    UnsignedTransaction, SCHEMA_VERSION, SRCB_CODEC_ID, TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID,
+    encode_evidence_anchor_payload, EvidenceAnchorPayload, TransactionFamily, UnsignedTransaction,
+    SCHEMA_VERSION, SRCB_CODEC_ID, TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID,
 };
 use sunrey_state::{ChainView, ObjectStore, NS_EVIDENCE};
 

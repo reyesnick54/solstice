@@ -549,7 +549,6 @@ impl LocalNode {
         let environment = self.store.genesis.environment.clone();
         let production_network_enabled = self.store.genesis.production_network_enabled;
         let authorization = extract_authorization(tx);
-        let signer_pk = tx.auth.first().map(|descriptor| descriptor.public_key.as_slice());
         let exec = ExecutionContext {
             height,
             network_id: &network_id,
@@ -557,7 +556,6 @@ impl LocalNode {
             environment: &environment,
             production_network_enabled,
             authorization,
-            signer_public_key: signer_pk,
         };
         let fee_plan = native_fee_plan(tx)?;
         if let Some((payload, budget)) = &fee_plan {

@@ -122,7 +122,6 @@ impl ExecutionConsensusAdapter {
             environment: &genesis.environment,
             production_network_enabled: genesis.production_network_enabled,
             authorization: embedded,
-            signer_public_key: tx.auth.first().map(|descriptor| descriptor.public_key.as_slice()),
         };
         apply_transaction(view, &tx, &exec).map_err(map_reject)?;
         Ok(())
