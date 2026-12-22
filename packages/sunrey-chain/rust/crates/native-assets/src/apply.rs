@@ -85,6 +85,7 @@ pub fn apply_skyrey_settlement_anchor(
     ledger: &mut NativeAssetLedger,
     payload: &SkyReySettlementAnchorPayload,
     ctx: &ApplyContext<'_>,
+    signer_public_keys: &[&[u8]],
 ) -> Result<(), AssetError> {
     if !skyrey_network_allows_emission(ctx.network_id, ctx.production_network_enabled) {
         return Err(AssetError::PolicyDenied);
@@ -92,6 +93,7 @@ pub fn apply_skyrey_settlement_anchor(
     if !ledger.registry.skyrey_active_in_registry() {
         return Err(AssetError::AssetInactive);
     }
+    crate::skyrey_authorities::require_registered_settlement_signer(ledger, signer_public_keys)?;
     if ledger.skyrey_settlements.contains_key(&payload.settlement_epoch) {
         return Err(AssetError::SettlementReplay);
     }

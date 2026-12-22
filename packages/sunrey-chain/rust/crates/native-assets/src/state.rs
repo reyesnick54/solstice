@@ -335,7 +335,10 @@ impl NativeAssetLedger {
 
     pub fn for_network(network_id: &str) -> Self {
         if crate::emit_epoch::skyrey_network_allows_emission(network_id, false) {
-            Self::with_skyrey()
+            let mut ledger = Self::with_skyrey();
+            crate::skyrey_authorities::install_network_authorities(&mut ledger, network_id)
+                .expect("authority manifest keys are valid hex");
+            ledger
         } else {
             Self::development()
         }
@@ -1258,7 +1261,6 @@ impl NativeAssetLedger {
         match self.skyrey_settlement_authorities.get(issuer) {
             Some(existing) if existing == public_key => Ok(()),
             Some(_) => Err(AssetError::WrongAuthority),
-            None if self.skyrey_settlement_authorities.is_empty() => Ok(()),
             None => Err(AssetError::WrongAuthority),
         }
     }
@@ -1290,7 +1292,6 @@ impl NativeAssetLedger {
         match self.civic_evidence_anchor_authorities.get(issuer) {
             Some(existing) if existing == public_key => Ok(()),
             Some(_) => Err(AssetError::WrongAuthority),
-            None if self.civic_evidence_anchor_authorities.is_empty() => Ok(()),
             None => Err(AssetError::UnauthorizedCivicEvidenceAnchor),
         }
     }

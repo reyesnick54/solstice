@@ -22,6 +22,7 @@ pub mod policy;
 pub mod quantity;
 pub mod registry;
 pub mod settlement;
+pub mod skyrey_authorities;
 pub mod skyrey_burn;
 pub mod skyrey_emission_schedule;
 pub mod skyrey_settlement;
@@ -102,6 +103,14 @@ pub use settlement::{
     MAX_BATCH_BYTES, MAX_BATCH_EXECUTION_UNITS, MAX_BATCH_LEGS, MAX_BATCH_TRADES,
     SETTLEMENT_TX_VERSION,
 };
+pub use skyrey_authorities::{
+    authority_manifest_for_network, install_network_authorities,
+    require_registered_civic_evidence_anchor_signer, require_registered_settlement_signer,
+    AuthorityManifestEntry, CIVIC_EVIDENCE_ANCHOR_AUTHORITY_DEV_LABEL,
+    SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL, SKYREY_SETTLEMENT_AUTHORITY_ISSUER,
+    TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PUBLIC_KEY_HEX,
+    TESTNET_SKYREY_SETTLEMENT_AUTHORITY_PUBLIC_KEY_HEX,
+};
 pub use skyrey_burn::{validate_skyrey_burn, SKYREY_PROTOCOL_SINK_ACCOUNT};
 pub use skyrey_emission_schedule::{
     skyrey_testnet_cumulative_caps_through, skyrey_testnet_epoch_cap, skyrey_testnet_v3_epoch_cap,
@@ -134,6 +143,22 @@ pub const LEDGER_STORE_KEY: &[u8] = b"native-ledger-v1";
 
 #[cfg(test)]
 mod tests {
+    const TEST_SETTLEMENT_AUTHORITY_KEY: [u8; 32] = [0x11; 32];
+
+    /// Registers the unit-test settlement authority key (the `TestCrypto`
+    /// fixture key) and anchors as that authority.
+    fn anchor_as_test_authority(
+        ledger: &mut NativeAssetLedger,
+        payload: &SkyReySettlementAnchorPayload,
+        ctx: &ApplyContext<'_>,
+    ) -> Result<(), AssetError> {
+        ledger.register_skyrey_settlement_authority(
+            crate::skyrey_authorities::SKYREY_SETTLEMENT_AUTHORITY_ISSUER,
+            TEST_SETTLEMENT_AUTHORITY_KEY.to_vec(),
+        )?;
+        apply_skyrey_settlement_anchor(ledger, payload, ctx, &[&TEST_SETTLEMENT_AUTHORITY_KEY])
+    }
+
     use super::*;
     use crate::authority::ECONOMIC_UNIT_LABEL_DEVELOPMENT;
     use crate::faucet::FAUCET_ACTOR;
@@ -1345,7 +1370,7 @@ mod tests {
         let anchored_template = anchor_payload.verify_body(&params).unwrap();
         let mut ledger = NativeAssetLedger::with_skyrey();
         let anchor_height = params.blocks_per_epoch.saturating_mul(anchor_payload.settlement_epoch);
-        apply_skyrey_settlement_anchor(&mut ledger, &anchor_payload, &testnet_ctx(anchor_height))
+        anchor_as_test_authority(&mut ledger, &anchor_payload, &testnet_ctx(anchor_height))
             .unwrap();
         let w_q32 = crate::skyrey_settlement::aggregate_w_q32(&contributions).unwrap();
         let emission_total = wise_emission_total(w_q32, &params).unwrap();
@@ -1490,8 +1515,7 @@ mod tests {
         let anchored = anchor_v3.verify_body(&params_v3).unwrap();
         let mut ledger = NativeAssetLedger::with_skyrey();
         let anchor_height = params_v3.blocks_per_epoch.saturating_mul(anchor_v3.settlement_epoch);
-        apply_skyrey_settlement_anchor(&mut ledger, &anchor_v3, &testnet_ctx(anchor_height))
-            .unwrap();
+        anchor_as_test_authority(&mut ledger, &anchor_v3, &testnet_ctx(anchor_height)).unwrap();
 
         let w_q32 = crate::skyrey_settlement::aggregate_w_q32(&contributions).unwrap();
         let emission_total = crate::wise::wise_emission_total(w_q32, &params_v3).unwrap();
@@ -1767,7 +1791,7 @@ mod tests {
             mappings: mappings.to_vec(),
         };
         let anchored_template = anchor_payload.verify_body(&params).unwrap();
-        apply_skyrey_settlement_anchor(ledger, &anchor_payload, ctx).unwrap();
+        anchor_as_test_authority(ledger, &anchor_payload, ctx).unwrap();
         let w_q32 = crate::skyrey_settlement::aggregate_w_q32(contributions).unwrap();
         let emission_total = wise_emission_total(w_q32, &params).unwrap();
         let share_pairs: Vec<(String, u128)> = wise_split(
@@ -1826,6 +1850,171 @@ mod tests {
         };
         apply_emit_epoch(ledger, &emit_payload, &emit_ctx).unwrap();
         emit_payload
+    }
+
+    #[test]
+    fn skyrey_reversal_with_self_generated_key_rejected() {
+        use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
+
+        let crypto = TestCrypto;
+        let policy = policy();
+        let mut anchor_ctx = ApplyContext {
+            height: 0,
+            network_id: TESTNET_1_NETWORK_ID,
+            chain_id: TESTNET_1_CHAIN_ID,
+            environment: "simulation",
+            production_network_enabled: false,
+            protocol_version: 1,
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        anchor_ctx.height = crate::emit_epoch::SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3;
+        let civic_ctx = CivicSettlementApplyContext {
+            height: 3,
+            network_id: TESTNET_1_NETWORK_ID,
+            chain_id: TESTNET_1_CHAIN_ID,
+            production_network_enabled: false,
+            crypto: &crypto,
+            crypto_policy: &policy,
+        };
+        let contributions = vec![
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                delta_r_minor: 600_000,
+            },
+            SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.beta".into(),
+                delta_r_minor: 400_000,
+            },
+        ];
+        let mappings = vec![
+            PseudonymAddressMapping {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                testnet_address: "tn1_addr_alice".into(),
+            },
+            PseudonymAddressMapping {
+                epoch_pseudonym: "ver.epo.pseudonym.beta".into(),
+                testnet_address: "tn1_addr_bob".into(),
+            },
+        ];
+        let mut ledger = NativeAssetLedger::with_skyrey();
+        apply_testnet_v3_emit(
+            &mut ledger,
+            &anchor_ctx,
+            SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+            &contributions,
+            &mappings,
+            2,
+        );
+        let reversal = CivicSettlementReversalPayload {
+            version: CIVIC_SETTLEMENT_REVERSAL_TX_VERSION_V2,
+            reversal_id: "civic.reversal.self-generated".into(),
+            epoch: 1,
+            reason_code: "OVER_PAYMENT_CORRECTION".into(),
+            corrected_distribution: Vec::new(),
+            corrected_settlement_contributions: vec![SettlementContribution {
+                epoch_pseudonym: "ver.epo.pseudonym.alpha".into(),
+                delta_r_minor: 300_000,
+            }],
+            settlement_authority: String::new(),
+            evidence_digest: [0x42; 32],
+        };
+        // A self-generated key produces a signature that verifies under its own
+        // public key, names the right issuer and policy, and is still rejected.
+        let mut forged = signed_reversal_auth(
+            &reversal.reversal_id,
+            1,
+            TESTNET_1_NETWORK_ID,
+            TESTNET_1_CHAIN_ID,
+        );
+        forged.public_key = vec![0x22; 32];
+        forged.signature = forged.public_key.clone();
+        let root_before = ledger.canonical_bytes();
+        assert_eq!(
+            apply_civic_settlement_reversal(&mut ledger, &reversal, Some(&forged), &civic_ctx),
+            Err(AssetError::UnauthorizedCivicSettlement)
+        );
+        assert_eq!(ledger.canonical_bytes(), root_before);
+
+        // The registered settlement authority key is accepted.
+        let genuine = signed_reversal_auth(
+            &reversal.reversal_id,
+            1,
+            TESTNET_1_NETWORK_ID,
+            TESTNET_1_CHAIN_ID,
+        );
+        apply_civic_settlement_reversal(&mut ledger, &reversal, Some(&genuine), &civic_ctx)
+            .unwrap();
+    }
+
+    #[test]
+    fn skyrey_anchor_rejected_without_registered_signer_and_registry_fails_closed() {
+        let ledger = NativeAssetLedger::with_skyrey();
+        assert!(ledger.skyrey_settlement_authorities.is_empty());
+        assert_eq!(
+            ledger.require_skyrey_settlement_authority(
+                crate::skyrey_authorities::SKYREY_SETTLEMENT_AUTHORITY_ISSUER,
+                &[0x11; 32],
+            ),
+            Err(AssetError::WrongAuthority)
+        );
+        assert_eq!(
+            ledger.require_civic_evidence_anchor_authority(
+                SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET,
+                &[0x11; 32],
+            ),
+            Err(AssetError::UnauthorizedCivicEvidenceAnchor)
+        );
+        assert_eq!(
+            crate::skyrey_authorities::require_registered_settlement_signer(
+                &ledger,
+                &[&[0x11; 32]]
+            ),
+            Err(AssetError::UnauthorizedIssuance)
+        );
+        let testnet = NativeAssetLedger::for_network("net_sunrey_testnet_1");
+        assert_eq!(
+            crate::skyrey_authorities::require_registered_settlement_signer(
+                &testnet,
+                &[&[0x22; 32]]
+            ),
+            Err(AssetError::WrongAuthority)
+        );
+        assert!(NativeAssetLedger::for_network("net_sunrey_mainnet")
+            .skyrey_settlement_authorities
+            .is_empty());
+    }
+
+    #[test]
+    fn skyrey_authority_manifest_keys_match_dev_key_derivation() {
+        use sha2::{Digest, Sha256};
+        for (label, expected) in [
+            (
+                crate::skyrey_authorities::SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL,
+                crate::skyrey_authorities::TESTNET_SKYREY_SETTLEMENT_AUTHORITY_PUBLIC_KEY_HEX,
+            ),
+            (
+                crate::skyrey_authorities::CIVIC_EVIDENCE_ANCHOR_AUTHORITY_DEV_LABEL,
+                crate::skyrey_authorities::TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PUBLIC_KEY_HEX,
+            ),
+        ] {
+            let digest = Sha256::digest(
+                format!("SUNREY_CONSENSUS_DEV_KEY_{label}_NOT_FOR_PRODUCTION").as_bytes(),
+            );
+            let mut seed = [0u8; 32];
+            seed.copy_from_slice(&digest);
+            let public = sunrey_crypto::SigningSecret::from_bytes(seed).public_key();
+            assert_eq!(hex::encode(public), expected, "manifest key for {label}");
+        }
+        let testnet = NativeAssetLedger::for_network("net_sunrey_testnet_1");
+        assert_eq!(
+            hex::encode(
+                &testnet.skyrey_settlement_authorities
+                    [crate::skyrey_authorities::SKYREY_SETTLEMENT_AUTHORITY_ISSUER]
+            ),
+            crate::skyrey_authorities::TESTNET_SKYREY_SETTLEMENT_AUTHORITY_PUBLIC_KEY_HEX
+        );
     }
 
     #[test]

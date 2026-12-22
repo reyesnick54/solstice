@@ -11,6 +11,7 @@ use sunrey_consensus::ConsensusAdapter;
 use sunrey_crypto::development_fixture_secret;
 use sunrey_execution::TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID;
 use sunrey_execution::{encode_issue_bytes, load_assets};
+use sunrey_native_assets::SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL;
 use sunrey_native_assets::{
     distribution_merkle_root, DistributionEntry, EmitEpochPayload, IssuanceAuthorization,
     NativeAssetId, NativeAssetOp, NativeAssetPayload, DEVELOPMENT_FAUCET_POLICY, DEV_FAUCET_ISSUER,
@@ -46,7 +47,7 @@ fn skyrey_anchor_emit_apply_one_smoke() {
                 idempotency_key: "smoke-a".into(),
                 payload: anchor.encode(),
             },
-            &development_secret("smoke"),
+            &development_secret(SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL),
         )
         .unwrap();
     let suite = DevEd25519Sha256Suite;
@@ -60,7 +61,7 @@ fn skyrey_anchor_emit_apply_one_smoke() {
                 codec_id: sunrey_protocol::SRCB_CODEC_ID.into(),
                 schema_version: sunrey_protocol::SCHEMA_VERSION,
                 family: sunrey_protocol::TransactionFamily::NativeAsset,
-                nonce: 1,
+                nonce: 0,
                 idempotency_key: "smoke-e".into(),
                 payload: emit.encode(),
             },
@@ -82,7 +83,11 @@ fn skyrey_four_validator_testnet_v3_qualification() {
     for epoch in 1..=12u64 {
         wait_until_height(&mut cluster, min_anchor_height(epoch));
         let (anchor, emit) = build_epoch_bundle(epoch, &mut seed, &params);
-        cluster.sign_and_push_all("settlement.authority", anchor.encode(), &format!("anc-{epoch}"));
+        cluster.sign_and_push_all(
+            SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL,
+            anchor.encode(),
+            &format!("anc-{epoch}"),
+        );
         assert!(cluster.drive_one_block(512), "anchor block must commit");
         cluster.assert_uniform_roots();
 
@@ -172,7 +177,7 @@ fn skyrey_known_attacks_rejected_uniformly() {
     let mut seed = DeterministicSeed::new(7);
     wait_until_height(&mut cluster, min_anchor_height(1));
     let (anchor, mut emit) = build_epoch_bundle(1, &mut seed, &params);
-    cluster.sign_and_push_all("sa", anchor.encode(), "anc-base");
+    cluster.sign_and_push_all(SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL, anchor.encode(), "anc-base");
     cluster.drive_one_block(512);
     cluster.drive_one_block(512);
     cluster.sign_and_push_all("relayer", emit.encode(), "emit-base");
@@ -280,7 +285,11 @@ fn skyrey_deterministic_blocks_match_across_runs() {
         for epoch in 1..=4u64 {
             wait_until_height(&mut cluster, min_anchor_height(epoch));
             let (anchor, emit) = build_epoch_bundle(epoch, &mut seed, &params);
-            cluster.sign_and_push_all("sa", anchor.encode(), &format!("a-{epoch}"));
+            cluster.sign_and_push_all(
+                SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL,
+                anchor.encode(),
+                &format!("a-{epoch}"),
+            );
             cluster.drive_one_block(512);
             cluster.drive_one_block(512);
             cluster.sign_and_push_all("rel", emit.encode(), &format!("e-{epoch}"));
@@ -334,8 +343,12 @@ fn skyrey_testnet_v2_history_replay_parameter_set_still_valid() {
         sunrey_native_assets::wise_parameter_set(SKYREY_TESTNET_PARAMETER_SET_VERSION, 1).unwrap();
     let mut seed = DeterministicSeed::new(1);
     let (anchor, emit) = build_epoch_bundle(1, &mut seed, &v2_params);
-    let mut ledger = sunrey_native_assets::NativeAssetLedger::with_skyrey();
-    apply_skyrey_settlement_anchor(&mut ledger, &anchor, &ctx(100)).unwrap();
+    let mut ledger = sunrey_native_assets::NativeAssetLedger::for_network(TESTNET_1_NETWORK_ID);
+    let authority =
+        hex::decode(sunrey_native_assets::TESTNET_SKYREY_SETTLEMENT_AUTHORITY_PUBLIC_KEY_HEX)
+            .unwrap();
+    apply_skyrey_settlement_anchor(&mut ledger, &anchor, &ctx(100), &[authority.as_slice()])
+        .unwrap();
     apply_emit_epoch(&mut ledger, &emit, &ctx(101)).unwrap();
     ledger.reconcile_all().unwrap();
 }
@@ -353,7 +366,7 @@ fn skyrey_wave3_preconditions_hold_blocks_exchange_lock() {
     let mut seed = DeterministicSeed::new(0x7733);
     wait_until_height(&mut cluster, min_anchor_height(1));
     let (anchor, emit) = build_epoch_bundle(1, &mut seed, &params);
-    cluster.sign_and_push_all("settlement.authority", anchor.encode(), "w3-anc");
+    cluster.sign_and_push_all(SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL, anchor.encode(), "w3-anc");
     cluster.drive_one_block(512);
     cluster.drive_one_block(512);
     cluster.sign_and_push_all("relayer", emit.encode(), "w3-emit");
@@ -388,17 +401,27 @@ fn skyrey_wave3_preconditions_hold_blocks_exchange_lock() {
 }
 
 #[test]
-fn skyrey_anchor_without_registered_authority_rejected() {
+fn civic_evidence_anchor_key_id_spoof_rejected_uniformly() {
     let mut cluster = TestnetCluster::open_ephemeral();
     let vault_hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    let purpose = "cip.evidence.batch.anchor:civic.batch.unauthorized-replay";
     let payload = encode_evidence_anchor_payload(&EvidenceAnchorPayload {
         vault_record_hash: vault_hash.to_string(),
         schema_id: "sunrey.civic_integrity.evidence_batch.v1".to_string(),
-        purpose: purpose.to_string(),
+        purpose: "cip.evidence.batch.anchor:civic.batch.unauthorized".to_string(),
     });
     let tx = cluster.sign_evidence_anchor("relayer", payload, "evi-unauth");
     expect_rejected_all(&mut cluster, tx);
+
+    // Copying the authority's key_id label onto a relayer-signed tx must not help.
+    let spoof_payload = encode_evidence_anchor_payload(&EvidenceAnchorPayload {
+        vault_record_hash: "abababababababababababababababababababababababababababababababab"
+            .into(),
+        schema_id: "sunrey.civic_integrity.evidence_batch.v1".to_string(),
+        purpose: "cip.evidence.batch.anchor:civic.batch.spoofed-key-id".to_string(),
+    });
+    let mut spoof = cluster.sign_evidence_anchor("relayer", spoof_payload, "evi-spoof");
+    spoof.auth[0].key_id = TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID.to_string();
+    expect_rejected_all(&mut cluster, spoof);
 
     let vault_ok = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
     let payload_ok = encode_evidence_anchor_payload(&EvidenceAnchorPayload {
@@ -406,9 +429,65 @@ fn skyrey_anchor_without_registered_authority_rejected() {
         schema_id: "sunrey.civic_integrity.evidence_batch.v1".to_string(),
         purpose: "cip.evidence.batch.anchor:civic.batch.authorized-smoke".to_string(),
     });
-    let mut tx = cluster.sign_evidence_anchor("relayer", payload_ok, "evi-ok");
-    tx.auth[0].key_id = TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID.to_string();
+    let tx = cluster.sign_evidence_anchor(
+        sunrey_native_assets::CIVIC_EVIDENCE_ANCHOR_AUTHORITY_DEV_LABEL,
+        payload_ok,
+        "evi-ok",
+    );
     cluster.push_all(tx);
     assert!(cluster.drive_one_block(512));
     cluster.assert_uniform_roots();
+}
+
+/// F1: a SkyRey settlement anchor signed by any key other than the
+/// registered settlement authority is rejected by every validator.
+#[test]
+fn skyrey_anchor_without_registered_authority_rejected() {
+    let mut cluster = TestnetCluster::open_ephemeral();
+    let params = testnet_wise_v3_params();
+    let mut seed = DeterministicSeed::new(0xf1);
+    wait_until_height(&mut cluster, min_anchor_height(1));
+    let (anchor, _emit) = build_epoch_bundle(1, &mut seed, &params);
+    for label in ["relayer", "val_a", "settlement.authority"] {
+        let tx = cluster.sign_native(label, anchor.encode(), &format!("f1-unreg-{label}"));
+        expect_rejected_all(&mut cluster, tx);
+    }
+    assert!(cluster.ledger("val_a").skyrey_settlements.is_empty());
+    cluster.sign_and_push_all(SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL, anchor.encode(), "f1-ok");
+    assert!(cluster.drive_one_block(512));
+    cluster.assert_uniform_roots();
+    assert!(cluster.ledger("val_a").skyrey_settlements.contains_key(&1));
+}
+
+/// F1: a freshly generated key whose descriptor copies the authority's
+/// label and claims to be the authority is still rejected.
+#[test]
+fn skyrey_anchor_with_self_generated_key_rejected() {
+    let mut cluster = TestnetCluster::open_ephemeral();
+    let params = testnet_wise_v3_params();
+    let mut seed = DeterministicSeed::new(0xf2);
+    wait_until_height(&mut cluster, min_anchor_height(1));
+    let (anchor, _emit) = build_epoch_bundle(1, &mut seed, &params);
+    let mut tx = cluster.sign_native("self-generated-attacker-key", anchor.encode(), "f1-self");
+    tx.auth[0].key_id = sunrey_native_assets::SKYREY_SETTLEMENT_AUTHORITY_ISSUER.to_string();
+    expect_rejected_all(&mut cluster, tx);
+    assert!(cluster.ledger("val_a").skyrey_settlements.is_empty());
+}
+
+/// F1: re-submitting an already anchored settlement, even signed by the
+/// registered authority under a fresh idempotency key, is rejected.
+#[test]
+fn skyrey_anchor_replayed_authorization_rejected() {
+    let mut cluster = TestnetCluster::open_ephemeral();
+    let params = testnet_wise_v3_params();
+    let mut seed = DeterministicSeed::new(0xf3);
+    wait_until_height(&mut cluster, min_anchor_height(1));
+    let (anchor, _emit) = build_epoch_bundle(1, &mut seed, &params);
+    cluster.sign_and_push_all(SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL, anchor.encode(), "f1-first");
+    assert!(cluster.drive_one_block(512));
+    let replay =
+        cluster.sign_native(SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL, anchor.encode(), "f1-replay");
+    expect_rejected_all(&mut cluster, replay);
+    cluster.assert_uniform_roots();
+    assert_eq!(cluster.ledger("val_a").skyrey_settlements.len(), 1);
 }
