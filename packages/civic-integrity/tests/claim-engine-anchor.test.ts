@@ -16,7 +16,7 @@ import {
 import { buildProposalRecord } from '../src/claim-engine/records.ts';
 import { replayClaimEngineFromAnchors } from '../src/claim-engine/replay.ts';
 import { verifyCivicEvidenceBatchInclusion } from '../src/evidence/merkle.ts';
-import { WAVE5_CLAIM_ENGINE_BATCH_SEED } from '../src/claim-engine/pipeline.ts';
+import { WAVE5_CLAIM_ENGINE_BATCH_SEED } from '../src/claim-engine/batch-fixture-pipeline.ts';
 
 describe('Claim Engine tamper-evident batches (Wave 5)', () => {
   it('inclusion proofs verify and tampered proofs fail', () => {

@@ -444,6 +444,21 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
       }
     }
 
+    if (
+      posix.startsWith(`${CIVIC_PKG}/src/claim-engine/`) &&
+      !isTestOrFixture(posix) &&
+      /\.status\s*=/.test(line)
+    ) {
+      findings.push(
+        finding(
+          'cip-i5-claim-engine-status-mutation',
+          posix,
+          lineNo,
+          'CIP I5: claim-engine must not assign claim.status directly; use intake transitions',
+        ),
+      );
+    }
+
     if (isWiseDeterministicSortPath(posix) && /\.localeCompare\s*\(/.test(line)) {
       findings.push(
         finding(

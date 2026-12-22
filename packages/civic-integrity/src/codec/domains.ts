@@ -5,6 +5,8 @@ export const CIVIC_WIRE_FORMAT_VERSION = 1 as const;
 export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/evidence/v1',
   'sunrey/civic/claim/v1',
+  'sunrey/civic/claim_proposal_body/v1',
+  'sunrey/civic/claim_challenge_bond/v1',
   'sunrey/civic/gate_decision/v1',
   'sunrey/civic/evidence_batch_leaf/v1',
   'sunrey/civic/source_version/v1',
@@ -33,6 +35,14 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/claim_engine_proposal_binding/v1',
   'sunrey/civic/claim_proposal_batch_leaf/v1',
   'sunrey/civic/claim_engine_record/v1',
+  'sunrey/civic/gold_set_item/v1',
+  'sunrey/civic/gold_set_release/v1',
+  'sunrey/civic/calibration_split_manifest/v1',
+  'sunrey/civic/model_release_report/v1',
+  'sunrey/civic/model_metrics_stratum/v1',
+  'sunrey/civic/review_task/v1',
+  'sunrey/civic/review_action/v1',
+  'sunrey/civic/review_work_item/v1',
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];

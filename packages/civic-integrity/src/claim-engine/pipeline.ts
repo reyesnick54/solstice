@@ -1,77 +1,109 @@
 import { FrozenClock } from '@solstice/config';
-import type { UtcInstant } from '@solstice/domain';
-import { EvidenceVault } from '@solstice/evidence';
+import { asUtcInstant } from '@solstice/domain';
 
-import { runCivicEvidencePipeline, type CivicEvidencePipelineResult } from '../evidence/pipeline.ts';
+import { runCivicEvidencePipeline } from '../evidence/pipeline.ts';
+import { graphDigestsAtTimes, rebuildCivicEvidenceFromAnchors } from '../evidence/rebuild.ts';
+import { createInMemorySnapshotStore } from '../evidence/snapshot.ts';
 import { WAVE4_SYNTHETIC_DOCUMENTS } from '../sources/fixtures.ts';
-import { batchClaimEngineOutputs, type CivicAnchoredClaimProposalBatch } from './batch.ts';
-import type { ClaimEngineBindingVersions } from './bindings.ts';
-import { WAVE5_FIXTURE_BINDING_VERSIONS } from './bindings.ts';
-import { runFixtureModelOnDocument, wave5FixtureReviewAndRebuttal } from './fixture-model.ts';
-import type { ClaimEngineOutputRecord } from './records.ts';
-import { replayClaimEngineFromAnchors } from './replay.ts';
+import { ClaimEngine } from './engine.ts';
+import type { ClaimEngineIntakeOutcome } from './engine.ts';
 
-export const WAVE5_CLAIM_ENGINE_BATCH_SEED = 'civic.claim_engine.batch.wave5-fixture-seed-v1' as const;
-
-export type ClaimEnginePipelineResult = Readonly<{
-  readonly seed: string;
-  readonly binding: ClaimEngineBindingVersions;
-  readonly records: readonly ClaimEngineOutputRecord[];
-  readonly vault: EvidenceVault;
-  readonly anchoredBatch: CivicAnchoredClaimProposalBatch;
-  readonly evidence: CivicEvidencePipelineResult;
+export type Wave5ClaimPipelineResult = Readonly<{
+  readonly evidenceSeed: string;
+  readonly outcomes: readonly ClaimEngineIntakeOutcome[];
+  readonly rebuildMatches: boolean;
+  readonly reviewTaskCount: number;
 }>;
 
-export function runClaimEngineFixturePipeline(
-  clock: FrozenClock,
-  evidence?: CivicEvidencePipelineResult,
-): ClaimEnginePipelineResult {
-  const evidenceResult = evidence ?? runCivicEvidencePipeline(clock);
-  const recordedAt = clock.now() as UtcInstant;
-  const binding = WAVE5_FIXTURE_BINDING_VERSIONS;
-  const vault = new EvidenceVault(clock);
-  const records: ClaimEngineOutputRecord[] = [];
+/** Offline Wave 5 rehearsal on Wave 4 synthetic fixtures (no network, no gate). */
+export function runWave5ClaimPipeline(clock = new FrozenClock(asUtcInstant('2026-04-21T00:00:00.000Z'))): Wave5ClaimPipelineResult {
+  const evidence = runCivicEvidencePipeline(clock);
+  const borealis = WAVE4_SYNTHETIC_DOCUMENTS.find((doc) => doc.key === 'borealis.execution.en.v1')!;
+  const coralense = WAVE4_SYNTHETIC_DOCUMENTS.find((doc) => doc.key === 'coralense.stats.en.v1')!;
+  const snapshotDigest =
+    [...evidence.snapshotStore.listDigests()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))[0] ?? '0'.repeat(64);
 
-  for (const doc of WAVE4_SYNTHETIC_DOCUMENTS) {
-    if (doc.quarantineExpected) {
-      continue;
+  const engine = new ClaimEngine();
+  const outcomes: ClaimEngineIntakeOutcome[] = [];
+  const at = clock.now();
+
+  outcomes.push(
+    engine.processFixtureScenario({
+      scenario: 'borealis_budget_execution_fact',
+      claimId: 'civic.claim.wave5.fact.001',
+      subjectId: borealis.subjectId,
+      subjectKind: borealis.subjectKind,
+      sourceId: borealis.sourceId,
+      snapshotDigest,
+      recordedAt: at,
+    }),
+  );
+  outcomes.push(
+    engine.processFixtureScenario({
+      scenario: 'coralense_stats_view',
+      claimId: 'civic.claim.wave5.view.001',
+      subjectId: coralense.subjectId,
+      subjectKind: coralense.subjectKind,
+      sourceId: coralense.sourceId,
+      snapshotDigest,
+      recordedAt: at,
+    }),
+  );
+  outcomes.push(
+    engine.processFixtureScenario({
+      scenario: 'value_stance_only',
+      claimId: 'civic.claim.wave5.value.001',
+      subjectId: borealis.subjectId,
+      subjectKind: borealis.subjectKind,
+      sourceId: borealis.sourceId,
+      snapshotDigest,
+      recordedAt: at,
+    }),
+  );
+  outcomes.push(
+    engine.processFixtureScenario({
+      scenario: 'uncited',
+      claimId: 'civic.claim.wave5.bad.uncited',
+      subjectId: borealis.subjectId,
+      subjectKind: borealis.subjectKind,
+      sourceId: borealis.sourceId,
+      snapshotDigest,
+      recordedAt: at,
+    }),
+  );
+  outcomes.push(
+    engine.processFixtureScenario({
+      scenario: 'prompt_injection',
+      claimId: 'civic.claim.wave5.bad.injection',
+      subjectId: borealis.subjectId,
+      subjectKind: borealis.subjectKind,
+      sourceId: borealis.sourceId,
+      snapshotDigest,
+      recordedAt: at,
+    }),
+  );
+
+  const snapshotOnly = createInMemorySnapshotStore();
+  for (const digest of evidence.snapshotStore.listDigests()) {
+    const bytes = evidence.snapshotStore.get(digest);
+    if (bytes) {
+      snapshotOnly.put(digest, bytes);
     }
-    const claimId = `cip.claim.wave5.${doc.key}`;
-    records.push(
-      runFixtureModelOnDocument({
-        doc,
-        claimId,
-        recordedAt,
-        binding,
-      }),
-    );
   }
-
-  const sample = WAVE4_SYNTHETIC_DOCUMENTS.find((doc) => doc.key === 'borealis.budget.en.v1');
-  if (sample) {
-    records.push(
-      ...wave5FixtureReviewAndRebuttal({
-        claimId: 'cip.claim.wave5.rebuttal.demo',
-        subjectId: sample.subjectId,
-        recordedAt,
-      }),
-    );
-  }
-
-  const { anchored } = batchClaimEngineOutputs({
-    batchId: WAVE5_CLAIM_ENGINE_BATCH_SEED,
-    records,
-    vault,
+  const rebuilt = rebuildCivicEvidenceFromAnchors({
+    snapshotStore: snapshotOnly,
+    anchoredBatches: evidence.anchoredBatches,
+    vaultRecords: evidence.vault.list(),
   });
+  const digestBefore = evidence.graphDigests.get('2026-04-21T00:00:00.000Z');
+  const digestAfter = graphDigestsAtTimes(rebuilt.graph, [asUtcInstant('2026-04-21T00:00:00.000Z')]).get(
+    '2026-04-21T00:00:00.000Z',
+  );
 
   return Object.freeze({
-    seed: WAVE5_CLAIM_ENGINE_BATCH_SEED,
-    binding,
-    records: Object.freeze(records),
-    vault,
-    anchoredBatch: anchored,
-    evidence: evidenceResult,
+    evidenceSeed: evidence.seed,
+    outcomes: Object.freeze(outcomes),
+    rebuildMatches: digestBefore === digestAfter,
+    reviewTaskCount: engine.reviewQueue.list().length,
   });
 }
-
-export { replayClaimEngineFromAnchors };

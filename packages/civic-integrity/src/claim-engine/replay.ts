@@ -10,7 +10,7 @@ import { WAVE4_SYNTHETIC_DOCUMENTS } from '../sources/fixtures.ts';
 import type { CivicAnchoredClaimProposalBatch } from './batch.ts';
 import { CIP_CLAIM_PROPOSAL_BATCH_SCHEMA } from './records.ts';
 import type { ClaimEngineBindingVersions } from './bindings.ts';
-import { runFixtureModelOnDocument, wave5FixtureReviewAndRebuttal } from './fixture-model.ts';
+import { runFixtureModelOnDocument, wave5FixtureReviewAndRebuttal } from './batch-fixture-model.ts';
 import type { ClaimEngineOutputRecord } from './records.ts';
 
 export type ClaimEngineReplayResult = Readonly<{
