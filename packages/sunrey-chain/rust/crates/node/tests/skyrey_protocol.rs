@@ -7,10 +7,9 @@ use skyrey_harness::{
     reversal_payload_v3, signed_reversal_auth, testnet_genesis, testnet_wise_v3_params,
     wait_until_height, DeterministicSeed, TestnetCluster,
 };
-use sunrey_execution::TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID;
-use sunrey_protocol::{encode_evidence_anchor_payload, EvidenceAnchorPayload};
 use sunrey_consensus::ConsensusAdapter;
 use sunrey_crypto::development_fixture_secret;
+use sunrey_execution::TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID;
 use sunrey_execution::{encode_issue_bytes, load_assets};
 use sunrey_native_assets::{
     distribution_merkle_root, DistributionEntry, EmitEpochPayload, IssuanceAuthorization,
@@ -18,6 +17,7 @@ use sunrey_native_assets::{
     EMIT_EPOCH_TX_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
     SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS,
 };
+use sunrey_protocol::{encode_evidence_anchor_payload, EvidenceAnchorPayload};
 use sunrey_protocol::{TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID};
 
 #[test]
