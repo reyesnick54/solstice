@@ -3,9 +3,11 @@
 mod civic_evidence_anchor;
 
 pub use civic_evidence_anchor::{
-    civic_evidence_schema_requires_registered_authority, install_testnet_civic_evidence_anchor_authorities,
+    civic_evidence_schema_requires_registered_authority,
+    install_testnet_civic_evidence_anchor_authorities,
     is_registered_civic_evidence_anchor_authority, register_civic_evidence_anchor_authority,
-    tx_has_registered_civic_evidence_anchor_authority, TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
+    tx_has_registered_civic_evidence_anchor_authority,
+    TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
 };
 
 use sunrey_crypto::{
@@ -358,9 +360,6 @@ mod civic_evidence_anchor_tests {
                 signature: vec![1u8; 64],
             }],
         };
-        assert_eq!(
-            apply_evidence_anchor(&mut view, &tx),
-            Err(RejectReason::GovernanceRejected)
-        );
+        assert_eq!(apply_evidence_anchor(&mut view, &tx), Err(RejectReason::GovernanceRejected));
     }
 }
