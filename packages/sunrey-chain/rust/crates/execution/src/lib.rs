@@ -17,7 +17,7 @@ use sunrey_native_assets::{
     apply_civic_settlement_reversal, apply_emit_epoch, apply_exchange_settlement,
     apply_native_asset, apply_skyrey_settlement_anchor, ApplyContext, AssetCrypto, AssetError,
     CivicSettlementApplyContext, CivicSettlementReversalPayload, CryptoClass, CryptoPolicy,
-    EmitEpochPayload, ExchangeSettlementPayload, IssuanceAuthorization, IssuanceVerifyCtx,
+    EmitEpochPayload, ExchangeSettlementPayload, IssuanceAuthorization,
     NativeAssetLedger, NativeAssetPayload, SettlementApplyContext, SkyReySettlementAnchorPayload,
     LEDGER_STORE_KEY,
 };
@@ -323,14 +323,6 @@ mod civic_evidence_anchor_tests {
                 public_key: vec![0u8; 32],
                 signature: vec![0u8; 64],
             }],
-        };
-        let ctx = ExecutionContext {
-            height: 1,
-            network_id: "net_sunrey_testnet_1",
-            chain_id: "chn_sunrey_testnet_1",
-            environment: "simulation",
-            production_network_enabled: false,
-            authorization: None,
         };
         apply_evidence_anchor(&mut view, &tx).expect("anchor applies");
         let key = ObjectStore::namespaced(NS_EVIDENCE, vault_hash.as_bytes());
