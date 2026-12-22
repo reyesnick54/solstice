@@ -78,3 +78,35 @@ Snapshots pass `packages/provider-sdk` untrusted limits and SSRF host guards on 
 ## LICENSE_REQUIRED
 
 Live institutional fetching, paid integrity API access, and testimony vault remain inactive capabilities in `packages/config/src/live-capabilities.ts`. Wave 4 does not set `SUNREY_LIVE_CAPABILITIES` or flip any `LIVE_*` flag.
+## Independent observer cells (F4)
+
+Source removals and edits are recorded only when independent observers sign
+the same result. The implementation is in `src/evidence/observers.ts`, with
+the fixture cells in `src/evidence/observer-fixtures.ts`.
+
+- **Registry.** `ObserverCellRegistry` is append-only and hash-chained. Each
+  cell has its own `sunrey-ed25519-v1` key (signing via `@solstice/security`),
+  an operator id and a network-path label. Adding or removing a cell needs two
+  distinct approvers.
+- **Attestations.** Each cell fetches on its own and signs
+  `{sourceId, kind, observedDigest, observedAt, cellId}`. The kind is
+  `PRESENT`, `ABSENT`, `ALTERED` or `UNAVAILABLE`.
+  - ABSENT means HTTP 404 or 410, or a redirect to an unrelated location.
+  - UNAVAILABLE covers timeouts, 5xx, network errors and related redirects.
+    It never counts.
+- **Corroboration.** The default is `minCells = 2` with distinct operators,
+  inside a 6-hour window.
+  - Agreement records `cip.source.absence_attested.v1`.
+  - Any disagreement records `cip.source.absence_disputed.v1` with every
+    attestation.
+  - Invalid signatures, unregistered cells and duplicate cells are rejected.
+  - `ObserverContradictionTracker` flags cells that keep ending up in the
+    minority of a dispute.
+- **Anchoring.** Every attestation and corroboration result is sealed in the
+  Evidence Vault and included as a leaf of the next evidence batch. The
+  rebuild re-derives these leaves.
+- **Fixture pipeline.**
+  - The Borealis withdrawal is RECORDED: three cells see 410 and one times out.
+  - The Alpina absence is DISPUTED: two cells see 404, one still sees the
+    page, and one times out.
+  - The old hard-coded `corroboratedDeletion` loop is gone.
