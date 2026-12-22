@@ -406,4 +406,3 @@ fn skyrey_anchor_without_registered_authority_rejected() {
     assert!(cluster.drive_one_block(512));
     cluster.assert_uniform_roots();
 }
-

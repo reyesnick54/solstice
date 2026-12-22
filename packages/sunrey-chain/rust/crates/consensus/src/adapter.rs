@@ -10,10 +10,10 @@ use std::collections::VecDeque;
 use sunrey_crypto::{
     suite_by_id, CryptoSuite, DevEd25519Sha256Suite, SigningSecret, DEV_ALGORITHM_ID, DEV_SUITE_ID,
 };
-use sunrey_execution::{apply_transaction, install_genesis_assets, load_assets, store_assets, ExecutionContext};
-use sunrey_native_assets::{
-    IssuanceAuthorization, SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET,
+use sunrey_execution::{
+    apply_transaction, install_genesis_assets, load_assets, store_assets, ExecutionContext,
 };
+use sunrey_native_assets::{IssuanceAuthorization, SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET};
 use sunrey_protocol::{
     transaction_id, transaction_root, unsigned_signature_payload, GenesisV1, Hash32, RejectReason,
     SignatureDescriptor, SignedTransaction, TransactionFamily, UnsignedTransaction,

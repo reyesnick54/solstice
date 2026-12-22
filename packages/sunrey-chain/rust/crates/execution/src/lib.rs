@@ -5,16 +5,16 @@ use sunrey_crypto::{
 };
 use sunrey_native_assets::{
     apply_civic_settlement_reversal, apply_emit_epoch, apply_exchange_settlement,
-    apply_native_asset, apply_skyrey_settlement_anchor, civic_evidence_batch_requires_registered_authority,
-    verify_civic_evidence_anchor_authorization, ApplyContext, AssetCrypto, AssetError, CryptoClass,
-    CryptoPolicy, CivicSettlementApplyContext, CivicSettlementReversalPayload, EmitEpochPayload,
+    apply_native_asset, apply_skyrey_settlement_anchor,
+    civic_evidence_batch_requires_registered_authority, verify_civic_evidence_anchor_authorization,
+    ApplyContext, AssetCrypto, AssetError, CivicSettlementApplyContext,
+    CivicSettlementReversalPayload, CryptoClass, CryptoPolicy, EmitEpochPayload,
     ExchangeSettlementPayload, IssuanceAuthorization, IssuanceVerifyCtx, NativeAssetLedger,
-    NativeAssetPayload, SettlementApplyContext, SkyReySettlementAnchorPayload,
-    LEDGER_STORE_KEY,
+    NativeAssetPayload, SettlementApplyContext, SkyReySettlementAnchorPayload, LEDGER_STORE_KEY,
 };
 use sunrey_protocol::{
-    decode_evidence_anchor_payload_prefix, decode_system_payload,
-    hex_decode, RejectReason, SignedTransaction, TransactionFamily, TESTNET_1_NETWORK_ID,
+    decode_evidence_anchor_payload_prefix, decode_system_payload, hex_decode, RejectReason,
+    SignedTransaction, TransactionFamily, TESTNET_1_NETWORK_ID,
 };
 use sunrey_state::{ChainView, ObjectStore, NS_ASSET, NS_EVIDENCE, NS_OBJECT, NS_SYSTEM};
 
@@ -233,8 +233,9 @@ fn apply_evidence_anchor(
     }
     let mut ledger = load_assets(view)?;
     let civic_batch = civic_evidence_batch_requires_registered_authority(&payload.schema_id);
-    let enforce_authority =
-        civic_batch && ctx.network_id == TESTNET_1_NETWORK_ID && !ledger.civic_evidence_anchor_authorities.is_empty();
+    let enforce_authority = civic_batch
+        && ctx.network_id == TESTNET_1_NETWORK_ID
+        && !ledger.civic_evidence_anchor_authorities.is_empty();
     if enforce_authority {
         let authorization = if rest.is_empty() {
             None

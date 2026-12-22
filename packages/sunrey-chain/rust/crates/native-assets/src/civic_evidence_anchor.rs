@@ -10,10 +10,8 @@ use crate::state::NativeAssetLedger;
 
 pub const SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET: &str =
     "skyrey.civic.evidence.anchor.authority.testnet";
-pub const SKYREY_CIVIC_EVIDENCE_ANCHOR_SCHEMA: &str =
-    "sunrey.civic_integrity.evidence_batch.v1";
-pub const SKYREY_CIVIC_EVIDENCE_ANCHOR_POLICY: &str =
-    "skyrey.issuance.civic_evidence_anchor.v1";
+pub const SKYREY_CIVIC_EVIDENCE_ANCHOR_SCHEMA: &str = "sunrey.civic_integrity.evidence_batch.v1";
+pub const SKYREY_CIVIC_EVIDENCE_ANCHOR_POLICY: &str = "skyrey.issuance.civic_evidence_anchor.v1";
 
 pub fn civic_evidence_batch_requires_registered_authority(schema_id: &str) -> bool {
     schema_id == SKYREY_CIVIC_EVIDENCE_ANCHOR_SCHEMA
@@ -25,7 +23,10 @@ pub fn verify_civic_evidence_anchor_authorization(
     authorization: &IssuanceAuthorization,
     ctx: &IssuanceVerifyCtx<'_>,
 ) -> Result<(), AssetError> {
-    ledger.require_civic_evidence_anchor_authority(&authorization.issuer, &authorization.public_key)?;
+    ledger.require_civic_evidence_anchor_authority(
+        &authorization.issuer,
+        &authorization.public_key,
+    )?;
     verify_common(authorization, ctx)?;
     if authorization.asset_id != NativeAssetId::SkyReyCoin {
         return Err(AssetError::UnauthorizedIssuance);

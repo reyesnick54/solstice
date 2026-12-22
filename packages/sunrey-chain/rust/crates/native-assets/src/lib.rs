@@ -416,9 +416,7 @@ mod tests {
     #[test]
     fn skyrey_third_party_challenge_bond_escrow_cannot_spend() {
         let mut ledger = NativeAssetLedger::with_skyrey();
-        ledger
-            .credit_available("member.challenger", NativeAssetId::SkyReyCoin, 100_000)
-            .unwrap();
+        ledger.credit_available("member.challenger", NativeAssetId::SkyReyCoin, 100_000).unwrap();
         let mut supply = ledger.supply(NativeAssetId::SkyReyCoin);
         supply.issued = supply.issued.checked_add(100_000).unwrap();
         supply.circulating = supply.circulating.checked_add(100_000).unwrap();
@@ -467,7 +465,10 @@ mod tests {
             apply_native_asset(&mut ledger, &spend_locked, &testnet_ctx(3)).unwrap_err(),
             AssetError::AssetLocked
         );
-        assert_eq!(ledger.locks.get("cip.challenge.bond.fixture.001").unwrap().quantity, bond_minor);
+        assert_eq!(
+            ledger.locks.get("cip.challenge.bond.fixture.001").unwrap().quantity,
+            bond_minor
+        );
     }
 
     #[test]
