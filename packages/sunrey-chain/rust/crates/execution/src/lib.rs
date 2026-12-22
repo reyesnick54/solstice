@@ -266,9 +266,7 @@ fn apply_evidence_anchor(
             .used_authorizations
             .insert(auth.authorization_id.clone(), payload.vault_record_hash.clone());
         store_assets(view, &ledger);
-    } else if civic_batch && ctx.network_id == TESTNET_1_NETWORK_ID && !rest.is_empty() {
-        return Err(RejectReason::SchemaInvalid);
-    } else if !civic_batch && !rest.is_empty() {
+    } else if !rest.is_empty() && (!civic_batch || ctx.network_id == TESTNET_1_NETWORK_ID) {
         return Err(RejectReason::SchemaInvalid);
     }
     let key = ObjectStore::namespaced(NS_EVIDENCE, payload.vault_record_hash.as_bytes());
