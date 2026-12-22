@@ -30,6 +30,11 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/ceg_snapshot/v1',
   'sunrey/civic/ceg_node_revision/v1',
   'sunrey/civic/ceg_edge_revision/v1',
+  'sunrey/civic/gold_set_item/v1',
+  'sunrey/civic/gold_set_release/v1',
+  'sunrey/civic/calibration_split_manifest/v1',
+  'sunrey/civic/model_release_report/v1',
+  'sunrey/civic/model_metrics_stratum/v1',
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];
