@@ -8,6 +8,7 @@ use sunrey_crypto::DevEd25519Sha256Suite;
 use sunrey_execution::{
     apply_transaction, install_genesis_assets, TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
 };
+use sunrey_native_assets::CIVIC_EVIDENCE_ANCHOR_AUTHORITY_DEV_LABEL;
 use sunrey_protocol::{
     encode_evidence_anchor_payload, EvidenceAnchorPayload, SignedTransaction, TransactionFamily,
     UnsignedTransaction, SCHEMA_VERSION, SRCB_CODEC_ID, TESTNET_1_CHAIN_ID, TESTNET_1_NETWORK_ID,
@@ -19,7 +20,7 @@ fn claim_batch_anchor_tx(
     vault_hash: &str,
     idempotency_key: &str,
     nonce: u64,
-    anchor_key_id: &str,
+    signer_label: &str,
 ) -> SignedTransaction {
     let unsigned = UnsignedTransaction {
         network_id: TESTNET_1_NETWORK_ID.to_string(),
@@ -35,26 +36,21 @@ fn claim_batch_anchor_tx(
             purpose: format!("cip.claim_proposal.batch.anchor:{idempotency_key}"),
         }),
     };
-    let secret = development_secret("val_a");
+    let secret = development_secret(signer_label);
     let mut tx = adapter.sign_dev_tx(unsigned, &secret).unwrap();
-    tx.auth[0].key_id = anchor_key_id.to_string();
+    // The label is decorative: authority is bound to the signer's public key.
+    tx.auth[0].key_id = TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID.to_string();
     tx
 }
 
 #[test]
-fn skyrey_anchor_without_registered_authority_rejected() {
+fn civic_evidence_anchor_spoofed_key_id_rejected() {
     let genesis = testnet_genesis();
     let mut view = ChainView::default();
     install_genesis_assets(&mut view, &genesis);
     let adapter = ExecutionConsensusAdapter::development(genesis.clone());
     let vault_hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    let tx = claim_batch_anchor_tx(
-        &adapter,
-        vault_hash,
-        "f1-unauth",
-        0,
-        "unregistered.anchor.authority",
-    );
+    let tx = claim_batch_anchor_tx(&adapter, vault_hash, "f1-unauth", 0, "val_a");
     let err = apply_transaction(
         &mut view,
         &tx,
@@ -84,7 +80,7 @@ fn skyrey_registered_evidence_anchor_authority_applies() {
         vault_hash,
         "f1-auth",
         0,
-        TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
+        CIVIC_EVIDENCE_ANCHOR_AUTHORITY_DEV_LABEL,
     );
     adapter.validate_tx(&tx, &adapter.view).expect("registered authority validates");
     ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx, 1)
@@ -106,7 +102,7 @@ fn skyrey_duplicate_evidence_anchor_rejected() {
         vault_hash,
         "f1-dup-1",
         0,
-        TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
+        CIVIC_EVIDENCE_ANCHOR_AUTHORITY_DEV_LABEL,
     );
     ExecutionConsensusAdapter::apply_one(&genesis, &suite, &mut view, tx1, 1)
         .expect("first anchor");
@@ -115,7 +111,7 @@ fn skyrey_duplicate_evidence_anchor_rejected() {
         vault_hash,
         "f1-dup-2",
         1,
-        TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
+        CIVIC_EVIDENCE_ANCHOR_AUTHORITY_DEV_LABEL,
     );
     let err = apply_transaction(
         &mut view,

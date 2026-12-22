@@ -4,8 +4,6 @@ mod civic_evidence_anchor;
 
 pub use civic_evidence_anchor::{
     civic_evidence_schema_requires_registered_authority,
-    install_testnet_civic_evidence_anchor_authorities,
-    is_registered_civic_evidence_anchor_authority, register_civic_evidence_anchor_authority,
     tx_has_registered_civic_evidence_anchor_authority,
     TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
 };
@@ -127,7 +125,9 @@ fn apply_native(
             crypto_policy: &policy,
             authorization: None,
         };
-        apply_skyrey_settlement_anchor(&mut ledger, &payload, &apply_ctx)
+        let signers: Vec<&[u8]> =
+            tx.auth.iter().map(|descriptor| descriptor.public_key.as_slice()).collect();
+        apply_skyrey_settlement_anchor(&mut ledger, &payload, &apply_ctx, &signers)
             .map_err(RejectReason::from)?;
         store_assets(view, &ledger);
         return Ok(());
@@ -235,7 +235,7 @@ fn apply_evidence_anchor(view: &mut ChainView, tx: &SignedTransaction) -> Result
         return Err(RejectReason::StatelessInvalid);
     }
     if civic_evidence_schema_requires_registered_authority(&payload.schema_id)
-        && !tx_has_registered_civic_evidence_anchor_authority(view, &tx.auth)
+        && !tx_has_registered_civic_evidence_anchor_authority(view, &tx.auth)?
     {
         return Err(RejectReason::GovernanceRejected);
     }
@@ -278,7 +278,6 @@ pub fn install_genesis_assets(view: &mut ChainView, genesis: &sunrey_protocol::G
         view.store.put(key, value);
     }
     store_assets(view, &NativeAssetLedger::for_network(&genesis.network_id));
-    install_testnet_civic_evidence_anchor_authorities(view, &genesis.network_id);
 }
 
 #[cfg(test)]
@@ -290,21 +289,25 @@ mod civic_evidence_anchor_tests {
     };
     use sunrey_state::ChainView;
 
-    #[test]
-    fn anchors_civic_evidence_batch_via_evidence_anchor_family() {
+    fn testnet_view() -> ChainView {
         let mut view = ChainView::default();
-        register_civic_evidence_anchor_authority(
-            &mut view,
-            TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
-        );
-        let vault_hash = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+        store_assets(&mut view, &NativeAssetLedger::for_network("net_sunrey_testnet_1"));
+        view
+    }
+
+    fn registered_civic_key() -> Vec<u8> {
+        hex_decode(sunrey_native_assets::TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PUBLIC_KEY_HEX)
+            .unwrap()
+    }
+
+    fn civic_anchor_tx(vault_hash: &str, key_id: &str, public_key: Vec<u8>) -> SignedTransaction {
         let payload = encode_evidence_anchor_payload(&EvidenceAnchorPayload {
             vault_record_hash: vault_hash.to_string(),
             schema_id: "sunrey.civic_integrity.evidence_batch.v1".to_string(),
             purpose: "cip.evidence.batch.anchor:civic.batch.skyrey-wave4-evidence-fixture-seed-v1"
                 .to_string(),
         });
-        let tx = SignedTransaction {
+        SignedTransaction {
             unsigned: UnsignedTransaction {
                 network_id: "net_sunrey_testnet_1".into(),
                 chain_id: "chn_sunrey_testnet_1".into(),
@@ -312,54 +315,76 @@ mod civic_evidence_anchor_tests {
                 schema_version: SCHEMA_VERSION,
                 family: TransactionFamily::EvidenceAnchor,
                 nonce: 0,
-                idempotency_key: "civic-wave4-evidence-anchor".into(),
+                idempotency_key: format!("civic-anchor-{vault_hash}"),
                 payload,
             },
             auth: vec![sunrey_protocol::SignatureDescriptor {
                 suite_id: DEV_SUITE_ID.to_string(),
                 algorithm_id: DEV_ALGORITHM_ID.to_string(),
-                key_id: TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID.to_string(),
-                public_key: vec![0u8; 32],
+                key_id: key_id.to_string(),
+                public_key,
                 signature: vec![0u8; 64],
             }],
-        };
+        }
+    }
+
+    #[test]
+    fn anchors_civic_evidence_batch_via_evidence_anchor_family() {
+        let mut view = testnet_view();
+        let vault_hash = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+        let tx = civic_anchor_tx(vault_hash, "any-label", registered_civic_key());
         apply_evidence_anchor(&mut view, &tx).expect("anchor applies");
         let key = ObjectStore::namespaced(NS_EVIDENCE, vault_hash.as_bytes());
         assert!(view.store.contains(&key));
     }
 
     #[test]
-    fn skyrey_anchor_without_registered_authority_rejected() {
-        let mut view = ChainView::default();
-        register_civic_evidence_anchor_authority(
-            &mut view,
-            TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
-        );
+    fn civic_anchor_spoofed_key_id_rejected() {
+        let mut view = testnet_view();
         let vault_hash = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
-        let payload = encode_evidence_anchor_payload(&EvidenceAnchorPayload {
-            vault_record_hash: vault_hash.to_string(),
-            schema_id: "sunrey.civic_integrity.evidence_batch.v1".to_string(),
-            purpose: "cip.evidence.batch.anchor:civic.batch.unauthorized".to_string(),
-        });
-        let tx = SignedTransaction {
+        let tx = civic_anchor_tx(
+            vault_hash,
+            TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
+            vec![1u8; 32],
+        );
+        assert_eq!(apply_evidence_anchor(&mut view, &tx), Err(RejectReason::GovernanceRejected));
+    }
+
+    #[test]
+    fn civic_anchor_rejected_on_network_without_registered_authority() {
+        let mut view = ChainView::default();
+        store_assets(&mut view, &NativeAssetLedger::development());
+        let vault_hash = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+        let tx = civic_anchor_tx(vault_hash, "any-label", registered_civic_key());
+        assert_eq!(apply_evidence_anchor(&mut view, &tx), Err(RejectReason::GovernanceRejected));
+    }
+
+    #[test]
+    fn system_set_object_cannot_register_civic_authority() {
+        let mut view = testnet_view();
+        let attacker = vec![7u8; 32];
+        let system = SignedTransaction {
             unsigned: UnsignedTransaction {
                 network_id: "net_sunrey_testnet_1".into(),
                 chain_id: "chn_sunrey_testnet_1".into(),
                 codec_id: SRCB_CODEC_ID.to_string(),
                 schema_version: SCHEMA_VERSION,
-                family: TransactionFamily::EvidenceAnchor,
+                family: TransactionFamily::System,
                 nonce: 0,
-                idempotency_key: "civic-wave4-evidence-anchor-unauth".into(),
-                payload,
+                idempotency_key: "attacker-register".into(),
+                payload: sunrey_protocol::encode_system_payload(&sunrey_protocol::SystemPayload {
+                    op: "SET_OBJECT".into(),
+                    object_key: "civic.evidence_anchor.authority.civic-testnet-evidence-anchor-v1"
+                        .into(),
+                    object_value: attacker.clone(),
+                }),
             },
-            auth: vec![sunrey_protocol::SignatureDescriptor {
-                suite_id: DEV_SUITE_ID.to_string(),
-                algorithm_id: DEV_ALGORITHM_ID.to_string(),
-                key_id: "civic-evidence-anchor-unregistered".to_string(),
-                public_key: vec![1u8; 32],
-                signature: vec![1u8; 64],
-            }],
+            auth: vec![],
         };
+        let _ = apply_system(&mut view, &system);
+        let vault_hash = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
+        let tx =
+            civic_anchor_tx(vault_hash, TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID, attacker);
         assert_eq!(apply_evidence_anchor(&mut view, &tx), Err(RejectReason::GovernanceRejected));
     }
 }

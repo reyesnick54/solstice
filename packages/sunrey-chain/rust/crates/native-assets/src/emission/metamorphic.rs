@@ -163,10 +163,16 @@ pub fn run_consensus_emission_scenario(
         1
     };
     let emit_height = anchor_height.saturating_add(params.emission_delay_blocks);
+    let authority = [0x11u8; 32];
+    ledger.register_skyrey_settlement_authority(
+        crate::skyrey_authorities::SKYREY_SETTLEMENT_AUTHORITY_ISSUER,
+        authority.to_vec(),
+    )?;
     apply_skyrey_settlement_anchor(
         &mut ledger,
         ctx.anchor,
         &test_apply_ctx(anchor_height, &crypto, &policy),
+        &[&authority],
     )?;
     apply_emit_epoch(&mut ledger, ctx.emit, &test_apply_ctx(emit_height, &crypto, &policy))?;
     let canonical = ledger.canonical_bytes();

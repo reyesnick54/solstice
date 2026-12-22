@@ -1,12 +1,22 @@
-//! Civic `EvidenceAnchor` authority registry (SkyRey Wave 4 / F1).
+//! Civic `EvidenceAnchor` authority check (SkyRey Wave 4 / F1).
 //!
-//! Civic integrity batches use schema ids under `sunrey.civic_integrity.` and
-//! must be signed by a governance-registered anchor authority (`key_id`).
+//! Civic integrity batches use schema ids under `sunrey.civic_integrity.` (and
+//! Claim Engine proposal batches under `cip.claim_proposal_batch.`). They must
+//! be signed by the civic evidence anchor authority whose **public key** is
+//! registered in the native-asset ledger at genesis
+//! (`sunrey_native_assets::install_network_authorities`).
+//!
+//! The descriptor `key_id` is only a label and is never trusted: admission
+//! verifies each descriptor signature against its `public_key`, and this check
+//! compares that public key with the registered one. Networks without a
+//! registered authority reject every civic anchor (fail closed). The registry
+//! lives in the canonical native-asset ledger, so `System/SET_OBJECT` cannot
+//! write it.
 
-use sunrey_state::{ChainView, ObjectStore, NS_OBJECT};
+use sunrey_protocol::{RejectReason, SignatureDescriptor};
+use sunrey_state::ChainView;
 
-pub const CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PREFIX: &[u8] = b"civic.evidence_anchor.authority.";
-
+/// Informational label used by tooling for the civic anchor signer. Not an authority.
 pub const TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID: &str = "civic-testnet-evidence-anchor-v1";
 
 pub fn civic_evidence_schema_requires_registered_authority(schema_id: &str) -> bool {
@@ -14,42 +24,14 @@ pub fn civic_evidence_schema_requires_registered_authority(schema_id: &str) -> b
         || schema_id.starts_with("cip.claim_proposal_batch.")
 }
 
-fn authority_object_key(key_id: &str) -> Vec<u8> {
-    let mut raw = Vec::with_capacity(CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PREFIX.len() + key_id.len());
-    raw.extend_from_slice(CIVIC_EVIDENCE_ANCHOR_AUTHORITY_PREFIX);
-    raw.extend_from_slice(key_id.as_bytes());
-    ObjectStore::namespaced(NS_OBJECT, &raw)
-}
-
-pub fn register_civic_evidence_anchor_authority(view: &mut ChainView, key_id: &str) {
-    if key_id.is_empty() {
-        return;
-    }
-    let key = authority_object_key(key_id);
-    view.store.put(key, vec![1]);
-}
-
-pub fn is_registered_civic_evidence_anchor_authority(view: &ChainView, key_id: &str) -> bool {
-    if key_id.is_empty() {
-        return false;
-    }
-    let key = authority_object_key(key_id);
-    view.store.contains(&key)
-}
-
+/// True when a transaction signer's public key is the registered civic
+/// evidence anchor authority key.
 pub fn tx_has_registered_civic_evidence_anchor_authority(
     view: &ChainView,
-    auth: &[sunrey_protocol::SignatureDescriptor],
-) -> bool {
-    auth.iter()
-        .any(|descriptor| is_registered_civic_evidence_anchor_authority(view, &descriptor.key_id))
-}
-
-pub fn install_testnet_civic_evidence_anchor_authorities(view: &mut ChainView, network_id: &str) {
-    if network_id == "net_sunrey_testnet_1" || network_id == "net_sunrey_devnet_1" {
-        register_civic_evidence_anchor_authority(
-            view,
-            TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID,
-        );
-    }
+    auth: &[SignatureDescriptor],
+) -> Result<bool, RejectReason> {
+    let ledger = crate::load_assets(view)?;
+    let signers: Vec<&[u8]> = auth.iter().map(|row| row.public_key.as_slice()).collect();
+    Ok(sunrey_native_assets::require_registered_civic_evidence_anchor_signer(&ledger, &signers)
+        .is_ok())
 }

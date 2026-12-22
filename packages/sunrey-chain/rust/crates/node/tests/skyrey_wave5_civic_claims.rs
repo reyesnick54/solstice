@@ -13,7 +13,7 @@ use sunrey_protocol::{
 use sunrey_state::{ChainView, ObjectStore, NS_EVIDENCE};
 
 #[test]
-fn skyrey_wave5_civic_evidence_anchor_with_registered_validator_authority() {
+fn skyrey_wave5_civic_evidence_anchor_with_registered_authority_key() {
     let genesis = testnet_genesis();
     let mut view = ChainView::default();
     install_genesis_assets(&mut view, &genesis);
@@ -33,7 +33,8 @@ fn skyrey_wave5_civic_evidence_anchor_with_registered_validator_authority() {
             purpose: "cip.evidence.batch.anchor:civic.batch.wave5-claim-engine".to_string(),
         }),
     };
-    let secret = development_secret("val_a");
+    let secret =
+        development_secret(sunrey_native_assets::CIVIC_EVIDENCE_ANCHOR_AUTHORITY_DEV_LABEL);
     let mut tx = adapter.sign_dev_tx(unsigned, &secret).unwrap();
     tx.auth[0].key_id = TESTNET_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_KEY_ID.to_string();
     let suite = DevEd25519Sha256Suite;

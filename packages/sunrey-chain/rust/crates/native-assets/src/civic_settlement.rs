@@ -221,6 +221,7 @@ pub struct CivicSettlementApplyContext<'a> {
 }
 
 pub fn verify_civic_settlement_reversal_authorization(
+    ledger: &NativeAssetLedger,
     authorization: &IssuanceAuthorization,
     payload: &CivicSettlementReversalPayload,
     ctx: &IssuanceVerifyCtx<'_>,
@@ -228,6 +229,12 @@ pub fn verify_civic_settlement_reversal_authorization(
     if !payload.is_v2() {
         return Err(AssetError::UnauthorizedCivicSettlement);
     }
+    if authorization.issuer != SKYREY_CIVIC_SETTLEMENT_ISSUER_TESTNET {
+        return Err(AssetError::UnauthorizedCivicSettlement);
+    }
+    ledger
+        .require_skyrey_settlement_authority(&authorization.issuer, &authorization.public_key)
+        .map_err(|_| AssetError::UnauthorizedCivicSettlement)?;
     verify_common(authorization, ctx)?;
     if authorization.asset_id != NativeAssetId::SkyReyCoin {
         return Err(AssetError::UnauthorizedCivicSettlement);
@@ -380,7 +387,7 @@ fn verify_civic_settlement_reversal_v2(
         network_id: ctx.network_id,
         chain_id: ctx.chain_id,
     };
-    verify_civic_settlement_reversal_authorization(auth, payload, &verify_ctx)?;
+    verify_civic_settlement_reversal_authorization(ledger, auth, payload, &verify_ctx)?;
 
     let anchored =
         ledger.skyrey_settlements.get(&payload.epoch).ok_or(AssetError::StatefulInvalid)?;
