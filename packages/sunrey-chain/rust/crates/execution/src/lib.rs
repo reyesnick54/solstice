@@ -1,5 +1,13 @@
 //! Protocol-native execution modules for the local development node.
 
+mod civic_evidence_anchor_authority;
+
+pub use civic_evidence_anchor_authority::{
+    install_testnet_civic_evidence_anchor_authority, labeled_development_secret,
+    register_civic_evidence_anchor_authority, require_civic_evidence_anchor_signer,
+    SKYREY_CIVIC_EVIDENCE_ANCHOR_AUTHORITY_TESTNET,
+};
+
 use sunrey_crypto::{
     CryptoSuite, DevEd25519Sha256Suite, SigningSecret, DEV_ALGORITHM_ID, DEV_SUITE_ID,
 };
@@ -217,6 +225,7 @@ fn apply_oracle_anchor(view: &mut ChainView, tx: &SignedTransaction) -> Result<(
 }
 
 fn apply_evidence_anchor(view: &mut ChainView, tx: &SignedTransaction) -> Result<(), RejectReason> {
+    require_civic_evidence_anchor_signer(view, tx)?;
     let payload = decode_evidence_anchor_payload(&tx.unsigned.payload)?;
     if payload.vault_record_hash.len() != 64 || hex_decode(&payload.vault_record_hash).is_err() {
         return Err(RejectReason::StatelessInvalid);
@@ -263,6 +272,7 @@ pub fn install_genesis_assets(view: &mut ChainView, genesis: &sunrey_protocol::G
         view.store.put(key, value);
     }
     store_assets(view, &NativeAssetLedger::for_network(&genesis.network_id));
+    install_testnet_civic_evidence_anchor_authority(view, &genesis.network_id);
 }
 
 #[cfg(test)]

@@ -1,2 +1,11 @@
 export { proposeCivicClaim, type CivicClaimProposal } from './propose.ts';
 export { submitForVerification } from './intake.ts';
+export { claimProposalBatchLeafDigest } from '../codec/hash.ts';
+export { civicEvidenceBatchInclusionProof } from '../evidence/merkle.ts';
+export * from './bindings.ts';
+export * from './batch.ts';
+export * from './fixture-model.ts';
+export * from './pipeline.ts';
+export * from './records.ts';
+export * from './replay.ts';
+export * from './verify.ts';

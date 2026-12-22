@@ -10,7 +10,9 @@ use std::collections::VecDeque;
 use sunrey_crypto::{
     suite_by_id, CryptoSuite, DevEd25519Sha256Suite, SigningSecret, DEV_ALGORITHM_ID, DEV_SUITE_ID,
 };
-use sunrey_execution::{apply_transaction, install_genesis_assets, ExecutionContext};
+use sunrey_execution::{
+    apply_transaction, install_genesis_assets, require_civic_evidence_anchor_signer, ExecutionContext,
+};
 use sunrey_native_assets::IssuanceAuthorization;
 use sunrey_protocol::{
     transaction_id, transaction_root, unsigned_signature_payload, GenesisV1, Hash32, RejectReason,
@@ -190,6 +192,9 @@ impl ExecutionConsensusAdapter {
             return Err(map_reject(RejectReason::Replay));
         }
         Self::validate_payload_static(genesis, unsigned)?;
+        if unsigned.family == TransactionFamily::EvidenceAnchor {
+            require_civic_evidence_anchor_signer(view, tx).map_err(map_reject)?;
+        }
         Ok(tx_id)
     }
 
