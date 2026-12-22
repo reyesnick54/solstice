@@ -284,12 +284,9 @@ pub fn install_genesis_assets(view: &mut ChainView, genesis: &sunrey_protocol::G
     store_assets(view, &NativeAssetLedger::for_network(&genesis.network_id));
     if sunrey_native_assets::emit_epoch::skyrey_network_allows_emission(&genesis.network_id, false) {
         let secret = sunrey_crypto::development_fixture_secret();
-        register_civic_evidence_anchor_authority(
-            view,
-            SKYREY_CIVIC_EVIDENCE_ANCHOR_ISSUER_TESTNET,
-            secret.public_key(),
-        )
-        .expect("genesis civic evidence anchor authority registration");
+        let issuer = civic_evidence_anchor_issuer_for_network(&genesis.network_id);
+        register_civic_evidence_anchor_authority(view, issuer, secret.public_key())
+            .expect("genesis civic evidence anchor authority registration");
     }
 }
 
