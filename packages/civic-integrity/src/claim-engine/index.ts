@@ -7,14 +7,48 @@ export {
 export { abstainFromProposal } from './abstain.ts';
 export { routeEngineUnresolvedToReview, type EngineUnresolvedReason } from './route.ts';
 export * from './review/index.ts';
-export { ClaimEngine, type ClaimEngineIntakeOutcome } from './engine.ts';
+export { ClaimEngine, type ClaimEngineDeps, type ClaimEngineIntakeOutcome } from './engine.ts';
 export { runWave5ClaimPipeline, type Wave5ClaimPipelineResult } from './pipeline.ts';
 export { CIP_FIXTURE_MODEL_RELEASE_ID, runFixtureModelScenario } from './fixture-model.ts';
 export {
-  calibrateProposalConfidence,
-  CIP_CALIBRATION_DELTA_Q32,
-  CIP_CALIBRATION_SUBMIT_THRESHOLD_Q32,
+  buildCalibrationRegistry,
+  buildFixtureCalibrationRegistry,
+  CIP_FIXTURE_CALIBRATION_SET_ID,
+  CIP_FIXTURE_TAU_Q32,
+  FIXTURE_SCORED_CALIBRATION_PORT,
+  q32Ratio,
+  type CipScoredCalibrationRow,
+  type CipScoredCalibrationSet,
+  type CipScoredCalibrationSetPort,
 } from './calibration.ts';
+export {
+  buildAbstentionThresholds,
+  buildCalibrationTable,
+  calibrateQ32,
+  CipCalibrationRegistry,
+  CIP_Q32_ONE,
+  digestCalibrationPoints,
+  fitIsotonicQ32,
+  type CipAbstentionThresholdsV1,
+  type CipCalibrationOutcome,
+  type CipCalibrationPoint,
+  type CipCalibrationStep,
+  type CipCalibrationTableV1,
+} from './isotonic.ts';
+export {
+  checkSpanEntailment,
+  CIP_FIGURE_NORMALIZER_VERSION,
+  CIP_SPAN_ENTAILMENT_REASON_CODES,
+  extractNormalizedFigures,
+  normalizeDigits,
+  type CipEntailmentCitation,
+  type CipSpanEntailmentInput,
+  type CipSpanEntailmentReasonCode,
+  type CipSpanEntailmentResult,
+  type CipSpanEvidencePort,
+} from './span-entailment.ts';
+export { createAnchoredSnapshotEvidencePort, NO_ANCHORED_EVIDENCE } from './evidence-port.ts';
+export { CipModelKillSwitch, type CipModelControlRecord } from './model-controls.ts';
 export {
   digestChallengeBond,
   CIP_MIN_CHALLENGE_BOND_MINOR,

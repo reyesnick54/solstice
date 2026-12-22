@@ -3,8 +3,10 @@ import { asUtcInstant } from '@solstice/domain';
 
 import { runCivicEvidencePipeline } from '../evidence/pipeline.ts';
 import { graphDigestsAtTimes, rebuildCivicEvidenceFromAnchors } from '../evidence/rebuild.ts';
-import { createInMemorySnapshotStore } from '../evidence/snapshot.ts';
-import { WAVE4_SYNTHETIC_DOCUMENTS } from '../sources/fixtures.ts';
+import { createInMemorySnapshotStore, snapshotContentDigest } from '../evidence/snapshot.ts';
+import { readWave4SyntheticBytes, WAVE4_SYNTHETIC_DOCUMENTS } from '../sources/fixtures.ts';
+import { buildFixtureCalibrationRegistry } from './calibration.ts';
+import { createAnchoredSnapshotEvidencePort } from './evidence-port.ts';
 import { ClaimEngine } from './engine.ts';
 import type { ClaimEngineIntakeOutcome } from './engine.ts';
 
@@ -20,10 +22,13 @@ export function runWave5ClaimPipeline(clock = new FrozenClock(asUtcInstant('2026
   const evidence = runCivicEvidencePipeline(clock);
   const borealis = WAVE4_SYNTHETIC_DOCUMENTS.find((doc) => doc.key === 'borealis.execution.en.v1')!;
   const coralense = WAVE4_SYNTHETIC_DOCUMENTS.find((doc) => doc.key === 'coralense.stats.en.v1')!;
-  const snapshotDigest =
-    [...evidence.snapshotStore.listDigests()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))[0] ?? '0'.repeat(64);
+  const borealisSnapshot = snapshotContentDigest(readWave4SyntheticBytes(borealis.filename));
+  const coralenseSnapshot = snapshotContentDigest(readWave4SyntheticBytes(coralense.filename));
 
-  const engine = new ClaimEngine();
+  const engine = new ClaimEngine({
+    evidence: createAnchoredSnapshotEvidencePort(evidence),
+    calibration: buildFixtureCalibrationRegistry(),
+  });
   const outcomes: ClaimEngineIntakeOutcome[] = [];
   const at = clock.now();
 
@@ -34,7 +39,7 @@ export function runWave5ClaimPipeline(clock = new FrozenClock(asUtcInstant('2026
       subjectId: borealis.subjectId,
       subjectKind: borealis.subjectKind,
       sourceId: borealis.sourceId,
-      snapshotDigest,
+      snapshotDigest: borealisSnapshot,
       recordedAt: at,
     }),
   );
@@ -45,7 +50,7 @@ export function runWave5ClaimPipeline(clock = new FrozenClock(asUtcInstant('2026
       subjectId: coralense.subjectId,
       subjectKind: coralense.subjectKind,
       sourceId: coralense.sourceId,
-      snapshotDigest,
+      snapshotDigest: coralenseSnapshot,
       recordedAt: at,
     }),
   );
@@ -56,7 +61,7 @@ export function runWave5ClaimPipeline(clock = new FrozenClock(asUtcInstant('2026
       subjectId: borealis.subjectId,
       subjectKind: borealis.subjectKind,
       sourceId: borealis.sourceId,
-      snapshotDigest,
+      snapshotDigest: borealisSnapshot,
       recordedAt: at,
     }),
   );
@@ -67,7 +72,7 @@ export function runWave5ClaimPipeline(clock = new FrozenClock(asUtcInstant('2026
       subjectId: borealis.subjectId,
       subjectKind: borealis.subjectKind,
       sourceId: borealis.sourceId,
-      snapshotDigest,
+      snapshotDigest: borealisSnapshot,
       recordedAt: at,
     }),
   );
@@ -78,7 +83,7 @@ export function runWave5ClaimPipeline(clock = new FrozenClock(asUtcInstant('2026
       subjectId: borealis.subjectId,
       subjectKind: borealis.subjectKind,
       sourceId: borealis.sourceId,
-      snapshotDigest,
+      snapshotDigest: borealisSnapshot,
       recordedAt: at,
     }),
   );

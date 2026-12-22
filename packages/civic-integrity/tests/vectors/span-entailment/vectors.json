@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "cip.vectors.span_entailment.v1",
+  "normalizerVersion": "cip.normalizer.figures.v1",
+  "snapshots": {
+    "en": "Ministry of Works award notice. On 31 March 2026 the ministry awarded contract 77 worth 1,250,000 under instrument BC-14.",
+    "ar": "إشعار ترسية. بتاريخ ٢٠٢٦-٠٣-٣١ منحت الوزارة العقد رقم ٧٧ بقيمة ١٢٥٠٠٠٠.",
+    "el": "Ανακοίνωση κατακύρωσης. Στις 31 Μαρτίου 2026 το υπουργείο ανέθεσε τη σύμβαση 77.",
+    "quarantined": "Private person data (synthetic).",
+    "unanchored": "Note not in any anchored batch."
+  },
+  "anchored": [
+    "en",
+    "ar",
+    "el"
+  ],
+  "quarantined": [
+    "quarantined"
+  ],
+  "cases": [
+    {
+      "name": "english exact span with date, number and amount",
+      "language": "en",
+      "assertion": "The ministry awarded contract 77 worth 1250000 on March 31, 2026.",
+      "citations": [
+        {
+          "snapshot": "en",
+          "offset": 32,
+          "length": 65,
+          "quote": "On 31 March 2026 the ministry awarded contract 77 worth 1,250,000"
+        }
+      ],
+      "expect": "OK"
+    },
+    {
+      "name": "english off-by-one start",
+      "language": "en",
+      "assertion": "contract 77",
+      "citations": [
+        {
+          "snapshot": "en",
+          "offset": 33,
+          "length": 65,
+          "quote": "On 31 March 2026 the ministry awarded contract 77 worth 1,250,000"
+        }
+      ],
+      "expect": "SPAN_NOT_EXACT"
+    },
+    {
+      "name": "english off-by-one length",
+      "language": "en",
+      "assertion": "contract 77",
+      "citations": [
+        {
+          "snapshot": "en",
+          "offset": 32,
+          "length": 66,
+          "quote": "On 31 March 2026 the ministry awarded contract 77 worth 1,250,000"
+        }
+      ],
+      "expect": "SPAN_NOT_EXACT"
+    },
+    {
+      "name": "english amount not in span",
+      "language": "en",
+      "assertion": "The ministry awarded contract 77 worth 2,000,000.",
+      "citations": [
+        {
+          "snapshot": "en",
+          "offset": 32,
+          "length": 65,
+          "quote": "On 31 March 2026 the ministry awarded contract 77 worth 1,250,000"
+        }
+      ],
+      "expect": "VALUE_NOT_IN_SPAN"
+    },
+    {
+      "name": "english instrument code must be cited",
+      "language": "en",
+      "assertion": "Contract 77 used instrument BC-14.",
+      "citations": [
+        {
+          "snapshot": "en",
+          "offset": 32,
+          "length": 65,
+          "quote": "On 31 March 2026 the ministry awarded contract 77 worth 1,250,000"
+        }
+      ],
+      "expect": "VALUE_NOT_IN_SPAN"
+    },
+    {
+      "name": "arabic-indic digits normalize to the same figures",
+      "language": "ar",
+      "assertion": "The ministry awarded contract 77 worth 1,250,000 on 2026-03-31.",
+      "citations": [
+        {
+          "snapshot": "ar",
+          "offset": 23,
+          "length": 104,
+          "quote": "بتاريخ ٢٠٢٦-٠٣-٣١ منحت الوزارة العقد رقم ٧٧ بقيمة ١٢٥٠٠٠٠"
+        }
+      ],
+      "expect": "OK"
+    },
+    {
+      "name": "arabic span splitting a code point",
+      "language": "ar",
+      "assertion": "contract 77",
+      "citations": [
+        {
+          "snapshot": "ar",
+          "offset": 24,
+          "length": 103,
+          "quote": "�تاريخ ٢٠٢٦-٠٣-٣١ منحت الوزارة العقد رقم ٧٧ بقيمة ١٢٥٠٠٠٠"
+        }
+      ],
+      "expect": "SPLIT_CODEPOINT"
+    },
+    {
+      "name": "greek genitive month name normalizes to ISO date",
+      "language": "el",
+      "assertion": "Contract 77 was awarded on 2026-03-31.",
+      "citations": [
+        {
+          "snapshot": "el",
+          "offset": 45,
+          "length": 93,
+          "quote": "Στις 31 Μαρτίου 2026 το υπουργείο ανέθεσε τη σύμβαση 77"
+        }
+      ],
+      "expect": "OK"
+    },
+    {
+      "name": "greek wrong day rejected",
+      "language": "el",
+      "assertion": "Contract 77 was awarded on 2026-03-30.",
+      "citations": [
+        {
+          "snapshot": "el",
+          "offset": 45,
+          "length": 93,
+          "quote": "Στις 31 Μαρτίου 2026 το υπουργείο ανέθεσε τη σύμβαση 77"
+        }
+      ],
+      "expect": "VALUE_NOT_IN_SPAN"
+    },
+    {
+      "name": "span out of range",
+      "language": "en",
+      "assertion": "contract 77",
+      "citations": [
+        {
+          "snapshot": "en",
+          "offset": 118,
+          "length": 10,
+          "quote": "x"
+        }
+      ],
+      "expect": "SPAN_OUT_OF_RANGE"
+    },
+    {
+      "name": "no citation",
+      "language": "en",
+      "assertion": "contract 77",
+      "citations": [],
+      "expect": "NO_CITATION"
+    },
+    {
+      "name": "translation record cited",
+      "language": "en",
+      "assertion": "contract 77",
+      "citations": [
+        {
+          "translation": true
+        }
+      ],
+      "expect": "TRANSLATION_CITED"
+    },
+    {
+      "name": "quarantined snapshot",
+      "language": "en",
+      "assertion": "contract 77",
+      "citations": [
+        {
+          "snapshot": "quarantined",
+          "offset": 0,
+          "length": 4,
+          "quote": "Priv"
+        }
+      ],
+      "expect": "SNAPSHOT_QUARANTINED"
+    },
+    {
+      "name": "unanchored snapshot",
+      "language": "en",
+      "assertion": "contract 77",
+      "citations": [
+        {
+          "snapshot": "unanchored",
+          "offset": 0,
+          "length": 4,
+          "quote": "Note"
+        }
+      ],
+      "expect": "SNAPSHOT_NOT_ANCHORED"
+    },
+    {
+      "name": "missing quote is not exact",
+      "language": "en",
+      "assertion": "contract 77",
+      "citations": [
+        {
+          "snapshot": "en",
+          "offset": 32,
+          "length": 65
+        }
+      ],
+      "expect": "SPAN_NOT_EXACT"
+    }
+  ]
+}
