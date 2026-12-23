@@ -81,12 +81,12 @@ function commitment(id: string, target: bigint): CegCommitmentNode {
   });
 }
 
-function createsEdge(): CegCreatesEdge {
+function createsEdge(commitmentNodeId: string): CegCreatesEdge {
   return Object.freeze({
-    edgeId: 'ceg.edge.wave8.creates',
+    edgeId: `ceg.edge.wave8.creates.${commitmentNodeId}`,
     kind: 'CREATES',
     fromNodeId: instrument().nodeId,
-    toNodeId: 'ceg.commit.wave8.c1',
+    toNodeId: commitmentNodeId,
     validTime: T0,
     knowableAt: T0,
     recordedAt: T1,
@@ -146,7 +146,9 @@ export function buildWave8MeasureContext(seed = 'wave8-fixture-seed'): MeasureCo
   const c3 = commitment('c3', 1_000n);
   const nodes = createCegNodeStore([subject(), instrument(), c1, c2, c3]);
   const edges = createCegEdgeStore([
-    createsEdge(),
+    createsEdge(c1.nodeId),
+    createsEdge(c2.nodeId),
+    createsEdge(c3.nodeId),
     bindsEdge(c1.nodeId),
     bindsEdge(c2.nodeId),
     bindsEdge(c3.nodeId),
@@ -198,6 +200,18 @@ export function buildWave8MeasureContext(seed = 'wave8-fixture-seed'): MeasureCo
     }),
   });
 
+  const weightsLenient: EvidenceWeightsDecision = Object.freeze({
+    ...weights,
+    decisionId: 'bd.weights.lenient',
+    weightsDecisionId: 'weights.lenient',
+    label: 'lenient',
+    weightsByClaimId: Object.freeze({
+      [o1.weightKey]: q(40n, 100n).toString(),
+      [o2.weightKey]: q(40n, 100n).toString(),
+      [o3.weightKey]: q(40n, 100n).toString(),
+    }),
+  });
+
   const bindings = domainDecisions.map((decision) =>
     Object.freeze({
       commitmentNodeId: decision.commitmentNodeId,
@@ -212,7 +226,7 @@ export function buildWave8MeasureContext(seed = 'wave8-fixture-seed'): MeasureCo
     lens: WAVE8_FIXTURE_LENS_STRICT,
     seed,
     weightsDecision: weights,
-    boardDecisions: Object.freeze([approve, ...domainDecisions, weights]),
+    boardDecisions: Object.freeze([approve, ...domainDecisions, weights, weightsLenient]),
     graphNodes: nodes,
     graphEdges: edges,
     domainBindings: Object.freeze(bindings),
