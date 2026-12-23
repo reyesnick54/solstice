@@ -1,8 +1,8 @@
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
-import type { CegGraphQueryMode } from '../../graph/query.ts';
-import type { MeasureReadMode } from '../../measures/store-types.ts';
-import type { CivicIntegrityPlatformEnvironment } from '../envelope.ts';
+import type { CegGraphQueryMode } from '../graph/query.ts';
+import type { MeasureReadMode } from '../measures/store-types.ts';
+import type { CivicIntegrityPlatformEnvironment } from '../api/envelope.ts';
 
 export const DEFAULT_INTEGRITY_AS_OF = '2026-06-15T12:00:00.000Z' as const;
 

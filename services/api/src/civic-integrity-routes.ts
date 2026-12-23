@@ -1,7 +1,11 @@
 import {
+  cipApiError,
   civicIntegrityExportAccessDecision,
-  civicIntegrityHttpStatus,
   handleCivicIntegrityBootstrap,
+  type CivicIntegrityPlatformEnvironment,
+} from '@solstice/civic-integrity/api';
+import {
+  civicIntegrityHttpStatus,
   handleIntegrityChallenges,
   handleIntegrityClaimById,
   handleIntegrityCommitmentById,
@@ -22,10 +26,8 @@ import {
   handleIntegritySources,
   handleIntegritySubjectById,
   handleIntegritySubjects,
-  wrapCivicIntegrityError,
-  type CivicIntegrityPlatformEnvironment,
   type IntegrityHandlerRequest,
-} from '@solstice/civic-integrity/api';
+} from '@solstice/civic-integrity/integrity-read';
 import type { SkyreyTradingProfile } from '@solstice/civic-integrity';
 
 import type { HandlerResult, RouteDefinition, RouteHandler } from './http.ts';
@@ -122,15 +124,16 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
               : decision.code === 'WRONG_SCOPE' || decision.code === 'LICENSE_REQUIRED'
                 ? 403
                 : 400;
-          const body = wrapCivicIntegrityError({
-            requestId: ctx.requestId,
-            platformEnvironment: deps.platformEnvironment,
-            networkState: deps.networkState,
-            error: Object.freeze({
-              code: decision.code,
-              message: decision.code,
-              retryable: decision.code === 'LICENSE_REQUIRED',
-            }),
+          const code =
+            decision.code === 'AUTHENTICATION_REQUIRED'
+              ? 'UNAUTHENTICATED'
+              : decision.code === 'WRONG_SCOPE'
+                ? 'FORBIDDEN_SCOPE'
+                : decision.code === 'LICENSE_REQUIRED'
+                  ? 'LICENSE_REQUIRED'
+                  : 'INVALID_REQUEST';
+          const body = cipApiError(code, decision.code, {
+            retryable: decision.code === 'LICENSE_REQUIRED',
           });
           return { status, body };
         }

@@ -3,17 +3,18 @@ import { describe, it } from 'node:test';
 
 import { asUtcInstant } from '@solstice/domain';
 
-import { CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA, isCivicIntegrityErrorEnvelope } from '../src/api/index.ts';
+import { CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA } from '../src/api/index.ts';
 import {
   buildIntegrityExportChunk,
   handleIntegrityEvidenceBatch,
   handleIntegrityGraphNode,
   handleIntegrityMeasureLenses,
   handleIntegrityMeasureSubjectDomain,
+  isCivicIntegrityErrorEnvelope,
   loadIntegrityFixtureCatalog,
   resetIntegrityFixtureCatalogForTests,
   verifyFixtureInclusionProof,
-} from '../src/api/integrity/index.ts';
+} from '../src/integrity-read/index.ts';
 import { workPackagePassesI3 } from '../src/gate/i3-scan.ts';
 import {
   WAVE8_FIXTURE_DOMAIN,
@@ -48,7 +49,7 @@ describe('P9.3 civic integrity read API handlers', () => {
     });
     assert.ok(!isCivicIntegrityErrorEnvelope(envelope));
     assert.equal(envelope.schema, CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA);
-    assert.equal(envelope.state.measurePublication, 'UNPUBLISHED_MEASURE');
+    assert.equal(envelope.dataState, 'UNPUBLISHED_MEASURE');
     const data = envelope.data as { NOT_A_RANKING: boolean };
     assert.equal(data.NOT_A_RANKING, true);
     assert.ok(workPackagePassesI3([envelope as unknown as Record<string, unknown>]));

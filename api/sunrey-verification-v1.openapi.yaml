@@ -1,0 +1,235 @@
+openapi: 3.1.0
+info:
+  title: SunRey Civic Verification API
+  version: v1
+  description: >
+    Privacy-preserving Proof-of-Bridged-Verification verifier surface (Wave 9 P9.5).
+    All operations use the Wave 9 envelope. VERIFIER class routes never persist IP,
+    user agent, or cross-epoch identifiers. Residual network timing risk: ADR-0057.
+servers:
+  - url: http://127.0.0.1:8787
+    description: SunRey Platform API (simulation)
+tags:
+  - name: VERIFIER
+paths:
+  /v1/verification/tokens/redeem:
+    post:
+      tags: [VERIFIER]
+      operationId: post_v1_verification_tokens_redeem
+      summary: Redeem a Wave 7 participation token for an epoch verifier session
+      description: >
+        Verifies the blind participation token (src/privacy/participation-tokens.ts),
+        registers the epoch pseudonym, and returns a short-lived VerifierSession bearer
+        derived via civicDomainDigest('sunrey/civic/verifier_session/v1', ...).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RedeemParticipationTokenRequest'
+      responses:
+        '200':
+          description: Session opened
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicWave9EnvelopeSession'
+  /v1/verification/assignments:
+    get:
+      tags: [VERIFIER]
+      operationId: get_v1_verification_assignments
+      summary: Blind assignment bundle for the authenticated verifier
+      security:
+        - VerifierSession: []
+      responses:
+        '200':
+          description: Assignments without measure fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicWave9EnvelopeAssignments'
+  /v1/verification/ballots/commit:
+    post:
+      tags: [VERIFIER]
+      operationId: post_v1_verification_ballots_commit
+      summary: Commit ballot digest and nullifier
+      security:
+        - VerifierSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BallotCommitRequest'
+      responses:
+        '200':
+          description: Commitment stored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicWave9EnvelopeCommit'
+  /v1/verification/ballots/reveal:
+    post:
+      tags: [VERIFIER]
+      operationId: post_v1_verification_ballots_reveal
+      summary: Reveal ballot plaintext in the reveal window
+      security:
+        - VerifierSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BallotRevealRequest'
+      responses:
+        '200':
+          description: Reveal outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicWave9EnvelopeReveal'
+  /v1/verification/gold-feedback:
+    get:
+      tags: [VERIFIER]
+      operationId: get_v1_verification_gold_feedback
+      summary: Delayed gold-task feedback counts after epoch close
+      security:
+        - VerifierSession: []
+      responses:
+        '200':
+          description: Aggregate counts only
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicWave9EnvelopeGoldFeedback'
+  /v1/verification/vouchers/request:
+    post:
+      tags: [VERIFIER]
+      operationId: post_v1_verification_vouchers_request
+      summary: Blind voucher issuance for the epoch share
+      security:
+        - VerifierSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoucherRequest'
+      responses:
+        '200':
+          description: Blind signatures
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicWave9EnvelopeVouchers'
+  /v1/verification/epochs/{epoch}:
+    get:
+      tags: [VERIFIER]
+      operationId: get_v1_verification_epochs_epoch
+      summary: Public epoch status and timing
+      parameters:
+        - name: epoch
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Epoch metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicWave9EnvelopeEpoch'
+components:
+  securitySchemes:
+    VerifierSession:
+      type: http
+      scheme: bearer
+      bearerFormat: VerifierSession
+  schemas:
+    CivicWave9StateSlice:
+      type: object
+      required: [dataState, networkState, testCoinLabel]
+      properties:
+        dataState:
+          type: string
+          enum: [SKYREY_TEST_COIN_SIMULATION, SKYREY_TEST_COIN_TESTNET]
+        networkState:
+          type: string
+          enum: [simulation, testnet]
+        testCoinLabel:
+          type: string
+          const: NON_PRODUCTION_TEST_COINS
+    CivicWave9EnvelopeBase:
+      type: object
+      required: [schema, state, generatedAtUtc, ok]
+      properties:
+        schema:
+          type: string
+          const: sunrey.civic.wave9_envelope.v1
+        state:
+          $ref: '#/components/schemas/CivicWave9StateSlice'
+        generatedAtUtc:
+          type: string
+          format: date-time
+        ok:
+          type: boolean
+    RedeemParticipationTokenRequest:
+      type: object
+      required: [epochId, token, recordPublicKeyHex, recordSignatureHex]
+      properties:
+        epochId: { type: string }
+        recordPublicKeyHex: { type: string }
+        recordSignatureHex: { type: string }
+        token:
+          type: object
+    BallotCommitRequest:
+      type: object
+      required: [claimId, epoch, epochPseudonym, nullifier, commitmentDigest]
+      properties:
+        claimId: { type: string }
+        epoch: { type: string }
+        epochPseudonym: { type: string }
+        nullifier: { type: string }
+        commitmentDigest: { type: string }
+    BallotRevealRequest:
+      type: object
+    VoucherRequest:
+      type: object
+      properties:
+        requests:
+          type: array
+          items:
+            type: object
+            properties:
+              denominationMinor: { type: string }
+              blindedMsgHex: { type: string }
+    CivicWave9EnvelopeSession:
+      allOf:
+        - $ref: '#/components/schemas/CivicWave9EnvelopeBase'
+        - type: object
+          properties:
+            result:
+              type: object
+              properties:
+                sessionBearer: { type: string }
+                epochId: { type: string }
+                expiresAtUtc: { type: string, format: date-time }
+    CivicWave9EnvelopeAssignments:
+      allOf:
+        - $ref: '#/components/schemas/CivicWave9EnvelopeBase'
+    CivicWave9EnvelopeCommit:
+      allOf:
+        - $ref: '#/components/schemas/CivicWave9EnvelopeBase'
+    CivicWave9EnvelopeReveal:
+      allOf:
+        - $ref: '#/components/schemas/CivicWave9EnvelopeBase'
+    CivicWave9EnvelopeGoldFeedback:
+      allOf:
+        - $ref: '#/components/schemas/CivicWave9EnvelopeBase'
+    CivicWave9EnvelopeVouchers:
+      allOf:
+        - $ref: '#/components/schemas/CivicWave9EnvelopeBase'
+    CivicWave9EnvelopeEpoch:
+      allOf:
+        - $ref: '#/components/schemas/CivicWave9EnvelopeBase'

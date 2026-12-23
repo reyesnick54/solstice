@@ -1248,7 +1248,8 @@
         "packages/config",
         "packages/domain",
         "packages/sunrey-agent",
-        "packages/sovereign-financial-fabric"
+        "packages/sovereign-financial-fabric",
+        "packages/civic-integrity"
       ],
       "codeowners": [
         "@reyesnick54"
@@ -1568,6 +1569,7 @@
         "packages/kernel",
         "packages/personal-data-vault",
         "packages/consent",
+        "packages/civic-integrity",
         "packages/information-market",
         "packages/clean-room",
         "packages/sunrey-coin",

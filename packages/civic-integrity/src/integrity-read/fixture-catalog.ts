@@ -1,17 +1,17 @@
 import { FrozenClock } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
-import { runClaimEngineFixturePipeline, type ClaimEnginePipelineResult } from '../../claim-engine/batch-fixture-pipeline.ts';
-import { CIVIC_WIRE_FIXTURES } from '../../events/fixtures.ts';
-import type { CivicSourceAdmissionRecord } from '../../sources/types.ts';
-import { wave4SourceAdmissions } from '../../sources/fixtures.ts';
+import { runClaimEngineFixturePipeline, type ClaimEnginePipelineResult } from '../claim-engine/batch-fixture-pipeline.ts';
+import { CIVIC_WIRE_FIXTURES } from '../events/fixtures.ts';
+import type { CivicSourceAdmissionRecord } from '../sources/types.ts';
+import { wave4SourceAdmissions } from '../sources/fixtures.ts';
 import {
   createInMemoryMeasureStore,
   projectAnchoredRecords,
   wave8AnchoredFixtureRecords,
   type MeasureStoreSnapshot,
-} from '../../measures/index.ts';
-import type { InMemoryMeasureStore } from '../../measures/store.ts';
+} from '../measures/index.ts';
+import type { InMemoryMeasureStore } from '../measures/store.ts';
 
 export type IntegrityFixtureCatalog = Readonly<{
   readonly claimPipeline: ClaimEnginePipelineResult;

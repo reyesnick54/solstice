@@ -1,8 +1,8 @@
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
-import { civicEvidenceBatchInclusionProof, verifyCivicEvidenceBatchInclusion } from '../../evidence/merkle.ts';
-import { readWave4SyntheticBytes, wave4DocumentByKey, type Wave4FixtureDocumentKey } from '../../sources/fixtures.ts';
-import type { CegCommitmentNode, CegNode, CegSubjectNode } from '../../graph/nodes.ts';
+import { civicEvidenceBatchInclusionProof, verifyCivicEvidenceBatchInclusion } from '../evidence/merkle.ts';
+import { readWave4SyntheticBytes, wave4DocumentByKey, type Wave4FixtureDocumentKey } from '../sources/fixtures.ts';
+import type { CegCommitmentNode, CegNode, CegSubjectNode } from '../graph/nodes.ts';
 import {
   buildBoardDecisionLog,
   buildCoverageView,
@@ -10,19 +10,19 @@ import {
   buildMeasureTraceView,
   buildSubjectDomainMeasureView,
   listSubjectDirectory,
-} from '../../measures/read-models.ts';
-import { CIVIC_WIRE_FIXTURES } from '../../events/fixtures.ts';
-import type { ClaimEngineOutputRecord } from '../../claim-engine/records.ts';
-import { queryCegEdges, queryCegNodes } from '../../graph/query.ts';
+} from '../measures/read-models.ts';
+import { CIVIC_WIRE_FIXTURES } from '../events/fixtures.ts';
+import type { ClaimEngineOutputRecord } from '../claim-engine/records.ts';
+import { queryCegEdges, queryCegNodes } from '../graph/query.ts';
 import {
   wrapCivicIntegrityError,
   wrapCivicIntegritySuccess,
   type CivicIntegrityApiEnvelope,
   type CivicIntegrityApiErrorEnvelope,
   type CivicIntegrityPlatformEnvironment,
-} from '../envelope.ts';
-import type { SkyreyTradingProfile } from '../../policy/facts.ts';
-import { civicIntegrityPaidApiAccessActive } from '../auth.ts';
+} from '../api/envelope.ts';
+import type { SkyreyTradingProfile } from '../policy/facts.ts';
+import { civicIntegrityPaidApiAccessActive } from '../api/auth.ts';
 import { buildIntegrityExportChunk } from './export.ts';
 import { loadIntegrityFixtureCatalog, type IntegrityFixtureCatalog } from './fixture-catalog.ts';
 import {

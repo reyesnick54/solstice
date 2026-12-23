@@ -1,5 +1,5 @@
-import { civicRecordDigest } from '../../codec/hash.ts';
-import { queryCegEdges, queryCegNodes } from '../../graph/query.ts';
+import { civicRecordDigest } from '../codec/hash.ts';
+import { queryCegEdges, queryCegNodes } from '../graph/query.ts';
 import type { UtcInstant } from '@solstice/domain';
 
 import type { IntegrityFixtureCatalog } from './fixture-catalog.ts';
