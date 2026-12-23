@@ -6,7 +6,10 @@ import {
   type SettledVerifierWork,
   type SettledWork,
 } from '@solstice/sunrey-chain/skyrey/emission';
-import { SKYREY_TESTNET_EMISSION_PARAMS_V3 } from '@solstice/sunrey-chain/native-assets/wise';
+import {
+  SKYREY_TESTNET_EMISSION_PARAMS_V3,
+  wiseParameterSetForEpoch,
+} from '@solstice/sunrey-chain/native-assets/wise';
 
 export type SettlementContribution = Readonly<{
   readonly epochPseudonym: string;
@@ -147,12 +150,16 @@ export function buildSettledWork(input: {
   });
 }
 
-export function wiseEpochFromSettledWork(settled: SettledWork) {
+export function wiseEpochFromSettledWork(settled: SettledWork, epoch: bigint = 1n) {
   const contributions = settlementContributionsFromClaims(settled.claims);
+  const wiseParams = wiseParameterSetForEpoch(
+    SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion,
+    epoch,
+  );
   const computation = computeEmissionComputation({
     settled,
-    capMinor: SKYREY_TESTNET_EMISSION_PARAMS_V3.capEMinor,
-    phiPpm: SKYREY_TESTNET_EMISSION_PARAMS_V3.phiMinorPpm,
+    capMinor: wiseParams.capEMinor,
+    phiPpm: wiseParams.phiMinorPpm,
   });
   return Object.freeze({
     settled,
