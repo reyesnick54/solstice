@@ -15,9 +15,23 @@ import { encodeString } from '@solstice/sunrey-chain/blocks';
 
 import { civicDomainDigest, civicRecordDigest } from '../codec/hash.ts';
 import { requireCanonicalCegUtcInstant } from '../graph/canonical-instant.ts';
+import {
+  BBS_VERIFIER_CREDENTIAL_SUITE_ID,
+  VERIFIER_CREDENTIAL_ISSUER_MODE_BBS_BLIND,
+  type VerifierCredentialIssuerModeBbs,
+} from './bbs-credentials.ts';
+import {
+  verifyBbsEpochRegistrationPresentation,
+  type BbsEpochRegistrationPresentationV1,
+} from './bbs-registration.ts';
+import { SealedTrackRecordStore } from './sealed-track-record-store.ts';
 
 export const VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE = 'SIMULATION_ISSUER_LINKABLE' as const;
 export type VerifierCredentialIssuerMode = typeof VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE;
+
+export type CivicCredentialIssuerMode =
+  | VerifierCredentialIssuerMode
+  | VerifierCredentialIssuerModeBbs;
 
 export type VerifierCredentialTier = 'BASIC' | 'ESTABLISHED';
 
@@ -55,12 +69,12 @@ export type EpochVerifierRegistration = Readonly<{
   readonly sequence: number;
   readonly epochId: string;
   readonly epochPseudonym: string;
+  readonly credentialIssuerMode: CivicCredentialIssuerMode;
   /**
-   * Stable, identity-free key that carries a verifier's track record across epochs
-   * (recordPseudonym = H('sunrey/civic/record_pseudonym/v1', pseudonym)). It links a verifier's
-   * epochs to each other, never to a person (I3), and is never placed on a ballot or reveal.
+   * Wave 6 simulation only (`SIMULATION_ISSUER_LINKABLE`). BBS epochs seal the track-record
+   * pseudonym in {@link SealedTrackRecordStore}; it never appears in anchored registration digests.
    */
-  readonly recordPseudonym: string;
+  readonly recordPseudonym?: string;
   readonly issuerId: string;
   readonly tier: VerifierCredentialTier;
   readonly credentialDigest: string;
@@ -162,8 +176,13 @@ export class VerifierIssuerRegistry {
       if (this.active.has(input.issuer.issuerId)) {
         throw new Error(`verifier issuer ${input.issuer.issuerId} already registered`);
       }
-      if (input.issuer.suiteId !== SUITE_SUNREY_ED25519_V1 || !/^[0-9a-f]{64}$/u.test(input.issuer.publicKeyHex)) {
-        throw new Error('verifier issuer needs a sunrey-ed25519-v1 public key');
+      const ed25519Ok =
+        input.issuer.suiteId === SUITE_SUNREY_ED25519_V1 && /^[0-9a-f]{64}$/u.test(input.issuer.publicKeyHex);
+      const bbsOk =
+        input.issuer.suiteId === BBS_VERIFIER_CREDENTIAL_SUITE_ID &&
+        /^[0-9a-f]{96,256}$/u.test(input.issuer.publicKeyHex);
+      if (!ed25519Ok && !bbsOk) {
+        throw new Error('verifier issuer needs a sunrey-ed25519-v1 or BBS public key');
       }
     } else if (!this.active.has(input.issuer.issuerId)) {
       throw new Error(`verifier issuer ${input.issuer.issuerId} is not registered`);
@@ -280,7 +299,9 @@ export type EpochRegistrationRefusal =
   | 'ISSUER_NOT_REGISTERED'
   | 'CREDENTIAL_SIGNATURE_INVALID'
   | 'EPOCH_PSEUDONYM_MISMATCH'
-  | 'DUPLICATE_EPOCH_PSEUDONYM';
+  | 'DUPLICATE_EPOCH_PSEUDONYM'
+  | 'BBS_ISSUER_SUITE_MISMATCH'
+  | 'BBS_PRESENTATION_INVALID';
 
 export type EpochRegistrationResult =
   | { readonly ok: true; readonly registration: EpochVerifierRegistration }
@@ -292,10 +313,20 @@ export class EpochVerifierRegistry {
   private readonly byEpochPseudonym = new Map<string, EpochVerifierRegistration>();
   private readonly credentialPort: VerifierCredentialPort;
   private readonly issuerRegistry: VerifierIssuerRegistry;
+  private readonly sealedTrackRecords: SealedTrackRecordStore;
 
-  constructor(credentialPort: VerifierCredentialPort, issuerRegistry: VerifierIssuerRegistry) {
+  constructor(
+    credentialPort: VerifierCredentialPort,
+    issuerRegistry: VerifierIssuerRegistry,
+    sealedTrackRecords: SealedTrackRecordStore = new SealedTrackRecordStore(),
+  ) {
     this.credentialPort = credentialPort;
     this.issuerRegistry = issuerRegistry;
+    this.sealedTrackRecords = sealedTrackRecords;
+  }
+
+  sealedTrackRecordStore(): SealedTrackRecordStore {
+    return this.sealedTrackRecords;
   }
 
   register(input: {
@@ -347,6 +378,7 @@ export class EpochVerifierRegistry {
       sequence,
       epochId: input.epochId,
       epochPseudonym: input.epochPseudonym,
+      credentialIssuerMode: VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE,
       recordPseudonym: recordPseudonymValue,
       issuerId: input.credential.issuerId,
       tier: input.credential.tier,
@@ -361,6 +393,69 @@ export class EpochVerifierRegistry {
     return { ok: true, registration };
   }
 
+  async registerBbs(input: {
+    readonly epochId: string;
+    readonly presentation: BbsEpochRegistrationPresentationV1;
+    readonly subjectConflictIds: readonly string[];
+    readonly languages: readonly string[];
+    readonly registeredAtUtc: UtcInstant;
+  }): Promise<EpochRegistrationResult> {
+    requireCanonicalCegUtcInstant(input.registeredAtUtc);
+    const issuer = this.issuerRegistry.get(input.presentation.credential.issuerId);
+    if (!issuer || issuer.suiteId !== BBS_VERIFIER_CREDENTIAL_SUITE_ID) {
+      return { ok: false, code: 'ISSUER_NOT_REGISTERED' };
+    }
+    if (issuer.publicKeyHex.length === 0) {
+      return { ok: false, code: 'BBS_ISSUER_SUITE_MISMATCH' };
+    }
+    const verified = await verifyBbsEpochRegistrationPresentation({
+      presentation: input.presentation,
+      epochId: input.epochId,
+      issuer,
+    });
+    if (!verified.ok) {
+      return { ok: false, code: 'BBS_PRESENTATION_INVALID' };
+    }
+    if (this.byEpochPseudonym.has(input.presentation.epochPseudonym)) {
+      return { ok: false, code: 'DUPLICATE_EPOCH_PSEUDONYM' };
+    }
+    const subjectConflictIds = [...new Set(input.subjectConflictIds)].sort(compareCodeUnits);
+    const languages = [...new Set(input.languages.filter((l) => l.length > 0))].sort(compareCodeUnits);
+    const sequence = this.log.length;
+    const prev = sequence === 0 ? '0'.repeat(64) : this.log[sequence - 1]!.registrationDigest;
+    const at = requireCanonicalCegUtcInstant(input.registeredAtUtc);
+    const registrationDigest = civicRecordDigest('sunrey/civic/epoch_verifier_registration/v1', {
+      sequence,
+      epochId: input.epochId,
+      epochPseudonym: input.presentation.epochPseudonym,
+      credentialIssuerMode: VERIFIER_CREDENTIAL_ISSUER_MODE_BBS_BLIND,
+      issuerId: input.presentation.credential.issuerId,
+      tier: input.presentation.credential.tier,
+      credentialDigest: input.presentation.credential.credentialDigest,
+      subjectConflictIds,
+      languages,
+      registeredAtUtc: at,
+      prev,
+    });
+    const registration = Object.freeze({
+      sequence,
+      epochId: input.epochId,
+      epochPseudonym: input.presentation.epochPseudonym,
+      credentialIssuerMode: VERIFIER_CREDENTIAL_ISSUER_MODE_BBS_BLIND,
+      issuerId: input.presentation.credential.issuerId,
+      tier: input.presentation.credential.tier,
+      credentialDigest: input.presentation.credential.credentialDigest,
+      subjectConflictIds: Object.freeze(subjectConflictIds),
+      languages: Object.freeze(languages),
+      registeredAtUtc: at,
+      registrationDigest,
+    });
+    this.log.push(registration);
+    this.byEpochPseudonym.set(input.presentation.epochPseudonym, registration);
+    this.sealedTrackRecords.seal(input.presentation.epochPseudonym, input.presentation.recordPseudonym);
+    return { ok: true, registration };
+  }
+
   entries(): readonly EpochVerifierRegistration[] {
     return Object.freeze([...this.log]);
   }
@@ -371,7 +466,14 @@ export class EpochVerifierRegistry {
 
   /** Track-record key for a registered psi_e (used only by track-record and settlement code). */
   recordPseudonymOf(epochPseudonymValue: string): string | undefined {
-    return this.byEpochPseudonym.get(epochPseudonymValue)?.recordPseudonym;
+    const entry = this.byEpochPseudonym.get(epochPseudonymValue);
+    if (!entry) {
+      return undefined;
+    }
+    if (entry.recordPseudonym !== undefined) {
+      return entry.recordPseudonym;
+    }
+    return this.sealedTrackRecords.lookup(epochPseudonymValue);
   }
 
   /** Merkle-ready epoch registry root digest (no identity fields). */
