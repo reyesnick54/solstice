@@ -231,12 +231,22 @@ export function wrapCivicIntegritySuccess<T>(input: {
   readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
   readonly networkState: CivicIntegrityNetworkState;
   readonly mode?: CipApiAsOfMode;
+  readonly measurePublication?: 'UNPUBLISHED_MEASURE' | 'PUBLICATION_DISABLED';
   readonly data: T;
 }): CipApiEnvelope<T> {
   const asOf = input.asOf ?? asUtcInstant(new Date().toISOString());
+  const dataState =
+    input.measurePublication === 'UNPUBLISHED_MEASURE'
+      ? 'UNPUBLISHED_MEASURE'
+      : civicIntegrityDataState(input);
+  const baseLabels = civicIntegrityEnvelopeLabels(input);
+  const labels =
+    input.measurePublication === 'UNPUBLISHED_MEASURE' && !baseLabels.includes('NOT_A_RANKING')
+      ? Object.freeze([...baseLabels, 'NOT_A_RANKING'] as const)
+      : baseLabels;
   return buildCipApiEnvelope({
     data: input.data,
-    dataState: civicIntegrityDataState(input),
+    dataState,
     networkState: input.networkState,
     asOf,
     mode: input.mode ?? 'asPublished',
@@ -244,7 +254,7 @@ export function wrapCivicIntegritySuccess<T>(input: {
       anchorRefs: Object.freeze([]),
       parameterSetVersions: Object.freeze([]),
     }),
-    labels: civicIntegrityEnvelopeLabels(input),
+    labels,
   });
 }
 

@@ -21,7 +21,7 @@ function openApiOperations(file: string): { method: string; path: string; operat
   for (const line of yaml.split(/\r?\n/)) {
     const pathMatch = /^  (\/v1\/integrity\/[^\s:]+):\s*$/.exec(line);
     if (pathMatch) {
-      currentPath = pathMatch[1] ?? null;
+      currentPath = openApiPathToRoutePath(pathMatch[1] ?? '');
       currentMethod = null;
       continue;
     }
@@ -54,6 +54,8 @@ describe('P9.2 civic integrity HTTP routes', () => {
     }
     for (const route of routes) {
       assert.match(route.path, /^\/v1\/integrity\//);
+      const op = specOps.find((row) => row.method === route.method && row.path === route.path);
+      assert.ok(op, `missing OpenAPI operation for ${route.method} ${route.path}`);
     }
   });
 
@@ -129,8 +131,8 @@ describe('P9.2 civic integrity HTTP routes', () => {
     assert.ok(!matchPath('/api/v1/integrity/bootstrap', '/v1/integrity/bootstrap'));
   });
 
-  it('returns enveloped claim dossier on GET /v1/integrity/claims/:claimId', async () => {
-    const route = routes.find((row) => row.path === '/v1/integrity/claims/:claimId');
+  it('returns enveloped claim dossier on GET /v1/integrity/claims/:id', async () => {
+    const route = routes.find((row) => row.path === '/v1/integrity/claims/:id');
     assert.ok(route);
     const result = await route!.handler({
       ctx: {
@@ -140,7 +142,7 @@ describe('P9.2 civic integrity HTTP routes', () => {
         environment: 'simulation',
         deploymentTier: 'development',
         apiVersion: 'v1',
-        route: '/v1/integrity/claims/:claimId',
+        route: '/v1/integrity/claims/:id',
         method: 'GET',
         userId: null,
         sessionId: null,
@@ -150,8 +152,8 @@ describe('P9.2 civic integrity HTTP routes', () => {
         security: { ip: null, userAgent: null, origin: null, forwardedFor: null },
         authorization: { authenticated: false, scheme: 'none', scopes: [] },
       },
-      params: { claimId: 'civic.claim.api.fixture.001' },
-      query: { asOf: '2026-06-02T12:00:00.000Z' },
+      params: { id: 'civic.claim.fixture.001' },
+      query: { asOf: '2026-06-15T12:00:00.000Z' },
       headers: {},
       rawBody: '',
       body: undefined,
@@ -159,10 +161,10 @@ describe('P9.2 civic integrity HTTP routes', () => {
     assert.equal(result.status, 200);
     const body = result.body as {
       schema: string;
-      data: { gateStatus: string; anchoredRecord: { graphDigest: string } };
+      data: { claimId: string; wireFixture: { claimId: string } | null };
     };
     assert.equal(body.schema, 'cip.api_envelope.v1');
-    assert.equal(body.data.gateStatus, 'CORROBORATED');
-    assert.ok(body.data.anchoredRecord.graphDigest.length > 0);
+    assert.equal(body.data.claimId, 'civic.claim.fixture.001');
+    assert.equal(body.data.wireFixture?.claimId, 'civic.claim.fixture.001');
   });
 });
