@@ -2,13 +2,13 @@
 
 mod skyrey_harness;
 
-use sha2::{Digest, Sha256};
 use skyrey_harness::{min_anchor_height, wait_until_height, TestnetCluster};
 use sunrey_native_assets::{
-    blind_voucher_message_digest_hex, blind_voucher_sentinel_root, EmitEpochPayload,
-    NativeAssetId, RedeemVoucherPayload, SettlementContribution, settlement_signer_seed_testnet,
-    SkyReySettlementAnchorPayload, EMIT_EPOCH_TX_VERSION_V3, SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL,
-    SKYREY_TESTNET_PARAMETER_SET_VERSION_V3, SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS,
+    blind_voucher_serial_digest_hex, blind_voucher_sentinel_root, blind_voucher_signature_hex,
+    EmitEpochPayload, NativeAssetId, RedeemVoucherPayload, SettlementContribution,
+    settlement_signer_seed_testnet, SkyReySettlementAnchorPayload, EMIT_EPOCH_TX_VERSION_V3,
+    SKYREY_SETTLEMENT_AUTHORITY_DEV_LABEL, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+    SKYREY_TESTNET_V3_CHALLENGE_WINDOW_BLOCKS,
 };
 
 #[test]
@@ -69,25 +69,37 @@ fn skyrey_wave7_blind_voucher_emit_and_redeem_four_validators() {
     let pool = ledger.skyrey_voucher_pool(epoch).expect("voucher pool");
     assert_eq!(pool.total_funded, total_quantity);
     let settlement_hex = hex::encode(anchored.settlement_root_digest);
-    let serial_digest: [u8; 32] = Sha256::digest(b"serial.w7.fixture").into();
-    let serial_hex = hex::encode(serial_digest);
-    let message_hex =
-        blind_voucher_message_digest_hex(total_quantity, &settlement_hex, &serial_hex).unwrap();
-    let message = hex::decode(message_hex).unwrap();
+    let epoch_id = format!("epoch.w7.{epoch}");
+    let holder_blinding = settlement_signer_seed_testnet();
+    let serial_hex = blind_voucher_serial_digest_hex(&epoch_id, &holder_blinding);
+    let mut serial_digest = [0u8; 32];
+    serial_digest.copy_from_slice(&hex::decode(&serial_hex).unwrap());
     let seed = settlement_signer_seed_testnet();
-    let sig: [u8; 32] = Sha256::new().chain_update(&seed).chain_update(&message).finalize().into();
+    let signature_hex = blind_voucher_signature_hex(
+        total_quantity,
+        &settlement_hex,
+        &serial_hex,
+        &seed,
+    )
+    .unwrap();
     let redeem = RedeemVoucherPayload {
         version: 1,
         epoch,
         denomination_minor: total_quantity,
         serial_digest,
-        signature_hex: hex::encode(sig),
+        signature_hex,
         recipient: "tn1_wallet_holder_w7".into(),
     };
     cluster.sign_and_push_all("relayer", redeem.encode(), "w7-voucher-redeem");
     cluster.drive_one_block(512);
     cluster.assert_uniform_roots();
     ledger = cluster.ledger("val_a");
+    let pool_mid = ledger.skyrey_voucher_pool(epoch).unwrap();
+    assert_eq!(
+        pool_mid.spent_serial_digests.len(),
+        1,
+        "RedeemVoucher should commit on testnet"
+    );
     let holding = ledger.holding("tn1_wallet_holder_w7", NativeAssetId::SkyReyCoin);
     assert_eq!(holding.available, total_quantity);
     let pool_after = ledger.skyrey_voucher_pool(epoch).unwrap();
