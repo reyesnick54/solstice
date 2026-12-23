@@ -1,7 +1,11 @@
 /**
- * SkyRey civic measures (Wave 8). Board layer (P8.1) plus C2G computation and explainability.
+ * SkyRey civic measures (Wave 8). Board layer (P8.1) plus C2G computation, explainability, and P8.9 read models.
  * Downstream economics and Exchange code must not import this module (CIP I1).
  */
+
+/** Retained for score-blindness negative fixtures (CIP I1); not an emission input. */
+export const CIVIC_MEASURES_MODULE_PLACEHOLDER = 'WAVE_8_READ_MODELS' as const;
+
 export * from './board/index.ts';
 export { ONE, q, qmul, qdiv, qsqrt, floorDiv, compareCodeUnits, type Q32 } from './fixed-public.ts';
 
@@ -137,3 +141,80 @@ export {
   deepFigureHasInterval,
   measureResultCanonicalBodyForTest,
 } from './encode.ts';
+
+export {
+  MEASURE_OUTCOME_KINDS,
+  type BoardDecisionRecord,
+  type LensComparisonRecord,
+  type LensVersionRecord,
+  type MeasureBitemporal,
+  type MeasureOutcomeKind,
+  type MeasureReadMode,
+  type MeasureResultRecord,
+  type MeasureTraceRecord,
+  type StoredGapIntervalQ32,
+  type SubjectDirectoryEntry,
+} from './store-types.ts';
+export {
+  CIVIC_BOARD_DECISION_SCHEMA,
+  CIVIC_LENS_COMPARISON_SCHEMA,
+  CIVIC_LENS_VERSION_SCHEMA,
+  CIVIC_MEASURE_RESULT_SCHEMA,
+  CIVIC_MEASURE_TRACE_SCHEMA,
+  digestAnchoredMeasureResultRecord,
+  digestAnchoredMeasureTraceRecord,
+  digestProjectionState,
+  type AnchoredCivicMeasureRecord,
+} from './records.ts';
+export {
+  applyIncrementalAnchored,
+  projectAnchoredRecords,
+  rebuildMeasureStoreFromAnchored,
+} from './projection.ts';
+export {
+  buildBoardDecisionLog,
+  buildCoverageView,
+  buildLensCatalogView,
+  buildMeasureTraceView,
+  buildSubjectDomainMeasureView,
+  decodeExportCursor,
+  encodeExportCursor,
+  exportSubjectMeasures,
+  listSubjectDirectory,
+  type BoardDecisionLogView,
+  type CoverageQuery,
+  type CoverageView,
+  type ExportCursor,
+  type LensCatalogView,
+  type MeasureTraceQuery,
+  type MeasureTraceView,
+  type SubjectDomainMeasureQuery,
+  type SubjectDomainMeasureRow,
+  type SubjectDomainMeasureView,
+  type SubjectMeasuresExportPage,
+} from './read-models.ts';
+export {
+  createInMemoryMeasureStore,
+  filterBoardDecisions,
+  registerMeasureStoreContractTests,
+  runMeasureStoreContractSuite,
+  type InMemoryMeasureStore,
+  type MeasureStoreAppendResult,
+  type MeasureStorePort,
+  type MeasureStoreSnapshot,
+} from './store.ts';
+export {
+  wave8AnchoredFixtureRecords,
+  WAVE8_FIXTURE_DOMAIN,
+  WAVE8_FIXTURE_SUBJECT,
+  WAVE8_FIXTURE_TIMES,
+} from './fixtures-wave8.ts';
+export {
+  measureEntityCanonicalJson,
+  normalizeBoardDecision,
+  normalizeLensComparison,
+  normalizeLensVersion,
+  normalizeMeasureResult,
+  normalizeMeasureTrace,
+  parseMeasureEntityCanonical,
+} from './serialize.ts';
