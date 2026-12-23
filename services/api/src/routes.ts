@@ -155,7 +155,9 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
       networkState: 'simulation',
     }),
   );
-  routes.push(...createSkyreyVerificationRoutes());
+  if (deps.config.featureFlags.testRoutes) {
+    routes.push(...createSkyreyVerificationRoutes());
+  }
   routes.push(...createNexusSovereignInboxRoutes());
   routes.push(...createNexusEconomicPaymentRoutes({ environment: 'simulation' }));
   routes.push(...createHeliosNexusCommerceRoutes({ environment: 'simulation' }));

@@ -2,6 +2,7 @@ openapi: 3.1.0
 info:
   title: SunRey Civic Integrity public API
   version: v1
+  x-cip-wave9: true
   description: >
     Read-mostly Civic Integrity Protocol (CIP) anchored record. Simulation and
     sandbox only; measures stay unpublished unless the deployment environment
@@ -21,11 +22,13 @@ paths:
       summary: Capability, scope, and envelope metadata for the integrity API
       responses:
         "200":
-          description: Bootstrap payload in CivicIntegrityApiEnvelope
+          description: Bootstrap payload in cip.api_envelope.v1
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityBootstrapResponse'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicIntegrityBootstrapData'
   /v1/integrity/export:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -51,7 +54,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                $ref: '#/components/schemas/CipApiEnvelopeV1'
         "403":
           description: Missing scope or LICENSE_REQUIRED for export
 components:
@@ -62,66 +65,26 @@ components:
       name: X-SunRey-Developer-Key
       description: Server credential id. Pair with X-SunRey-Developer-Secret for DEVELOPER routes.
   schemas:
-    CivicIntegrityApiEnvelope:
+    CipApiEnvelopeV1:
+      $ref: './components/cip-envelope-v1.schema.json'
+    CivicIntegrityBootstrapData:
       type: object
-      required: [schema, apiVersion, requestId, asOf, state, data]
       properties:
-        schema:
-          type: string
-          const: sunrey.civic_integrity.api_envelope.v1
-        apiVersion:
-          type: string
-          const: v1
-        requestId:
-          type: string
-        asOf:
-          type: string
-          format: date-time
-        state:
-          $ref: '#/components/schemas/CivicIntegrityApiState'
         data:
           type: object
-    CivicIntegrityApiState:
-      type: object
-      required:
-        - dataState
-        - networkState
-        - anchoredRecordLabel
-        - notARanking
-        - measurePublication
-      properties:
-        dataState:
-          type: string
-        networkState:
-          type: string
-        anchoredRecordLabel:
-          type: string
-          const: PUBLIC_INSTITUTIONAL_RECORD
-        notARanking:
-          type: boolean
-          const: true
-        measurePublication:
-          type: string
-    CivicIntegrityBootstrapResponse:
-      allOf:
-        - $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
-        - type: object
+          required: [schema, permissions, scopeAliases, exportLicenseRequired]
           properties:
-            data:
+            schema:
+              type: string
+              const: sunrey.civic_integrity.bootstrap.v1
+            permissions:
+              type: array
+              items:
+                type: string
+            scopeAliases:
               type: object
-              required: [schema, permissions, scopeAliases, exportLicenseRequired]
-              properties:
-                schema:
-                  type: string
-                  const: sunrey.civic_integrity.bootstrap.v1
-                permissions:
-                  type: array
-                  items:
-                    type: string
-                scopeAliases:
-                  type: object
-                  additionalProperties:
-                    type: string
-                exportLicenseRequired:
-                  type: boolean
-                  const: true
+              additionalProperties:
+                type: string
+            exportLicenseRequired:
+              type: boolean
+              const: true
