@@ -20,6 +20,8 @@ import {
 } from './idempotency.ts';
 import { createLogger } from './logging.ts';
 import { enforceRateLimit, policyForEndpoint, type RateLimitRepository } from './rate-limit.ts';
+import { parseVerifierSessionAuthorization } from '@solstice/civic-integrity/api';
+import { VERIFIER_ENDPOINT_CLASS, logVerifierHttpRequest } from './civic/verifier-privacy.ts';
 import { parseJsonBody, validateRequest } from './validation.ts';
 import { assertContentType, readBody, SECURITY_HEADERS } from './security.ts';
 
@@ -75,7 +77,21 @@ export async function startPlatformApi(deps: PlatformApiDependencies): Promise<R
         ...(extraHeaders ? { extraHeaders } : {}),
       });
       if (ctx) {
-        logger.request(ctx, status, Date.now() - started);
+        if (ctx.route.startsWith('/v1/verification')) {
+          logger.log('info', 'http_request', logVerifierHttpRequest({
+            timestamp: ctx.timestamp,
+            level: 'info',
+            service: 'sunrey-platform-api',
+            environment: config.environment,
+            message: 'http_request',
+            route: ctx.route,
+            method: ctx.method,
+            status,
+            latencyMs: Date.now() - started,
+          }));
+        } else {
+          logger.request(ctx, status, Date.now() - started);
+        }
       }
     };
 
@@ -182,17 +198,35 @@ export async function startPlatformApi(deps: PlatformApiDependencies): Promise<R
       }
 
       const clientHeader = headerOf(req, 'x-sunrey-client');
+      const endpointClass = matched?.route.endpointClass ?? 'public';
+      const verifierEpoch =
+        endpointClass === VERIFIER_ENDPOINT_CLASS
+          ? (() => {
+              const authHeader = headerOf(req, 'authorization') ?? headerOf(req, 'Authorization');
+              const bearer = parseVerifierSessionAuthorization(authHeader);
+              if (!bearer) {
+                return `redeem:${routePath}`;
+              }
+              return bearer.slice(0, 16);
+            })()
+          : undefined;
       await enforceRateLimit({
         repository: deps.rateLimit,
-        policy: policyForEndpoint(matched?.route.endpointClass ?? 'public', config.rateLimitPerMinute),
-        keys: {
-          endpointClass: matched?.route.endpointClass ?? 'public',
-          ...(ctx.security.ip ? { ip: ctx.security.ip } : {}),
-          ...(ctx.userId ? { user: ctx.userId } : {}),
-          ...(ctx.sessionId ? { session: ctx.sessionId } : {}),
-          ...(ctx.deviceId ? { device: ctx.deviceId } : {}),
-          ...(ctx.clientId ? { client: ctx.clientId } : clientHeader ? { client: clientHeader } : {}),
-        },
+        policy: policyForEndpoint(endpointClass, config.rateLimitPerMinute),
+        keys:
+          endpointClass === VERIFIER_ENDPOINT_CLASS
+            ? {
+                endpointClass,
+                ...(verifierEpoch ? { verifierEpoch } : {}),
+              }
+            : {
+                endpointClass,
+                ...(ctx.security.ip ? { ip: ctx.security.ip } : {}),
+                ...(ctx.userId ? { user: ctx.userId } : {}),
+                ...(ctx.sessionId ? { session: ctx.sessionId } : {}),
+                ...(ctx.deviceId ? { device: ctx.deviceId } : {}),
+                ...(ctx.clientId ? { client: ctx.clientId } : clientHeader ? { client: clientHeader } : {}),
+              },
         nowMs: Date.parse(ctx.timestamp),
       });
 

@@ -20,7 +20,9 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@solstice/civic-integrity": "0.1.0",
     "@solstice/domain": "0.1.0",
+    "@solstice/security": "0.1.0",
     "@solstice/reybeam": "0.1.0",
     "@solstice/payments": "0.1.0",
     "@solstice/platform": "0.1.0",

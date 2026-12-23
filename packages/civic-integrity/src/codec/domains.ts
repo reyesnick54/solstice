@@ -132,6 +132,7 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/attested_job_output/v1',
   'sunrey/civic/board_decision/v1',
   'sunrey/civic/commitment_observation/v1',
+  'sunrey/civic/verifier_session/v1',
   'sunrey/civic/verification_epoch_attestation/v1',
   'sunrey/civic/verification_epoch_erasure/v1',
   'sunrey/civic/sealed_blob_digest/v1',

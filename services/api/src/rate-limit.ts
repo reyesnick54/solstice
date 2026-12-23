@@ -1,7 +1,7 @@
 import { PlatformApiError } from './errors.ts';
 import type { SqlClient } from './idempotency.ts';
 
-export const RATE_LIMIT_DIMENSIONS = ['ip', 'user', 'session', 'device', 'client', 'endpointClass'] as const;
+export const RATE_LIMIT_DIMENSIONS = ['ip', 'user', 'session', 'device', 'client', 'endpointClass', 'verifierEpoch'] as const;
 export type RateLimitDimension = (typeof RATE_LIMIT_DIMENSIONS)[number];
 
 export type RateLimitPolicy = {
@@ -33,6 +33,7 @@ export type RateLimitKeys = {
   readonly session?: string;
   readonly device?: string;
   readonly client?: string;
+  readonly verifierEpoch?: string;
   readonly endpointClass: string;
 };
 
@@ -158,6 +159,13 @@ export function defaultPolicies(perMinute: number): readonly RateLimitPolicy[] {
 }
 
 export function policyForEndpoint(endpointClass: string, perMinute: number): RateLimitPolicy {
+  if (endpointClass === 'verifier') {
+    return Object.freeze({
+      name: 'verifier',
+      dimensions: ['verifierEpoch', 'endpointClass'] as const,
+      perMinute: Math.max(30, perMinute),
+    });
+  }
   if (endpointClass === 'sensitive' || endpointClass === 'internal') {
     return Object.freeze({
       name: endpointClass,
