@@ -1,0 +1,173 @@
+{
+  "generatedAt": "2026-12-23T18:32:21.261Z",
+  "results": [
+    {
+      "operationId": "getCivicMeta",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "listCivicSubjects",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "getCivicSubject",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "listCivicClaims",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "getCivicClaim",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "getCivicClaimDossier",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "getCivicGraphSnapshot",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "listCivicSources",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "listCivicSourceVersions",
+      "status": 404,
+      "ok": true
+    },
+    {
+      "operationId": "listCivicVerificationEpochs",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "getCivicVerificationEpoch",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "listCivicMeasuresForSubject",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "getCivicLensCatalog",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "getCivicBoardDecisions",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "postCivicInstitutionalRebuttal",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "streamCivicEvents",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "requestVerifierParticipationToken",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "operationId": "commitVerifierBallot",
+      "status": 400,
+      "ok": true
+    },
+    {
+      "operationId": "revealVerifierBallot",
+      "status": 400,
+      "ok": true
+    },
+    {
+      "check": "paid_measures_without_key",
+      "ok": true
+    },
+    {
+      "check": "publication_disabled_production",
+      "ok": true
+    },
+    {
+      "check": "i4_query_sort",
+      "ok": true
+    },
+    {
+      "check": "i4_query_order",
+      "ok": true
+    },
+    {
+      "check": "i4_query_top",
+      "ok": true
+    },
+    {
+      "check": "i4_query_rank",
+      "ok": true
+    },
+    {
+      "check": "i4_query_filter",
+      "ok": true
+    },
+    {
+      "check": "i4_query_compare",
+      "ok": true
+    },
+    {
+      "check": "i4_query_leaderboard",
+      "ok": true
+    },
+    {
+      "check": "i4_query_score",
+      "ok": true
+    },
+    {
+      "check": "i4_query_rating",
+      "ok": true
+    },
+    {
+      "check": "i4_query_best",
+      "ok": true
+    },
+    {
+      "check": "i4_query_worst",
+      "ok": true
+    },
+    {
+      "check": "i4_query_highest",
+      "ok": true
+    },
+    {
+      "check": "i4_query_lowest",
+      "ok": true
+    },
+    {
+      "check": "as_of_stable_digest",
+      "ok": true
+    },
+    {
+      "check": "i3_meta_clean",
+      "ok": true
+    },
+    {
+      "check": "i4_meta_fields",
+      "ok": true
+    }
+  ],
+  "reportDigest": "08a89824416b8d57c31a62a2d0da2b9bf90ecd22800978aea3d1cca3184c8506"
+}

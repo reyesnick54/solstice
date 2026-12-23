@@ -101,7 +101,6 @@ export { wrapCivicIntegrityResponse } from './envelope.ts';
 export * from './verification-context.ts';
 export * from './verification-handlers.ts';
 export * from './verification-fixture.ts';
-
 export * from './routes.ts';
 export * from './service.ts';
 export * from './errors.ts';
@@ -121,3 +120,24 @@ export type {
   FileChallengeRequest,
   FileRebuttalRequest,
 } from './types.ts';
+export {
+  CIVIC_ACCESS_SCOPES,
+  CIVIC_PLATFORM_API_ERROR_CODES,
+  CivicPlatformApiError,
+  authFromDeveloperKey,
+  assertAccess,
+  type CivicAccessClass,
+  type CivicAccessScope,
+  type CivicApiAuthContext,
+  type CivicPlatformApiErrorBody,
+  type CivicPlatformApiErrorCode,
+} from './access.ts';
+export * from './contract-routes.ts';
+export * from './civic-platform-envelope.ts';
+export * from './handlers.ts';
+export * from './http-adapter.ts';
+export * from './i3-scan.ts';
+export * from './i4-guard.ts';
+export { CIVIC_API_DEFAULT_AS_OF, CIVIC_API_FIXTURE_CLOCK_ISO } from './constants.ts';
+export type { CivicApiRuntime, CivicVerificationEpochSummary } from './runtime-ports.ts';
+export * from './verify-claim.ts';
