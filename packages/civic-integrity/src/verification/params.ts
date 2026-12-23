@@ -5,10 +5,7 @@ import { canonicalizeCegUtcInstant, requireCanonicalCegUtcInstant } from '../gra
 
 /** Frozen testnet PoBV / verification timing and gate defaults (ADR-0053 §8 + epoch windows). */
 export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID = 'skyrey.verification.params.testnet.v1' as const;
-/** P7.1 calibrated testnet set. Replay of v1 stays on `SKYREY_VERIFICATION_PARAMS_TESTNET_V1`. */
-export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID = 'skyrey.verification.params.testnet.v2' as const;
-
-/** Wave 7 recalibrated PoBV gate (P7.1): absolute μ+b_c intercept and relaxed co-surprise clustering. */
+/** P7.1 calibrated testnet set (μ+b_c intercept, relaxed co-surprise). Replay of v1 stays on testnet.v1. */
 export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID = 'skyrey.verification.params.testnet.v2' as const;
 
 export type SkyreyVerificationParameterSetId =
