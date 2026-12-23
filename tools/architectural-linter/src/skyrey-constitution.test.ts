@@ -121,6 +121,19 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     assert.ok(hit);
   });
 
+  it('CIP I3 rejects verification identity fields beside pseudonym/ballot (fixture)', () => {
+    const rel = 'packages/civic-integrity/src/verification/bad-link.ts';
+    const source = readFileSync(
+      join(REPO_ROOT, 'tools/architectural-linter/fixtures/skyrey-i3/bad-verification-identity-link.ts'),
+      'utf8',
+    );
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'cip-i3-verification-identity-field',
+    );
+    assert.ok(hit);
+    assert.match(hit!.message, /I3/);
+  });
+
   it('CIP I5 rejects GateDecision outside gate/', () => {
     const rel = 'packages/civic-integrity/src/claim-engine/bypass.ts';
     const source = 'export function GateDecision() { return {}; }\n';

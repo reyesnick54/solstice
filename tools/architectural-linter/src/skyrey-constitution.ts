@@ -547,6 +547,47 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
     findings.push(...lintCivicUnlinkability(posix, source));
   }
 
+  if (posix.startsWith(`${CIVIC_PKG}/src/verification/`)) {
+    findings.push(...lintVerificationIdentityFields(posix, source));
+  }
+
+  return findings;
+}
+
+const VERIFICATION_IDENTITY_FIELD_RE =
+  /\b\w*(account|user|email|phone|kyc|device|wallet|address|name)\w*\s*[?!]?\s*:/i;
+
+const VERIFICATION_PSEUDONYM_BALLOT_FIELD_RE =
+  /\b(epochPseudonym|pseudonym|ballot|ballotId|ballotRef|rating|ratingMinor)\s*[?!]?\s*:/i;
+
+function lintVerificationIdentityFields(rel: string, source: string): Finding[] {
+  const findings: Finding[] = [];
+  const blocks = source.split(/export\s+(?:type|interface)\s+/);
+  for (let i = 1; i < blocks.length; i += 1) {
+    const block = blocks[i]!;
+    const nameEnd = block.indexOf('=');
+    const braceEnd = block.indexOf('{');
+    const splitAt = nameEnd >= 0 ? nameEnd : braceEnd;
+    if (splitAt < 0) {
+      continue;
+    }
+    const body = block.slice(splitAt);
+    const close = body.indexOf('};');
+    const slice = close >= 0 ? body.slice(0, close + 2) : body.slice(0, 400);
+    const hasIdentity = VERIFICATION_IDENTITY_FIELD_RE.test(slice);
+    const hasPseudonymBallot = VERIFICATION_PSEUDONYM_BALLOT_FIELD_RE.test(slice);
+    if (hasIdentity && hasPseudonymBallot) {
+      const typeName = block.slice(0, splitAt).trim().split(/[<{]/)[0]?.trim() ?? 'type';
+      findings.push(
+        finding(
+          'cip-i3-verification-identity-field',
+          rel,
+          1,
+          `CIP I3: verification type '${typeName}' must not combine identity fields with pseudonym, ballot, or rating fields`,
+        ),
+      );
+    }
+  }
   return findings;
 }
 
