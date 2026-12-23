@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { commitCanonical } from '@solstice/sunrey-chain';
 import { encodeString } from '@solstice/sunrey-chain/blocks';
 import { ENVIRONMENT } from '@solstice/config';
@@ -243,5 +245,22 @@ export function wrapCivicIntegritySuccess<T>(input: {
       parameterSetVersions: Object.freeze([]),
     }),
     labels: civicIntegrityEnvelopeLabels(input),
+  });
+}
+
+/** Claim read handlers use the same envelope as bootstrap/export. */
+export function wrapCivicIntegrityResponse<T>(input: {
+  readonly tradingProfile: SkyreyTradingProfile;
+  readonly asOfUtc: UtcInstant;
+  readonly data: T;
+  readonly requestId?: string;
+  readonly platformEnvironment?: CivicIntegrityPlatformEnvironment;
+}): CipApiEnvelope<T> {
+  return wrapCivicIntegritySuccess({
+    requestId: input.requestId ?? randomUUID(),
+    asOf: input.asOfUtc,
+    platformEnvironment: input.platformEnvironment ?? 'SIMULATION',
+    networkState: input.tradingProfile,
+    data: input.data,
   });
 }
