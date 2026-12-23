@@ -1,31 +1,33 @@
-# CIP privacy plane (Wave 7)
+# CIP privacy plane (Wave 7, ADR-0055)
 
-Cross-cutting layer **X**: blind BBS verifier credentials, short validity and renewal,
-blind SkyRey vouchers, pseudonymous sanctions, and issuer emergency revocation without
-deanonymising handles.
+Cross-cutting layer **X**. `legalReviewState: RESEARCH_REQUIRED`.
 
-## Revocation (P7.7)
+| Module | What it does |
+| --- | --- |
+| `participation-tokens.ts` | Per-epoch blind participation tokens (RFC 9474 via `@solstice/security/blind-rsa`); token key registry; epoch registry; record keys; issuer emergency revocation |
+| `sanctions.ts` | Sanctions on a recordPseudonym (exclusion for K epochs, level reset); no issuer involved |
+| `vouchers.ts` | Blind reward vouchers in power-of-two denominations; voucher authority; redemption with a spent-serial port |
+| `dp.ts`, `dp-budget.ts`, `dp-seed-store.ts` | Exact discrete Laplace releases, per-epoch and lifetime epsilon budgets, sealed seeds |
+| `hybrid-co-sign.ts`, `attestation-keys.ts`, `voucher-authority.ts`, `issuer-registry-hybrid.ts`, `sealed-state.ts` | Ed25519 + ML-DSA-65 co-signatures and ML-KEM-768 + X25519 sealed state |
+| `../verification/attested-job.ts` | Epoch gate in an attested job; sealed psi_e mapping erased at window close |
 
-- **No revocation handles** — nothing in durable storage lets an issuer or SunRey test whether a
-  `recordPseudonym` belongs to one of their holders.
-- **Lapse** — credentials last at most four UTC weeks (`CIP_CREDENTIAL_MAX_VALIDITY_WEEKS`).
-  A revoked person is refused **renewal**; the credential expires at `validUntilWeek`.
-- **Issuer emergency** — two approvers remove the issuer key from the registry; registrations
-  fail from the next epoch onward (`issuerAcceptsEpoch`).
-- **Sanctions** — gate or review queue effects are stored against `recordPseudonym` only
-  (for example assignment exclusion); the issuer is never consulted.
-
-## Tiers vs levels
-
-- **BASIC / ESTABLISHED** — issuer personhood tier, disclosed in the presentation, gates assignment.
-- **L0–L3** — track-record verifier levels only (Wave 6); unrelated to credential tier.
-
-## Privacy parties (this module)
+## What each party learns
 
 | Party | Can learn | Cannot learn |
 | --- | --- | --- |
-| Credential issuer | `proverCommitmentHex`, tier, validity weeks | Holder `recordPseudonym`, ballots, rewards, sanction reasons |
-| SunRey operator | Registrations, sanctions on `recordPseudonym`, voucher serial digests | Natural identity ↔ pseudonym |
-| Chain observer | Settlement digests, spent voucher serial digests | Verifier identity linkage |
+| Credential issuer | The person, their tier and that they asked for a token in an epoch; a blinded message | The token, the epoch pseudonym, the record key, any ballot or reward |
+| SunRey operator | Per registration: issuer, tier, epoch pseudonym, recordPseudonym (sealed); voucher issuance by epoch pseudonym (blinded messages) | A person; which redemption came from which epoch pseudonym |
+| Chain observer | Redemptions: epoch, denomination, serial, recipient (once on chain) | Any registration, ballot or person |
 
-`legalReviewState: RESEARCH_REQUIRED`.
+## Rules a deployment must keep
+
+- Token issuance for an epoch closes before registration opens, and clients add random delay. Without this,
+  issuance order links people to registrations (measured in `tests/wave7-linkability.test.ts`).
+- Wallets redeem vouchers late and to fresh addresses.
+- Revocation is the issuer refusing the next epoch's token. There is no revocation handle.
+
+## Not built yet
+
+- On-chain voucher redemption (EMIT_EPOCH v3 to a reward pool, `RedeemVoucher` op, spent-serial state, expiry
+  burn). Until then SkyRey is paid through EMIT_EPOCH v2.
+- A real enclave provider behind `AttestedComputePort` (the simulation is labelled `SIMULATION_ATTESTATION`).

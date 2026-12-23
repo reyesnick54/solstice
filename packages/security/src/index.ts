@@ -86,6 +86,22 @@ export {
   type CivicBbsSignedCredential,
 } from './bbs/civic-bbs.ts';
 
+export {
+  BLIND_RSA_MODULUS_BITS,
+  BLIND_RSA_PREPARE_PREFIX_BYTES,
+  SUITE_SUNREY_RSABSSA_SHA384_PSS_RANDOMIZED_V1,
+  blindRsaBlind,
+  blindRsaBlindSign,
+  blindRsaFinalize,
+  blindRsaPrepare,
+  blindRsaPreparedPayload,
+  blindRsaVerify,
+  generateBlindRsaKeyPair,
+  importBlindRsaPublicKey,
+  type BlindRsaKey,
+  type BlindRsaKeyPair,
+} from './blind-rsa/blind-rsa.ts';
+
 export { hmacSha256Hex, verifyHmacSha256Hex, type HmacSignature } from './hmac.ts';
 
 export {

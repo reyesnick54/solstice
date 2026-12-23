@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Civic Integrity Protocol (CIP) — Wave 0 domain contracts, wire formats, and institutional record verification scaffolding for SkyRey. Not a mint, ledger, Kernel, or Exchange.",
+  "description": "Civic Integrity Protocol (CIP) \u2014 Wave 0 domain contracts, wire formats, and institutional record verification scaffolding for SkyRey. Not a mint, ledger, Kernel, or Exchange.",
   "exports": {
     ".": "./src/index.ts",
     "./events": "./src/events/index.ts",
@@ -28,7 +28,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@digitalbazaar/bbs-signatures": "3.1.0",
     "@solstice/config": "0.1.0",
     "@solstice/domain": "0.1.0",
     "@solstice/evidence": "0.1.0",

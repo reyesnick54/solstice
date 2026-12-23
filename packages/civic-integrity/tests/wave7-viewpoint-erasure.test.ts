@@ -135,3 +135,64 @@ describe('P7.4 viewpoint erasure (durable storage)', () => {
     assert.equal(again.verificationEpochRoot, seal.verificationEpochRoot);
   });
 });
+describe('P7.4 attested epoch job and erasure', async () => {
+  const { SimulatedAttestedEnclave, verifyEpochAttestation, SealedEpochStateStore, ATTESTED_JOB_LABEL } = await import(
+    '../src/verification/attested-job.ts'
+  );
+  const { registerAttestationKey, generateHybridKemKeyPair } = await import('../src/privacy/index.ts');
+  const keys = { classicalSeedHex: '1a'.repeat(32), postQuantumSeedHex: '2b'.repeat(32) };
+  const { registration } = registerAttestationKey({ attestationKeyId: 'attest.sim.1', keys, governingKeyId: 'gov.privacy' });
+  const enclave = new SimulatedAttestedEnclave('attest.sim.1', keys);
+
+  it('outputs match runVerificationEpochGate and carry no per-voter viewpoint material', async () => {
+    const input = epochInput();
+    const direct = runVerificationEpochGate(input);
+    const result = await enclave.runEpoch(input);
+    assert.equal(result.attestation.label, ATTESTED_JOB_LABEL);
+    assert.deepEqual(
+      result.output.claims.map((c) => [c.claimId, c.target]),
+      direct.claims.map((c) => [c.claimId, c.target]),
+    );
+    assert.deepEqual(
+      result.output.cappedWeights,
+      [...direct.cappedWeights.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, v]) => [k, v.toString(10)]),
+    );
+    assert.equal(result.output.coreModelDigest, direct.coreModel.digest);
+    assert.deepEqual(findViewpointMaterialPaths(result.output), []);
+    assert.deepEqual(findViewpointMaterialPaths(result), []);
+  });
+
+  it('attestation verifies against the registered key and fails when tampered', async () => {
+    const result = await enclave.runEpoch(epochInput());
+    assert.equal(verifyEpochAttestation({ result, registration }), true);
+    const tamperedOutput = { ...result, output: { ...result.output, clusters: [['psi.forged']] } };
+    assert.equal(verifyEpochAttestation({ result: tamperedOutput, registration }), false);
+    const other = registerAttestationKey({
+      attestationKeyId: 'attest.sim.1',
+      keys: { classicalSeedHex: '3c'.repeat(32), postQuantumSeedHex: '4d'.repeat(32) },
+      governingKeyId: 'gov.privacy',
+    }).registration;
+    assert.equal(verifyEpochAttestation({ result, registration: other }), false);
+  });
+
+  it('sealed replay reproduces the attested output digest', async () => {
+    const a = await enclave.runEpoch(epochInput());
+    const b = await enclave.runEpoch(epochInput());
+    assert.equal(a.attestation.outputDigest, b.attestation.outputDigest);
+    assert.equal(a.attestation.inputDigest, b.attestation.inputDigest);
+  });
+
+  it('the psi_e mapping is sealed, erased at window close, and only counters remain', async () => {
+    const kem = generateHybridKemKeyPair();
+    const store = new SealedEpochStateStore(kem.publicKey, 'kem.privacy.1');
+    const input = epochInput();
+    store.sealMapping(EPOCH, input.verifiers.map((v) => [v.epochPseudonym, v.recordPseudonym] as const));
+    assert.equal(store.openMapping(EPOCH, kem.secretKey)?.length, input.verifiers.length);
+    assert.equal(store.eraseAtWindowClose({ epochId: EPOCH, windowClosed: false, erasedAtUtc: NOW }), null);
+    const event = store.eraseAtWindowClose({ epochId: EPOCH, windowClosed: true, erasedAtUtc: NOW });
+    assert.ok(event && /^[0-9a-f]{64}$/u.test(event.eventDigest));
+    assert.equal(store.openMapping(EPOCH, kem.secretKey), undefined);
+    const result = await enclave.runEpoch(input);
+    assert.ok(result.output.updatedCounters.every(([rec]) => rec.startsWith('rec.')));
+  });
+});

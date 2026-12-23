@@ -16,3 +16,4 @@ export * from './settlement.ts';
 export * from './bonds.ts';
 export * from './viewpoint-erasure.ts';
 export * from './calibration.ts';
+export * from './attested-job.ts';

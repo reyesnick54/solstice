@@ -113,6 +113,22 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/blind_voucher_serial/v1',
   'sunrey/civic/blind_voucher_spent/v1',
   'sunrey/civic/record_pseudonym_sanction/v1',
+  'sunrey/civic/participation_token_key/v1',
+  'sunrey/civic/participation_token_key_event/v1',
+  'sunrey/civic/participation_epoch_pseudonym/v1',
+  'sunrey/civic/record_key/v1',
+  'sunrey/civic/record_key_binding/v1',
+  'sunrey/civic/issuer_emergency_revocation/v1',
+  'sunrey/civic/voucher_key/v1',
+  'sunrey/civic/voucher_serial/v1',
+  'sunrey/civic/dp_epoch_seed/v1',
+  'sunrey/civic/dp_release/v1',
+  'sunrey/civic/attested_job_code/v1',
+  'sunrey/civic/attested_job_input/v1',
+  'sunrey/civic/attested_job_output/v1',
+  'sunrey/civic/verification_epoch_attestation/v1',
+  'sunrey/civic/verification_epoch_erasure/v1',
+  'sunrey/civic/sealed_blob_digest/v1',
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];
