@@ -1,10 +1,59 @@
+/**
+ * SkyRey civic measures (Wave 8). Board layer (P8.1) plus C2G computation, explainability, and P8.9 read models.
+ * Downstream economics and Exchange code must not import this module (CIP I1).
+ */
+
 /** Retained for score-blindness negative fixtures (CIP I1); not an emission input. */
 export const CIVIC_MEASURES_MODULE_PLACEHOLDER = 'WAVE_8_READ_MODELS' as const;
+
+export * from './board/index.ts';
+export { ONE, q, qmul, qdiv, qsqrt, floorDiv, compareCodeUnits, type Q32 } from './fixed-public.ts';
+
+export { computeDomainFigure, computeMeasureResult } from './compute.ts';
+export { compareLensResults, type LensComparison } from './compare.ts';
+export {
+  digestBoardDecision,
+  type ApproveLensVersionDecision,
+  type AssignCommitmentDomainDecision,
+  type BoardDecision,
+  type BoardDecisionKind,
+  type EvidenceWeightsDecision,
+} from './board-decisions.ts';
+export type { MeasureComputationContext } from './context.ts';
+export { digestMeasureResult } from './digest.ts';
+export type { GateDecisionWitness } from './gate-witness.ts';
+export {
+  digestLensSpec,
+  lensSpecFromApproval,
+  WAVE8_FIXTURE_LENS_LENIENT,
+  WAVE8_FIXTURE_LENS_STRICT,
+  type LensSpec,
+} from './lens.ts';
+export { clipQ32, ceilKappaTimesN, commitmentGapQ32, coverageQ32, weightedMeanGapQ32 } from './math.ts';
+export { percentileFromSorted } from './percentiles.ts';
+export { publishable, tracePublicationVerdict, type PublishableVerdict } from './publication.ts';
+export type {
+  ByteSpanExcerpt,
+  CommitmentDomainBinding,
+  DomainMeasureFigure,
+  GapIntervalQ32,
+  MeasureFigureKind,
+  MeasureObservation,
+  MeasureResult,
+  PolicyDomainId,
+  SnapshotRecord,
+  SourceAdmissionRecord,
+} from './types.ts';
+export { explainMeasure, type MeasureTrace } from './explain.ts';
+export {
+  buildWave8ComparisonContexts,
+  buildWave8MeasureContext,
+  WAVE8_FIXTURE_AS_OF,
+} from './fixtures/wave8-context.ts';
 
 export {
   MEASURE_OUTCOME_KINDS,
   type BoardDecisionRecord,
-  type GapIntervalQ32,
   type LensComparisonRecord,
   type LensVersionRecord,
   type MeasureBitemporal,
@@ -12,16 +61,17 @@ export {
   type MeasureReadMode,
   type MeasureResultRecord,
   type MeasureTraceRecord,
+  type StoredGapIntervalQ32,
   type SubjectDirectoryEntry,
-} from './types.ts';
+} from './store-types.ts';
 export {
   CIVIC_BOARD_DECISION_SCHEMA,
   CIVIC_LENS_COMPARISON_SCHEMA,
   CIVIC_LENS_VERSION_SCHEMA,
   CIVIC_MEASURE_RESULT_SCHEMA,
   CIVIC_MEASURE_TRACE_SCHEMA,
-  digestMeasureResult,
-  digestMeasureTrace,
+  digestAnchoredMeasureResultRecord,
+  digestAnchoredMeasureTraceRecord,
   digestProjectionState,
   type AnchoredCivicMeasureRecord,
 } from './records.ts';

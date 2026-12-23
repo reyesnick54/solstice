@@ -1,7 +1,7 @@
 import type { AnchoredCivicMeasureRecord } from './records.ts';
 import {
-  digestMeasureResult,
-  digestMeasureTrace,
+  digestAnchoredMeasureResultRecord,
+  digestAnchoredMeasureTraceRecord,
 } from './records.ts';
 import type { MeasureStorePort, MeasureStoreSnapshot } from './store.ts';
 import { createInMemoryMeasureStore } from './store.ts';
@@ -66,7 +66,7 @@ async function appendAnchored(store: MeasureStorePort, item: AnchoredCivicMeasur
     case 'measure_result': {
       const withDigest = Object.freeze({
         ...item.record,
-        resultDigest: item.record.resultDigest || digestMeasureResult(item.record),
+        resultDigest: item.record.resultDigest || digestAnchoredMeasureResultRecord(item.record),
       });
       return store.appendMeasureResult(withDigest);
     }
@@ -75,7 +75,7 @@ async function appendAnchored(store: MeasureStorePort, item: AnchoredCivicMeasur
     case 'measure_trace': {
       const withDigest = Object.freeze({
         ...item.record,
-        traceDigest: item.record.traceDigest || digestMeasureTrace(item.record),
+        traceDigest: item.record.traceDigest || digestAnchoredMeasureTraceRecord(item.record),
       });
       return store.appendMeasureTrace(withDigest);
     }

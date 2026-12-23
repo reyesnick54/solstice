@@ -12,7 +12,7 @@ import type {
   LensVersionRecord,
   MeasureResultRecord,
   MeasureTraceRecord,
-} from './types.ts';
+} from './store-types.ts';
 import {
   normalizeBoardDecision,
   normalizeLensComparison,

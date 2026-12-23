@@ -5,7 +5,7 @@ import type {
   LensVersionRecord,
   MeasureResultRecord,
   MeasureTraceRecord,
-} from './types.ts';
+} from './store-types.ts';
 
 export const CIVIC_BOARD_DECISION_SCHEMA = 'sunrey.civic_integrity.board_decision.v1' as const;
 export const CIVIC_LENS_VERSION_SCHEMA = 'sunrey.civic_integrity.lens_version.v1' as const;
@@ -31,7 +31,7 @@ function gapIntervalForDigest(record: MeasureResultRecord) {
   });
 }
 
-export function digestMeasureResult(record: MeasureResultRecord): string {
+export function digestAnchoredMeasureResultRecord(record: MeasureResultRecord): string {
   return civicRecordDigest('sunrey/civic/measure_result/v1', {
     schema: CIVIC_MEASURE_RESULT_SCHEMA,
     resultId: record.resultId,
@@ -57,7 +57,7 @@ export function digestMeasureResult(record: MeasureResultRecord): string {
   });
 }
 
-export function digestMeasureTrace(record: MeasureTraceRecord): string {
+export function digestAnchoredMeasureTraceRecord(record: MeasureTraceRecord): string {
   return civicRecordDigest('sunrey/civic/measure_trace/v1', {
     schema: CIVIC_MEASURE_TRACE_SCHEMA,
     traceDigest: record.traceDigest,

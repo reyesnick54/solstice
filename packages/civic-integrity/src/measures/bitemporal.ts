@@ -1,7 +1,7 @@
 import type { UtcInstant } from '@solstice/domain';
 
 import { compareUtcInstant } from '../graph/time.ts';
-import type { MeasureBitemporal, MeasureReadMode } from './types.ts';
+import type { MeasureBitemporal, MeasureReadMode } from './store-types.ts';
 
 export function measureVisibleAt(record: MeasureBitemporal, mode: MeasureReadMode, at: UtcInstant): boolean {
   if (mode === 'asKnown') {

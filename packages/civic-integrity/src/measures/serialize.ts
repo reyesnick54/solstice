@@ -7,7 +7,7 @@ import type {
   LensVersionRecord,
   MeasureResultRecord,
   MeasureTraceRecord,
-} from './types.ts';
+} from './store-types.ts';
 
 function normalizeTimes<T extends { readonly validTime: string; readonly knowableAt: string; readonly recordedAt: string }>(
   row: T,

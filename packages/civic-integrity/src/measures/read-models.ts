@@ -6,7 +6,7 @@ import { measureVisibleAt, selectLatestMeasureResults } from './bitemporal.ts';
 import { filterBoardDecisions } from './store.ts';
 import type {
   BoardDecisionRecord,
-  GapIntervalQ32,
+  StoredGapIntervalQ32,
   LensComparisonRecord,
   LensVersionRecord,
   MeasureOutcomeKind,
@@ -14,7 +14,7 @@ import type {
   MeasureResultRecord,
   MeasureTraceRecord,
   SubjectDirectoryEntry,
-} from './types.ts';
+} from './store-types.ts';
 import type { MeasureStorePort, MeasureStoreSnapshot } from './store.ts';
 
 export type SubjectDomainMeasureRow = Readonly<{
@@ -23,7 +23,7 @@ export type SubjectDomainMeasureRow = Readonly<{
   readonly lensVersion: string;
   readonly asOfUtc: UtcInstant;
   readonly outcome: MeasureOutcomeKind;
-  readonly gapInterval: GapIntervalQ32 | null;
+  readonly gapInterval: StoredGapIntervalQ32 | null;
   readonly coverageKappaPpm: bigint;
   readonly evidencedCommitmentCount: number;
   readonly dueCommitmentCount: number;

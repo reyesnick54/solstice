@@ -1,13 +1,17 @@
 import { asUtcInstant } from '@solstice/domain';
 
-import { digestMeasureResult, digestMeasureTrace, type AnchoredCivicMeasureRecord } from './records.ts';
+import {
+  digestAnchoredMeasureResultRecord,
+  digestAnchoredMeasureTraceRecord,
+  type AnchoredCivicMeasureRecord,
+} from './records.ts';
 import type {
   BoardDecisionRecord,
   LensComparisonRecord,
   LensVersionRecord,
   MeasureResultRecord,
   MeasureTraceRecord,
-} from './types.ts';
+} from './store-types.ts';
 
 const T_PUBLISH = asUtcInstant('2026-06-01T00:00:00.000Z');
 const T_KNOW_LATE = asUtcInstant('2026-06-15T00:00:00.000Z');
@@ -99,7 +103,7 @@ function gapResult(overrides: Partial<MeasureResultRecord> & Pick<MeasureResultR
     recordedAt: T_RECORD_EARLY,
     ...overrides,
   });
-  const resultDigest = digestMeasureResult({ ...base, resultDigest: '' });
+  const resultDigest = digestAnchoredMeasureResultRecord({ ...base, resultDigest: '' });
   return Object.freeze({ ...base, resultDigest });
 }
 
@@ -129,7 +133,7 @@ const RESULT_INSUFFICIENT_BASE = {
 };
 const RESULT_INSUFFICIENT: MeasureResultRecord = Object.freeze({
   ...RESULT_INSUFFICIENT_BASE,
-  resultDigest: digestMeasureResult({ ...RESULT_INSUFFICIENT_BASE, resultDigest: '' }),
+  resultDigest: digestAnchoredMeasureResultRecord({ ...RESULT_INSUFFICIENT_BASE, resultDigest: '' }),
 });
 
 const RESULT_LATE_KNOWN = gapResult({
@@ -163,7 +167,7 @@ const TRACE_EARLY_BODY = {
 };
 const TRACE_EARLY: MeasureTraceRecord = Object.freeze({
   ...TRACE_EARLY_BODY,
-  traceDigest: digestMeasureTrace({
+  traceDigest: digestAnchoredMeasureTraceRecord({
     ...TRACE_EARLY_BODY,
     traceDigest: 'trace.digest.fixture.early',
   }),
@@ -189,7 +193,7 @@ function fixResultDigest(record: MeasureResultRecord): MeasureResultRecord {
   if (record.resultDigest.length > 0) {
     return record;
   }
-  return Object.freeze({ ...record, resultDigest: digestMeasureResult(record) });
+  return Object.freeze({ ...record, resultDigest: digestAnchoredMeasureResultRecord(record) });
 }
 
 export function wave8AnchoredFixtureRecords(): readonly AnchoredCivicMeasureRecord[] {
