@@ -27,6 +27,16 @@ export const DEFAULT_BRIDGING_PARAMS: BridgingParams = Object.freeze({
   maxRatings: 200_000,
 });
 
+/**
+ * v2 fit: intercept regularization is lighter so `mu + b_c` can sit near the claim's
+ * absolute support. v1 keeps `DEFAULT_BRIDGING_PARAMS` for bit-for-bit replay.
+ */
+export const DEFAULT_BRIDGING_PARAMS_V2: BridgingParams = Object.freeze({
+  ...DEFAULT_BRIDGING_PARAMS,
+  epochs: 160,
+  regIntercept: q(3n, 100n),
+});
+
 export type BridgingModel = Readonly<{
   readonly mu: bigint;
   readonly bV: ReadonlyMap<string, bigint>;

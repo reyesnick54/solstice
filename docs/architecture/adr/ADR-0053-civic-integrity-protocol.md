@@ -335,6 +335,27 @@ Held-out adversarial seeds pass all P6.10 floors at the measured rates in `docs/
 All arithmetic in gate, emission, settlement, clearing, and reward paths uses
 integer or fixed-point types (`bigint` minor units, `i128`, or Q32.32).
 
+#### 8.1 P7.1 amendment — `skyrey.verification.params.testnet.v2`
+
+Wave 6 recorded `testnet.v1` as BLOCKED: C4 compared the relative intercept `b_c`
+to `beta_plus`, and correlated-surprise clustering chained honest in-camp
+disagreement. P7.1 keeps `testnet.v1` bit-for-bit replayable and adds a v2 set.
+v2 C4 uses the absolute level `level_c = mu + b_c`. Defaults below are the
+search start; the frozen shipped v2 values after the calibration grid are
+recorded in `docs/architecture/SKYREY_WAVE6_POBV.md`. A v2 set that misses a
+floor stays BLOCKED. Floors are not weakened.
+
+| Parameter | Default | Notes |
+| --- | --- | --- |
+| `lambda_plus` | 0.70 | CORROBORATED when `mu + b_c` ≥ this (Q32.32) |
+| `lambda_minus` | 0.30 | DISPUTED when `mu + b_c` ≤ this (Q32.32) |
+| `phi_min` | 0.10 | Dead zone on folded `f_v` for dispersion sides |
+| `rolling_window_epochs` | 4 | Trusted-core fit uses last W epochs plus current |
+| collusion `z` | 2.50 | Chance-corrected agreement / co-surprise threshold |
+| `surprise_eps` | 0.30 | Residual threshold for a surprising rating |
+
+v2 epoch roots add a rolling-window digest component. v1 roots stay 11 components.
+
 ### 9. Wave 0 scope (this repository phase)
 
 **In scope for P0.5+ after this ADR:** package scaffolding, pure types,
