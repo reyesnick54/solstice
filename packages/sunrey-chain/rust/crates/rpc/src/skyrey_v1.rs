@@ -55,78 +55,65 @@ pub fn dispatch_skyrey_v1(
     };
 
     if path == "/v1/skyrey/asset" {
-        let supply = match node.lock() {
+        return Some(match node.lock() {
             Ok(guard) => match guard.native_assets() {
                 Ok(assets) => {
                     let supply = assets.supply(sunrey_native_assets::NativeAssetId::SkyReyCoin);
-                    json!({
-                        "genesis": "0",
-                        "issued": supply.issued.to_string(),
-                        "burned": supply.burned.to_string(),
-                        "circulating": supply.circulating.to_string(),
-                        "locked": supply.locked.to_string(),
-                        "reconciliation": "EXACT",
-                    })
+                    (
+                        "200 OK",
+                        wrap(json!({
+                            "asset_id": "SKYREY_COIN",
+                            "ticker_status": "NOT_ASSIGNED",
+                            "supply": {
+                                "genesis": "0",
+                                "issued": supply.issued.to_string(),
+                                "burned": supply.burned.to_string(),
+                                "circulating": supply.circulating.to_string(),
+                                "locked": supply.locked.to_string(),
+                                "reconciliation": "EXACT",
+                            },
+                            "legal_review_state": "RESEARCH_REQUIRED",
+                        })),
+                    )
                 }
-                Err(_) => json!({
-                    "genesis": "0",
-                    "issued": "0",
-                    "burned": "0",
-                    "circulating": "0",
-                    "locked": "0",
-                    "reconciliation": "EXACT",
-                }),
+                Err(_) => not_found(),
             },
-            Err(_) => json!({
-                "genesis": "0",
-                "issued": "0",
-                "burned": "0",
-                "circulating": "0",
-                "locked": "0",
-                "reconciliation": "EXACT",
-            }),
-        };
-        return Some((
-            "200 OK",
-            wrap(json!({
-                "asset_id": "SKYREY_COIN",
-                "ticker_status": "NOT_ASSIGNED",
-                "supply": supply,
-                "legal_review_state": "RESEARCH_REQUIRED",
-            })),
-        ));
+            Err(_) => ("500 Internal Server Error", wrap(json!({ "error": "NOT_READY" }))),
+        });
     }
 
     if path == "/v1/skyrey/epochs" {
-        let items: Vec<Value> = match node.lock() {
+        return Some(match node.lock() {
             Ok(guard) => match guard.native_assets() {
-                Ok(assets) => assets
-                    .skyrey_epoch_supply_reports()
-                    .into_iter()
-                    .map(|row| {
-                        json!({
-                            "epoch": row.epoch.to_string(),
-                            "cap_e_minor": row.epoch_cap,
-                            "wise_score_w_e": "0",
-                            "emitted_e_minor": row.emitted,
-                            "settlement_root_hex": "",
-                            "emit_epoch_tx_id": null,
-                            "parameter_set_version": row.parameter_set_version,
-                            "legal_review_state": "RESEARCH_REQUIRED",
+                Ok(assets) => {
+                    let items: Vec<Value> = assets
+                        .skyrey_epoch_supply_reports()
+                        .into_iter()
+                        .map(|row| {
+                            json!({
+                                "epoch": row.epoch.to_string(),
+                                "cap_e_minor": row.epoch_cap,
+                                "wise_score_w_e": "0",
+                                "emitted_e_minor": row.emitted,
+                                "settlement_root_hex": "",
+                                "emit_epoch_tx_id": null,
+                                "parameter_set_version": row.parameter_set_version,
+                                "legal_review_state": "RESEARCH_REQUIRED",
+                            })
                         })
-                    })
-                    .collect(),
-                Err(_) => Vec::new(),
+                        .collect();
+                    (
+                        "200 OK",
+                        wrap(json!({
+                            "items": items,
+                            "legal_review_state": "RESEARCH_REQUIRED",
+                        })),
+                    )
+                }
+                Err(_) => not_found(),
             },
-            Err(_) => Vec::new(),
-        };
-        return Some((
-            "200 OK",
-            wrap(json!({
-                "items": items,
-                "legal_review_state": "RESEARCH_REQUIRED",
-            })),
-        ));
+            Err(_) => ("500 Internal Server Error", wrap(json!({ "error": "NOT_READY" }))),
+        });
     }
 
     if let Some(epoch) = path.strip_prefix("/v1/skyrey/epochs/") {
@@ -214,22 +201,23 @@ pub fn dispatch_skyrey_v1(
     }
 
     if path == "/v1/skyrey/authorities" {
-        let keys: Vec<String> = match node.lock() {
+        return Some(match node.lock() {
             Ok(guard) => match guard.native_assets() {
                 Ok(assets) => {
-                    assets.skyrey_settlement_authorities.values().map(hex::encode).collect()
+                    let keys: Vec<String> =
+                        assets.skyrey_settlement_authorities.values().map(hex::encode).collect();
+                    (
+                        "200 OK",
+                        wrap(json!({
+                            "settlement_authority_public_keys_hex": keys,
+                            "legal_review_state": "RESEARCH_REQUIRED",
+                        })),
+                    )
                 }
-                Err(_) => Vec::new(),
+                Err(_) => not_found(),
             },
-            Err(_) => Vec::new(),
-        };
-        return Some((
-            "200 OK",
-            wrap(json!({
-                "settlement_authority_public_keys_hex": keys,
-                "legal_review_state": "RESEARCH_REQUIRED",
-            })),
-        ));
+            Err(_) => ("500 Internal Server Error", wrap(json!({ "error": "NOT_READY" }))),
+        });
     }
 
     if path.starts_with("/v1/skyrey/anchors/") {
