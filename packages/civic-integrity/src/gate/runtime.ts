@@ -108,6 +108,7 @@ export type GateEpochInput = Readonly<{
 }>;
 
 export type GateClaimMetrics = Readonly<{
+  readonly coreModelMuQ32: bigint;
   readonly coreInterceptQ32: bigint | null;
   /** v2 absolute level `mu + b_c`; null when the core sample is too small. Absent on v1 metrics. */
   readonly coreLevelQ32?: bigint | null;
@@ -238,6 +239,7 @@ export function computeClaimMetrics(input: Readonly<{
   const coreCount = countCoreRatings(input.ratings, input.corePsi, input.claimId);
   const intercept = claimIntercept(input.coreModel, input.claimId, coreCount, input.minCoreRatings);
   const metrics: {
+    coreModelMuQ32: bigint;
     coreInterceptQ32: bigint | null;
     coreLevelQ32?: bigint | null;
     weightedSupportQ32: bigint;
@@ -246,6 +248,7 @@ export function computeClaimMetrics(input: Readonly<{
     coordinationFlagged: boolean;
     distinctNullifiers: number;
   } = {
+    coreModelMuQ32: input.coreModel.mu,
     coreInterceptQ32: intercept,
     weightedSupportQ32: wsum > 0n ? qdiv(wsup, wsum) : 0n,
     supportingDispersionQ32: dispersion(sPlus, sMinus),
@@ -259,21 +262,30 @@ export function computeClaimMetrics(input: Readonly<{
   return Object.freeze(metrics);
 }
 
+function c4ClaimIntercept(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): bigint | null {
+  if (m.coreInterceptQ32 === null) {
+    return null;
+  }
+  return params.c4InterceptUsesMuPlusClaimIntercept ? m.coreModelMuQ32 + m.coreInterceptQ32 : m.coreInterceptQ32;
+}
+
 export function evaluateC4Corroboration(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): boolean {
+  const intercept = c4ClaimIntercept(m, params);
   return (
     !m.coordinationFlagged &&
-    m.coreInterceptQ32 !== null &&
-    m.coreInterceptQ32 >= params.betaPlusQ32 &&
+    intercept !== null &&
+    intercept >= params.betaPlusQ32 &&
     m.weightedSupportQ32 >= params.thetaQ32 &&
     m.supportingDispersionQ32 >= params.deltaQ32
   );
 }
 
 export function evaluateC4Disputed(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): boolean {
+  const intercept = c4ClaimIntercept(m, params);
   return (
     !m.coordinationFlagged &&
-    m.coreInterceptQ32 !== null &&
-    m.coreInterceptQ32 <= -params.betaPlusQ32 &&
+    intercept !== null &&
+    intercept <= -params.betaPlusQ32 &&
     m.weightedSupportQ32 <= ONE - params.thetaQ32 &&
     m.opposingDispersionQ32 >= params.deltaQ32
   );

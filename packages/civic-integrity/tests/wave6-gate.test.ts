@@ -167,6 +167,7 @@ describe('P6.8 verification gate runtime', () => {
 
   it('the mirror condition gives DISPUTED', () => {
     const metrics = {
+      coreModelMuQ32: 0n,
       coreInterceptQ32: -q(50n, 100n),
       weightedSupportQ32: q(10n, 100n),
       supportingDispersionQ32: 0n,
