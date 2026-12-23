@@ -35,6 +35,12 @@ CREATE TABLE civic_integrity.measure_trace (
   recorded_at TIMESTAMPTZ NOT NULL
 );
 
+REVOKE ALL ON TABLE civic_integrity.board_decision FROM PUBLIC;
+REVOKE ALL ON TABLE civic_integrity.lens_version FROM PUBLIC;
+REVOKE ALL ON TABLE civic_integrity.measure_result FROM PUBLIC;
+REVOKE ALL ON TABLE civic_integrity.lens_comparison FROM PUBLIC;
+REVOKE ALL ON TABLE civic_integrity.measure_trace FROM PUBLIC;
+
 GRANT USAGE ON SCHEMA civic_integrity TO customer_app;
 GRANT SELECT, INSERT ON TABLE civic_integrity.board_decision TO customer_app;
 GRANT SELECT, INSERT ON TABLE civic_integrity.lens_version TO customer_app;
