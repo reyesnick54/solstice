@@ -55,3 +55,16 @@ export {
   sealPrivacyBlob,
   type SealedPrivacyBlobV1,
 } from './sealed-state.ts';
+export * from './week.ts';
+export * from './assignment.ts';
+export * from './credentials/types.ts';
+export * from './credentials/bbs.ts';
+export * from './credentials/issue.ts';
+export * from './credentials/presentation.ts';
+export * from './credentials/registration.ts';
+export * from './credentials/renewal.ts';
+export * from './credentials/revocation-policy.ts';
+export * from './sanctions/store.ts';
+export * from './vouchers/types.ts';
+export * from './vouchers/issue.ts';
+export * from './vouchers/redeem.ts';

@@ -6,6 +6,9 @@ import { canonicalizeCegUtcInstant, requireCanonicalCegUtcInstant } from '../gra
 /** Frozen testnet PoBV / verification timing and gate defaults (ADR-0053 §8 + epoch windows). */
 export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID = 'skyrey.verification.params.testnet.v1' as const;
 
+/** Wave 7 recalibrated PoBV gate (P7.1): absolute μ+b_c intercept and relaxed co-surprise clustering. */
+export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID = 'skyrey.verification.params.testnet.v2' as const;
+
 function q32Floor(num: bigint, den: bigint): bigint {
   return (num * CIP_Q32_ONE) / den;
 }
@@ -20,6 +23,10 @@ export type SkyreyVerificationParameterSetV1 = Readonly<{
   readonly revealWindowDays: number;
   readonly settlementWindowDays: number;
   readonly betaPlusQ32: bigint;
+  /**
+   * When true, C4 compares `mu + b_c` against `betaPlusQ32` (P7.1). When false, only `b_c` is used (v1 replay).
+   */
+  readonly c4InterceptUsesMuPlusClaimIntercept: boolean;
   readonly thetaQ32: bigint;
   readonly deltaQ32: bigint;
   readonly quorum: number;
@@ -45,6 +52,7 @@ export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1: SkyreyVerificationParameterS
   revealWindowDays: 2,
   settlementWindowDays: 1,
   betaPlusQ32: q32Floor(40n, 100n),
+  c4InterceptUsesMuPlusClaimIntercept: false,
   thetaQ32: q32Floor(67n, 100n),
   deltaQ32: q32Floor(25n, 100n),
   quorum: 15,
@@ -55,6 +63,14 @@ export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1: SkyreyVerificationParameterS
   wilsonZ2Q32: q32Floor(38416n, 10000n),
   assignKPerClaim: 21,
   beaconLookbackBlocks: 64,
+});
+
+/** P7.1 shipping set: same windows as v1; C4 uses μ+b_c; β+ stays 0.40 on the absolute scale. */
+export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2: SkyreyVerificationParameterSetV1 = Object.freeze({
+  ...SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
+  parameterSetVersion: SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID,
+  c4InterceptUsesMuPlusClaimIntercept: true,
+  betaPlusQ32: q32Floor(38n, 100n),
 });
 
 /** Reduced quorum and no challenge delay for deterministic gate unit tests. */
