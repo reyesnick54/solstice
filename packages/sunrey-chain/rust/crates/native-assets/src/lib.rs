@@ -100,6 +100,7 @@ pub use quantity::AssetQuantity;
 pub use redeem_voucher::{
     apply_redeem_voucher, blind_voucher_sentinel_root, mainnet_rejects_redeem_voucher,
     RedeemVoucherPayload, NATIVE_ASSET_REDEEM_VOUCHER_OP, REDEEM_VOUCHER_PAYLOAD_TAG,
+    REDEEM_VOUCHER_TX_VERSION,
 };
 pub use registry::{
     NativeAssetDefinition, NativeAssetId, NativeAssetRegistry, TICKER_STATUS_NOT_ASSIGNED,
@@ -143,8 +144,9 @@ pub use state::{
 };
 pub use transaction::{NativeAssetOp, NativeAssetPayload};
 pub use voucher_signature::{
-    blind_voucher_message_digest_hex, blind_voucher_serial_digest_hex, blind_voucher_signature_hex,
-    settlement_signer_seed_testnet, verify_testnet_fixture_voucher_signature,
+    parse_prepared_voucher, verify_rfc9474_signature, verify_voucher_redemption,
+    voucher_key_certificate_message, voucher_serial_digest, ParsedVoucherMessage,
+    VoucherRedemptionProof, SKYREY_VOUCHER_SCHEMA, VOUCHER_KEY_CERTIFICATE_DOMAIN,
 };
 pub use wise::{
     validate_ascii_epoch_label, wise_emission_total, wise_split, wise_split_for_parameter_set,

@@ -8,10 +8,11 @@ use crate::policy::AssetPolicy;
 use crate::state::NativeAssetLedger;
 use crate::transaction::NativeAssetOp;
 use crate::voucher_pool::{self, voucher_pool_account};
-use crate::voucher_signature::verify_voucher_redemption_signature;
+use crate::voucher_signature::{verify_voucher_redemption, VoucherRedemptionProof};
 
-pub const REDEEM_VOUCHER_PAYLOAD_TAG: &str = "NativeAssetRedeemVoucherV1";
-pub const REDEEM_VOUCHER_TX_VERSION: u32 = 1;
+/// V1 (a fixed-seed SHA-256 "signature") was forgeable and is no longer accepted.
+pub const REDEEM_VOUCHER_PAYLOAD_TAG: &str = "NativeAssetRedeemVoucherV2";
+pub const REDEEM_VOUCHER_TX_VERSION: u32 = 2;
 pub const NATIVE_ASSET_REDEEM_VOUCHER_OP: &str = "NATIVE_ASSET_REDEEM_VOUCHER";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,8 +20,14 @@ pub struct RedeemVoucherPayload {
     pub version: u32,
     pub epoch: u64,
     pub denomination_minor: u128,
-    pub serial_digest: [u8; 32],
-    pub signature_hex: String,
+    /// RFC 9474 prepared message (32-byte randomizer ‖ voucher message).
+    pub prepared: Vec<u8>,
+    /// Finalized RSASSA-PSS (SHA-384) signature over `prepared`.
+    pub signature: Vec<u8>,
+    /// SubjectPublicKeyInfo DER of the epoch voucher key for this denomination.
+    pub voucher_key_spki_der: Vec<u8>,
+    /// Settlement-authority signature over `voucher_key_certificate_message(epoch, denomination, spki)`.
+    pub key_certificate_signature: Vec<u8>,
     pub recipient: String,
 }
 
@@ -32,8 +39,10 @@ impl RedeemVoucherPayload {
         encode_string(&mut out, NATIVE_ASSET_REDEEM_VOUCHER_OP);
         encode_u64(&mut out, self.epoch);
         sunrey_protocol::encode_u128(&mut out, self.denomination_minor);
-        sunrey_protocol::encode_bytes(&mut out, &self.serial_digest);
-        encode_string(&mut out, &self.signature_hex);
+        sunrey_protocol::encode_bytes(&mut out, &self.prepared);
+        sunrey_protocol::encode_bytes(&mut out, &self.signature);
+        sunrey_protocol::encode_bytes(&mut out, &self.voucher_key_spki_der);
+        sunrey_protocol::encode_bytes(&mut out, &self.key_certificate_signature);
         encode_string(&mut out, &self.recipient);
         out
     }
@@ -56,24 +65,35 @@ impl RedeemVoucherPayload {
         let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         let denomination_minor =
             sunrey_protocol::decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-        let serial_bytes =
+        let prepared =
             sunrey_protocol::decode_bytes(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-        if serial_bytes.len() != 32 {
-            return Err(AssetError::SchemaInvalid);
-        }
-        let mut serial_digest = [0u8; 32];
-        serial_digest.copy_from_slice(&serial_bytes);
-        let signature_hex = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let signature =
+            sunrey_protocol::decode_bytes(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let voucher_key_spki_der =
+            sunrey_protocol::decode_bytes(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let key_certificate_signature =
+            sunrey_protocol::decode_bytes(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         let recipient = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         if !input.is_empty() {
             return Err(AssetError::SchemaInvalid);
         }
-        Ok(Self { version, epoch, denomination_minor, serial_digest, signature_hex, recipient })
+        Ok(Self {
+            version,
+            epoch,
+            denomination_minor,
+            prepared,
+            signature,
+            voucher_key_spki_der,
+            key_certificate_signature,
+            recipient,
+        })
     }
 
     pub fn looks_like(bytes: &[u8]) -> bool {
         let mut input = bytes;
-        decode_string(&mut input).ok().is_some_and(|tag| tag == REDEEM_VOUCHER_PAYLOAD_TAG)
+        decode_string(&mut input).ok().is_some_and(|tag| {
+            tag == REDEEM_VOUCHER_PAYLOAD_TAG || tag == "NativeAssetRedeemVoucherV1"
+        })
     }
 }
 
@@ -94,21 +114,25 @@ pub fn apply_redeem_voucher(
         return Err(AssetError::PolicyDenied);
     }
     ledger.release_expired_voucher_pools(ctx.height)?;
-    let pool = ledger.skyrey_voucher_pool(payload.epoch).ok_or(AssetError::StatefulInvalid)?;
-    let settlement_root_hex = hex::encode(pool.settlement_root_digest);
-    verify_voucher_redemption_signature(
+    ledger.skyrey_voucher_pool(payload.epoch).ok_or(AssetError::StatefulInvalid)?;
+    let serial_digest = verify_voucher_redemption(
         ledger,
-        payload.denomination_minor,
-        &settlement_root_hex,
-        &payload.serial_digest,
-        &payload.signature_hex,
+        ctx.crypto,
+        &VoucherRedemptionProof {
+            epoch: payload.epoch,
+            denomination_minor: payload.denomination_minor,
+            prepared: &payload.prepared,
+            signature: &payload.signature,
+            voucher_key_spki_der: &payload.voucher_key_spki_der,
+            key_certificate_signature: &payload.key_certificate_signature,
+        },
     )?;
     if payload.recipient.is_empty() || payload.recipient.starts_with("subj_") {
         return Err(AssetError::StatelessInvalid);
     }
     ledger.redeem_from_voucher_pool(
         payload.epoch,
-        payload.serial_digest,
+        serial_digest,
         payload.denomination_minor,
         &payload.recipient,
         ctx.height,

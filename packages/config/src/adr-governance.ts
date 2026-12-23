@@ -801,8 +801,8 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
   },
   {
     number: '0055',
-    title: 'SkyRey Wave 7 privacy plane post-quantum profile',
-    file: 'ADR-0055-skyrey-wave7-privacy-pq-profile.md',
+    title: 'SkyRey Wave 7 privacy plane',
+    file: 'ADR-0055-skyrey-wave7-privacy-plane.md',
     engineeringStatus: 'ACCEPTED_FOR_ENGINEERING',
     legalConfidence: 'RESEARCH_REQUIRED',
     implementationStatus: 'PARTIAL',

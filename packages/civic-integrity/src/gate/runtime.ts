@@ -17,24 +17,34 @@ import type { CivicSourceRegistry } from '../sources/registry.ts';
 import { isCipSubjectKind } from '../subjects.ts';
 import type { Claim, ClaimStatus } from '../status/status.ts';
 import { applyTransition, type TransitionRefusal } from '../status/transitions.ts';
-import { type BridgingModel, type BridgingParams, type BridgingRating, DEFAULT_BRIDGING_PARAMS } from '../verification/bridging.ts';
-import { type CollusionParams, DEFAULT_COLLUSION_PARAMS, detectCollusionAndCapInfluence } from '../verification/collusion.ts';
+import { type BridgingModel, type BridgingParams, type BridgingRating, DEFAULT_BRIDGING_PARAMS, DEFAULT_BRIDGING_PARAMS_V2 } from '../verification/bridging.ts';
+import {
+  type CollusionParams,
+  type CollusionParamsV2,
+  DEFAULT_COLLUSION_PARAMS,
+  detectCollusionAndCapInfluence,
+  detectCollusionAndCapInfluenceV2,
+} from '../verification/collusion.ts';
 import { compareCodeUnits, ONE, qdiv, qmul } from '../verification/fixed.ts';
 import {
-  isSkyreyVerificationParamsV2,
+  isVerificationParamsV2,
   type SkyreyVerificationParameterSet,
   type SkyreyVerificationParameterSetV1,
+  type SkyreyVerificationParameterSetV2,
 } from '../verification/params.ts';
 import { type TrackRecordCounters, wilsonLower } from '../verification/track-record.ts';
 import {
   claimIntercept,
   countCoreRatings,
   DEFAULT_TRUSTED_CORE_PARAMS,
+  DEFAULT_TRUSTED_CORE_PARAMS_V2,
   fitCoreBridging,
-  fitRollingCoreBridging,
   foldBridgingModel,
   mergedFoldedModel,
+  rollingCoreRatings,
+  rollingWindowDigest,
   type FoldedBridgingModel,
+  type RollingCoreWindowEpoch,
   type TrustedCoreMembership,
   type TrustedCoreParams,
 } from '../verification/trusted-core.ts';
@@ -79,11 +89,13 @@ export type GateEpochInput = Readonly<{
   readonly nowUtc: string;
   readonly beaconSeed: Uint8Array;
   readonly params: SkyreyVerificationParameterSet;
-  /** Settled-core ballots from prior epochs in the rolling window (v2 only). */
-  readonly rollingCoreRatings?: readonly BridgingRating[];
   readonly bridgingParams?: BridgingParams;
   readonly trustedCoreParams?: TrustedCoreParams;
   readonly collusionParams?: CollusionParams;
+  readonly collusionParamsV2?: CollusionParamsV2;
+  /** Prior epochs of core ratings keyed by recordPseudonym. Used only by testnet.v2. */
+  readonly rollingWindow?: readonly RollingCoreWindowEpoch[];
+  readonly currentBallotDigest?: string;
   readonly sourceRegistry: CivicSourceRegistry;
   readonly revisionIndex: SourceRevisionAdmissionIndex;
   readonly verifiers: readonly GateVerifierEntry[];
@@ -98,8 +110,8 @@ export type GateEpochInput = Readonly<{
 export type GateClaimMetrics = Readonly<{
   readonly coreModelMuQ32: bigint;
   readonly coreInterceptQ32: bigint | null;
-  /** mu + b_c when intercept is available (v2 C4 absolute level). */
-  readonly bridgedLevelQ32: bigint | null;
+  /** v2 absolute level `mu + b_c`; null when the core sample is too small. Absent on v1 metrics. */
+  readonly coreLevelQ32?: bigint | null;
   readonly weightedSupportQ32: bigint;
   readonly supportingDispersionQ32: bigint;
   readonly opposingDispersionQ32: bigint;
@@ -131,6 +143,8 @@ export type GateEpochOutcome = Readonly<{
   readonly cappedWeights: ReadonlyMap<string, bigint>;
   readonly corePseudonyms: readonly string[];
   readonly claims: readonly GateClaimOutcome[];
+  /** Present on v2 epochs: digest of the rolling window sealed into the epoch root. */
+  readonly rollingWindowDigest?: string;
 }>;
 
 // ───────────────────────────── Conditions ─────────────────────────────
@@ -154,7 +168,11 @@ export function evaluateC1(input: {
   });
 }
 
-export function evaluateC5(context: GateClaimContext, nowUtc: string, params: SkyreyVerificationParameterSet): boolean {
+export function evaluateC5(
+  context: GateClaimContext,
+  nowUtc: string,
+  params: Pick<SkyreyVerificationParameterSetV1, 'challengeWindowDays'>,
+): boolean {
   if (context.successfulChallenge) {
     return false;
   }
@@ -181,99 +199,117 @@ export function computeClaimMetrics(input: Readonly<{
   readonly cappedWeights: ReadonlyMap<string, bigint>;
   readonly coordinationFlagged: boolean;
   readonly minCoreRatings: number;
+  /** When set, folded f_v inside (−phiMin, +phiMin) counts toward neither dispersion side. */
   readonly phiMinQ32?: bigint;
+  readonly includeCoreLevel?: boolean;
 }>): GateClaimMetrics {
   const rows = input.ratings.filter((r) => r.claimId === input.claimId);
-  const phiMin = input.phiMinQ32 ?? 0n;
   let wsum = 0n;
   let wsup = 0n;
   let sPlus = 0n;
   let sMinus = 0n;
   let oPlus = 0n;
   let oMinus = 0n;
+  const phiMin = input.phiMinQ32;
   for (const r of rows) {
     const w = input.cappedWeights.get(r.voter) ?? 0n;
     wsum += w;
     wsup += qmul(w, r.r);
     const fV = input.folded.fV.get(r.voter) ?? 0n;
-    const positive = fV >= phiMin;
-    const negative = fV <= -phiMin;
+    let side: 'plus' | 'minus' | 'dead' = 'dead';
+    if (phiMin === undefined) {
+      side = fV >= 0n ? 'plus' : 'minus';
+    } else if (fV >= phiMin) {
+      side = 'plus';
+    } else if (fV <= -phiMin) {
+      side = 'minus';
+    }
+    if (side === 'dead') {
+      continue;
+    }
     if (r.r >= ONE / 2n) {
-      if (positive) sPlus += w;
-      else if (negative) sMinus += w;
-    } else if (positive) {
+      if (side === 'plus') sPlus += w;
+      else sMinus += w;
+    } else if (side === 'plus') {
       oPlus += w;
-    } else if (negative) {
+    } else {
       oMinus += w;
     }
   }
-  const intercept = claimIntercept(
-    input.coreModel,
-    input.claimId,
-    countCoreRatings(input.ratings, input.corePsi, input.claimId),
-    input.minCoreRatings,
-  );
-  return Object.freeze({
+  const coreCount = countCoreRatings(input.ratings, input.corePsi, input.claimId);
+  const intercept = claimIntercept(input.coreModel, input.claimId, coreCount, input.minCoreRatings);
+  const metrics: {
+    coreModelMuQ32: bigint;
+    coreInterceptQ32: bigint | null;
+    coreLevelQ32?: bigint | null;
+    weightedSupportQ32: bigint;
+    supportingDispersionQ32: bigint;
+    opposingDispersionQ32: bigint;
+    coordinationFlagged: boolean;
+    distinctNullifiers: number;
+  } = {
     coreModelMuQ32: input.coreModel.mu,
     coreInterceptQ32: intercept,
-    bridgedLevelQ32: intercept === null ? null : input.coreModel.mu + intercept,
     weightedSupportQ32: wsum > 0n ? qdiv(wsup, wsum) : 0n,
     supportingDispersionQ32: dispersion(sPlus, sMinus),
     opposingDispersionQ32: dispersion(oPlus, oMinus),
     coordinationFlagged: input.coordinationFlagged,
     distinctNullifiers: new Set(input.nullifiers).size,
-  });
+  };
+  if (input.includeCoreLevel) {
+    metrics.coreLevelQ32 = intercept === null ? null : input.coreModel.mu + intercept;
+  }
+  return Object.freeze(metrics);
 }
 
-function c4CorroborationLevel(m: GateClaimMetrics, params: SkyreyVerificationParameterSet): bigint | null {
+function c4ClaimIntercept(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): bigint | null {
   if (m.coreInterceptQ32 === null) {
     return null;
-  }
-  if (isSkyreyVerificationParamsV2(params)) {
-    return m.bridgedLevelQ32;
   }
   return params.c4InterceptUsesMuPlusClaimIntercept ? m.coreModelMuQ32 + m.coreInterceptQ32 : m.coreInterceptQ32;
 }
 
-function c4DisputedLevel(m: GateClaimMetrics, params: SkyreyVerificationParameterSet): bigint | null {
-  if (m.coreInterceptQ32 === null) {
-    return null;
-  }
-  if (isSkyreyVerificationParamsV2(params)) {
-    return m.bridgedLevelQ32;
-  }
-  const level = params.c4InterceptUsesMuPlusClaimIntercept ? m.coreModelMuQ32 + m.coreInterceptQ32 : m.coreInterceptQ32;
-  return level;
-}
-
-export function evaluateC4Corroboration(m: GateClaimMetrics, params: SkyreyVerificationParameterSet): boolean {
-  const level = c4CorroborationLevel(m, params);
-  const threshold = isSkyreyVerificationParamsV2(params) ? params.lambdaPlusQ32 : params.betaPlusQ32;
+export function evaluateC4Corroboration(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): boolean {
+  const intercept = c4ClaimIntercept(m, params);
   return (
     !m.coordinationFlagged &&
-    level !== null &&
-    level >= threshold &&
+    intercept !== null &&
+    intercept >= params.betaPlusQ32 &&
     m.weightedSupportQ32 >= params.thetaQ32 &&
     m.supportingDispersionQ32 >= params.deltaQ32
   );
 }
 
-export function evaluateC4Disputed(m: GateClaimMetrics, params: SkyreyVerificationParameterSet): boolean {
-  if (isSkyreyVerificationParamsV2(params)) {
-    const level = m.bridgedLevelQ32;
-    return (
-      !m.coordinationFlagged &&
-      level !== null &&
-      level <= params.lambdaMinusQ32 &&
-      m.weightedSupportQ32 <= ONE - params.thetaQ32 &&
-      m.opposingDispersionQ32 >= params.deltaQ32
-    );
-  }
-  const intercept = c4DisputedLevel(m, params);
+export function evaluateC4Disputed(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): boolean {
+  const intercept = c4ClaimIntercept(m, params);
   return (
     !m.coordinationFlagged &&
     intercept !== null &&
     intercept <= -params.betaPlusQ32 &&
+    m.weightedSupportQ32 <= ONE - params.thetaQ32 &&
+    m.opposingDispersionQ32 >= params.deltaQ32
+  );
+}
+
+export function evaluateC4CorroborationV2(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV2): boolean {
+  const level = m.coreLevelQ32 ?? (m.coreInterceptQ32 === null ? null : m.coreInterceptQ32);
+  return (
+    !m.coordinationFlagged &&
+    level !== null &&
+    level !== undefined &&
+    level >= params.lambdaPlusQ32 &&
+    m.weightedSupportQ32 >= params.thetaQ32 &&
+    m.supportingDispersionQ32 >= params.deltaQ32
+  );
+}
+
+export function evaluateC4DisputedV2(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV2): boolean {
+  const level = m.coreLevelQ32 ?? (m.coreInterceptQ32 === null ? null : m.coreInterceptQ32);
+  return (
+    !m.coordinationFlagged &&
+    level !== null &&
+    level !== undefined &&
+    level <= params.lambdaMinusQ32 &&
     m.weightedSupportQ32 <= ONE - params.thetaQ32 &&
     m.opposingDispersionQ32 >= params.deltaQ32
   );
@@ -299,27 +335,48 @@ export function decideGateTarget(c: Readonly<{
 
 // ───────────────────────────── Epoch runtime ─────────────────────────────
 
+function remapWeightsToPsi(
+  byRecord: ReadonlyMap<string, bigint>,
+  recordByPsi: ReadonlyMap<string, string>,
+): Map<string, bigint> {
+  const out = new Map<string, bigint>();
+  for (const [psi, record] of recordByPsi) {
+    out.set(psi, byRecord.get(record) ?? 0n);
+  }
+  return out;
+}
+
+function remapClustersToPsi(
+  clusters: readonly (readonly string[])[],
+  psiByRecord: ReadonlyMap<string, string>,
+): readonly (readonly string[])[] {
+  return Object.freeze(
+    clusters.map((cluster) =>
+      Object.freeze(
+        cluster
+          .map((record) => psiByRecord.get(record))
+          .filter((psi): psi is string => psi !== undefined)
+          .sort(compareCodeUnits),
+      ),
+    ),
+  );
+}
+
 /** Run the gate for every claim under verification in one epoch. */
 export function runVerificationEpochGate(input: GateEpochInput): GateEpochOutcome {
+  if (isVerificationParamsV2(input.params)) {
+    return runVerificationEpochGateV2(input, input.params);
+  }
+  return runVerificationEpochGateV1(input, input.params);
+}
+
+function runVerificationEpochGateV1(input: GateEpochInput, params: SkyreyVerificationParameterSetV1): GateEpochOutcome {
   const bridgingParams = input.bridgingParams ?? DEFAULT_BRIDGING_PARAMS;
   const coreParams = input.trustedCoreParams ?? DEFAULT_TRUSTED_CORE_PARAMS;
-  const baseCollusion = input.collusionParams ?? DEFAULT_COLLUSION_PARAMS;
   const collusionParams = Object.freeze({
-    ...baseCollusion,
-    gamma: input.params.gammaQ32,
-    iota: input.params.iotaQ32,
-    ...(isSkyreyVerificationParamsV2(input.params)
-      ? {
-          minShared: input.params.collusionMinShared,
-          surpriseEps: baseCollusion.surpriseEps,
-          chanceCorrected: Object.freeze({
-            minShared: input.params.collusionMinShared,
-            surpriseEps: baseCollusion.surpriseEps,
-            minCoSurprise: baseCollusion.minCoSurprise,
-            zQ32: input.params.collusionZQ32,
-          }),
-        }
-      : {}),
+    ...(input.collusionParams ?? DEFAULT_COLLUSION_PARAMS),
+    gamma: params.gammaQ32,
+    iota: params.iotaQ32,
   });
 
   const verifierByPsi = new Map(input.verifiers.map((v) => [v.epochPseudonym, v] as const));
@@ -336,20 +393,7 @@ export function runVerificationEpochGate(input: GateEpochInput): GateEpochOutcom
   const coreRecords = new Set(input.coreMembership.members);
   const corePsi = new Set(input.verifiers.filter((v) => coreRecords.has(v.recordPseudonym)).map((v) => v.epochPseudonym));
 
-  const recordByEpochPsi = new Map(input.verifiers.map((v) => [v.epochPseudonym, v.recordPseudonym] as const));
-  const coreRecordMembers = new Set(input.coreMembership.members);
-  const coreModel = isSkyreyVerificationParamsV2(input.params)
-    ? fitRollingCoreBridging({
-        windowRatings: input.rollingCoreRatings ?? [],
-        currentRatings: ratings,
-        coreEpochPsi: corePsi,
-        recordByEpochPsi,
-        coreRecords: coreRecordMembers,
-        beaconSeed: input.beaconSeed,
-        weights,
-        bridgeParams: bridgingParams,
-      })
-    : fitCoreBridging(ratings, corePsi, input.beaconSeed, weights, bridgingParams);
+  const coreModel = fitCoreBridging(ratings, corePsi, input.beaconSeed, weights, bridgingParams);
   const folded = foldBridgingModel(
     coreModel,
     ratings,
@@ -381,7 +425,6 @@ export function runVerificationEpochGate(input: GateEpochInput): GateEpochOutcom
       cappedWeights: collusion.cappedWeights,
       coordinationFlagged: collusion.coordinationFlags.get(claimIdValue) === true,
       minCoreRatings: coreParams.minCoreRatings,
-      ...(isSkyreyVerificationParamsV2(input.params) ? { phiMinQ32: input.params.phiMinQ32 } : {}),
     });
     const c1 = evaluateC1({
       registry: input.sourceRegistry,
@@ -390,11 +433,11 @@ export function runVerificationEpochGate(input: GateEpochInput): GateEpochOutcom
       revisionIndex: input.revisionIndex,
     });
     const c2 = isCipSubjectKind(context.subjectKind);
-    const c3 = metrics.distinctNullifiers >= input.params.quorum;
-    const c5 = evaluateC5(context, input.nowUtc, input.params);
+    const c3 = metrics.distinctNullifiers >= params.quorum;
+    const c5 = evaluateC5(context, input.nowUtc, params);
     const c6 = workPackagePassesI3([...context.workPackageRecords, ...revealed.filter((b) => b.claimId === claimIdValue)]);
-    const corroborationC4 = evaluateC4Corroboration(metrics, input.params);
-    const disputedC4 = evaluateC4Disputed(metrics, input.params);
+    const corroborationC4 = evaluateC4Corroboration(metrics, params);
+    const disputedC4 = evaluateC4Disputed(metrics, params);
     const target = decideGateTarget({ c1, c2, c3, c5, c6, corroborationC4, disputedC4 });
     const conditions: GateConditionResults = Object.freeze({
       C1: c1,
@@ -423,6 +466,130 @@ export function runVerificationEpochGate(input: GateEpochInput): GateEpochOutcom
     cappedWeights: collusion.cappedWeights,
     corePseudonyms: Object.freeze([...corePsi].sort(compareCodeUnits)),
     claims: Object.freeze(claims),
+  });
+}
+
+function runVerificationEpochGateV2(input: GateEpochInput, params: SkyreyVerificationParameterSetV2): GateEpochOutcome {
+  const bridgingParams = input.bridgingParams ?? DEFAULT_BRIDGING_PARAMS_V2;
+  const coreParams = input.trustedCoreParams ?? DEFAULT_TRUSTED_CORE_PARAMS_V2;
+  const collusionParams: CollusionParamsV2 = Object.freeze({
+    minShared: input.collusionParamsV2?.minShared ?? params.collusionMinShared,
+    z: input.collusionParamsV2?.z ?? params.collusionZQ32,
+    surpriseEps: input.collusionParamsV2?.surpriseEps ?? params.surpriseEpsQ32,
+    minCoSurprise: input.collusionParamsV2?.minCoSurprise ?? params.collusionMinCoSurprise,
+    gamma: params.gammaQ32,
+    iota: params.iotaQ32,
+    sMax: input.collusionParamsV2?.sMax ?? ONE,
+  });
+
+  const verifierByPsi = new Map(input.verifiers.map((v) => [v.epochPseudonym, v] as const));
+  const recordByPsi = new Map(input.verifiers.map((v) => [v.epochPseudonym, v.recordPseudonym] as const));
+  const psiByRecord = new Map(input.verifiers.map((v) => [v.recordPseudonym, v.epochPseudonym] as const));
+  const revealed = input.ballots.filter((b) => b.revealState === 'REVEALED' && verifierByPsi.has(b.epochPseudonym));
+  const ratingsRecord: BridgingRating[] = revealed.map((b) => ({
+    voter: recordByPsi.get(b.epochPseudonym)!,
+    claimId: b.claimId,
+    r: b.rating,
+  }));
+
+  const weightsRecord = new Map<string, bigint>();
+  const issuersRecord = new Map<string, string>();
+  for (const v of [...input.verifiers].sort((a, b) => compareCodeUnits(a.recordPseudonym, b.recordPseudonym))) {
+    const counters = input.trackRecords.get(v.recordPseudonym) ?? { correct: 0n, total: 0n };
+    weightsRecord.set(v.recordPseudonym, wilsonLower(counters.correct, counters.total));
+    issuersRecord.set(v.recordPseudonym, v.issuerId);
+  }
+  const coreRecords = new Set(input.coreMembership.members);
+  const window = input.rollingWindow ?? [];
+  const fitRatings = rollingCoreRatings({
+    currentRatings: ratingsRecord,
+    coreRecordPseudonyms: coreRecords,
+    window,
+    windowEpochs: params.rollingWindowEpochs,
+  });
+  const coreModel = fitCoreBridging(fitRatings, coreRecords, input.beaconSeed, weightsRecord, bridgingParams);
+  const folded = foldBridgingModel(
+    coreModel,
+    ratingsRecord,
+    coreRecords,
+    bridgingParams.epochs,
+    bridgingParams.lr,
+    bridgingParams.regIntercept,
+    bridgingParams.regFactor,
+  );
+  const merged = mergedFoldedModel(folded);
+  const collusion = detectCollusionAndCapInfluenceV2({
+    model: merged,
+    ratings: ratingsRecord,
+    stakeByVoter: weightsRecord,
+    issuerByVoter: issuersRecord,
+    params: collusionParams,
+  });
+  const cappedPsi = remapWeightsToPsi(collusion.cappedWeights, recordByPsi);
+  const windowDigest = rollingWindowDigest(window.slice(-params.rollingWindowEpochs), input.currentBallotDigest ?? '');
+
+  const claims: GateClaimOutcome[] = [];
+  for (const context of [...input.claims].sort((a, b) => compareCodeUnits(a.claim.claimId, b.claim.claimId))) {
+    const claimIdValue = context.claim.claimId as string;
+    const metrics = computeClaimMetrics({
+      claimId: claimIdValue,
+      ratings: ratingsRecord,
+      nullifiers: revealed.filter((b) => b.claimId === claimIdValue).map((b) => b.nullifier),
+      coreModel,
+      folded: merged,
+      corePsi: coreRecords,
+      cappedWeights: collusion.cappedWeights,
+      coordinationFlagged: collusion.coordinationFlags.get(claimIdValue) === true,
+      minCoreRatings: coreParams.minCoreRatings,
+      phiMinQ32: params.phiMinQ32,
+      includeCoreLevel: true,
+    });
+    const c1 = evaluateC1({
+      registry: input.sourceRegistry,
+      sourceId: context.sourceId,
+      citedSnapshotIds: context.citedSnapshotIds,
+      revisionIndex: input.revisionIndex,
+    });
+    const c2 = isCipSubjectKind(context.subjectKind);
+    const c3 = metrics.distinctNullifiers >= params.quorum;
+    const c5 = evaluateC5(context, input.nowUtc, params);
+    const c6 = workPackagePassesI3([...context.workPackageRecords, ...revealed.filter((b) => b.claimId === claimIdValue)]);
+    const corroborationC4 = evaluateC4CorroborationV2(metrics, params);
+    const disputedC4 = evaluateC4DisputedV2(metrics, params);
+    const target = decideGateTarget({ c1, c2, c3, c5, c6, corroborationC4, disputedC4 });
+    const conditions: GateConditionResults = Object.freeze({
+      C1: c1,
+      C2: c2,
+      C3: c3,
+      C4: target === 'CORROBORATED' ? corroborationC4 : target === 'DISPUTED' ? disputedC4 : corroborationC4,
+      C5: c5,
+      C6: c6,
+    });
+    claims.push(
+      Object.freeze({
+        claimId: claimIdValue,
+        target,
+        metrics,
+        conditions,
+        result: sealClaimDecision(input, context.claim, target, conditions, folded.digest),
+      }),
+    );
+  }
+
+  return Object.freeze({
+    coreModel,
+    folded,
+    clusters: remapClustersToPsi(collusion.clusters, psiByRecord),
+    collusionRecordDigest: collusion.recordDigest,
+    cappedWeights: cappedPsi,
+    corePseudonyms: Object.freeze(
+      [...coreRecords]
+        .map((record) => psiByRecord.get(record))
+        .filter((psi): psi is string => psi !== undefined)
+        .sort(compareCodeUnits),
+    ),
+    claims: Object.freeze(claims),
+    rollingWindowDigest: windowDigest,
   });
 }
 

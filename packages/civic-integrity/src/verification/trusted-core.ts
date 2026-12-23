@@ -7,7 +7,6 @@ import {
   type BridgingParams,
   type BridgingRating,
   DEFAULT_BRIDGING_PARAMS,
-  bridgingModelDigest,
   fitBridging,
   foldedBridgingModelDigest,
   predictBridging,
@@ -130,71 +129,6 @@ export function fitCoreBridging(
     }
   }
   return fitBridging(coreRatings, beaconSeed, bridgeParams, coreWeights);
-}
-
-/**
- * v2: core model on recordPseudonym keys using settled-core ballots from the rolling window plus this epoch.
- * `windowRatings` voters are recordPseudonyms; `currentRatings` use epoch pseudonyms with `recordByEpochPsi`.
- */
-export function fitRollingCoreBridging(input: Readonly<{
-  readonly windowRatings: readonly BridgingRating[];
-  readonly currentRatings: readonly BridgingRating[];
-  readonly coreEpochPsi: ReadonlySet<string>;
-  readonly recordByEpochPsi: ReadonlyMap<string, string>;
-  readonly coreRecords: ReadonlySet<string>;
-  readonly beaconSeed: Uint8Array;
-  readonly weights: ReadonlyMap<string, bigint>;
-  readonly bridgeParams?: BridgingParams;
-}>): BridgingModel {
-  const combined: BridgingRating[] = [...input.windowRatings.filter((r) => input.coreRecords.has(r.voter))];
-  for (const r of input.currentRatings) {
-    if (!input.coreEpochPsi.has(r.voter)) {
-      continue;
-    }
-    const rec = input.recordByEpochPsi.get(r.voter);
-    if (rec && input.coreRecords.has(rec)) {
-      combined.push({ claimId: r.claimId, voter: rec, r: r.r });
-    }
-  }
-  const coreWeights = new Map<string, bigint>();
-  for (const rec of input.coreRecords) {
-    let w = 0n;
-    for (const [psi, record] of input.recordByEpochPsi) {
-      if (record === rec) {
-        w = input.weights.get(psi) ?? 0n;
-        break;
-      }
-    }
-    coreWeights.set(rec, w);
-  }
-  const recordModel = fitBridging(combined, input.beaconSeed, input.bridgeParams ?? DEFAULT_BRIDGING_PARAMS, coreWeights);
-  return remapCoreModelToEpochPsi(recordModel, input.coreEpochPsi, input.recordByEpochPsi);
-}
-
-/** Copy intercepts/factors onto this epoch's core psi_e keys for fold-in and collusion. */
-export function remapCoreModelToEpochPsi(
-  model: BridgingModel,
-  coreEpochPsi: ReadonlySet<string>,
-  recordByEpochPsi: ReadonlyMap<string, string>,
-): BridgingModel {
-  const bV = new Map<string, bigint>();
-  const fV = new Map<string, bigint>();
-  for (const psi of coreEpochPsi) {
-    const rec = recordByEpochPsi.get(psi);
-    if (!rec) {
-      continue;
-    }
-    bV.set(psi, model.bV.get(rec) ?? 0n);
-    fV.set(psi, model.fV.get(rec) ?? 0n);
-  }
-  return Object.freeze({
-    mu: model.mu,
-    bV,
-    bC: model.bC,
-    fV,
-    fC: model.fC,
-    digest: bridgingModelDigest({ mu: model.mu, bV, bC: model.bC, fV, fC: model.fC }),
-  });
 }
 
 export function foldBridgingModel(

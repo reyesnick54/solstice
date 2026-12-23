@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./bbs/civic-bbs": "./src/bbs/civic-bbs.ts"
+    "./bbs/civic-bbs": "./src/bbs/civic-bbs.ts",
+    "./blind-rsa": "./src/blind-rsa/blind-rsa.ts"
   },
   "files": [
     "src"
@@ -17,7 +18,8 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@digitalbazaar/bbs-signatures": "^3.1.0",
+    "@cloudflare/blindrsa-ts": "0.4.6",
+    "@digitalbazaar/bbs-signatures": "3.1.0",
     "@noble/post-quantum": "0.5.4"
   }
 }

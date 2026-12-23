@@ -12,10 +12,17 @@ Blind vouchers credit SkyRey on redeem via `NATIVE_ASSET_REDEEM_VOUCHER` (testne
 
 ### Recipient addresses and privacy
 
-- Use a **fresh recipient account id** per voucher redemption when possible. Reusing the same on-chain recipient links multiple redemptions in the public ledger even though vouchers are blind off chain.
-- The voucher signature binds denomination, settlement digest, and serial digest; it does **not** include the recipient. The recipient is chosen at redeem time in the transaction payload.
-- Hold vouchers locally; never paste settlement signer material into the wallet. Only the chain-verified settlement authority signature on the voucher is carried on the redeem wire.
+- Use a **fresh recipient account id** per voucher redemption, and redeem at a random later time. Reusing a
+  recipient or redeeming right after issuance links redemptions in the public ledger even though vouchers are blind.
+- A voucher is an RFC 9474 blind RSA signature (RSABSSA-SHA384-PSS-Randomized) over a prepared message that holds
+  the epoch, the denomination and a random serial. It does **not** include the recipient; the recipient is chosen in
+  the redeem payload (`NATIVE_ASSET_REDEEM_VOUCHER` V2, `src/native-assets/redeem-voucher.ts`).
+- The redeem payload also carries the epoch voucher key (SPKI DER) and the settlement authority's certificate over
+  it (`voucherKeyCertificateMessage`). Consensus verifies the certificate against the registered authority and the
+  voucher signature against the key.
+- Denominations are powers of two. On-chain vouchers use the chain epoch number (decimal) as their epoch id.
 
 ### Double spend
 
-- Each `serialDigest` may redeem once on chain. After a successful redeem, retain the spend evidence locally; a second redeem with the same serial is rejected.
+- Each voucher serial redeems once. After a successful redeem, keep the spend evidence locally; a second redeem of
+  the same voucher, to any recipient, is rejected.

@@ -1,162 +1,119 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { asUtcInstant } from '@solstice/domain';
-import { SUITE_SUNREY_ED25519_V1 } from '@solstice/security';
-
-import { lintSkyReyCipSource } from '../../../tools/architectural-linter/src/skyrey-constitution.ts';
+import { recordPseudonymFromRecordKey, participationEpochPseudonym } from '../src/privacy/participation-tokens.ts';
+import { claimNullifier } from '../src/verification/identity.ts';
 import {
-  deriveBallotSecret,
-  epochRegistrationNullifier,
-  privacyClaimNullifier,
-  preparePrivacyRegistration,
-  PrivacyEpochVerifierRegistry,
-  EpochRegistrationNullifierLedger,
-  privacyEpochPseudonym,
-  createBbsVerifierIssuerMaterial,
-} from '../src/privacy/index.ts';
-import { claimNullifier, issuerPublicKeyFromSeed, VerifierIssuerRegistry } from '../src/verification/identity.ts';
+  ParticipationEpochRegistry,
+  ParticipationTokenKeyRegistry,
+  SimulatedPartnerIssuer,
+  issuerRegistryWith,
+  newRecordKey,
+  obtainToken,
+  publishTokenKey,
+  registerToken,
+} from './wave7-test-helpers.ts';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const E1 = 'epoch:w7:0001';
+const E2 = 'epoch:w7:0002';
 
-const EPOCH = '2026-W33';
-const OTHER_EPOCH = '2026-W34';
-const REG_AT = asUtcInstant('2026-08-10T00:00:00.000Z');
-const VALID_FROM = asUtcInstant('2026-01-01T00:00:00.000Z');
-const VALID_UNTIL = asUtcInstant('2027-01-01T00:00:00.000Z');
-const ISSUER_SEED = '11'.repeat(32);
+describe('P7.2 / P7.3 blind participation tokens and credential-bound pseudonyms', async () => {
+  const issuers = issuerRegistryWith('issuer.alpha');
+  const tokenKeys = new ParticipationTokenKeyRegistry();
+  const issuer = new SimulatedPartnerIssuer('issuer.alpha');
+  issuer.enrol('person:ada', 'ESTABLISHED');
+  issuer.enrol('person:bo', 'BASIC');
+  for (const e of [E1, E2]) {
+    await publishTokenKey(issuer, tokenKeys, issuers, 'ESTABLISHED', e);
+    await publishTokenKey(issuer, tokenKeys, issuers, 'BASIC', e);
+  }
 
-function masterSecret(byte: number): Uint8Array {
-  const out = new Uint8Array(32);
-  out.fill(byte);
-  return out;
-}
-
-function setupIssuerRegistry(): VerifierIssuerRegistry {
-  const registry = new VerifierIssuerRegistry();
-  registry.apply({
-    op: 'ADD',
-    issuer: {
-      issuerId: 'issuer.fixture',
-      suiteId: SUITE_SUNREY_ED25519_V1,
-      publicKeyHex: issuerPublicKeyFromSeed(ISSUER_SEED, 'issuer.fixture'),
-    },
-    approvers: ['gov.alpha', 'gov.beta'],
-  });
-  return registry;
-}
-
-describe('Wave 7 privacy nullifiers (P7.3)', () => {
-  it('derives ballot secrets, registration nullifiers, and claim nullifiers deterministically', () => {
-    const s = masterSecret(4);
-    const reg1 = epochRegistrationNullifier(s, EPOCH);
-    const reg2 = epochRegistrationNullifier(s, OTHER_EPOCH);
-    assert.notEqual(reg1, reg2);
-    assert.equal(reg1, epochRegistrationNullifier(s, EPOCH));
-    const ballotSecret = deriveBallotSecret(s, EPOCH);
-    const n1 = privacyClaimNullifier(ballotSecret, 'claim.a', EPOCH);
-    const n2 = privacyClaimNullifier(ballotSecret, 'claim.b', EPOCH);
-    assert.notEqual(n1, n2);
-    const psi = privacyEpochPseudonym(s, EPOCH);
-    assert.notEqual(psi, privacyEpochPseudonym(s, OTHER_EPOCH));
-    const legacy = claimNullifier(psi, 'claim.a', EPOCH);
-    assert.notEqual(legacy, n1);
+  it('registers with a blind token; the issuer transcript never contains the token, pseudonym or record key', async () => {
+    const registry = new ParticipationEpochRegistry(issuers, tokenKeys);
+    const recordKey = newRecordKey();
+    const token = await obtainToken(issuer, tokenKeys, 'person:ada', 'ESTABLISHED', E1);
+    assert.equal(typeof token, 'object');
+    if (typeof token === 'string') return;
+    const result = await registerToken(registry, E1, token, recordKey);
+    assert.ok(result.ok);
+    if (!result.ok) return;
+    const transcript = JSON.stringify(issuer.transcript);
+    assert.ok(!transcript.includes(token.preparedHex));
+    assert.ok(!transcript.includes(token.signatureHex));
+    assert.ok(!transcript.includes(result.registration.epochPseudonym));
+    assert.ok(!transcript.includes(result.registration.recordPseudonym));
+    assert.ok(!transcript.includes(recordKey.publicKeyHex));
+    assert.equal(result.registration.recordPseudonym, recordPseudonymFromRecordKey(recordKey.publicKeyHex));
+    assert.equal(result.registration.tier, 'ESTABLISHED');
   });
 
-  it('rejects double registration on the same epoch registration nullifier', async () => {
-    const issuers = setupIssuerRegistry();
-    const ledger = new EpochRegistrationNullifierLedger();
-    const registry = new PrivacyEpochVerifierRegistry(issuers, ledger);
-    const issuer = await createBbsVerifierIssuerMaterial({
-      issuerId: 'issuer.fixture',
-      seed: Uint8Array.from({ length: 32 }, (_, i) => (i + 3) % 256),
-    });
-    const secretA = masterSecret(2);
-    const prepared = await preparePrivacyRegistration({
-      issuer,
-      masterSecret: secretA,
-      epochId: EPOCH,
-      tier: 'BASIC',
-      validFromUtc: VALID_FROM,
-      validUntilUtc: VALID_UNTIL,
-      presentationNonce: Uint8Array.from({ length: 16 }, () => 9),
-    });
-    const first = await registry.register({
-      epochId: EPOCH,
-      masterSecret: secretA,
-      credential: prepared.credential,
-      presentation: prepared.presentation,
-      registrationNullifier: prepared.registrationNullifier,
-      epochPseudonym: prepared.epochPseudonym,
+  it('one token per person per epoch at the issuer; a token cannot be used twice', async () => {
+    const registry = new ParticipationEpochRegistry(issuers, tokenKeys);
+    const token = await obtainToken(issuer, tokenKeys, 'person:bo', 'BASIC', E1);
+    if (typeof token === 'string') assert.fail(token);
+    assert.equal(await obtainToken(issuer, tokenKeys, 'person:bo', 'BASIC', E1), 'ALREADY_ISSUED_THIS_EPOCH');
+    assert.ok((await registerToken(registry, E1, token, newRecordKey())).ok);
+    const again = await registerToken(registry, E1, token, newRecordKey());
+    assert.deepEqual(again, { ok: false, code: 'TOKEN_ALREADY_USED' });
+  });
+
+  it('epoch pseudonyms differ across epochs; only the record key carries a verifier between epochs', async () => {
+    const registry = new ParticipationEpochRegistry(issuers, tokenKeys);
+    const recordKey = newRecordKey();
+    const t1 = await obtainToken(issuer, tokenKeys, 'person:ada', 'ESTABLISHED', E2);
+    if (typeof t1 === 'string') assert.fail(t1);
+    const r1 = await registerToken(registry, E2, t1, recordKey);
+    assert.ok(r1.ok);
+    if (!r1.ok) return;
+    assert.notEqual(participationEpochPseudonym(t1), r1.registration.recordPseudonym);
+    assert.equal(r1.registration.credentialDigest, tokenKeys.lookup('issuer.alpha', 'ESTABLISHED', E2)!.keyId, 'stored digest is the shared key id');
+    // Per-claim nullifiers are bound to the epoch pseudonym, so one token gives one ballot per claim.
+    assert.notEqual(claimNullifier(r1.registration.epochPseudonym, 'claim.x', E2), claimNullifier(r1.registration.epochPseudonym, 'claim.y', E2));
+  });
+
+  it('rejects forged, mis-epoched, mis-tiered and unsigned registrations', async () => {
+    const registry = new ParticipationEpochRegistry(issuers, tokenKeys);
+    const issuer2 = new SimulatedPartnerIssuer('issuer.alpha');
+    issuer2.enrol('person:eve', 'BASIC');
+    await issuer2.keyFor('BASIC', E1);
+    const forgedTokenKeys = new ParticipationTokenKeyRegistry();
+    await publishTokenKey(issuer2, forgedTokenKeys, issuers, 'BASIC', E1);
+    const forged = await obtainToken(issuer2, forgedTokenKeys, 'person:eve', 'BASIC', E1);
+    if (typeof forged === 'string') assert.fail(forged);
+    assert.deepEqual(await registerToken(registry, E1, forged, newRecordKey()), { ok: false, code: 'TOKEN_SIGNATURE_INVALID' });
+
+    issuer.enrol('person:dee', 'ESTABLISHED');
+    const genuine = await obtainToken(issuer, tokenKeys, 'person:dee', 'ESTABLISHED', E1);
+    if (typeof genuine === 'string') assert.fail(genuine);
+    assert.deepEqual(await registerToken(registry, E2, genuine, newRecordKey()), { ok: false, code: 'TOKEN_EPOCH_MISMATCH' });
+    assert.deepEqual(await registerToken(registry, E1, { ...genuine, tier: 'BASIC' }, newRecordKey()), { ok: false, code: 'TOKEN_SIGNATURE_INVALID' });
+    const recordKey = newRecordKey();
+    const bad = await registry.register({
+      epochId: E1,
+      token: genuine,
+      recordPublicKeyHex: recordKey.publicKeyHex,
+      recordSignatureHex: 'ab'.repeat(64),
       subjectConflictIds: [],
-      languages: ['en'],
-      registeredAtUtc: REG_AT,
+      languages: [],
+      registeredAtUtc: '2026-07-20T00:00:00.000Z' as never,
     });
-    assert.equal(first.ok, true);
-    const second = await registry.register({
-      epochId: EPOCH,
-      masterSecret: secretA,
-      credential: prepared.credential,
-      presentation: prepared.presentation,
-      registrationNullifier: prepared.registrationNullifier,
-      epochPseudonym: prepared.epochPseudonym,
-      subjectConflictIds: [],
-      languages: ['en'],
-      registeredAtUtc: REG_AT,
-    });
-    assert.equal(second.ok, false);
-    if (second.ok) {
-      throw new Error('expected refusal');
-    }
-    assert.equal(second.code, 'NULLIFIER_ALREADY_SPENT');
+    assert.deepEqual(bad, { ok: false, code: 'RECORD_SIGNATURE_INVALID' });
   });
 
-  it('allows two distinct master secrets with different registration nullifiers', async () => {
-    const issuers = setupIssuerRegistry();
-    const registry = new PrivacyEpochVerifierRegistry(issuers);
-    const issuer = await createBbsVerifierIssuerMaterial({
-      issuerId: 'issuer.fixture',
-      seed: Uint8Array.from({ length: 32 }, (_, i) => (i + 5) % 256),
-    });
-    for (const byte of [6, 7] as const) {
-      const secret = masterSecret(byte);
-      const prepared = await preparePrivacyRegistration({
-        issuer,
-        masterSecret: secret,
-        epochId: EPOCH,
-        tier: 'BASIC',
-        validFromUtc: VALID_FROM,
-        validUntilUtc: VALID_UNTIL,
-        presentationNonce: Uint8Array.from({ length: 16 }, () => byte),
-      });
-      const result = await registry.register({
-        epochId: EPOCH,
-        masterSecret: secret,
-        credential: prepared.credential,
-        presentation: prepared.presentation,
-        registrationNullifier: prepared.registrationNullifier,
-        epochPseudonym: prepared.epochPseudonym,
-        subjectConflictIds: [],
-        languages: ['en'],
-        registeredAtUtc: REG_AT,
-      });
-      assert.equal(result.ok, true);
-    }
-    assert.equal(registry.entries().length, 2);
-  });
-
-  it('does not persist identity fields on registration or nullifier ledger records', async () => {
-    const civicRoot = join(REPO_ROOT, 'packages/civic-integrity/src/privacy');
-    const { readFileSync } = await import('node:fs');
-    for (const file of ['registration.ts', 'nullifiers.ts', 'pseudonyms.ts']) {
-      const rel = `packages/civic-integrity/src/privacy/${file}`;
-      const source = readFileSync(join(civicRoot, file), 'utf8');
-      assert.equal(lintSkyReyCipSource(rel, source, REPO_ROOT).length, 0);
-      assert.doesNotMatch(source, /\b(email|wallet|kyc|userId|account)\b/);
-    }
-    const spend = { epochId: EPOCH, nullifier: 'ab'.repeat(32), spendDigest: 'cd'.repeat(32) };
-    const serialized = JSON.stringify(spend);
-    assert.doesNotMatch(serialized, /masterSecret|pseudonym/);
+  it('one record key registers once per epoch', async () => {
+    const registry = new ParticipationEpochRegistry(issuers, tokenKeys);
+    const shared = newRecordKey();
+    const issuerB = new SimulatedPartnerIssuer('issuer.alpha');
+    issuerB.enrol('person:a2', 'BASIC');
+    issuerB.enrol('person:b2', 'BASIC');
+    const keysB = new ParticipationTokenKeyRegistry();
+    await publishTokenKey(issuerB, keysB, issuers, 'BASIC', E1);
+    const registryB = new ParticipationEpochRegistry(issuers, keysB);
+    const ta = await obtainToken(issuerB, keysB, 'person:a2', 'BASIC', E1);
+    const tb = await obtainToken(issuerB, keysB, 'person:b2', 'BASIC', E1);
+    if (typeof ta === 'string' || typeof tb === 'string') assert.fail('token');
+    assert.ok((await registerToken(registryB, E1, ta, shared)).ok);
+    assert.deepEqual(await registerToken(registryB, E1, tb, shared), { ok: false, code: 'RECORD_ALREADY_REGISTERED_THIS_EPOCH' });
+    void registry;
   });
 });

@@ -1,127 +1,110 @@
 /**
- * Discrete Laplace (two-sided geometric) noise for published civic aggregates (Wave 7 P7.8).
- * Rational ε = num/den; Canonne–Kamath–Steinke (2020) G1 − G2 with DetRng (fixed.ts).
- * OpenDP 0.17 cross-check fixtures only — not a runtime dependency (ADR-0054 row 7).
+ * Differentially private releases of published aggregates (P7.8).
+ *
+ * Exact discrete Laplace sampling for a rational epsilon, following Canonne, Kamath and Steinke,
+ * "The Discrete Gaussian for Differential Privacy" (2020), Algorithms 1 and 2: only integer arithmetic
+ * and uniform integer draws, so there is no floating-point leakage. Randomness comes from a per-epoch
+ * secret seed (sealed in dp-seed-store.ts, never from the public beacon) through DetRng, so an auditor
+ * holding the seed can reproduce every draw.
+ *
+ * Cells below k are suppressed before any noise and consume no budget. Every release draws on the
+ * ledger (dp-budget.ts), which enforces both the per-epoch and the lifetime limit. DP never touches gate decisions,
+ * ballots, epoch roots, settlement or emission (I1); those stay exact and public.
  */
 
-import { createHash } from 'node:crypto';
-
 import type { UtcInstant } from '@solstice/domain';
-import type { KeyProvider } from '@solstice/security';
 
 import { civicDomainDigest, civicRecordDigest } from '../codec/hash.ts';
 import { requireCanonicalCegUtcInstant } from '../graph/canonical-instant.ts';
-import { DetRng, ONE, floorDiv, q, qmul } from '../verification/fixed.ts';
-import type { DpBudgetScope } from './dp-budget.ts';
-import { SkyReyDpBudgetLedger } from './dp-budget.ts';
+import { DetRng } from '../verification/fixed.ts';
+import type { DpBudgetScope, SkyReyDpBudgetLedger } from './dp-budget.ts';
 import { SKYREY_PRIVACY_DP_PARAMS_TESTNET_V1, type SkyReyPrivacyDpParameterSet } from './params.ts';
 
-export type RationalEpsilon = Readonly<{
-  readonly num: bigint;
-  readonly den: bigint;
-}>;
+export type RationalEpsilon = Readonly<{ readonly num: bigint; readonly den: bigint }>;
 
-export type DpAggregateReleaseRecordV1 = Readonly<{
-  readonly schemaVersion: 'cip.privacy.dp_aggregate_release.v1';
-  readonly scope: DpBudgetScope;
-  readonly releaseId: string;
-  readonly cellKey: string;
-  readonly trueCount: string;
-  readonly noisyCount: string;
-  readonly suppressed: boolean;
-  readonly epsilonNum: string;
-  readonly epsilonDen: string;
-  readonly epsilonDeltaQ32: string;
-  readonly seedCommitment: string;
-  readonly releasedAtUtc: UtcInstant;
-  readonly recordDigest: string;
-}>;
-
-export type DpReleaseRefusal =
-  | { readonly ok: false; readonly code: 'CELL_SUPPRESSED' | 'BUDGET_REFUSED'; readonly message: string }
-  | { readonly ok: true; readonly release: DpAggregateReleaseRecordV1 };
-
-const TAYLOR_TERMS = 16;
-
-/** Q32 approximation of exp(−num/den) via Taylor series (floor at each term). */
-export function expNegQ32(num: bigint, den: bigint): bigint {
-  if (num < 0n || den <= 0n) {
-    throw new RangeError('expNegQ32 expects non-negative num and positive den');
-  }
-  if (num === 0n) {
-    return ONE;
-  }
-  const xQ = q(num, den);
-  let sum = ONE;
-  let term = ONE;
-  for (let i = 1n; i <= BigInt(TAYLOR_TERMS); i += 1n) {
-    term = floorDiv(-qmul(term, xQ), i);
-    sum += term;
-    if (term === 0n) {
-      break;
-    }
-  }
-  return sum < 0n ? 0n : sum;
+function assertEpsilon(e: RationalEpsilon): void {
+  if (e.num <= 0n || e.den <= 0n) throw new RangeError('epsilon must be a positive rational');
 }
 
-function oneMinusExpNegQ32(epsilon: RationalEpsilon): bigint {
-  const value = ONE - expNegQ32(epsilon.num, epsilon.den);
-  return value <= 0n ? 1n : value > ONE ? ONE - 1n : value;
+/** Bernoulli(num/den) from one uniform draw. */
+function bernoulliRational(rng: DetRng, num: bigint, den: bigint): boolean {
+  if (num <= 0n) return false;
+  if (num >= den) return true;
+  return rng.below(den) < num;
 }
 
-/** Sample geometric on {0,1,…} with success probability p (Q32): P(K=k)=(1-p)^k p. */
-export function sampleGeometricQ32(rng: DetRng, pQ32: bigint): bigint {
-  if (pQ32 <= 0n || pQ32 > ONE) {
-    throw new RangeError('pQ32 must be in (0, ONE]');
+/** CKS Algorithm 1: Bernoulli(exp(−num/den)) exactly. */
+export function bernoulliExpNeg(rng: DetRng, num: bigint, den: bigint): boolean {
+  if (num < 0n || den <= 0n) throw new RangeError('bernoulliExpNeg expects num >= 0, den > 0');
+  let n = num;
+  while (n > den) {
+    // exp(−γ) = exp(−1)^floor(γ) · exp(−(γ − floor(γ)))
+    if (!bernoulliExpNegAtMostOne(rng, den, den)) return false;
+    n -= den;
   }
-  const u = rng.below(ONE);
-  let oneMinusPto = ONE;
-  for (let k = 0n; ; k += 1n) {
-    oneMinusPto = qmul(oneMinusPto, ONE - pQ32);
-    const cdf = ONE - oneMinusPto;
-    if (u < cdf || k >= 4096n) {
-      return k;
-    }
-  }
+  return bernoulliExpNegAtMostOne(rng, n, den);
 }
 
-/** Discrete Laplace noise (mean 0): G1 − G2, ε rational. */
+function bernoulliExpNegAtMostOne(rng: DetRng, num: bigint, den: bigint): boolean {
+  // γ = num/den ∈ [0, 1]: K = 1; while Bernoulli(γ/K) { K += 1 }; return K odd.
+  let k = 1n;
+  while (bernoulliRational(rng, num, den * k)) k += 1n;
+  return k % 2n === 1n;
+}
+
+/**
+ * CKS Algorithm 2: discrete Laplace with scale t/s, P(x) ∝ exp(−|x|·s/t). For sensitivity 1 and
+ * epsilon = num/den the scale is 1/epsilon = den/num, so t = den and s = num.
+ */
 export function sampleDiscreteLaplace(rng: DetRng, epsilon: RationalEpsilon): bigint {
-  if (epsilon.num <= 0n || epsilon.den <= 0n) {
-    throw new RangeError('epsilon num and den must be positive');
+  assertEpsilon(epsilon);
+  const t = epsilon.den;
+  const s = epsilon.num;
+  for (;;) {
+    const u = rng.below(t);
+    if (!bernoulliExpNeg(rng, u, t)) continue;
+    let v = 0n;
+    while (bernoulliExpNeg(rng, 1n, 1n)) v += 1n;
+    const x = u + t * v;
+    const y = x / s;
+    const negative = rng.below(2n) === 1n;
+    if (negative && y === 0n) continue;
+    return negative ? -y : y;
   }
-  const pQ32 = oneMinusExpNegQ32(epsilon);
-  const g1 = sampleGeometricQ32(rng, pQ32);
-  const g2 = sampleGeometricQ32(rng, pQ32);
-  return g1 - g2;
 }
 
-export function dpEpochSeedCommitment(seed: Uint8Array): string {
-  if (seed.length !== 32) {
-    throw new TypeError('DP epoch seed must be 32 bytes');
-  }
+/** Budget accounting rounds epsilon up, so the ledger never under-counts what a release spent. */
+export function epsilonToQ32Ceil(epsilon: RationalEpsilon): bigint {
+  assertEpsilon(epsilon);
+  return (epsilon.num * (1n << 32n) + epsilon.den - 1n) / epsilon.den;
+}
+
+export function dpSeedCommitment(seed: Uint8Array): string {
+  if (seed.length !== 32) throw new TypeError('DP epoch seed must be 32 bytes');
   return civicDomainDigest('sunrey/civic/dp_epoch_seed/v1', seed);
 }
 
-/** Derive a per-epoch DP seed via KeyProvider (never from the public beacon). */
-export function deriveDpEpochSeed(keys: KeyProvider, epochId: string): Buffer {
-  const payload = `sunrey/civic/dp_epoch_seed_material/v1\0${epochId}`;
-  const signed = keys.sign('DATA_ENCRYPTION', Buffer.from(payload, 'utf8'));
-  if (!signed.ok) {
-    throw new Error(signed.error.message);
-  }
-  return createHash('sha256').update(signed.value.hex, 'hex').digest();
-}
+export type DpReleaseRecordV1 = Readonly<{
+  readonly schemaVersion: 'cip.privacy.dp_release.v1';
+  readonly scope: DpBudgetScope;
+  readonly releaseId: string;
+  readonly cellKey: string;
+  /** Absent for a suppressed cell; the true count is never published. */
+  readonly noisyCount: string | null;
+  readonly suppressed: boolean;
+  readonly epsilonNum: string;
+  readonly epsilonDen: string;
+  readonly seedCommitment: string;
+  readonly releasedAtUtc: string;
+  readonly recordDigest: string;
+}>;
 
-export function dpNoiseRng(seed: Uint8Array, drawTag: string): DetRng {
-  return new DetRng(`sunrey/civic/dp_noise/${drawTag}`, seed);
-}
+export type DpReleaseResult =
+  | Readonly<{ ok: true; release: DpReleaseRecordV1 }>
+  | Readonly<{ ok: false; code: 'EPOCH_BUDGET_REFUSED' | 'LIFETIME_BUDGET_REFUSED'; message: string }>;
 
-export function epsilonToDeltaQ32(epsilon: RationalEpsilon): bigint {
-  return q(epsilon.num, epsilon.den);
-}
-
-export function releaseNoisyCount(input: {
+/** Release one count cell: suppress small cells, else spend budget and add exact discrete Laplace noise. */
+export function releaseCount(input: {
   readonly ledger: SkyReyDpBudgetLedger;
   readonly params?: SkyReyPrivacyDpParameterSet;
   readonly scope: DpBudgetScope;
@@ -129,53 +112,46 @@ export function releaseNoisyCount(input: {
   readonly cellKey: string;
   readonly trueCount: bigint;
   readonly epsilon: RationalEpsilon;
-  readonly seed: Uint8Array;
-  readonly seedCommitment: string;
+  readonly epochSeed: Uint8Array;
   readonly releasedAtUtc: UtcInstant;
-}): DpReleaseRefusal {
+}): DpReleaseResult {
   const params = input.params ?? SKYREY_PRIVACY_DP_PARAMS_TESTNET_V1;
-  if (input.trueCount < 0n) {
-    throw new RangeError('trueCount must be non-negative');
-  }
-  const releasedAtUtc = requireCanonicalCegUtcInstant(input.releasedAtUtc);
-  if (input.trueCount < BigInt(params.suppressionThresholdK)) {
-    return {
-      ok: false,
-      code: 'CELL_SUPPRESSED',
-      message: `count ${input.trueCount} below k=${params.suppressionThresholdK}`,
+  const at = requireCanonicalCegUtcInstant(input.releasedAtUtc);
+  const seedCommitment = dpSeedCommitment(input.epochSeed);
+  const seal = (noisyCount: string | null, suppressed: boolean): DpReleaseRecordV1 => {
+    const body = {
+      schemaVersion: 'cip.privacy.dp_release.v1' as const,
+      scope: Object.freeze({ ...input.scope }),
+      releaseId: input.releaseId,
+      cellKey: input.cellKey,
+      noisyCount,
+      suppressed,
+      epsilonNum: input.epsilon.num.toString(10),
+      epsilonDen: input.epsilon.den.toString(10),
+      seedCommitment,
+      releasedAtUtc: at,
     };
+    return Object.freeze({ ...body, recordDigest: civicRecordDigest('sunrey/civic/dp_release/v1', body) });
+  };
+  if (input.trueCount < BigInt(params.suppressionThresholdK)) {
+    return { ok: true, release: seal(null, true) };
   }
-  const epsilonDeltaQ32 = epsilonToDeltaQ32(input.epsilon);
-  const budget = input.ledger.consume({
+  const q32 = epsilonToQ32Ceil(input.epsilon);
+  const consumed = input.ledger.consume({
     scope: input.scope,
     releaseId: input.releaseId,
-    epsilonDeltaQ32,
-    queryClass: 'noisy_count',
-    consumedAtUtc: releasedAtUtc,
+    epsilonDeltaQ32: q32,
+    queryClass: 'COUNT',
+    consumedAtUtc: input.releasedAtUtc,
   });
-  if (!budget.ok) {
-    return { ok: false, code: 'BUDGET_REFUSED', message: budget.error.message };
+  if (!consumed.ok) {
+    return {
+      ok: false,
+      code: consumed.error.code === 'LIFETIME_EPSILON_EXCEEDED' ? 'LIFETIME_BUDGET_REFUSED' : 'EPOCH_BUDGET_REFUSED',
+      message: consumed.error.message,
+    };
   }
-  const rng = dpNoiseRng(input.seed, `${input.scope.epochId}:${input.cellKey}`);
-  const noise = sampleDiscreteLaplace(rng, input.epsilon);
-  const noisyCount = input.trueCount + noise;
-  const partial = {
-    schemaVersion: 'cip.privacy.dp_aggregate_release.v1' as const,
-    scope: Object.freeze({ ...input.scope }),
-    releaseId: input.releaseId,
-    cellKey: input.cellKey,
-    trueCount: input.trueCount.toString(),
-    noisyCount: noisyCount.toString(),
-    suppressed: false,
-    epsilonNum: input.epsilon.num.toString(),
-    epsilonDen: input.epsilon.den.toString(),
-    epsilonDeltaQ32: epsilonDeltaQ32.toString(),
-    seedCommitment: input.seedCommitment,
-    releasedAtUtc,
-  };
-  const release = Object.freeze({
-    ...partial,
-    recordDigest: civicRecordDigest('sunrey/civic/dp_aggregate_release/v1', partial),
-  });
-  return { ok: true, release };
+  const rng = new DetRng(`sunrey/civic/dp_noise/${input.scope.datasetId}/${input.releaseId}/${input.cellKey}`, input.epochSeed);
+  const noisy = input.trueCount + sampleDiscreteLaplace(rng, input.epsilon);
+  return { ok: true, release: seal(noisy.toString(10), false) };
 }
