@@ -32,7 +32,6 @@ import { createSff3AdministrativeRoutes } from './operations/governance-routes.t
 import { createInternalHeliosPlatformRoutes } from './internal-helios/platform-routes.ts';
 import { createReyBeamExperienceRoutes } from './reybeam-experience-routes.ts';
 import { createCivicPlatformRoutes } from './civic-platform-routes.ts';
-import { createCivicPlatformRoutes } from './civic-platform-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -156,12 +155,6 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createHeliosNexusCommerceRoutes({ environment: 'simulation' }));
   routes.push(...createNexusCommercialDocumentRoutes());
   routes.push(...createNexusVerifiedReceiptRoutes());
-  routes.push(
-    ...createCivicPlatformRoutes({
-      deploymentTier: deps.config.deploymentTier,
-      environment: 'simulation',
-    }),
-  );
   routes.push(...createPrismInfrastructureRoutes({ environment: deps.config.environment }));
   routes.push(...createPrismMetlRoutes({ environment: deps.config.environment }));
   routes.push(...createAtlasPrismIntegrationRoutes());
