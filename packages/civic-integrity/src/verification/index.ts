@@ -47,3 +47,23 @@ export type {
   RevealedBallot,
   TrackRecordUpdateV1,
 } from './types.ts';
+export {
+  VERIFIER_LEVELS,
+  CIP_VERIFIER_LEVEL_THRESHOLDS_TESTNET,
+  verifierLevelForRecord,
+  rhoForLevel,
+  computeLevelTransitionsAtEpochBoundary,
+  type VerifierLevel,
+  type VerifierLevelChangedEvent,
+} from './levels.ts';
+export {
+  buildSettledWork,
+  deltaRQ32ForBallot,
+  deltaRQ32ToMinor,
+  settleClaimBallots,
+  settlementContributionsFromClaims,
+  wiseEpochFromSettledWork,
+  DELTA_R_Q32_TO_MINOR_RULE,
+  CIP_NON_REVEAL_PENALTY_Q32,
+} from './settlement.ts';
+export { resolveChallengeBond, type ChallengeBondLockIntent, type ChallengeBondResolution } from './bonds.ts';
