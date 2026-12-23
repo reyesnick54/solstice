@@ -46,6 +46,14 @@ export {
 } from './envelope.ts';
 
 export {
+  skyreyWave9StateEnvelope,
+  wrapSkyreyWave9Body,
+  type SkyreyApiDataState,
+  type SkyreyApiNetworkState,
+  type SkyreyWave9StateEnvelope,
+} from './wave9-envelope.ts';
+
+export {
   CIVIC_INTEGRITY_ACCESS_CLASSES,
   CIVIC_INTEGRITY_PERMISSIONS,
   CIVIC_INTEGRITY_SCOPE_ALIASES,
@@ -70,3 +78,7 @@ export {
   type CivicIntegrityBootstrapPayload,
   type CivicIntegrityBootstrapRequest,
 } from './bootstrap.ts';
+
+export * from './verification-context.ts';
+export * from './verification-handlers.ts';
+export * from './verification-fixture.ts';

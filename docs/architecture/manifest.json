@@ -1568,6 +1568,7 @@
         "packages/kernel",
         "packages/personal-data-vault",
         "packages/consent",
+        "packages/civic-integrity",
         "packages/information-market",
         "packages/clean-room",
         "packages/sunrey-coin",
