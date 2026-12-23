@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "cip.api_envelope.v1",
+  "title": "Civic Integrity API envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "apiVersion",
+    "legalReviewState",
+    "requestId",
+    "generatedAtUtc",
+    "layer",
+    "state",
+    "query",
+    "pagination",
+    "envelopeDigest",
+    "etag",
+    "data",
+    "error"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "cip.api_envelope.v1" },
+    "apiVersion": { "const": "v1" },
+    "legalReviewState": { "const": "RESEARCH_REQUIRED" },
+    "requestId": { "type": "string", "minLength": 1 },
+    "generatedAtUtc": { "type": "string", "format": "date-time" },
+    "layer": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "string",
+          "enum": ["L1_ONTOLOGY", "L2_PROPOSALS", "L3_VERIFICATION_GATE", "L4_APPEND_LOG"]
+        }
+      ]
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataState", "networkState", "testCoinLabel"],
+      "properties": {
+        "dataState": {
+          "type": "string",
+          "enum": ["SKYREY_TEST_COIN_SIMULATION", "SKYREY_TEST_COIN_TESTNET", "NOT_APPLICABLE"]
+        },
+        "networkState": {
+          "type": "string",
+          "enum": ["simulation", "testnet", "live", "NOT_APPLICABLE"]
+        },
+        "testCoinLabel": {
+          "oneOf": [{ "type": "null" }, { "const": "NON_PRODUCTION_TEST_COINS" }]
+        }
+      }
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asOfUtc", "readMode"],
+      "properties": {
+        "asOfUtc": { "oneOf": [{ "type": "null" }, { "type": "string", "format": "date-time" }] },
+        "readMode": {
+          "oneOf": [{ "type": "null" }, { "type": "string", "enum": ["asKnown", "asPublished"] }]
+        }
+      }
+    },
+    "pagination": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cursor", "nextCursor", "pageSize", "hasMore"],
+          "properties": {
+            "cursor": { "oneOf": [{ "type": "null" }, { "type": "string" }] },
+            "nextCursor": { "oneOf": [{ "type": "null" }, { "type": "string" }] },
+            "pageSize": { "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 1, "maximum": 200 }] },
+            "hasMore": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "envelopeDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "etag": { "type": "string", "pattern": "^W/\"[a-f0-9]{64}\"$" },
+    "data": {},
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["errorCode", "category", "message", "retryable", "detailsSafeForClient"],
+          "properties": {
+            "errorCode": {
+              "type": "string",
+              "enum": [
+                "VALIDATION",
+                "NOT_FOUND",
+                "POLICY_DENIED",
+                "CONFLICT",
+                "STALE_AS_OF",
+                "INVALID_CURSOR",
+                "INVALID_Q32",
+                "INVALID_READ_MODE",
+                "PRECONDITION_FAILED",
+                "RATE_LIMITED",
+                "INTERNAL"
+              ]
+            },
+            "category": {
+              "type": "string",
+              "enum": ["VALIDATION", "NOT_FOUND", "POLICY", "CONFLICT", "PRECONDITION", "RATE_LIMIT", "INTERNAL"]
+            },
+            "message": { "type": "string" },
+            "retryable": { "type": "boolean" },
+            "detailsSafeForClient": {
+              "type": "object",
+              "additionalProperties": { "type": "string" }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "data": { "not": { "type": "null" } },
+        "error": { "const": null }
+      },
+      "required": ["data", "error"]
+    },
+    {
+      "properties": {
+        "data": { "const": null },
+        "error": { "type": "object" }
+      },
+      "required": ["data", "error"]
+    }
+  ]
+}

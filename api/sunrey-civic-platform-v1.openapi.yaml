@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info:
+  title: SunRey Civic Integrity Platform API
+  version: v1
+  description: >
+    Wave 9 read-only CIP serving contracts. All success responses use
+    cip.api_envelope.v1. Not a ledger, Kernel, mint, or Exchange.
+  x-sunrey-cip-wave9: true
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /cip/v1/platform/health:
+    get:
+      operationId: getCipPlatformHealth
+      summary: Civic platform liveness (simulation)
+      responses:
+        "200":
+          description: Wrapped health payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CipApiEnvelopeV1"
+        "500":
+          description: Internal error envelope
+  /cip/v1/measures/domains:
+    get:
+      operationId: listCipMeasureDomains
+      summary: Domain-scoped measure read model (single subject; no ranking)
+      parameters:
+        - in: query
+          name: asOf
+          schema: { type: string, format: date-time }
+        - in: query
+          name: readMode
+          schema: { type: string, enum: [asKnown, asPublished] }
+        - in: query
+          name: cursor
+          schema: { type: string }
+      responses:
+        "200":
+          description: Measure view envelope
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CipApiEnvelopeV1"
+components:
+  schemas:
+    CipApiEnvelopeV1:
+      description: Canonical civic API envelope (see api/components/cip-envelope-v1.schema.json)
+      type: object
+      required:
+        - schemaVersion
+        - apiVersion
+        - state
+        - envelopeDigest
+        - etag
+        - data
+        - error
+      properties:
+        schemaVersion:
+          const: cip.api_envelope.v1
+        apiVersion:
+          const: v1
+        state:
+          type: object
+        envelopeDigest:
+          type: string
+        etag:
+          type: string
+        data: {}
+        error:
+          oneOf:
+            - { type: "null" }
+            - { type: object }

@@ -61,6 +61,35 @@ function extractRefs(text) {
   return [...text.matchAll(/\$ref:\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 }
 
+function isCipWave9OpenApi(text) {
+  return /^\s+x-sunrey-cip-wave9:\s*true\s*$/m.test(text);
+}
+
+const CIP_ENVELOPE_REF_RE = /cip-envelope-v1|cip\.api_envelope|CipApiEnvelope/i;
+
+/**
+ * Wave 9 civic OpenAPI: every HTTP 200 response must reference the envelope schema.
+ */
+function checkCipWave9EnvelopeResponses(rel, text) {
+  const findings = [];
+  if (!isCipWave9OpenApi(text)) {
+    return findings;
+  }
+  const blocks = [...text.matchAll(/^ {8}"200":\s*$/gm)];
+  if (blocks.length === 0) {
+    findings.push(`${rel}: x-sunrey-cip-wave9 spec must declare at least one HTTP 200 response`);
+    return findings;
+  }
+  for (const match of blocks) {
+    const start = match.index ?? 0;
+    const slice = text.slice(start, start + 900);
+    if (!CIP_ENVELOPE_REF_RE.test(slice)) {
+      findings.push(`${rel}: HTTP 200 response must reference cip.api_envelope / CipApiEnvelope (near offset ${start})`);
+    }
+  }
+  return findings;
+}
+
 function refExists(text, ref) {
   if (!ref.startsWith('#/')) return false;
   const parts = ref.slice(2).split('/');
@@ -146,6 +175,7 @@ export function checkApiSpecs(root = ROOT) {
         findings.push(`${rel}: unresolved $ref ${ref}`);
       }
     }
+    findings.push(...checkCipWave9EnvelopeResponses(rel, text));
   }
   return { findings, files: files.length };
 }

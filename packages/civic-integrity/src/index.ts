@@ -124,3 +124,4 @@ export {
 export type { GateDecision, GateConditionResults } from './gate/decision.ts';
 
 export * from './verification/index.ts';
+export * from './api/index.ts';
