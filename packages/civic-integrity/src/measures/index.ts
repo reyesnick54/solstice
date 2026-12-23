@@ -50,6 +50,42 @@ export {
   buildWave8MeasureContext,
   WAVE8_FIXTURE_AS_OF,
 } from './fixtures/wave8-context.ts';
+export {
+  LENS_SPEC_DOMAIN,
+  LENS_SPEC_SCHEMA,
+  digestMethodSources,
+  encodeLensSpecWire,
+  lensSpecDigest,
+  type LensEstimator,
+  type LensParameters,
+  type LensSpecV1,
+} from './lens/spec.ts';
+export {
+  LENS_VERSIONS_ANCHOR_SCHEMA,
+  buildLensVersionsAnchorPayload,
+  type AnchoredLensVersionRow,
+} from './lens/anchor.ts';
+export {
+  METHOD_DIGEST_SOURCE_PATHS,
+  currentMethodDigest,
+  loadPinnedMethodDigest,
+} from './lens/method-digest.ts';
+export {
+  LensRegistry,
+  type LensRegistryRefusal,
+  type LensVersion,
+  type LensVersionStatus,
+} from './lens/registry.ts';
+export {
+  lensesAreIndependent,
+  publishableLensesFor,
+  type PublishableLensesResult,
+} from './lens/plurality.ts';
+export {
+  buildLensAggregationResult,
+  LENS_AGGREGATION_RESULT_SCHEMA,
+  type LensAggregationResult,
+} from './lens/aggregation.ts';
 
 export {
   MEASURE_OUTCOME_KINDS,
