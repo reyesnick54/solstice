@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,4 +47,18 @@ Canonical specifications:
 `;
 
 writeFileSync(join(root, 'docs/developers/api-reference.md'), markdown);
+
+const civicSpec = readFileSync(join(root, 'api/sunrey-civic-v1.openapi.yaml'), 'utf8');
+const civicOps = [...civicSpec.matchAll(/operationId:\s+(\S+)/g)].map((m) => m[1]);
+const civicMd = `# Civic API reference (generated)
+
+From \`api/sunrey-civic-v1.openapi.yaml\`.
+
+## Operations
+
+${civicOps.map((id) => `- \`${id}\``).join('\n')}
+`;
+mkdirSync(join(root, 'docs/api/civic'), { recursive: true });
+writeFileSync(join(root, 'docs/api/civic/reference.md'), civicMd);
 console.log('wrote docs/developers/api-reference.md');
+console.log('wrote docs/api/civic/reference.md');

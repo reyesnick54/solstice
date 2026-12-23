@@ -38,6 +38,7 @@
     "check:assimilation-quarantine": "node scripts/check-assimilation-quarantine.mjs",
     "check:build-status": "node scripts/check-build-status.mjs",
     "check:api": "node scripts/check-api-specs.mjs",
+    "conformance:civic-api": "node --experimental-strip-types --disable-warning=ExperimentalWarning tests/conformance/civic-api/run.mjs",
     "check:migrations": "node scripts/check-migration-quality.mjs",
     "productization:preflight": "node scripts/productization-preflight.mjs",
     "qualify:backend-rc": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-backend-rc.mjs",

@@ -16,7 +16,8 @@
     "./sources": "./src/sources/index.ts",
     "./policy/facts": "./src/policy/facts.ts",
     "./privacy": "./src/privacy/index.ts",
-    "./measures": "./src/measures/index.ts"
+    "./measures": "./src/measures/index.ts",
+    "./api": "./src/api/index.ts"
   },
   "files": [
     "src",

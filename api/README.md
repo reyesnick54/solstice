@@ -10,6 +10,8 @@ Canonical machine-readable definitions for the developer platform.
 - `sunrey-webhooks-v1.json` — versioned webhook event and signing schema
 - `sunrey-sdk-vectors-v1.json` — cross-language identifiers
 - `sunrey-consumer-bff-v1.openapi.yaml` — Consumer BFF / Lovable orchestration API (`/api/v1`), including Phase C payments and recipients. Not the chain `/v1` gateway.
+- `sunrey-civic-v1.openapi.yaml` — Civic Integrity Protocol / SkyRey Wave 9 platform API (`/api/v1/civic/*`, verifier plane). See `docs/architecture/SKYREY_WAVE9_API_PLATFORM.md`.
+- `sunrey-civic-verifier-v1.openapi.yaml` — Verifier-plane companion spec.
 
 Public API version: **v1**
 
