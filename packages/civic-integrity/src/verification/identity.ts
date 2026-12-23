@@ -15,9 +15,13 @@ import { encodeString } from '@solstice/sunrey-chain/blocks';
 
 import { civicDomainDigest, civicRecordDigest } from '../codec/hash.ts';
 import { requireCanonicalCegUtcInstant } from '../graph/canonical-instant.ts';
+import type { CredentialRevocationLedger } from '../privacy/revocation.ts';
 
 export const VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE = 'SIMULATION_ISSUER_LINKABLE' as const;
-export type VerifierCredentialIssuerMode = typeof VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE;
+export const VERIFIER_CREDENTIAL_ISSUER_MODE_BLIND_BBS = 'BLIND_BBS_ISSUER_UNLINKABLE' as const;
+export type VerifierCredentialIssuerMode =
+  | typeof VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE
+  | typeof VERIFIER_CREDENTIAL_ISSUER_MODE_BLIND_BBS;
 
 export type VerifierCredentialTier = 'BASIC' | 'ESTABLISHED';
 
@@ -28,6 +32,8 @@ export type VerifierCredentialBodyV1 = Readonly<{
   readonly tier: VerifierCredentialTier;
   readonly validFromUtc: UtcInstant;
   readonly validUntilUtc: UtcInstant;
+  /** Wave 7 revocation handle — published if revoked; never the pseudonym (I3). */
+  readonly revocationHandle?: string;
 }>;
 
 export type VerifierCredentialV1 = VerifierCredentialBodyV1 &
@@ -122,17 +128,18 @@ function signatureProvider() {
 }
 
 function credentialMessage(body: VerifierCredentialBodyV1): Buffer {
-  return Buffer.from(
-    civicRecordDigest('sunrey/civic/verifier_credential/v1', {
-      schemaVersion: body.schemaVersion,
-      pseudonym: body.pseudonym,
-      issuerId: body.issuerId,
-      tier: body.tier,
-      validFromUtc: body.validFromUtc,
-      validUntilUtc: body.validUntilUtc,
-    }),
-    'hex',
-  );
+  const record: Record<string, unknown> = {
+    schemaVersion: body.schemaVersion,
+    pseudonym: body.pseudonym,
+    issuerId: body.issuerId,
+    tier: body.tier,
+    validFromUtc: body.validFromUtc,
+    validUntilUtc: body.validUntilUtc,
+  };
+  if (body.revocationHandle !== undefined) {
+    record.revocationHandle = body.revocationHandle;
+  }
+  return Buffer.from(civicRecordDigest('sunrey/civic/verifier_credential/v1', record), 'hex');
 }
 
 export function issuerPublicKeyFromSeed(seedHex: string, issuerId: string): string {
@@ -219,8 +226,14 @@ export type VerifierCredentialPort = Readonly<{
     readonly validFromUtc: UtcInstant;
     readonly validUntilUtc: UtcInstant;
     readonly issuerSeedHex: string;
+    readonly revocationHandle?: string;
   }): VerifierCredentialV1;
-  verifyCredential(credential: VerifierCredentialV1, registry: VerifierIssuerRegistry, atUtc: UtcInstant): boolean;
+  verifyCredential(
+    credential: VerifierCredentialV1,
+    registry: VerifierIssuerRegistry,
+    atUtc: UtcInstant,
+    revocationLedger?: CredentialRevocationLedger,
+  ): boolean;
 }>;
 
 /** Simulated partner issuer: sees the pseudonym it signs (replaced by BBS+ in Wave 7). */
@@ -235,6 +248,7 @@ export function createSimulationVerifierCredentialPort(): VerifierCredentialPort
         tier: input.tier,
         validFromUtc: requireCanonicalCegUtcInstant(input.validFromUtc),
         validUntilUtc: requireCanonicalCegUtcInstant(input.validUntilUtc),
+        ...(input.revocationHandle !== undefined ? { revocationHandle: input.revocationHandle } : {}),
       });
       const issuer = {
         issuerId: input.issuerId,
@@ -254,7 +268,7 @@ export function createSimulationVerifierCredentialPort(): VerifierCredentialPort
         credentialDigest: message.toString('hex'),
       });
     },
-    verifyCredential(credential, registry, atUtc) {
+    verifyCredential(credential, registry, atUtc, revocationLedger) {
       const issuer = registry.get(credential.issuerId);
       if (!issuer || credential.suiteId !== issuer.suiteId) {
         return false;
@@ -263,6 +277,12 @@ export function createSimulationVerifierCredentialPort(): VerifierCredentialPort
       const from = requireCanonicalCegUtcInstant(credential.validFromUtc);
       const until = requireCanonicalCegUtcInstant(credential.validUntilUtc);
       if (at < from || at > until) {
+        return false;
+      }
+      if (
+        credential.revocationHandle !== undefined &&
+        revocationLedger?.isRevoked(credential.issuerId, credential.revocationHandle)
+      ) {
         return false;
       }
       const message = credentialMessage(credential);
@@ -279,6 +299,7 @@ export type EpochRegistrationRefusal =
   | 'CREDENTIAL_EXPIRED'
   | 'ISSUER_NOT_REGISTERED'
   | 'CREDENTIAL_SIGNATURE_INVALID'
+  | 'CREDENTIAL_REVOKED'
   | 'EPOCH_PSEUDONYM_MISMATCH'
   | 'DUPLICATE_EPOCH_PSEUDONYM';
 
@@ -292,10 +313,16 @@ export class EpochVerifierRegistry {
   private readonly byEpochPseudonym = new Map<string, EpochVerifierRegistration>();
   private readonly credentialPort: VerifierCredentialPort;
   private readonly issuerRegistry: VerifierIssuerRegistry;
+  private readonly revocationLedger: CredentialRevocationLedger | undefined;
 
-  constructor(credentialPort: VerifierCredentialPort, issuerRegistry: VerifierIssuerRegistry) {
+  constructor(
+    credentialPort: VerifierCredentialPort,
+    issuerRegistry: VerifierIssuerRegistry,
+    revocationLedger?: CredentialRevocationLedger,
+  ) {
     this.credentialPort = credentialPort;
     this.issuerRegistry = issuerRegistry;
+    this.revocationLedger = revocationLedger;
   }
 
   register(input: {
@@ -307,7 +334,13 @@ export class EpochVerifierRegistry {
     readonly registeredAtUtc: UtcInstant;
   }): EpochRegistrationResult {
     const at = requireCanonicalCegUtcInstant(input.registeredAtUtc);
-    if (!this.credentialPort.verifyCredential(input.credential, this.issuerRegistry, at)) {
+    if (
+      input.credential.revocationHandle !== undefined &&
+      this.revocationLedger?.isRevoked(input.credential.issuerId, input.credential.revocationHandle)
+    ) {
+      return { ok: false, code: 'CREDENTIAL_REVOKED' };
+    }
+    if (!this.credentialPort.verifyCredential(input.credential, this.issuerRegistry, at, this.revocationLedger)) {
       if (!this.issuerRegistry.get(input.credential.issuerId)) {
         return { ok: false, code: 'ISSUER_NOT_REGISTERED' };
       }
@@ -315,6 +348,12 @@ export class EpochVerifierRegistry {
       const until = requireCanonicalCegUtcInstant(input.credential.validUntilUtc);
       if (at < from || at > until) {
         return { ok: false, code: 'CREDENTIAL_EXPIRED' };
+      }
+      if (
+        input.credential.revocationHandle !== undefined &&
+        this.revocationLedger?.isRevoked(input.credential.issuerId, input.credential.revocationHandle)
+      ) {
+        return { ok: false, code: 'CREDENTIAL_REVOKED' };
       }
       return { ok: false, code: 'CREDENTIAL_SIGNATURE_INVALID' };
     }
