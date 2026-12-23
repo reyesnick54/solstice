@@ -11,6 +11,8 @@ Canonical machine-readable definitions for the developer platform.
 - `sunrey-sdk-vectors-v1.json` — cross-language identifiers
 - `sunrey-consumer-bff-v1.openapi.yaml` — Consumer BFF / Lovable orchestration API (`/api/v1`), including Phase C payments and recipients. Not the chain `/v1` gateway.
 - `sunrey-integrity-v1.openapi.yaml` — SkyRey Civic Integrity Protocol bootstrap, export, and claim read API (`/v1/integrity`)
+- `sunrey-civic-v1.openapi.yaml` — Wave 9 civic platform API (`/api/v1/civic/*`). See `docs/architecture/SKYREY_WAVE9_API_PLATFORM.md`.
+- `sunrey-civic-verifier-v1.openapi.yaml` — Verifier-plane companion spec.
 
 Public API version: **v1**
 
@@ -28,9 +30,10 @@ Handlers live in `packages/civic-integrity/src/api`; HTTP routes live in
 
 Successful Wave 9 JSON responses use schema `cip.api_envelope.v1` —
 `api/components/cip-envelope-v1.schema.json`. Implementations:
-`packages/civic-integrity/src/api/envelope.ts`. Every Wave 9 OpenAPI file sets
-`info.x-cip-wave9: true` and references the envelope schema on HTTP `200`
-responses. `envelopeDigest` is the `ETag`.
+`packages/civic-integrity/src/api/envelope.ts`. Platform fixture routes may use
+`sunrey.civic.api_envelope.v1` from `civic-platform-envelope.ts`. Every Wave 9
+OpenAPI file sets `info.x-cip-wave9: true` and references the envelope schema on
+HTTP `200` responses. `envelopeDigest` is the `ETag`.
 
 ### Errors
 
