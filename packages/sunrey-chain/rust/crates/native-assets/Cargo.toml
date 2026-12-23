@@ -14,6 +14,9 @@ serde_json.workspace = true
 sunrey-protocol.workspace = true
 thiserror.workspace = true
 
+[features]
+zkryptium = []
+
 [dev-dependencies]
 sunrey-crypto = { workspace = true }
 sunrey-state = { workspace = true }

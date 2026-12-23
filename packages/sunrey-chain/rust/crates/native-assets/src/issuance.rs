@@ -4,15 +4,16 @@ use sunrey_protocol::{decode_string, decode_u64, encode_string, encode_u64};
 use crate::crypto_policy::{AssetCrypto, CryptoPolicy};
 use crate::distribution::{distribution_merkle_root, validate_distribution};
 use crate::emit_epoch::{
-    skyrey_network_allows_development_parameter_sets, skyrey_network_allows_emission,
-    skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set, EmitEpochPayload,
-    EMIT_EPOCH_TX_VERSION, EMIT_EPOCH_TX_VERSION_V2, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION,
-    SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2, SKYREY_EPOCH_CAP_DEVELOPMENT,
-    SKYREY_TESTNET_MAX_EPOCHS_V3, SKYREY_TESTNET_PARAMETER_SET_VERSION,
-    SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+    mainnet_rejects_emit_epoch_v3, skyrey_network_allows_development_parameter_sets,
+    skyrey_network_allows_emission, skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set,
+    EmitEpochPayload, EMIT_EPOCH_TX_VERSION, EMIT_EPOCH_TX_VERSION_V2, EMIT_EPOCH_TX_VERSION_V3,
+    SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
+    SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_MAX_EPOCHS_V3,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
 };
 use crate::error::AssetError;
 use crate::quantity::AssetQuantity;
+use crate::redeem_voucher::blind_voucher_sentinel_root;
 use crate::registry::NativeAssetId;
 use crate::skyrey_settlement::{
     aggregate_w_q32, contributions_merkle_root, settlement_distribution_root_digest,
@@ -226,12 +227,16 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
             return Err(AssetError::AssetInactive);
         }
         verify_epoch_order(payload, ledger)?;
-        let sum = validate_distribution(&payload.distribution)?;
-        if sum != payload.total_quantity {
-            return Err(AssetError::SupplyInconsistency);
-        }
-        let root = distribution_merkle_root(&payload.distribution)?;
-        if root != payload.distribution_root {
+        if !payload.is_v3() {
+            let sum = validate_distribution(&payload.distribution)?;
+            if sum != payload.total_quantity {
+                return Err(AssetError::SupplyInconsistency);
+            }
+            let root = distribution_merkle_root(&payload.distribution)?;
+            if root != payload.distribution_root {
+                return Err(AssetError::StatelessInvalid);
+            }
+        } else if payload.distribution_root != blind_voucher_sentinel_root() {
             return Err(AssetError::StatelessInvalid);
         }
         if payload.emission_record_digest.iter().all(|b| *b == 0) {
@@ -242,6 +247,13 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
             EMIT_EPOCH_TX_VERSION_V2 => {
                 verify_emit_epoch_v2_router(payload, ledger, network_id, current_height)
             }
+            EMIT_EPOCH_TX_VERSION_V3 => verify_emit_epoch_v3(
+                payload,
+                ledger,
+                network_id,
+                current_height,
+                production_network_enabled,
+            ),
             _ => Err(AssetError::SchemaInvalid),
         }
     }
@@ -298,6 +310,56 @@ fn verify_emit_epoch_v1(payload: &EmitEpochPayload, network_id: &str) -> Result<
     if payload.settlement_root_digest.is_some() || !payload.contributions.is_empty() {
         return Err(AssetError::SchemaInvalid);
     }
+    Ok(())
+}
+
+fn verify_emit_epoch_v3(
+    payload: &EmitEpochPayload,
+    ledger: &NativeAssetLedger,
+    network_id: &str,
+    current_height: u64,
+    production_network_enabled: bool,
+) -> Result<(), AssetError> {
+    if mainnet_rejects_emit_epoch_v3(network_id, production_network_enabled) {
+        return Err(AssetError::PolicyDenied);
+    }
+    if payload.parameter_set_version != SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
+    verify_epoch_order(payload, ledger)?;
+    if !payload.distribution.is_empty() {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let sentinel = blind_voucher_sentinel_root();
+    if payload.distribution_root != sentinel {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let manifest = payload.voucher_issuance_manifest_digest.ok_or(AssetError::SchemaInvalid)?;
+    if manifest == [0u8; 32] {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let settlement_root_digest = payload.settlement_root_digest.ok_or(AssetError::SchemaInvalid)?;
+    let anchored: &crate::skyrey_settlement::SkyReyAnchoredSettlement =
+        ledger.skyrey_settlements.get(&payload.epoch).ok_or(AssetError::UnauthorizedIssuance)?;
+    let params = wise_parameter_set(&payload.parameter_set_version, payload.epoch)?;
+    if current_height < anchored.anchor_height.saturating_add(params.emission_delay_blocks) {
+        return Err(AssetError::StatefulInvalid);
+    }
+    if anchored.settlement_root_digest != settlement_root_digest {
+        return Err(AssetError::StatelessInvalid);
+    }
+    if payload.contributions != anchored.contributions {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let w_q32 = aggregate_w_q32(&payload.contributions)?;
+    if w_q32 != anchored.w_q32 {
+        return Err(AssetError::StatelessInvalid);
+    }
+    let expected_total = crate::wise::wise_emission_total(w_q32, &params)?;
+    if payload.total_quantity != expected_total {
+        return Err(AssetError::UnauthorizedIssuance);
+    }
+    let _ = manifest;
     Ok(())
 }
 

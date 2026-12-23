@@ -22,6 +22,8 @@
     "./blocks": "./src/blocks/index.ts",
     "./skyrey/emission": "./src/skyrey/emission/index.ts",
     "./native-assets/wise": "./src/native-assets/wise.ts",
+    "./native-assets/emit-epoch": "./src/native-assets/emit-epoch.ts",
+    "./native-assets/redeem-voucher": "./src/native-assets/redeem-voucher.ts",
     "./native-assets/skyrey-emission-schedule": "./src/native-assets/skyrey-emission-schedule.ts"
   },
   "files": [

@@ -176,6 +176,25 @@ fn apply_native(
         store_assets(view, &ledger);
         return Ok(());
     }
+    if sunrey_native_assets::RedeemVoucherPayload::looks_like(&tx.unsigned.payload) {
+        let payload = sunrey_native_assets::RedeemVoucherPayload::decode(&tx.unsigned.payload)
+            .map_err(RejectReason::from)?;
+        let apply_ctx = ApplyContext {
+            height: ctx.height,
+            network_id: ctx.network_id,
+            chain_id: ctx.chain_id,
+            environment: ctx.environment,
+            production_network_enabled: ctx.production_network_enabled,
+            protocol_version: 1,
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        sunrey_native_assets::apply_redeem_voucher(&mut ledger, &payload, &apply_ctx)
+            .map_err(RejectReason::from)?;
+        store_assets(view, &ledger);
+        return Ok(());
+    }
     let (payload, rest) =
         NativeAssetPayload::decode_prefix(&tx.unsigned.payload).map_err(RejectReason::from)?;
     let (_fee_intent, rest) = sunrey_fees::split_fee_intent(rest)?;

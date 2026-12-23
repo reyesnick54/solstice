@@ -338,6 +338,10 @@ impl LocalNode {
                 } else if sunrey_native_assets::EmitEpochPayload::looks_like(&unsigned.payload) {
                     sunrey_native_assets::EmitEpochPayload::decode(&unsigned.payload)
                         .map_err(RejectReason::from)?;
+                } else if sunrey_native_assets::RedeemVoucherPayload::looks_like(&unsigned.payload)
+                {
+                    sunrey_native_assets::RedeemVoucherPayload::decode(&unsigned.payload)
+                        .map_err(RejectReason::from)?;
                 } else {
                     let (payload, rest) =
                         sunrey_native_assets::NativeAssetPayload::decode_prefix(&unsigned.payload)

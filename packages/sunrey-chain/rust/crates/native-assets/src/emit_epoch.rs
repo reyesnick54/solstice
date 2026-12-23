@@ -13,8 +13,10 @@ use crate::wise::WiseParameterSet;
 
 pub const EMIT_EPOCH_PAYLOAD_TAG: &str = "NativeAssetEmitEpochV1";
 pub const EMIT_EPOCH_PAYLOAD_TAG_V2: &str = "NativeAssetEmitEpochV2";
+pub const EMIT_EPOCH_PAYLOAD_TAG_V3: &str = "NativeAssetEmitEpochV3";
 pub const EMIT_EPOCH_TX_VERSION: u32 = 1;
 pub const EMIT_EPOCH_TX_VERSION_V2: u32 = 2;
+pub const EMIT_EPOCH_TX_VERSION_V3: u32 = 3;
 pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION: &str = "skyrey.emission.params.development.v1";
 pub const SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2: &str =
     "skyrey.emission.params.development.v2";
@@ -66,6 +68,8 @@ pub struct EmitEpochPayload {
     pub epoch: u64,
     /// Present on v2 — header digest `sunrey/civic/settlement_root/v1`.
     pub settlement_root_digest: Option<[u8; 32]>,
+    /// Present on v3 — `sunrey/civic/blind_voucher_issuance_manifest/v1` digest (counts only).
+    pub voucher_issuance_manifest_digest: Option<[u8; 32]>,
     pub emission_record_digest: [u8; 32],
     pub total_quantity: u128,
     pub distribution_root: [u8; 32],
@@ -73,6 +77,12 @@ pub struct EmitEpochPayload {
     /// Full contribution list on v2 (must match anchored settlement).
     pub contributions: Vec<SettlementContribution>,
     pub parameter_set_version: String,
+}
+
+pub fn mainnet_rejects_emit_epoch_v3(network_id: &str, production_network_enabled: bool) -> bool {
+    production_network_enabled
+        || network_id.contains("mainnet")
+        || !skyrey_network_allows_emission(network_id, false)
 }
 
 pub fn is_skyrey_testnet_emission_parameter_set(parameter_set_version: &str) -> bool {
@@ -143,6 +153,12 @@ impl EmitEpochPayload {
                 self.settlement_root_digest.as_ref().expect("v2 settlement root"),
             );
         }
+        if self.version >= EMIT_EPOCH_TX_VERSION_V3 {
+            sunrey_protocol::encode_bytes(
+                &mut out,
+                self.voucher_issuance_manifest_digest.as_ref().expect("v3 voucher manifest digest"),
+            );
+        }
         sunrey_protocol::encode_bytes(&mut out, &self.emission_record_digest);
         if self.version >= EMIT_EPOCH_TX_VERSION_V2 {
             encode_u32(&mut out, self.contributions.len() as u32);
@@ -173,7 +189,10 @@ impl EmitEpochPayload {
     pub fn decode_prefix(bytes: &[u8]) -> Result<(Self, &[u8]), AssetError> {
         let mut input = bytes;
         let tag = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
-        if tag != EMIT_EPOCH_PAYLOAD_TAG && tag != EMIT_EPOCH_PAYLOAD_TAG_V2 {
+        if tag != EMIT_EPOCH_PAYLOAD_TAG
+            && tag != EMIT_EPOCH_PAYLOAD_TAG_V2
+            && tag != EMIT_EPOCH_PAYLOAD_TAG_V3
+        {
             return Err(AssetError::SchemaInvalid);
         }
         let version = decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)?;
@@ -181,6 +200,9 @@ impl EmitEpochPayload {
             return Err(AssetError::SchemaInvalid);
         }
         if tag == EMIT_EPOCH_PAYLOAD_TAG_V2 && version != EMIT_EPOCH_TX_VERSION_V2 {
+            return Err(AssetError::SchemaInvalid);
+        }
+        if tag == EMIT_EPOCH_PAYLOAD_TAG_V3 && version != EMIT_EPOCH_TX_VERSION_V3 {
             return Err(AssetError::SchemaInvalid);
         }
         let op = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
@@ -192,6 +214,11 @@ impl EmitEpochPayload {
         )?;
         let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         let settlement_root_digest = if version >= EMIT_EPOCH_TX_VERSION_V2 {
+            Some(decode_digest32(&mut input)?)
+        } else {
+            None
+        };
+        let voucher_issuance_manifest_digest = if version >= EMIT_EPOCH_TX_VERSION_V3 {
             Some(decode_digest32(&mut input)?)
         } else {
             None
@@ -230,6 +257,7 @@ impl EmitEpochPayload {
                 asset_id,
                 epoch,
                 settlement_root_digest,
+                voucher_issuance_manifest_digest,
                 emission_record_digest,
                 total_quantity,
                 distribution_root,
@@ -243,17 +271,25 @@ impl EmitEpochPayload {
 
     pub fn looks_like(bytes: &[u8]) -> bool {
         let mut input = bytes;
-        decode_string(&mut input)
-            .ok()
-            .is_some_and(|tag| tag == EMIT_EPOCH_PAYLOAD_TAG || tag == EMIT_EPOCH_PAYLOAD_TAG_V2)
+        decode_string(&mut input).ok().is_some_and(|tag| {
+            tag == EMIT_EPOCH_PAYLOAD_TAG
+                || tag == EMIT_EPOCH_PAYLOAD_TAG_V2
+                || tag == EMIT_EPOCH_PAYLOAD_TAG_V3
+        })
     }
 
     pub fn is_v2(&self) -> bool {
         self.version == EMIT_EPOCH_TX_VERSION_V2
     }
 
+    pub fn is_v3(&self) -> bool {
+        self.version == EMIT_EPOCH_TX_VERSION_V3
+    }
+
     pub fn encode_tag_and_version(&self) -> (&'static str, u32) {
-        if self.is_v2() {
+        if self.is_v3() {
+            (EMIT_EPOCH_PAYLOAD_TAG_V3, EMIT_EPOCH_TX_VERSION_V3)
+        } else if self.is_v2() {
             (EMIT_EPOCH_PAYLOAD_TAG_V2, EMIT_EPOCH_TX_VERSION_V2)
         } else {
             (EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION)
