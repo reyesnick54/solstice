@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+
+const require = createRequire(import.meta.url);
+const { checkApiSpecs } = require('../../../scripts/check-api-specs.mjs') as {
+  readonly checkApiSpecs: (root?: string) => { readonly findings: readonly string[]; readonly files: number };
+};
 
 import { asUtcInstant } from '@solstice/domain';
 
@@ -113,11 +119,9 @@ describe('Wave 9 CIP API envelope (P9.1)', () => {
     assert.throws(() => decodeCipPaginationCursor(tampered), /cursor/);
   });
 
-  it('check:api fails when a Wave 9 spec omits the envelope on HTTP 200', async () => {
-    const { checkApiSpecs } = await import('../../../scripts/check-api-specs.mjs');
+  it('check:api fails when a Wave 9 spec omits the envelope on HTTP 200', () => {
     const dir = mkdtempSync(join(tmpdir(), 'cip-wave9-api-'));
     const apiDir = join(dir, 'api');
-    const { mkdirSync } = await import('node:fs');
     mkdirSync(apiDir, { recursive: true });
     mkdirSync(join(apiDir, 'components'), { recursive: true });
     writeFileSync(
@@ -146,7 +150,7 @@ paths:
     );
     const { findings } = checkApiSpecs(dir);
     assert.ok(
-      findings.some((row) => row.includes('HTTP 200 must reference CIP envelope')),
+      findings.some((row: string) => row.includes('HTTP 200 must reference CIP envelope')),
       `expected envelope finding, got: ${findings.join('; ')}`,
     );
   });

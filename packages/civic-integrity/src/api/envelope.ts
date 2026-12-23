@@ -133,6 +133,15 @@ export function assertCipApiDataStateAllowed(dataState: CipApiDataState): void {
   }
 }
 
+function normalizeCipApiProvenance(input: CipApiProvenance): CipApiProvenance {
+  return Object.freeze({
+    anchorRefs: Object.freeze([...input.anchorRefs]),
+    parameterSetVersions: Object.freeze([...input.parameterSetVersions].sort(compareCodeUnits)),
+    ...(input.graphSnapshotDigest !== undefined ? { graphSnapshotDigest: input.graphSnapshotDigest } : {}),
+    ...(input.lensVersionDigest !== undefined ? { lensVersionDigest: input.lensVersionDigest } : {}),
+  });
+}
+
 function assertLabels(labels: readonly string[]): asserts labels is readonly CipApiEnvelopeLabel[] {
   for (const label of labels) {
     if (!(CIP_API_ENVELOPE_LABELS as readonly string[]).includes(label)) {
@@ -166,12 +175,7 @@ export function buildCipApiEnvelope<T>(input: BuildCipApiEnvelopeInput<T>): CipA
     throw new TypeError(`unsupported legalReviewState ${legalReviewState}`);
   }
   const asOf = requireCanonicalCegUtcInstant(input.asOf);
-  const provenance = Object.freeze({
-    graphSnapshotDigest: input.provenance.graphSnapshotDigest,
-    anchorRefs: Object.freeze([...input.provenance.anchorRefs]),
-    parameterSetVersions: Object.freeze([...input.provenance.parameterSetVersions].sort(compareCodeUnits)),
-    lensVersionDigest: input.provenance.lensVersionDigest,
-  });
+  const provenance = normalizeCipApiProvenance(input.provenance);
   const draft = Object.freeze({
     schema: CIP_API_ENVELOPE_SCHEMA,
     data: input.data,
