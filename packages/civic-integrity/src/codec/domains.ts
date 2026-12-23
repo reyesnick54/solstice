@@ -99,6 +99,8 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/dp_budget_event/v1',
   'sunrey/civic/dp_budget_head/v1',
   'sunrey/civic/dp_seed_sealed/v1',
+  'sunrey/civic/dp_epoch_seed/v1',
+  'sunrey/civic/dp_aggregate_release/v1',
   'sunrey/civic/privacy_hybrid_binding/v1',
   'sunrey/civic/privacy_hybrid_co_signature/v1',
   'sunrey/civic/privacy_attestation_key_registration/v1',

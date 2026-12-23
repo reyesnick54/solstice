@@ -53,12 +53,16 @@ export type DpBudgetHeadV1 = Readonly<{
 }>;
 
 export type DpBudgetFailure = Readonly<{
-  readonly code: 'EPSILON_EXCEEDED' | 'RELEASE_COUNT_EXCEEDED' | 'INVALID_EPSILON';
+  readonly code: 'EPSILON_EXCEEDED' | 'LIFETIME_EPSILON_EXCEEDED' | 'RELEASE_COUNT_EXCEEDED' | 'INVALID_EPSILON';
   readonly message: string;
 }>;
 
 function scopeKey(scope: DpBudgetScope): string {
   return `${scope.datasetId}\0${scope.purposeId}\0${scope.epochId}`;
+}
+
+function lifetimeScopeKey(scope: DpBudgetScope): string {
+  return `${scope.datasetId}\0${scope.purposeId}`;
 }
 
 function assertPositiveEpsilonQ32(epsilonDeltaQ32: bigint): void {
@@ -82,6 +86,7 @@ export class SkyReyDpBudgetLedger {
   private readonly params: SkyReyPrivacyDpParameterSet;
   private readonly events = new Map<string, DpBudgetEventV1[]>();
   private readonly consumed = new Map<string, bigint>();
+  private readonly lifetimeConsumed = new Map<string, bigint>();
   private readonly releaseCounts = new Map<string, number>();
 
   constructor(params: SkyReyPrivacyDpParameterSet = SKYREY_PRIVACY_DP_PARAMS_TESTNET_V1) {
@@ -131,6 +136,18 @@ export class SkyReyDpBudgetLedger {
         },
       };
     }
+    const lifetimeKey = lifetimeScopeKey(input.scope);
+    const priorLifetime = this.lifetimeConsumed.get(lifetimeKey) ?? 0n;
+    const nextLifetime = priorLifetime + input.epsilonDeltaQ32;
+    if (nextLifetime > this.params.lifetimeEpsilonLimitQ32) {
+      return {
+        ok: false,
+        error: {
+          code: 'LIFETIME_EPSILON_EXCEEDED',
+          message: `lifetime ε budget exhausted for ${input.scope.datasetId}/${input.scope.purposeId}`,
+        },
+      };
+    }
     const releaseCount = (this.releaseCounts.get(key) ?? 0) + 1;
     if (releaseCount > this.params.maxReleasesPerEpoch) {
       return {
@@ -170,8 +187,13 @@ export class SkyReyDpBudgetLedger {
     list.push(event);
     this.events.set(key, list);
     this.consumed.set(key, next);
+    this.lifetimeConsumed.set(lifetimeKey, nextLifetime);
     this.releaseCounts.set(key, releaseCount);
     return { ok: true, event };
+  }
+
+  lifetimeHead(scope: Pick<DpBudgetScope, 'datasetId' | 'purposeId'>): bigint {
+    return this.lifetimeConsumed.get(`${scope.datasetId}\0${scope.purposeId}`) ?? 0n;
   }
 
   eventsFor(scope: DpBudgetScope): readonly DpBudgetEventV1[] {
