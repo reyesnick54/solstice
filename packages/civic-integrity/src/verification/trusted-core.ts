@@ -9,6 +9,7 @@ import {
   predictBridging,
 } from './bridging.ts';
 import { compareCodeUnits, q, qmul } from './fixed.ts';
+import { wilsonLower, type TrackRecordCounters } from './track-record.ts';
 
 export type TrustedCoreParams = Readonly<{
   readonly trustedCoreThreshold: bigint;
@@ -29,6 +30,8 @@ export const DEFAULT_TRUSTED_CORE_PARAMS: TrustedCoreParams = Object.freeze({
 export type TrustedCoreMembership = Readonly<{
   readonly epoch: string;
   readonly members: readonly string[];
+  /** True once minCoreSize verifiers qualify on their own and the genesis list is no longer used. */
+  readonly genesisRetired: boolean;
   readonly membershipDigest: string;
 }>;
 
@@ -45,30 +48,59 @@ export type FoldedBridgingModel = Readonly<{
   readonly digest: string;
 }>;
 
+/**
+ * Core for an epoch: verifiers whose Wilson lower bound at the start of the epoch is at least
+ * trustedCoreThreshold AND whose total resolved count is at least minCoreTotal. While fewer than
+ * minCoreSize qualify on their own, the two-approver genesis list is added (testnet bootstrap);
+ * once minCoreSize qualify, the genesis list retires and is no longer used.
+ */
 export function selectTrustedCoreMembership(input: Readonly<{
   readonly epoch: string;
-  readonly weights: ReadonlyMap<string, bigint>;
+  readonly counters: ReadonlyMap<string, TrackRecordCounters>;
   readonly params?: TrustedCoreParams;
   readonly genesis?: GenesisCoreList | null;
 }>): TrustedCoreMembership {
   const params = input.params ?? DEFAULT_TRUSTED_CORE_PARAMS;
-  const qualified = [...input.weights.entries()]
-    .filter(([, w]) => w >= params.trustedCoreThreshold)
-    .sort((a, b) => compareCodeUnits(a[0], b[0]));
-  let members = qualified.map(([p]) => p);
-  if (members.length < params.minCoreTotal && input.genesis && input.genesis.pseudonyms.length > 0) {
-    const boot = [...input.genesis.pseudonyms].sort(compareCodeUnits);
-    const set = new Set(members);
-    for (const p of boot) {
-      set.add(p);
-    }
-    members = [...set].sort(compareCodeUnits);
+  const qualified = [...input.counters.entries()]
+    .filter(
+      ([, c]) =>
+        c.total >= BigInt(params.minCoreTotal) &&
+        wilsonLower(c.correct, c.total) >= params.trustedCoreThreshold,
+    )
+    .map(([p]) => p)
+    .sort(compareCodeUnits);
+  const genesisRetired = qualified.length >= params.minCoreSize;
+  let members = qualified;
+  if (!genesisRetired && input.genesis && input.genesis.pseudonyms.length > 0) {
+    members = [...new Set([...qualified, ...input.genesis.pseudonyms])].sort(compareCodeUnits);
   }
   const membershipDigest = civicRecordDigest('sunrey/civic/trusted_core_membership/v1', {
     epoch: input.epoch,
     members,
+    genesisListDigest: genesisRetired || !input.genesis ? '' : input.genesis.listDigest,
   });
-  return Object.freeze({ epoch: input.epoch, members, membershipDigest });
+  return Object.freeze({ epoch: input.epoch, members: Object.freeze(members), genesisRetired, membershipDigest });
+}
+
+/**
+ * Append-only per-epoch core membership. Membership for an epoch is sealed once, from the track
+ * records as they stood at the epoch boundary, and never changes mid-epoch.
+ */
+export class TrustedCoreLedger {
+  private readonly sealed = new Map<string, TrustedCoreMembership>();
+
+  sealEpoch(input: Parameters<typeof selectTrustedCoreMembership>[0]): TrustedCoreMembership {
+    if (this.sealed.has(input.epoch)) {
+      throw new Error(`trusted core for ${input.epoch} is already sealed; membership changes only at epoch boundaries`);
+    }
+    const membership = selectTrustedCoreMembership(input);
+    this.sealed.set(input.epoch, membership);
+    return membership;
+  }
+
+  membershipFor(epoch: string): TrustedCoreMembership | undefined {
+    return this.sealed.get(epoch);
+  }
 }
 
 export function fitCoreBridging(

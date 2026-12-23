@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { CALIBRATION_SPLIT_DOMAIN } from '../src/claim-engine/measurement/types.ts';
+import { buildP53FixtureGoldSetItems } from '../src/claim-engine/measurement/fixture-gold-set.ts';
 import {
   buildVerifierGoldPoolManifest,
   deterministicGoldPoolItemId,
@@ -80,7 +80,14 @@ describe('wave6 track records / wilsonLower', () => {
         { claimId: deterministicGoldPoolItemId('b'), adjudicatedOutcome: 'DISPUTED' },
       ],
     });
-    assert.ok(goldPoolDisjointFromCalibrationSplit(manifest, CALIBRATION_SPLIT_DOMAIN));
+    const wave5Refs = new Set(buildP53FixtureGoldSetItems().flatMap((item) => [item.itemId, item.snapshotDigest]));
+    assert.ok(wave5Refs.size > 0);
+    assert.ok(goldPoolDisjointFromCalibrationSplit(manifest, wave5Refs));
+    const overlapping = buildVerifierGoldPoolManifest({
+      poolVersion: 'gold.pool.overlap',
+      items: [{ claimId: [...wave5Refs][0]!, adjudicatedOutcome: 'CORROBORATED' }],
+    });
+    assert.equal(goldPoolDisjointFromCalibrationSplit(overlapping, wave5Refs), false, 'shared item detected');
     assert.ok(
       goldTaskAssignmentIndistinguishable({
         claimId: manifest.items[0]!.claimId,

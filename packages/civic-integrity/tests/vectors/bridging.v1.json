@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "cip.vectors.bridging.v1",
+  "params": "DEFAULT_BRIDGING_PARAMS",
+  "beaconHex": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+  "ratings": [
+    {
+      "voter": "ver.a1",
+      "claimId": "claim.x",
+      "r": "4294967296"
+    },
+    {
+      "voter": "ver.a1",
+      "claimId": "claim.y",
+      "r": "0"
+    },
+    {
+      "voter": "ver.a1",
+      "claimId": "claim.z",
+      "r": "4294967296"
+    },
+    {
+      "voter": "ver.a2",
+      "claimId": "claim.x",
+      "r": "4294967296"
+    },
+    {
+      "voter": "ver.a2",
+      "claimId": "claim.y",
+      "r": "0"
+    },
+    {
+      "voter": "ver.a2",
+      "claimId": "claim.z",
+      "r": "2147483648"
+    },
+    {
+      "voter": "ver.b1",
+      "claimId": "claim.x",
+      "r": "0"
+    },
+    {
+      "voter": "ver.b1",
+      "claimId": "claim.y",
+      "r": "4294967296"
+    },
+    {
+      "voter": "ver.b1",
+      "claimId": "claim.z",
+      "r": "4294967296"
+    },
+    {
+      "voter": "ver.b2",
+      "claimId": "claim.x",
+      "r": "0"
+    },
+    {
+      "voter": "ver.b2",
+      "claimId": "claim.y",
+      "r": "4294967296"
+    },
+    {
+      "voter": "ver.b2",
+      "claimId": "claim.z",
+      "r": "4294967296"
+    },
+    {
+      "voter": "ver.c1",
+      "claimId": "claim.x",
+      "r": "2147483648"
+    },
+    {
+      "voter": "ver.c1",
+      "claimId": "claim.y",
+      "r": "2147483648"
+    },
+    {
+      "voter": "ver.c1",
+      "claimId": "claim.z",
+      "r": "4294967296"
+    }
+  ],
+  "cases": [
+    {
+      "name": "unweighted",
+      "weights": null,
+      "expected": {
+        "digest": "5d4f3115a92e3dea2befd7bd05c646cad3db69e6c542a9a715cbd81c2edc6ad3",
+        "mu": "2639079634",
+        "bC": {
+          "claim.x": "-456843441",
+          "claim.y": "-468226432",
+          "claim.z": "1033473422"
+        }
+      }
+    },
+    {
+      "name": "weighted",
+      "weights": {
+        "ver.a1": "4294967296",
+        "ver.a2": "2147483648",
+        "ver.b1": "4294967296",
+        "ver.b2": "3221225472",
+        "ver.c1": "0"
+      },
+      "expected": {
+        "digest": "ae204925cd5bcf5038465e33d3eb2eb1c7119096c6a11d3c11dfe18b95c86e08",
+        "mu": "2565700607",
+        "bC": {
+          "claim.x": "-492854644",
+          "claim.y": "-400544447",
+          "claim.z": "1078577049"
+        }
+      }
+    }
+  ]
+}

@@ -9,6 +9,8 @@ import {
   BALLOT_RATINGS,
   ballotAnchorRoot,
   ballotCommitmentDigestFromPlaintext,
+  ballotCommitmentSubmission,
+  ballotRevealRoot,
   commitBallot,
   InMemoryBallotStore,
   markNonReveal,
@@ -44,6 +46,7 @@ const assignment = buildAssignments({
       sequence: 0,
       epochId: epoch,
       epochPseudonym: psiE,
+      recordPseudonym: 'rp.' + psiE,
       issuerId: 'issuer',
       tier: 'BASIC',
       credentialDigest: 'cc'.repeat(32),
@@ -72,7 +75,7 @@ describe('P6.3 commit–reveal ballots', () => {
   it('rejects duplicate nullifiers, bad windows, and unassigned verifiers', async () => {
     const store = new InMemoryBallotStore();
     const committed = await commitBallot({
-      ballot: ballot('salt-a'),
+      submission: ballotCommitmentSubmission(ballot('salt-a')),
       nowUtc: '2026-05-02T00:00:00.000Z',
       window,
       assignment,
@@ -80,7 +83,7 @@ describe('P6.3 commit–reveal ballots', () => {
     });
     await assert.rejects(() =>
       commitBallot({
-        ballot: ballot('salt-a'),
+        submission: ballotCommitmentSubmission(ballot('salt-a')),
         nowUtc: '2026-05-02T00:00:00.000Z',
         window,
         assignment,
@@ -89,7 +92,7 @@ describe('P6.3 commit–reveal ballots', () => {
     );
     await assert.rejects(() =>
       commitBallot({
-        ballot: ballot('late'),
+        submission: ballotCommitmentSubmission(ballot('late')),
         nowUtc: '2026-05-04T00:00:00.000Z',
         window,
         assignment,
@@ -99,7 +102,7 @@ describe('P6.3 commit–reveal ballots', () => {
     const otherPsi = epochPseudonym(pseudonym, '2026-W21');
     await assert.rejects(() =>
       commitBallot({
-        ballot: { ...ballot('x'), epochPseudonym: otherPsi, nullifier: claimNullifier(otherPsi, 'claim.ballot', epoch) },
+        submission: ballotCommitmentSubmission({ ...ballot('x'), epochPseudonym: otherPsi, nullifier: claimNullifier(otherPsi, 'claim.ballot', epoch) }),
         nowUtc: '2026-05-02T00:00:00.000Z',
         window,
         assignment,
@@ -115,7 +118,7 @@ describe('P6.3 commit–reveal ballots', () => {
   it('reveals only matching plaintext and records NON_REVEAL', async () => {
     const store = new InMemoryBallotStore();
     const plain = ballot('reveal-salt');
-    await commitBallot({ ballot: plain, nowUtc: '2026-05-02T00:00:00.000Z', window, assignment, store });
+    await commitBallot({ submission: ballotCommitmentSubmission(plain), nowUtc: '2026-05-02T00:00:00.000Z', window, assignment, store });
     await assert.rejects(() =>
       revealBallot({
         ballot: { ...plain, rating: BALLOT_RATINGS.UNHELPFUL },
@@ -138,5 +141,21 @@ describe('P6.3 commit–reveal ballots', () => {
     const nonReveal = markNonReveal({ stored, nowUtc: '2026-05-05T00:00:00.000Z' });
     assert.equal(nonReveal.outcome, 'NON_REVEAL');
     assert.equal(ballotCommitmentDigestFromPlaintext(plain), stored.commitmentDigest);
+    assert.equal(ballotRevealRoot([revealed, nonReveal]), ballotRevealRoot([nonReveal, revealed]));
+  });
+
+  it('commit carries no rating, probability or salt, and a forged nullifier cannot add a second ballot', async () => {
+    const store = new InMemoryBallotStore();
+    const submission = ballotCommitmentSubmission(ballot('secret-salt'));
+    for (const field of ['rating', 'p', 'salt']) {
+      assert.equal(field in submission, false, `${field} must not be sent at commit time`);
+    }
+    await commitBallot({ submission, nowUtc: '2026-05-02T00:00:00.000Z', window, assignment, store });
+    const second = ballotCommitmentSubmission({ ...ballot('other-salt'), nullifier: 'ff'.repeat(32) });
+    await assert.rejects(
+      () => commitBallot({ submission: second, nowUtc: '2026-05-02T00:00:00.000Z', window, assignment, store }),
+      /nullifier does not match/,
+    );
+    assert.equal((await store.listCommitments(epoch)).length, 1);
   });
 });

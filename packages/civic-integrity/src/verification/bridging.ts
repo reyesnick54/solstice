@@ -93,20 +93,36 @@ export function fitBridging(
   const ratings = sortedRatings(ratingsInput);
   const rng = new DetRng('sunrey/civic/bridge-init/v1', beaconSeed);
 
-  const wOfPreview = (voter: string): bigint => {
+  // Weights shape influence, not learning speed: normalise so the most trusted voter has weight ONE.
+  // A voter with no weight entry has weight 0 (unknown accounts never bend the model).
+  let wmax = 0n;
+  if (weights) {
+    for (const w of weights.values()) {
+      if (w > wmax) {
+        wmax = w;
+      }
+    }
+  }
+  const wOf = (voter: string): bigint => {
     if (!weights) {
       return ONE;
     }
-    if (!weights.has(voter)) {
-      return ONE;
+    if (wmax <= 0n) {
+      return 0n;
     }
-    return weights.get(voter)!;
+    return qdiv(weights.get(voter) ?? 0n, wmax);
   };
 
+  // Voters and claims get parameters in code-unit order so the RNG draw order is fixed. A voter
+  // whose normalised weight is 0 (or who has no weight entry) gets no parameters and its ratings are
+  // ignored entirely, so it cannot shift the RNG stream, mu or any claim parameter.
   const voters = [...new Set(ratings.map((x) => x.voter))]
-    .filter((v) => wOfPreview(v) > 0n)
+    .filter((voter) => wOf(voter) > 0n)
     .sort(compareCodeUnits);
-  const claims = [...new Set(ratings.map((x) => x.claimId))].sort(compareCodeUnits);
+  const activeVoters = new Set(voters);
+  const claims = [...new Set(ratings.filter((x) => activeVoters.has(x.voter)).map((x) => x.claimId))].sort(
+    compareCodeUnits,
+  );
 
   const bV = new Map<string, bigint>();
   const fV = new Map<string, bigint>();
@@ -122,36 +138,13 @@ export function fitBridging(
     fC.set(claimId, rng.smallQ(params.initScale));
   }
 
-  let wmax = ONE;
-  if (weights && weights.size > 0) {
-    for (const w of weights.values()) {
-      if (w > wmax) {
-        wmax = w;
-      }
-    }
-  }
-
-  const wOf = (voter: string): bigint => {
-    if (!weights) {
-      return ONE;
-    }
-    if (!weights.has(voter)) {
-      return ONE;
-    }
-    const raw = weights.get(voter)!;
-    if (raw === 0n) {
-      return 0n;
-    }
-    return qdiv(raw, wmax);
-  };
-
   let mu = 0n;
   for (let pass = 0; pass < params.epochs; pass += 1) {
     for (const x of ratings) {
-      const wV = wOf(x.voter);
-      if (wV === 0n) {
+      if (!activeVoters.has(x.voter)) {
         continue;
       }
+      const wV = wOf(x.voter);
       const b_v = bV.get(x.voter)!;
       const b_c = bC.get(x.claimId)!;
       const f_v = fV.get(x.voter)!;
