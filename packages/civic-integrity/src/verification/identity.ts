@@ -277,11 +277,13 @@ export type EpochRegistrationResult =
 export class EpochVerifierRegistry {
   private readonly log: EpochVerifierRegistration[] = [];
   private readonly byEpochPseudonym = new Map<string, EpochVerifierRegistration>();
+  private readonly credentialPort: VerifierCredentialPort;
+  private readonly issuerRegistry: VerifierIssuerRegistry;
 
-  constructor(
-    private readonly credentialPort: VerifierCredentialPort,
-    private readonly issuerRegistry: VerifierIssuerRegistry,
-  ) {}
+  constructor(credentialPort: VerifierCredentialPort, issuerRegistry: VerifierIssuerRegistry) {
+    this.credentialPort = credentialPort;
+    this.issuerRegistry = issuerRegistry;
+  }
 
   register(input: {
     readonly epochId: string;
