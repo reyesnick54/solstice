@@ -64,37 +64,6 @@ pub fn blind_voucher_message_digest_hex(
     Ok(civic_domain_digest_hex(BLIND_VOUCHER_BODY_DOMAIN, commit_hex_str.as_bytes()))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn testnet_fixture_signature_verifies_for_wave7_vectors() {
-        let denomination_minor = 1_250_000u128;
-        let epoch_settlement_digest_hex = "a".repeat(64);
-        let serial_digest_hex = "ab".repeat(32);
-        let mut serial_digest = [0u8; 32];
-        serial_digest.copy_from_slice(&hex::decode(&serial_digest_hex).unwrap());
-        let message_hex = blind_voucher_message_digest_hex(
-            denomination_minor,
-            &epoch_settlement_digest_hex,
-            &serial_digest_hex,
-        )
-        .unwrap();
-        assert_eq!(message_hex, "f6b401fcd1afb2078c4b3369b145046f415654bdafc7e79e3247573bbf89c001");
-        let seed = settlement_signer_seed_testnet();
-        let message = hex::decode(&message_hex).unwrap();
-        let sig = hex::encode(Sha256::new().chain_update(seed).chain_update(&message).finalize());
-        verify_testnet_fixture_voucher_signature(
-            denomination_minor,
-            &epoch_settlement_digest_hex,
-            &serial_digest,
-            &sig,
-        )
-        .unwrap();
-    }
-}
-
 pub fn verify_testnet_fixture_voucher_signature(
     denomination_minor: u128,
     epoch_settlement_digest_hex: &str,
@@ -166,4 +135,35 @@ pub fn verify_voucher_redemption_signature(
     }
     #[cfg(not(feature = "zkryptium"))]
     Err(AssetError::StatelessInvalid)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn testnet_fixture_signature_verifies_for_wave7_vectors() {
+        let denomination_minor = 1_250_000u128;
+        let epoch_settlement_digest_hex = "a".repeat(64);
+        let serial_digest_hex = "ab".repeat(32);
+        let mut serial_digest = [0u8; 32];
+        serial_digest.copy_from_slice(&hex::decode(&serial_digest_hex).unwrap());
+        let message_hex = blind_voucher_message_digest_hex(
+            denomination_minor,
+            &epoch_settlement_digest_hex,
+            &serial_digest_hex,
+        )
+        .unwrap();
+        assert_eq!(message_hex, "f6b401fcd1afb2078c4b3369b145046f415654bdafc7e79e3247573bbf89c001");
+        let seed = settlement_signer_seed_testnet();
+        let message = hex::decode(&message_hex).unwrap();
+        let sig = hex::encode(Sha256::new().chain_update(seed).chain_update(&message).finalize());
+        verify_testnet_fixture_voucher_signature(
+            denomination_minor,
+            &epoch_settlement_digest_hex,
+            &serial_digest,
+            &sig,
+        )
+        .unwrap();
+    }
 }
