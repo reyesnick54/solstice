@@ -161,7 +161,7 @@ describe('P9.2 civic integrity HTTP routes', () => {
       schema: string;
       data: { gateStatus: string; anchoredRecord: { graphDigest: string } };
     };
-    assert.equal(body.schema, 'sunrey.civic_integrity.api_envelope.v1');
+    assert.equal(body.schema, 'cip.api_envelope.v1');
     assert.equal(body.data.gateStatus, 'CORROBORATED');
     assert.ok(body.data.anchoredRecord.graphDigest.length > 0);
   });

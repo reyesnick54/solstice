@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 
 import { asUtcInstant } from '@solstice/domain';
 
+import { CIP_API_ENVELOPE_SCHEMA } from '../src/api/envelope.ts';
 import { CIVIC_INTEGRITY_READ_ROUTES } from '../src/api/routes.ts';
 import { CivicIntegrityApiService } from '../src/api/service.ts';
 import { workPackagePassesI3 } from '../src/gate/i3-scan.ts';
@@ -36,9 +37,10 @@ describe('Wave 9 civic integrity API (P9.3)', () => {
     const claim = api.getClaim(CLAIM, T0);
     assert.equal(claim.ok, true);
     if (!claim.ok) return;
-    assert.equal(claim.body.schema, 'sunrey.civic_integrity.api_envelope.v1');
-    assert.equal(claim.body.state.measurePublication, 'PUBLICATION_DISABLED');
-    assert.equal(claim.body.state.notARanking, true);
+    assert.equal(claim.body.schema, CIP_API_ENVELOPE_SCHEMA);
+    assert.ok(claim.body.labels.includes('NOT_A_RANKING'));
+    assert.match(claim.body.envelopeDigest, /^[0-9a-f]{64}$/);
+    assert.equal(claim.body.provenance.graphSnapshotDigest, claim.body.data.anchoredRecord.graphDigest);
     assert.equal(claim.body.data.gateStatus, 'CORROBORATED');
     assert.ok(claim.body.data.anchoredRecord.graphDigest.length > 0);
     assert.ok(claim.body.data.anchoredRecord.merkleLeafCount > 0);

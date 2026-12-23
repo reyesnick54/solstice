@@ -77,11 +77,13 @@ paths:
             format: date-time
       responses:
         "200":
-          description: Claim dossier in CivicIntegrityApiEnvelope
+          description: Claim dossier in cip.api_envelope.v1
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityClaimResponse'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicIntegrityClaimData'
         "404":
           description: Claim not known at asOf
   /v1/integrity/claims/{claimId}/rebuttals:
@@ -103,11 +105,13 @@ paths:
             format: date-time
       responses:
         "200":
-          description: Rebuttal list in CivicIntegrityApiEnvelope
+          description: Rebuttal list in cip.api_envelope.v1
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityRebuttalListResponse'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicIntegrityRebuttalListData'
   /v1/integrity/claims/{claimId}/challenges:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -127,11 +131,13 @@ paths:
             format: date-time
       responses:
         "200":
-          description: Challenge list in CivicIntegrityApiEnvelope
+          description: Challenge list in cip.api_envelope.v1
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityChallengeListResponse'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicIntegrityChallengeListData'
 components:
   securitySchemes:
     DeveloperApiKey:
@@ -142,11 +148,8 @@ components:
   schemas:
     CipApiEnvelopeV1:
       $ref: './components/cip-envelope-v1.schema.json'
-    CivicIntegrityApiEnvelope:
-      $ref: './components/cip-envelope-v1.schema.json'
     CivicIntegrityBootstrapData:
       type: object
-      required: [data]
       properties:
         data:
           type: object
@@ -166,81 +169,75 @@ components:
             exportLicenseRequired:
               type: boolean
               const: true
-    CivicIntegrityClaimResponse:
-      allOf:
-        - $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
-        - type: object
+    CivicIntegrityClaimData:
+      type: object
+      properties:
+        data:
+          type: object
+          required:
+            - claimId
+            - subjectId
+            - subjectKind
+            - gateStatus
+            - intakeStatus
+            - anchoredRecord
+            - statusHistory
           properties:
-            data:
+            claimId:
+              type: string
+            subjectId:
+              type: string
+            subjectKind:
+              type: string
+            gateStatus:
+              type: string
+            intakeStatus:
+              type: string
+            anchoredRecord:
               type: object
-              required:
-                - claimId
-                - subjectId
-                - subjectKind
-                - gateStatus
-                - intakeStatus
-                - anchoredRecord
-                - statusHistory
+              required: [graphDigest, merkleLeafCount]
               properties:
-                claimId:
+                graphDigest:
                   type: string
-                subjectId:
+                evidenceBatchRoot:
                   type: string
-                subjectKind:
-                  type: string
-                gateStatus:
-                  type: string
-                intakeStatus:
-                  type: string
-                anchoredRecord:
-                  type: object
-                  required: [graphDigest, merkleLeafCount]
-                  properties:
-                    graphDigest:
-                      type: string
-                    evidenceBatchRoot:
-                      type: string
-                      nullable: true
-                    merkleLeafCount:
-                      type: integer
-                      minimum: 0
-                statusHistory:
-                  type: array
-                  items:
-                    type: object
-                    required: [status, recordedAt, gateDecisionRef]
-                    properties:
-                      status:
-                        type: string
-                      recordedAt:
-                        type: string
-                        format: date-time
-                      gateDecisionRef:
-                        type: string
-                        nullable: true
-    CivicIntegrityRebuttalListResponse:
-      allOf:
-        - $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
-        - type: object
+                  nullable: true
+                merkleLeafCount:
+                  type: integer
+                  minimum: 0
+            statusHistory:
+              type: array
+              items:
+                type: object
+                required: [status, recordedAt, gateDecisionRef]
+                properties:
+                  status:
+                    type: string
+                  recordedAt:
+                    type: string
+                    format: date-time
+                  gateDecisionRef:
+                    type: string
+                    nullable: true
+    CivicIntegrityRebuttalListData:
+      type: object
+      properties:
+        data:
+          type: object
+          required: [items]
           properties:
-            data:
-              type: object
-              required: [items]
-              properties:
-                items:
-                  type: array
-                  items:
-                    type: object
-    CivicIntegrityChallengeListResponse:
-      allOf:
-        - $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
-        - type: object
+            items:
+              type: array
+              items:
+                type: object
+    CivicIntegrityChallengeListData:
+      type: object
+      properties:
+        data:
+          type: object
+          required: [items]
           properties:
-            data:
-              type: object
-              required: [items]
-              properties:
-                items:
-                  type: array
-                  items:
-                    type: object
+            items:
+              type: array
+              items:
+                type: object
