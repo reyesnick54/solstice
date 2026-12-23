@@ -73,7 +73,7 @@ export function createPgMeasureStore(pool: Pool): PgMeasureStore {
 
   const listMeasureResults = async (): Promise<readonly MeasureResultRecord[]> => {
     const result = await pool.query<{ body_canonical: string }>(
-      `SELECT body_canonical FROM civic_integrity.measure_result ORDER BY result_id ASC`,
+      `SELECT body_canonical FROM civic_integrity.measure_read_result ORDER BY result_id ASC`,
     );
     return Object.freeze(result.rows.map((row) => parseMeasureEntityCanonical<MeasureResultRecord>(row.body_canonical)));
   };
@@ -87,7 +87,7 @@ export function createPgMeasureStore(pool: Pool): PgMeasureStore {
 
   const listMeasureTraces = async (): Promise<readonly MeasureTraceRecord[]> => {
     const result = await pool.query<{ body_canonical: string }>(
-      `SELECT body_canonical FROM civic_integrity.measure_trace ORDER BY trace_digest ASC`,
+      `SELECT body_canonical FROM civic_integrity.measure_read_trace ORDER BY trace_digest ASC`,
     );
     return Object.freeze(result.rows.map((row) => parseMeasureEntityCanonical<MeasureTraceRecord>(row.body_canonical)));
   };
@@ -184,7 +184,7 @@ export function createPgMeasureStore(pool: Pool): PgMeasureStore {
     const body = measureEntityCanonicalJson(normalized as unknown as Record<string, unknown>);
     return insertRow(
       pool,
-      `INSERT INTO civic_integrity.measure_result
+      `INSERT INTO civic_integrity.measure_read_result
         (result_id, subject_node_id, policy_domain_id, valid_time, knowable_at, recorded_at, body_canonical)
        VALUES ($1,$2,$3,$4,$5,$6,$7)`,
       [
@@ -246,7 +246,7 @@ export function createPgMeasureStore(pool: Pool): PgMeasureStore {
     const body = measureEntityCanonicalJson(normalized as unknown as Record<string, unknown>);
     return insertRow(
       pool,
-      `INSERT INTO civic_integrity.measure_trace
+      `INSERT INTO civic_integrity.measure_read_trace
         (trace_digest, result_digest, subject_node_id, policy_domain_id, valid_time, knowable_at, recorded_at, body_canonical)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
       [

@@ -15,7 +15,7 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 | **L1** | Institutional subject taxonomy and public-record claim ontology |
 | **L2** | Verification proposals (AI may propose only; cannot change claim status) |
 | **L3** | Verification gate rules (sole authority to change claim status) |
-| **L4** | Append-only, date-reproducible event projections |
+| **L4** | Commitment–Conduct Gap measures (plural lenses, intervals, coverage) |
 
 ## Binding invariants (I1–I7)
 
@@ -46,7 +46,7 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 ## Layout
 
 - `src/graph/` — institution subject kinds and political-field denylist
-- `src/measures/` — Wave 8 L4 Commitment–Conduct Gap, lenses, explainability (must not be imported by Exchange or native-asset code)
+- `src/measures/` — L4 C2G, methodology board, lenses (`docs/architecture/SKYREY_WAVE8_MEASURES.md`, ADR-0056); must not be imported by Exchange or native-asset code
 - `src/gate/` — sole owner of `GateDecision` construction
 - `src/claim-engine/` — proposals only; does not import `src/gate/`
 - `src/emission/`, `src/reward/` — SkyRey scheduling placeholders (Wave 0)

@@ -813,6 +813,21 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     productionActivation: 'NOT_ALLOWED',
     externalApprovalState: 'RESEARCH_REQUIRED',
   },
+  {
+    number: '0056',
+    title: 'SkyRey measures and lens plurality',
+    file: 'ADR-0056-skyrey-measures-and-lens-plurality.md',
+    engineeringStatus: 'ACCEPTED_FOR_ENGINEERING',
+    legalConfidence: 'RESEARCH_REQUIRED',
+    implementationStatus: 'PARTIAL',
+    referencedByProductionCode: true,
+    legalApprovalRequired: true,
+    externalProviderApprovalRequired: false,
+    regulatoryApprovalRequired: true,
+    productionActivation: 'NOT_ALLOWED',
+    externalApprovalState: 'RESEARCH_REQUIRED',
+    notes: 'Wave 8 L4 C2G; PUBLICATION_ENABLED remains false until Wave 9+ board decision.',
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {
