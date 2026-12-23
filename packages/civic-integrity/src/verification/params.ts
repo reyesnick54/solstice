@@ -5,8 +5,6 @@ import { canonicalizeCegUtcInstant, requireCanonicalCegUtcInstant } from '../gra
 
 /** Frozen testnet PoBV / verification timing and gate defaults (ADR-0053 §8 + epoch windows). */
 export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID = 'skyrey.verification.params.testnet.v1' as const;
-
-/** Wave 7 recalibrated PoBV gate (P7.1): absolute μ+b_c intercept and relaxed co-surprise clustering. */
 export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID = 'skyrey.verification.params.testnet.v2' as const;
 
 export type SkyreyVerificationParameterSetId =
@@ -69,19 +67,51 @@ export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1: SkyreyVerificationParameterS
   beaconLookbackBlocks: 64,
 });
 
-/** P7.1 shipping set: same windows as v1; C4 uses μ+b_c; β+ stays 0.40 on the absolute scale. */
-export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2: SkyreyVerificationParameterSetV1 = Object.freeze({
-  ...SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
-  parameterSetVersion: SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID,
-  c4InterceptUsesMuPlusClaimIntercept: true,
-  betaPlusQ32: q32Floor(38n, 100n),
-});
-
 /** Reduced quorum and no challenge delay for deterministic gate unit tests. */
 export const SKYREY_VERIFICATION_PARAMS_TEST_FIXTURE: SkyreyVerificationParameterSetV1 = Object.freeze({
   ...SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
   quorum: 3,
   challengeWindowDays: 0,
+});
+
+export type SkyreyVerificationParameterSetV2 = Readonly<
+  Omit<SkyreyVerificationParameterSetV1, 'parameterSetVersion'> & {
+    readonly parameterSetVersion: typeof SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID;
+    /** C4 corroboration on absolute level mu + b_c. */
+    readonly lambdaPlusQ32: bigint;
+    readonly lambdaMinusQ32: bigint;
+    /** Viewpoint dead zone for dispersion sides. */
+    readonly phiMinQ32: bigint;
+    /** Rolling trusted-core training window in epochs (inclusive of current). */
+    readonly coreWindowEpochs: number;
+    readonly collusionZQ32: bigint;
+    readonly collusionMinShared: number;
+    readonly ratingNoisePerMille: number;
+  }
+>;
+
+export type SkyreyVerificationParameterSet = SkyreyVerificationParameterSetV1 | SkyreyVerificationParameterSetV2;
+
+export function isSkyreyVerificationParamsV2(
+  params: SkyreyVerificationParameterSet,
+): params is SkyreyVerificationParameterSetV2 {
+  return params.parameterSetVersion === SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID;
+}
+
+/** Calibrated on training seeds in wave7-pobv-calibration; held-out recorded in release report. */
+export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2: SkyreyVerificationParameterSetV2 = Object.freeze({
+  ...SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
+  parameterSetVersion: SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID,
+  deltaQ32: q32Floor(12n, 100n),
+  thetaQ32: q32Floor(60n, 100n),
+  lambdaPlusQ32: q32Floor(28n, 100n),
+  lambdaMinusQ32: q32Floor(38n, 100n),
+  phiMinQ32: q32Floor(5n, 100n),
+  coreWindowEpochs: 4,
+  collusionZQ32: q32Floor(3n, 1n),
+  collusionMinShared: 10,
+  ratingNoisePerMille: 15,
+  quorum: 15,
 });
 
 const MS_PER_DAY = 86_400_000n;

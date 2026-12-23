@@ -169,6 +169,7 @@ describe('P6.8 verification gate runtime', () => {
     const metrics = {
       coreModelMuQ32: 0n,
       coreInterceptQ32: -q(50n, 100n),
+      bridgedLevelQ32: q(20n, 100n),
       weightedSupportQ32: q(10n, 100n),
       supportingDispersionQ32: 0n,
       opposingDispersionQ32: q(45n, 100n),
@@ -178,7 +179,10 @@ describe('P6.8 verification gate runtime', () => {
     const disputedC4 = evaluateC4Disputed(metrics, SKYREY_VERIFICATION_PARAMS_TESTNET_V1);
     assert.equal(disputedC4, true);
     assert.equal(decideGateTarget({ c1: true, c2: true, c3: true, c5: true, c6: true, corroborationC4: false, disputedC4 }), 'DISPUTED');
-    assert.equal(evaluateC4Disputed({ ...metrics, coordinationFlagged: true }, SKYREY_VERIFICATION_PARAMS_TESTNET_V1), false);
+    assert.equal(
+      evaluateC4Disputed({ ...metrics, coordinationFlagged: true, bridgedLevelQ32: metrics.bridgedLevelQ32 }, SKYREY_VERIFICATION_PARAMS_TESTNET_V1),
+      false,
+    );
   });
 
   it('a decision cannot claim CORROBORATED with a false condition or OPEN with all true', () => {

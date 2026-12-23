@@ -44,6 +44,16 @@ export const VERIFICATION_EPOCH_ROOT_COMPONENTS = Object.freeze([
   'track_records',
 ] as const);
 
+export const VERIFICATION_EPOCH_ROOT_COMPONENTS_V2 = Object.freeze([
+  ...VERIFICATION_EPOCH_ROOT_COMPONENTS,
+  'rolling_window_ballots',
+] as const);
+
+export type VerificationEpochRootInputsV2 = VerificationEpochRootInputs &
+  Readonly<{
+    readonly rollingWindowBallotsRootDigest: string;
+  }>;
+
 function componentLeaf(label: string, digest: string): string {
   return civicDomainDigest(
     'sunrey/civic/verification_epoch_component/v1',
@@ -100,6 +110,41 @@ export function buildVerificationEpochRoot(inputs: VerificationEpochRootInputs):
 
 /** Rebuild from anchored digests; identical by construction, kept as the named audit entry point. */
 export const replayVerificationEpochRoot = buildVerificationEpochRoot;
+
+function verificationEpochRootLeavesV2(inputs: VerificationEpochRootInputsV2): readonly string[] {
+  const v1 = verificationEpochRootLeaves(inputs);
+  return Object.freeze([
+    ...v1,
+    componentLeaf('rolling_window_ballots', inputs.rollingWindowBallotsRootDigest),
+  ]);
+}
+
+/** v2 epoch root adds rolling-window ballot digests; v1 format is unchanged (I6). */
+export function buildVerificationEpochRootV2(inputs: VerificationEpochRootInputsV2): string {
+  let level = [...verificationEpochRootLeavesV2(inputs)];
+  while (level.length > 1) {
+    const next: string[] = [];
+    for (let i = 0; i < level.length; i += 2) {
+      if (i + 1 >= level.length) {
+        next.push(level[i]!);
+        continue;
+      }
+      next.push(
+        civicDomainDigest(
+          'sunrey/civic/verification_epoch_merkle_internal/v1',
+          Buffer.concat([encodeString(level[i]!), encodeString(level[i + 1]!)]),
+        ),
+      );
+    }
+    level = next;
+  }
+  return civicDomainDigest(
+    'sunrey/civic/verification_epoch_root/v2',
+    Buffer.concat([encodeString(inputs.epochId), encodeString(level[0]!)]),
+  );
+}
+
+export const replayVerificationEpochRootV2 = buildVerificationEpochRootV2;
 
 export function gateDecisionRecordDigests(records: readonly CivicGateDecisionRecordV1[]): readonly string[] {
   return Object.freeze(records.map((record) => digestGateDecision(record)).sort(compareCodeUnits));

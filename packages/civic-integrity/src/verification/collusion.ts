@@ -1,6 +1,7 @@
 import { civicRecordDigest } from '../codec/hash.ts';
 import type { BridgingModel, BridgingRating } from './bridging.ts';
 import { predictBridging } from './bridging.ts';
+import { shouldUnionPairV2, sortVoters, type ChanceCollusionParams } from './collusion-chance.ts';
 import { compareCodeUnits, ONE, q, qdiv, qmul, sideQ32 } from './fixed.ts';
 
 export type CollusionParams = Readonly<{
@@ -12,6 +13,8 @@ export type CollusionParams = Readonly<{
   readonly gamma: bigint;
   readonly iota: bigint;
   readonly sMax: bigint;
+  /** v2 chance-corrected edges; omit for legacy excess-agreement path. */
+  readonly chanceCorrected?: ChanceCollusionParams;
 }>;
 
 export const DEFAULT_COLLUSION_PARAMS: CollusionParams = Object.freeze({
@@ -251,18 +254,13 @@ export function coordinationFlagsForClusters(input: Readonly<{
   return coordinationFlags;
 }
 
-export function detectCollusionAndCapInfluence(input: Readonly<{
-  readonly model: BridgingModel;
-  readonly ratings: readonly BridgingRating[];
-  readonly stakeByVoter: ReadonlyMap<string, bigint>;
-  readonly issuerByVoter: ReadonlyMap<string, string>;
-  readonly params?: CollusionParams;
-}>): CollusionDetectionResult {
-  const params = input.params ?? DEFAULT_COLLUSION_PARAMS;
-  const voters = [...input.stakeByVoter.keys()].sort(compareCodeUnits);
-  const byVoter = ratingsByVoter(input.ratings);
-  const uf = new UnionFind(voters);
-
+function unionPairsV1(
+  voters: readonly string[],
+  byVoter: ReadonlyMap<string, Map<string, bigint>>,
+  model: BridgingModel,
+  params: CollusionParams,
+  uf: UnionFind,
+): void {
   for (let i = 0; i < voters.length; i += 1) {
     for (let j = i + 1; j < voters.length; j += 1) {
       const vi = voters[i]!;
@@ -286,8 +284,8 @@ export function detectCollusionAndCapInfluence(input: Readonly<{
         if (ri === rj) {
           obs += 1;
         }
-        const predI = predictBridging(input.model, vi, c);
-        const predJ = predictBridging(input.model, vj, c);
+        const predI = predictBridging(model, vi, c);
+        const predJ = predictBridging(model, vj, c);
         if (sideQ32(predI) === sideQ32(predJ)) {
           exp += 1;
         }
@@ -305,6 +303,61 @@ export function detectCollusionAndCapInfluence(input: Readonly<{
         uf.union(vi, vj);
       }
     }
+  }
+}
+
+function unionPairsV2(
+  voters: readonly string[],
+  byVoter: ReadonlyMap<string, Map<string, bigint>>,
+  model: BridgingModel,
+  params: CollusionParams,
+  ratings: readonly BridgingRating[],
+  uf: UnionFind,
+): void {
+  const cc = params.chanceCorrected!;
+  for (let i = 0; i < voters.length; i += 1) {
+    for (let j = i + 1; j < voters.length; j += 1) {
+      const vi = voters[i]!;
+      const vj = voters[j]!;
+      const mi = byVoter.get(vi);
+      const mj = byVoter.get(vj);
+      if (!mi || !mj) {
+        continue;
+      }
+      const sharedClaims = [...mi.keys()].filter((c) => mj.has(c)).sort(compareCodeUnits);
+      if (
+        shouldUnionPairV2({
+          vi,
+          vj,
+          sharedClaims,
+          model,
+          byVoter,
+          ratings,
+          params: cc,
+        })
+      ) {
+        uf.union(vi, vj);
+      }
+    }
+  }
+}
+
+export function detectCollusionAndCapInfluence(input: Readonly<{
+  readonly model: BridgingModel;
+  readonly ratings: readonly BridgingRating[];
+  readonly stakeByVoter: ReadonlyMap<string, bigint>;
+  readonly issuerByVoter: ReadonlyMap<string, string>;
+  readonly params?: CollusionParams;
+}>): CollusionDetectionResult {
+  const params = input.params ?? DEFAULT_COLLUSION_PARAMS;
+  const voters = sortVoters([...input.stakeByVoter.keys()]);
+  const byVoter = ratingsByVoter(input.ratings);
+  const uf = new UnionFind(voters);
+
+  if (params.chanceCorrected) {
+    unionPairsV2(voters, byVoter, input.model, params, input.ratings, uf);
+  } else {
+    unionPairsV1(voters, byVoter, input.model, params, uf);
   }
 
   const clusters: CollusionCluster[] = [];

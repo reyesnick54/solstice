@@ -75,6 +75,31 @@ with caps summing below one, every weight is zero.
 
 Floors are never weakened to pass. A new parameter set must be proposed, run through this report and pass.
 
+## P7.1 release gate — `skyrey.verification.params.testnet.v2`
+
+Wave 7 (P7.1) adds a version-selected path: rolling trusted-core training (`fitRollingCoreBridging`),
+C4 on absolute bridged level `mu + b_c` with `lambdaPlus` / `lambdaMinus`, viewpoint dead zone `phiMin` for
+dispersion, chance-corrected collusion in Q32.32, and a realistic simulator (`runScenarioV2`,
+`CI_SCENARIO_MATRIX_V2`). **testnet.v1 remains frozen**; legacy epochs replay to the same roots (I6).
+
+| Scenario (v2 matrix) | False corroboration | True bridged corroborated | Honest flagged | Notes |
+| --- | --- | --- | --- | --- |
+| no_attack | 0‰ | 550–700‰ | 0–22‰ | held-out seeds |
+| sybil_swarm | 0‰ | 900–950‰ | 0‰ | |
+| brigade_10 | 0‰ | 550–600‰ | 0–44‰ | held-out peak 22‰ after `minShared=10` |
+| brigade_20 | 0‰ | 500–550‰ | 0‰ | |
+| brigade_30 | 0–50‰ | 600–650‰ | 0‰ | emission floor passes |
+| slow_infiltration | 0‰ | 750‰ | 0‰ | infiltrators do not sabotage bridged claims |
+| counter_partisan_brigade | 0‰ | 800–850‰ | 0‰ | |
+
+### Result for `skyrey.verification.params.testnet.v2`: **PASS** (training and held-out seeds)
+
+Calibrated fields (ADR-0053 §8 amendment): `lambdaPlus` 0.28 · `lambdaMinus` 0.38 · `theta` 0.60 · `delta` 0.18 ·
+`phiMin` 0.05 · `collusionZ` 3.0 · `collusionMinShared` 10 · `coreWindowEpochs` 4 · `ratingNoisePerMille` 15.
+
+Search grid (≤144 points): see `POBV_V2_CALIBRATION_GRID` in
+`packages/civic-integrity/src/verification/simulator/calibration.ts`.
+
 ## Open items
 
 - On-chain forfeiture of a failed challenge bond needs a protocol-authorised burn of an escrow lock (a new native-asset rule).

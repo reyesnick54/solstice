@@ -13,6 +13,7 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/source_version/v1',
   'sunrey/civic/ballot_commitment/v1',
   'sunrey/civic/verification_epoch_root/v1',
+  'sunrey/civic/verification_epoch_root/v2',
   'sunrey/civic/status_transition/v1',
   'sunrey/civic/rebuttal_anchor/v1',
   'sunrey/civic/rebuttal_body/v1',
