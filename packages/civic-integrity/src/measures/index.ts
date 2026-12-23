@@ -62,3 +62,39 @@ export {
 } from './evidence-weight.ts';
 export { evaluateCommitment, type CommitmentEvidenceSummary, type EvaluatedObservation } from './evaluate.ts';
 export { claimStatusAsOf } from './claim-status-read.ts';
+export {
+  LENS_SPEC_DOMAIN,
+  LENS_SPEC_SCHEMA,
+  digestMethodSources,
+  encodeLensSpecWire,
+  lensSpecDigest,
+  type LensEstimator,
+  type LensParameters,
+  type LensSpecV1,
+} from './lens/spec.ts';
+export {
+  LENS_VERSIONS_ANCHOR_SCHEMA,
+  buildLensVersionsAnchorPayload,
+  type AnchoredLensVersionRow,
+} from './lens/anchor.ts';
+export {
+  METHOD_DIGEST_SOURCE_PATHS,
+  currentMethodDigest,
+  loadPinnedMethodDigest,
+} from './lens/method-digest.ts';
+export {
+  LensRegistry,
+  type LensRegistryRefusal,
+  type LensVersion,
+  type LensVersionStatus,
+} from './lens/registry.ts';
+export {
+  lensesAreIndependent,
+  publishableLensesFor,
+  type PublishableLensesResult,
+} from './lens/plurality.ts';
+export {
+  buildLensAggregationResult,
+  LENS_AGGREGATION_RESULT_SCHEMA,
+  type LensAggregationResult,
+} from './lens/aggregation.ts';
