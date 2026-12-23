@@ -40,9 +40,6 @@ export type {
   SnapshotRecord,
   SourceAdmissionRecord,
 } from './types.ts';
-<<<<<<< HEAD
-export { explainMeasure, type MeasureTrace } from './explain.ts';
-=======
 export {
   explainMeasure,
   tracePassesI3,
@@ -60,7 +57,6 @@ export {
   fixtureMeasureAnalysisVault,
   sealMeasureAnalysis,
 } from './analysis-vault.ts';
->>>>>>> c209790c2 (P8.7: Wave 8 C2G measures and lens plurality)
 export {
   buildWave8ComparisonContexts,
   buildWave8MeasureContext,
