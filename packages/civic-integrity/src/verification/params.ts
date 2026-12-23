@@ -9,12 +9,16 @@ export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID = 'skyrey.verification.par
 /** Wave 7 recalibrated PoBV gate (P7.1): absolute μ+b_c intercept and relaxed co-surprise clustering. */
 export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID = 'skyrey.verification.params.testnet.v2' as const;
 
+export type SkyreyVerificationParameterSetId =
+  | typeof SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID
+  | typeof SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID;
+
 function q32Floor(num: bigint, den: bigint): bigint {
   return (num * CIP_Q32_ONE) / den;
 }
 
 export type SkyreyVerificationParameterSetV1 = Readonly<{
-  readonly parameterSetVersion: typeof SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID;
+  readonly parameterSetVersion: SkyreyVerificationParameterSetId;
   readonly frozen: true;
   /** ADR-0053 §8 — emission epoch length in whole UTC days. */
   readonly epochDays: number;
