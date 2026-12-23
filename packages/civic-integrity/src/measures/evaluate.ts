@@ -98,15 +98,16 @@ export function evaluateCommitment(input: EvaluateCommitmentInput): CommitmentEv
     if (!claim) {
       continue;
     }
+    const corroboration = input.corroborationBySourceId?.get(obs.sourceId);
     const stateInput: EvidenceStateInput = {
       observation: obs,
       claim,
       asOf: input.asOf,
       snapshotObservedAt:
         input.snapshotObservedAtBySourceId?.get(obs.sourceId) ?? obs.observedAt,
-      corroboration: input.corroborationBySourceId?.get(obs.sourceId),
-      sourceRevisions: input.sourceRevisions,
       lensEvidenceRules: input.lensEvidenceRules,
+      ...(corroboration !== undefined ? { corroboration } : {}),
+      ...(input.sourceRevisions !== undefined ? { sourceRevisions: input.sourceRevisions } : {}),
     };
     const state = evidenceState(stateInput);
     const weightQ32 = evidenceWeightQ32(state, input.weightsDecision);
@@ -127,9 +128,9 @@ export function evaluateCommitment(input: EvaluateCommitmentInput): CommitmentEv
         sourceId: obs.sourceId,
         state,
         weightQ32,
-        quantityMinor,
-        occurrence,
         timing,
+        ...(quantityMinor !== undefined ? { quantityMinor } : {}),
+        ...(occurrence !== undefined ? { occurrence } : {}),
       }),
     );
 
@@ -145,15 +146,16 @@ export function evaluateCommitment(input: EvaluateCommitmentInput): CommitmentEv
   let weightedSum = 0n;
   for (const [, obs] of eligibleBySource) {
     const claim = input.claimsById.get(obs.claimId)!;
+    const corroboration = input.corroborationBySourceId?.get(obs.sourceId);
     const stateInput: EvidenceStateInput = {
       observation: obs,
       claim,
       asOf: input.asOf,
       snapshotObservedAt:
         input.snapshotObservedAtBySourceId?.get(obs.sourceId) ?? obs.observedAt,
-      corroboration: input.corroborationBySourceId?.get(obs.sourceId),
-      sourceRevisions: input.sourceRevisions,
       lensEvidenceRules: input.lensEvidenceRules,
+      ...(corroboration !== undefined ? { corroboration } : {}),
+      ...(input.sourceRevisions !== undefined ? { sourceRevisions: input.sourceRevisions } : {}),
     };
     const state = evidenceState(stateInput);
     const weightQ32 = evidenceWeightQ32(state, input.weightsDecision);

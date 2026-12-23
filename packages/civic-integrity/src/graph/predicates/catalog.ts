@@ -87,7 +87,7 @@ export type CivicPredicateDefinitionV2 = Readonly<{
   readonly allowedConductEventKinds: readonly CipConductEventKindV1[];
 }>;
 
-const CATALOG_V2: readonly CivicPredicateDefinitionV2[] = Object.freeze([
+const CATALOG_V2 = Object.freeze([
   Object.freeze({
     predicateId: 'cip.predicate.allocate_amount_by_date.v1',
     schemaVersion: '2',
@@ -143,7 +143,7 @@ const CATALOG_V2: readonly CivicPredicateDefinitionV2[] = Object.freeze([
     requiresScope: true,
     allowedConductEventKinds: Object.freeze(['ENACTMENT']),
   }),
-]);
+]) as readonly CivicPredicateDefinitionV2[];
 
 const byKeyV2 = new Map<string, CivicPredicateDefinitionV2>();
 for (const entry of CATALOG_V2) {
