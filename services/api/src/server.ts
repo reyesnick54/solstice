@@ -11,7 +11,16 @@ import {
   failClosedInternal,
   PlatformApiError,
 } from './errors.ts';
-import { clientIp, headerOf, matchPath, pickHeaders, queryOf, sendJson, type RouteDefinition } from './http.ts';
+import {
+  clientIp,
+  headerOf,
+  matchPath,
+  pickHeaders,
+  queryOf,
+  sendJson,
+  type HandlerResult,
+  type RouteDefinition,
+} from './http.ts';
 import {
   identityScopeKey,
   requestFingerprint,
@@ -373,8 +382,8 @@ async function withIdempotency(input: {
   readonly ttlSeconds: number;
   readonly clock: Clock;
   readonly idempotencyKeyHeader: string | undefined;
-  readonly run: () => Promise<{ status: number; body: unknown; extraHeaders?: Readonly<Record<string, string>> }>;
-}): Promise<{ status: number; body: unknown; extraHeaders?: Readonly<Record<string, string>> }> {
+  readonly run: () => Promise<HandlerResult>;
+}): Promise<HandlerResult> {
   if (!input.route.requiresIdempotency) {
     return input.run();
   }

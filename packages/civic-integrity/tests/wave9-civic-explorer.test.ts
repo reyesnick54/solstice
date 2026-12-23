@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { createCivicApiRuntimeReady, dispatchCivicHttp } from '../src/api/index.ts';
-import { CIVIC_API_DEFAULT_AS_OF } from '../src/api/runtime.ts';
+import { dispatchCivicHttp, CIVIC_API_DEFAULT_AS_OF } from '../src/api/index.ts';
+import { createCivicApiRuntimeReady } from '../src/civic-platform-fixture/runtime.ts';
 import { WAVE8_FIXTURE_SUBJECT } from '../src/measures/fixtures-wave8.ts';
 
 describe('Wave 9 civic explorer read surface', () => {

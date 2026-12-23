@@ -3,7 +3,6 @@ import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 import { presentClaimDossier } from '../claim-engine/dossier.ts';
 import { fileInstitutionalRebuttal } from '../claim-engine/rebuttal.ts';
 import type { InstitutionalAuthPort } from '../claim-engine/ports.ts';
-import { PUBLICATION_ENABLED } from '../measures/board/types.ts';
 import { wave4SourceAdmissions } from '../sources/fixtures.ts';
 import {
   ballotCommitmentSubmission,
@@ -23,14 +22,8 @@ import {
 } from './civic-platform-envelope.ts';
 import { assertNoI4QueryParams, assertNoI4ResponseFields } from './i4-guard.ts';
 import { scanPublicCivicJson } from './i3-scan.ts';
-import {
-  boardDecisionsAt,
-  CIVIC_API_DEFAULT_AS_OF,
-  fixtureSubjectDirectory,
-  lensCatalogAt,
-  subjectMeasureViewAt,
-  type CivicApiRuntime,
-} from './runtime.ts';
+import { CIVIC_API_DEFAULT_AS_OF } from './constants.ts';
+import type { CivicApiRuntime } from './runtime-ports.ts';
 
 export type CivicHandlerEnvironment = 'simulation' | 'sandbox' | 'production';
 
@@ -67,12 +60,7 @@ function envelopeCtx(
     asOfUtc,
     dataState: dataStateFor(deps.environment),
     accessClass,
-    labels: {
-      legalReviewState: 'RESEARCH_REQUIRED',
-      publicationEnabled: PUBLICATION_ENABLED,
-      cipWave: 'wave9-api-platform',
-      accessClass,
-    },
+    labels: defaultCivicApiLabels(accessClass),
   });
 }
 
@@ -94,7 +82,7 @@ export function getMeta(deps: CivicHandlerDeps, auth: CivicApiAuthContext): Civi
   return respond(deps, auth, CIVIC_API_DEFAULT_AS_OF, 'CIVIC_PUBLIC_READ', {
     schema: 'sunrey.civic.platform_meta.v1',
     apiVersion: 'v1',
-    publicationEnabled: PUBLICATION_ENABLED,
+    publicationEnabled: false,
     legalReviewState: 'RESEARCH_REQUIRED',
     environment: deps.environment,
     deploymentTier: deps.deploymentTier,
@@ -112,7 +100,7 @@ export function listSubjects(
   assertAccess(auth, 'CIVIC_PUBLIC_READ');
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
   return respond(deps, auth, asOf, 'CIVIC_PUBLIC_READ', {
-    subjects: fixtureSubjectDirectory().map((subjectId) => Object.freeze({ subjectId, subjectKind: 'INSTITUTION' })),
+    subjects: deps.runtime.listFixtureSubjects().map((subjectId) => Object.freeze({ subjectId, subjectKind: 'INSTITUTION' })),
   });
 }
 
@@ -125,7 +113,7 @@ export function getSubject(
   assertNoI4QueryParams(query);
   assertAccess(auth, 'CIVIC_PUBLIC_READ');
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
-  const known = fixtureSubjectDirectory();
+  const known = deps.runtime.listFixtureSubjects();
   if (!known.includes(subjectId)) {
     throw new CivicApiError({ code: 'NOT_FOUND', message: 'subject not found', httpStatus: 404 });
   }
@@ -316,7 +304,7 @@ export function listMeasuresForSubject(
     });
   }
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
-  const view = subjectMeasureViewAt(deps.runtime, subjectId, asOf);
+  const view = deps.runtime.subjectMeasureViewAt(subjectId, asOf);
   return respond(deps, auth, asOf, 'CIVIC_PAID_DATA', view);
 }
 
@@ -328,7 +316,7 @@ export function getLensCatalog(
   assertNoI4QueryParams(query);
   assertAccess(auth, 'CIVIC_PUBLIC_READ');
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
-  const catalog = lensCatalogAt(deps.runtime, asOf);
+  const catalog = deps.runtime.lensCatalogAt(asOf);
   return respond(deps, auth, asOf, 'CIVIC_PUBLIC_READ', catalog);
 }
 
@@ -340,7 +328,7 @@ export function getBoardDecisions(
   assertNoI4QueryParams(query);
   assertAccess(auth, 'CIVIC_PUBLIC_READ');
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
-  const log = boardDecisionsAt(deps.runtime, asOf);
+  const log = deps.runtime.boardDecisionsAt(asOf);
   return respond(deps, auth, asOf, 'CIVIC_PUBLIC_READ', log);
 }
 
@@ -499,7 +487,14 @@ export function measurePreviewForExplorer(
   subjectId: string,
   at: UtcInstant,
 ): Readonly<{ readonly subjectId: string; readonly rows: readonly unknown[] }> {
-  const view = subjectMeasureViewAt(deps.runtime, subjectId, at);
+  const view = deps.runtime.subjectMeasureViewAt(subjectId, at) as {
+    readonly lenses: readonly {
+      readonly lensId: string;
+      readonly outcome: string;
+      readonly coverageKappaPpm: bigint;
+      readonly resultDigest: string;
+    }[];
+  };
   return Object.freeze({
     subjectId,
     rows: view.lenses.map((row) =>

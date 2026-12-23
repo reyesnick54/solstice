@@ -113,5 +113,6 @@ export * from './handlers.ts';
 export * from './http-adapter.ts';
 export * from './i3-scan.ts';
 export * from './i4-guard.ts';
-export * from './runtime.ts';
+export { CIVIC_API_DEFAULT_AS_OF, CIVIC_API_FIXTURE_CLOCK_ISO } from './constants.ts';
+export type { CivicApiRuntime, CivicVerificationEpochSummary } from './runtime-ports.ts';
 export * from './verify-claim.ts';
