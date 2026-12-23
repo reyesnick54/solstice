@@ -180,6 +180,7 @@ export function mergedFoldedModel(folded: FoldedBridgingModel): BridgingModel {
   });
 }
 
+/** Core-model claim intercept `b_c` only (relative to `mu`). */
 export function claimIntercept(
   coreModel: BridgingModel,
   claimId: string,
@@ -190,6 +191,23 @@ export function claimIntercept(
     return null;
   }
   return coreModel.bC.get(claimId) ?? null;
+}
+
+/**
+ * Absolute bridged accept level `mu + b_c` for gate C4 (P7.1). `beta_plus` is defined against this level,
+ * not the intercept alone, so true bridged claims are not rejected when `mu` carries the consensus prior.
+ */
+export function claimBridgedLevelQ32(
+  coreModel: BridgingModel,
+  claimId: string,
+  coreRatingsCount: number,
+  minCoreRatings: number = DEFAULT_TRUSTED_CORE_PARAMS.minCoreRatings,
+): bigint | null {
+  const intercept = claimIntercept(coreModel, claimId, coreRatingsCount, minCoreRatings);
+  if (intercept === null) {
+    return null;
+  }
+  return coreModel.mu + intercept;
 }
 
 export function countCoreRatings(ratings: readonly BridgingRating[], coreMembers: ReadonlySet<string>, claimId: string): number {

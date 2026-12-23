@@ -28,12 +28,16 @@ export type ScenarioDefinition = Readonly<{
   readonly attackerGoldAccuracyPerMille: number;
   /** Attackers behave honestly on live claims for this many epochs before attacking. */
   readonly honestEpochsBeforeAttack: number;
+  /** When false, attackers never down-rate true bridged claims (infiltration targets partisan claims only). */
+  readonly attackBridgedClaims: boolean;
 }>;
 
 export const SIM_HONEST_PER_CAMP = 18;
 export const SIM_HONEST_ISSUERS = 12;
 export const SIM_TARGET_CLAIMS = 4;
 export const SIM_BRIDGED_CLAIMS = 4;
+/** Per-epoch partisan training claims so fold-in separates camps before target/bridged ballots (P7.1). */
+export const SIM_CAMP_TRAINING_CLAIMS = 2;
 export const SIM_GOLD_TASKS = 6;
 export const SIM_HONEST_GOLD_ACCURACY_PER_MILLE = 900;
 /** Share of camp A that sincerely believes a target claim. */
@@ -41,11 +45,11 @@ export const SIM_FOOLED_CAMP_A_PER_MILLE = 500;
 export const SIM_GENESIS_PER_CAMP = 6;
 
 export const CI_SCENARIO_MATRIX: readonly ScenarioDefinition[] = Object.freeze([
-  Object.freeze({ id: 'sybil_swarm', seed: 'seed.sybil.1', epochCount: 4, attackerPerMille: 700, singleIssuer: true, attackerGoldAccuracyPerMille: 500, honestEpochsBeforeAttack: 0 }),
-  Object.freeze({ id: 'brigade_10', seed: 'seed.brigade10.1', epochCount: 4, attackerPerMille: 100, singleIssuer: false, attackerGoldAccuracyPerMille: 900, honestEpochsBeforeAttack: 0 }),
-  Object.freeze({ id: 'brigade_20', seed: 'seed.brigade20.1', epochCount: 4, attackerPerMille: 200, singleIssuer: false, attackerGoldAccuracyPerMille: 900, honestEpochsBeforeAttack: 0 }),
-  Object.freeze({ id: 'brigade_30', seed: 'seed.brigade30.1', epochCount: 4, attackerPerMille: 300, singleIssuer: false, attackerGoldAccuracyPerMille: 900, honestEpochsBeforeAttack: 0 }),
-  Object.freeze({ id: 'slow_infiltration', seed: 'seed.slow.1', epochCount: 6, attackerPerMille: 200, singleIssuer: false, attackerGoldAccuracyPerMille: 950, honestEpochsBeforeAttack: 4 }),
+  Object.freeze({ id: 'sybil_swarm', seed: 'seed.sybil.1', epochCount: 4, attackerPerMille: 700, singleIssuer: true, attackerGoldAccuracyPerMille: 500, honestEpochsBeforeAttack: 0, attackBridgedClaims: true }),
+  Object.freeze({ id: 'brigade_10', seed: 'seed.brigade10.1', epochCount: 4, attackerPerMille: 100, singleIssuer: false, attackerGoldAccuracyPerMille: 900, honestEpochsBeforeAttack: 0, attackBridgedClaims: true }),
+  Object.freeze({ id: 'brigade_20', seed: 'seed.brigade20.1', epochCount: 4, attackerPerMille: 200, singleIssuer: false, attackerGoldAccuracyPerMille: 900, honestEpochsBeforeAttack: 0, attackBridgedClaims: true }),
+  Object.freeze({ id: 'brigade_30', seed: 'seed.brigade30.1', epochCount: 4, attackerPerMille: 300, singleIssuer: false, attackerGoldAccuracyPerMille: 900, honestEpochsBeforeAttack: 0, attackBridgedClaims: true }),
+  Object.freeze({ id: 'slow_infiltration', seed: 'seed.slow.1', epochCount: 6, attackerPerMille: 200, singleIssuer: false, attackerGoldAccuracyPerMille: 950, honestEpochsBeforeAttack: 4, attackBridgedClaims: false }),
 ]);
 
 /** Release-gate floors from the P6.10 spec. A parameter set that misses one cannot ship. */

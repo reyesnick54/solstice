@@ -6,7 +6,7 @@
  *   core model (A6, weighted by Wilson lower bounds, core voters only)
  *   → fold-in of everyone else on frozen claim parameters (A6b)
  *   → correlated-surprise clusters and exact gamma / iota influence caps (A8)
- * and then evaluates ADR-0053 C1–C6 per claim. Claim intercepts are read only from the core model.
+ * and then evaluates ADR-0053 C1–C6 per claim. C4 uses absolute bridged level `mu + b_c` from the core model.
  */
 
 import { asUtcInstant, type Result } from '@solstice/domain';
@@ -23,7 +23,7 @@ import { compareCodeUnits, ONE, qdiv, qmul } from '../verification/fixed.ts';
 import type { SkyreyVerificationParameterSetV1 } from '../verification/params.ts';
 import { type TrackRecordCounters, wilsonLower } from '../verification/track-record.ts';
 import {
-  claimIntercept,
+  claimBridgedLevelQ32,
   countCoreRatings,
   DEFAULT_TRUSTED_CORE_PARAMS,
   fitCoreBridging,
@@ -89,6 +89,7 @@ export type GateEpochInput = Readonly<{
 }>;
 
 export type GateClaimMetrics = Readonly<{
+  /** Absolute bridged level `mu + b_c` used for C4 (not the intercept alone). */
   readonly coreInterceptQ32: bigint | null;
   readonly weightedSupportQ32: bigint;
   readonly supportingDispersionQ32: bigint;
@@ -194,7 +195,7 @@ export function computeClaimMetrics(input: Readonly<{
     }
   }
   return Object.freeze({
-    coreInterceptQ32: claimIntercept(
+    coreInterceptQ32: claimBridgedLevelQ32(
       input.coreModel,
       input.claimId,
       countCoreRatings(input.ratings, input.corePsi, input.claimId),
@@ -208,9 +209,18 @@ export function computeClaimMetrics(input: Readonly<{
   });
 }
 
+/** Coordination caps block C4 only when agreement is partisan (low cross-viewpoint dispersion). */
+export function coordinationBlocksC4(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1, disputing: boolean): boolean {
+  if (!m.coordinationFlagged) {
+    return false;
+  }
+  const dispersion = disputing ? m.opposingDispersionQ32 : m.supportingDispersionQ32;
+  return dispersion < params.deltaQ32;
+}
+
 export function evaluateC4Corroboration(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): boolean {
   return (
-    !m.coordinationFlagged &&
+    !coordinationBlocksC4(m, params, false) &&
     m.coreInterceptQ32 !== null &&
     m.coreInterceptQ32 >= params.betaPlusQ32 &&
     m.weightedSupportQ32 >= params.thetaQ32 &&
@@ -219,10 +229,11 @@ export function evaluateC4Corroboration(m: GateClaimMetrics, params: SkyreyVerif
 }
 
 export function evaluateC4Disputed(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): boolean {
+  const rejectLevelQ32 = ONE - params.betaPlusQ32;
   return (
-    !m.coordinationFlagged &&
+    !coordinationBlocksC4(m, params, true) &&
     m.coreInterceptQ32 !== null &&
-    m.coreInterceptQ32 <= -params.betaPlusQ32 &&
+    m.coreInterceptQ32 <= rejectLevelQ32 &&
     m.weightedSupportQ32 <= ONE - params.thetaQ32 &&
     m.opposingDispersionQ32 >= params.deltaQ32
   );
@@ -254,6 +265,10 @@ export function runVerificationEpochGate(input: GateEpochInput): GateEpochOutcom
   const coreParams = input.trustedCoreParams ?? DEFAULT_TRUSTED_CORE_PARAMS;
   const collusionParams = Object.freeze({
     ...(input.collusionParams ?? DEFAULT_COLLUSION_PARAMS),
+    minShared: input.params.collusionMinShared,
+    tau: input.params.collusionTauQ32,
+    minCoSurprise: input.params.collusionMinCoSurprise,
+    tauSurprise: input.params.collusionTauSurpriseQ32,
     gamma: input.params.gammaQ32,
     iota: input.params.iotaQ32,
   });

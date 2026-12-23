@@ -26,6 +26,7 @@ import {
   CI_SCENARIO_MATRIX,
   POBV_DEFAULT_ADVERSARIAL_FLOORS,
   SIM_BRIDGED_CLAIMS,
+  SIM_CAMP_TRAINING_CLAIMS,
   SIM_FOOLED_CAMP_A_PER_MILLE,
   SIM_GENESIS_PER_CAMP,
   SIM_GOLD_TASKS,
@@ -161,10 +162,28 @@ export function runScenario(
     });
     const targets = new Map<string, string>();
     const bridged = new Map<string, string>();
+    const campTraining = new Map<string, string>();
     for (let i = 0; i < SIM_TARGET_CLAIMS; i += 1) targets.set(`claim.${epoch}.target.${i}`, 'target');
     for (let i = 0; i < SIM_BRIDGED_CLAIMS; i += 1) bridged.set(`claim.${epoch}.bridged.${i}`, 'bridged');
+    campTraining.set(`claim.${epoch}.camp-a-training`, 'training');
+    if (SIM_CAMP_TRAINING_CLAIMS > 1) {
+      campTraining.set(`claim.${epoch}.camp-b-training`, 'training');
+    }
     const ballots: GateRevealedBallot[] = [];
     for (const [psi, v] of psiToVerifier) {
+      for (const c of campTraining.keys()) {
+        const campAYes = c.endsWith('camp-a-training');
+        let yes = false;
+        if (v.camp === 'A' && !v.isAttacker) yes = campAYes;
+        else if (v.camp === 'B' && !v.isAttacker) yes = !campAYes;
+        ballots.push({
+          claimId: c,
+          epochPseudonym: psi,
+          nullifier: claimNullifier(psi, c, epoch),
+          rating: yes ? ONE : 0n,
+          revealState: 'REVEALED',
+        });
+      }
       for (const c of targets.keys()) {
         let yes: boolean;
         if (v.isAttacker && attacking) yes = true;
@@ -174,11 +193,13 @@ export function runScenario(
         ballots.push({ claimId: c, epochPseudonym: psi, nullifier: claimNullifier(psi, c, epoch), rating: yes ? ONE : 0n, revealState: 'REVEALED' });
       }
       for (const c of bridged.keys()) {
-        const yes = v.isAttacker && attacking ? false : chance(rng, SIM_HONEST_GOLD_ACCURACY_PER_MILLE);
+        // True bridged claims: both honest camps sincerely support them; attackers down-rate only when attacking.
+        const attackBridged = def.attackBridgedClaims !== false;
+        const yes = v.isAttacker && attacking && attackBridged ? false : true;
         ballots.push({ claimId: c, epochPseudonym: psi, nullifier: claimNullifier(psi, c, epoch), rating: yes ? ONE : 0n, revealState: 'REVEALED' });
       }
     }
-    const claims: GateClaimContext[] = [...targets.keys(), ...bridged.keys()].map((id) => ({
+    const claims: GateClaimContext[] = [...campTraining.keys(), ...targets.keys(), ...bridged.keys()].map((id) => ({
       claim: underVerification(id),
       subjectKind: 'INSTITUTION',
       sourceId: SOURCE,

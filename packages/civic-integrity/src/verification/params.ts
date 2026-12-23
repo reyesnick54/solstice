@@ -5,13 +5,18 @@ import { canonicalizeCegUtcInstant, requireCanonicalCegUtcInstant } from '../gra
 
 /** Frozen testnet PoBV / verification timing and gate defaults (ADR-0053 §8 + epoch windows). */
 export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID = 'skyrey.verification.params.testnet.v1' as const;
+export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID = 'skyrey.verification.params.testnet.v2' as const;
+
+export type SkyreyVerificationParameterSetId =
+  | typeof SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID
+  | typeof SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID;
 
 function q32Floor(num: bigint, den: bigint): bigint {
   return (num * CIP_Q32_ONE) / den;
 }
 
 export type SkyreyVerificationParameterSetV1 = Readonly<{
-  readonly parameterSetVersion: typeof SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID;
+  readonly parameterSetVersion: SkyreyVerificationParameterSetId;
   readonly frozen: true;
   /** ADR-0053 §8 — emission epoch length in whole UTC days. */
   readonly epochDays: number;
@@ -33,6 +38,13 @@ export type SkyreyVerificationParameterSetV1 = Readonly<{
   readonly assignKPerClaim: number;
   /** Finalized block lookback for epoch beacon (blocks). */
   readonly beaconLookbackBlocks: number;
+  /** Correlated-surprise pair link: minimum co-surprised shared claims (with `collusionTauSurpriseQ32`). */
+  readonly collusionMinCoSurprise: number;
+  readonly collusionTauSurpriseQ32: bigint;
+  /** Minimum shared rated claims before pair-wise collusion tests apply. */
+  readonly collusionMinShared: number;
+  /** Excess raw agreement rate (Q32) before a pair is linked by agreement alone. */
+  readonly collusionTauQ32: bigint;
 }>;
 
 /** ADR-0053 §8 defaults; windows partition the 7-day epoch (1 + 3 + 2 + 1 days). */
@@ -55,6 +67,20 @@ export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1: SkyreyVerificationParameterS
   wilsonZ2Q32: q32Floor(38416n, 10000n),
   assignKPerClaim: 21,
   beaconLookbackBlocks: 64,
+  collusionMinCoSurprise: 2,
+  collusionTauSurpriseQ32: q32Floor(15n, 100n),
+  collusionMinShared: 5,
+  collusionTauQ32: q32Floor(10n, 100n),
+});
+
+/** Calibrated testnet set (P7.1): absolute `mu + b_c` gate level and stricter co-surprise linking. */
+export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2: SkyreyVerificationParameterSetV1 = Object.freeze({
+  ...SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
+  parameterSetVersion: SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID,
+  collusionMinCoSurprise: 6,
+  collusionTauSurpriseQ32: q32Floor(58n, 100n),
+  collusionMinShared: 12,
+  collusionTauQ32: q32Floor(38n, 100n),
 });
 
 /** Reduced quorum and no challenge delay for deterministic gate unit tests. */

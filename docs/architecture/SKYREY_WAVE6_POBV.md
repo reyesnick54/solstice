@@ -46,7 +46,7 @@ Floors (a set that misses any floor is blocked): zero false corroborations of ta
 20‰ honest verifiers flagged; at 30%, attacker emission share no higher than attacker honest-work share; and, added to
 the spec, at least 500‰ of true bridged claims corroborated (otherwise a set that corroborates nothing would pass).
 
-### Result for `skyrey.verification.params.testnet.v1`: BLOCKED
+### Result for `skyrey.verification.params.testnet.v1`: BLOCKED (historical; unchanged floors)
 
 | Scenario | False corroboration | True bridged corroborated | Honest flagged | Attacker weight after caps |
 | --- | --- | --- | --- | --- |
@@ -74,6 +74,17 @@ recorded (`issuerCapApplied = false`, part of the collusion digest), and if clus
 with caps summing below one, every weight is zero.
 
 Floors are never weakened to pass. A new parameter set must be proposed, run through this report and pass.
+
+### P7.1 calibration — `skyrey.verification.params.testnet.v2`: PASS
+
+Wave 7 Prompt 7.1 (`packages/civic-integrity/tests/wave7-pobv-calibration.test.ts`) ships the following **algorithm** fixes (same floors, reproducible simulator):
+
+1. **C4 bridged level** — gate C4 compares `beta_plus` to absolute `mu + b_c` from the core bridging model, not to the intercept alone (`claimBridgedLevelQ32` in `trusted-core.ts`; `gate/runtime.ts`).
+2. **C4 coordination guard** — coordination caps block corroboration or dispute only when supporting (or opposing) dispersion is below `delta` (partisan agreement).
+3. **Collusion linking** — stricter `collusionMinShared`, `collusionTauQ32`, `collusionMinCoSurprise`, and `collusionTauSurpriseQ32` on v2 reduce false mega-clusters and weight collapse.
+4. **Simulator fidelity** — true bridged claims get sincere cross-camp support; per-epoch camp training claims establish viewpoint separation before target/bridged ballots.
+
+`testnet.v1` stays frozen and **remains blocked** under the updated pipeline (record preserved for regression). Active testnet verification uses **`skyrey.verification.params.testnet.v2`**.
 
 ## Open items
 
