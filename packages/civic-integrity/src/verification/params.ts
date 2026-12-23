@@ -2,6 +2,7 @@ import type { UtcInstant } from '@solstice/domain';
 
 import { CIP_Q32_ONE } from '../claim-engine/isotonic.ts';
 import { canonicalizeCegUtcInstant, requireCanonicalCegUtcInstant } from '../graph/canonical-instant.ts';
+import { ONE, q } from './fixed.ts';
 
 /** Frozen testnet PoBV / verification timing and gate defaults (ADR-0053 §8 + epoch windows). */
 export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1_ID = 'skyrey.verification.params.testnet.v1' as const;
@@ -114,4 +115,49 @@ export function verificationEpochWindowSchedule(
     settlementOpenUtc,
     settlementCloseUtc,
   });
+}
+
+/** Bridging / trusted-core governance defaults in Q32.32 (ADR-0053 §8). */
+export const POV_THETA_Q32 = q(67n, 100n);
+export const POV_DELTA_Q32 = q(25n, 100n);
+export const POV_TRUSTED_CORE_THRESHOLD_Q32 = q(60n, 100n);
+export const POV_INTERCEPT_SIGNAL_FLOOR_Q32 = q(40n, 100n);
+
+export const DEFAULT_MIN_CORE_TOTAL = 30;
+export const DEFAULT_MIN_CORE_RATINGS = 7;
+export const DEFAULT_MIN_CORE_SIZE = 30;
+
+/** Wilson z ≈ 1.96 (95% interval). */
+export const WILSON_Z_Q32 = q(196n, 100n);
+
+export type PobvBridgeFitParams = Readonly<{
+  readonly lrQ32: bigint;
+  readonly regInterceptQ32: bigint;
+  readonly regFactorQ32: bigint;
+  readonly epochs: number;
+}>;
+
+export const DEFAULT_BRIDGE_FIT_PARAMS: PobvBridgeFitParams = Object.freeze({
+  lrQ32: q(15n, 10_000n),
+  regInterceptQ32: q(5n, 1000n),
+  regFactorQ32: q(5n, 1000n),
+  epochs: 96,
+});
+
+export const DEFAULT_FOLD_EPOCHS = 48;
+
+export const DEFAULT_BOOTSTRAP_PARAMS = Object.freeze({
+  minCoreTotal: DEFAULT_MIN_CORE_TOTAL,
+  minCoreSize: DEFAULT_MIN_CORE_SIZE,
+  minCoreRatings: DEFAULT_MIN_CORE_RATINGS,
+  trustedCoreThresholdQ32: POV_TRUSTED_CORE_THRESHOLD_Q32,
+});
+
+export function assertBridgeFitParams(params: PobvBridgeFitParams): void {
+  if (params.epochs <= 0) {
+    throw new RangeError('epochs must be positive');
+  }
+  if (params.lrQ32 < 0n || params.lrQ32 > ONE) {
+    throw new RangeError('lr out of Q32 range');
+  }
 }

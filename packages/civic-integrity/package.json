@@ -14,7 +14,9 @@
     "./graph/denylist": "./src/graph/denylist.ts",
     "./graph/commitments": "./src/graph/commitments/index.ts",
     "./sources": "./src/sources/index.ts",
-    "./policy/facts": "./src/policy/facts.ts"
+    "./policy/facts": "./src/policy/facts.ts",
+    "./verification": "./src/verification/index.ts",
+    "./gate-inputs": "./src/verification/gate-inputs.ts"
   },
   "files": [
     "src",
