@@ -8,12 +8,12 @@ use crate::emit_epoch::{
     skyrey_network_allows_emission, skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set,
     EmitEpochPayload, EMIT_EPOCH_TX_VERSION, EMIT_EPOCH_TX_VERSION_V2, EMIT_EPOCH_TX_VERSION_V3,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
-    SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_MAX_EPOCHS_V3, SKYREY_TESTNET_PARAMETER_SET_VERSION,
-    SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
+    SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_MAX_EPOCHS_V3,
+    SKYREY_TESTNET_PARAMETER_SET_VERSION, SKYREY_TESTNET_PARAMETER_SET_VERSION_V3,
 };
-use crate::redeem_voucher::blind_voucher_sentinel_root;
 use crate::error::AssetError;
 use crate::quantity::AssetQuantity;
+use crate::redeem_voucher::blind_voucher_sentinel_root;
 use crate::registry::NativeAssetId;
 use crate::skyrey_settlement::{
     aggregate_w_q32, contributions_merkle_root, settlement_distribution_root_digest,
@@ -329,13 +329,11 @@ fn verify_emit_epoch_v3(
     if payload.distribution_root != sentinel {
         return Err(AssetError::StatelessInvalid);
     }
-    let manifest = payload
-        .voucher_issuance_manifest_digest
-        .ok_or(AssetError::SchemaInvalid)?;
+    let manifest = payload.voucher_issuance_manifest_digest.ok_or(AssetError::SchemaInvalid)?;
     if manifest == [0u8; 32] {
         return Err(AssetError::StatelessInvalid);
     }
-  let settlement_root_digest = payload.settlement_root_digest.ok_or(AssetError::SchemaInvalid)?;
+    let settlement_root_digest = payload.settlement_root_digest.ok_or(AssetError::SchemaInvalid)?;
     let anchored: &crate::skyrey_settlement::SkyReyAnchoredSettlement =
         ledger.skyrey_settlements.get(&payload.epoch).ok_or(AssetError::UnauthorizedIssuance)?;
     let params = wise_parameter_set(&payload.parameter_set_version, payload.epoch)?;

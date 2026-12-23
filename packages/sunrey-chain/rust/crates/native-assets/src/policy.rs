@@ -191,7 +191,9 @@ impl AssetPolicy {
             | NativeAssetOp::Lock
             | NativeAssetOp::Unlock
             | NativeAssetOp::EmitEpoch
-            | NativeAssetOp::RedeemVoucher => PolicyDecision::allow(PolicyReason::OperationAvailable),
+            | NativeAssetOp::RedeemVoucher => {
+                PolicyDecision::allow(PolicyReason::OperationAvailable)
+            }
         }
     }
 }

@@ -156,9 +156,7 @@ impl EmitEpochPayload {
         if self.version >= EMIT_EPOCH_TX_VERSION_V3 {
             sunrey_protocol::encode_bytes(
                 &mut out,
-                self.voucher_issuance_manifest_digest
-                    .as_ref()
-                    .expect("v3 voucher manifest digest"),
+                self.voucher_issuance_manifest_digest.as_ref().expect("v3 voucher manifest digest"),
             );
         }
         sunrey_protocol::encode_bytes(&mut out, &self.emission_record_digest);
@@ -273,13 +271,11 @@ impl EmitEpochPayload {
 
     pub fn looks_like(bytes: &[u8]) -> bool {
         let mut input = bytes;
-        decode_string(&mut input)
-            .ok()
-            .is_some_and(|tag| {
-                tag == EMIT_EPOCH_PAYLOAD_TAG
-                    || tag == EMIT_EPOCH_PAYLOAD_TAG_V2
-                    || tag == EMIT_EPOCH_PAYLOAD_TAG_V3
-            })
+        decode_string(&mut input).ok().is_some_and(|tag| {
+            tag == EMIT_EPOCH_PAYLOAD_TAG
+                || tag == EMIT_EPOCH_PAYLOAD_TAG_V2
+                || tag == EMIT_EPOCH_PAYLOAD_TAG_V3
+        })
     }
 
     pub fn is_v2(&self) -> bool {

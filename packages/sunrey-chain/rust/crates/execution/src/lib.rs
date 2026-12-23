@@ -177,9 +177,8 @@ fn apply_native(
         return Ok(());
     }
     if sunrey_native_assets::RedeemVoucherPayload::looks_like(&tx.unsigned.payload) {
-        let payload =
-            sunrey_native_assets::RedeemVoucherPayload::decode(&tx.unsigned.payload)
-                .map_err(RejectReason::from)?;
+        let payload = sunrey_native_assets::RedeemVoucherPayload::decode(&tx.unsigned.payload)
+            .map_err(RejectReason::from)?;
         let apply_ctx = ApplyContext {
             height: ctx.height,
             network_id: ctx.network_id,

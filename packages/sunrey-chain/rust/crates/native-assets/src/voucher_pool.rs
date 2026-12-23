@@ -5,8 +5,8 @@ use sunrey_protocol::domain_payload;
 
 use crate::error::AssetError;
 use crate::registry::NativeAssetId;
-use crate::state::NativeAssetLedger;
 use crate::skyrey_burn::SKYREY_PROTOCOL_SINK_ACCOUNT;
+use crate::state::NativeAssetLedger;
 use crate::state::SkyReyBurnCategory;
 
 pub const VOUCHER_POOL_ACCOUNT_PREFIX: &str = "skyrey.epoch.";
@@ -93,10 +93,7 @@ impl NativeAssetLedger {
         recipient: &str,
         height: u64,
     ) -> Result<(), AssetError> {
-        let pool = self
-            .skyrey_voucher_pools
-            .get_mut(&epoch)
-            .ok_or(AssetError::StatefulInvalid)?;
+        let pool = self.skyrey_voucher_pools.get_mut(&epoch).ok_or(AssetError::StatefulInvalid)?;
         if height >= pool.expiry_height {
             return Err(AssetError::AuthorizationExpired);
         }
@@ -124,10 +121,7 @@ impl NativeAssetLedger {
         epoch: u64,
         height: u64,
     ) -> Result<u128, AssetError> {
-        let pool = self
-            .skyrey_voucher_pools
-            .get_mut(&epoch)
-            .ok_or(AssetError::StatefulInvalid)?;
+        let pool = self.skyrey_voucher_pools.get_mut(&epoch).ok_or(AssetError::StatefulInvalid)?;
         if height < pool.expiry_height {
             return Err(AssetError::StatefulInvalid);
         }
@@ -159,14 +153,13 @@ impl NativeAssetLedger {
         }
         let asset = lock.asset_id;
         let mut holding = self.holding(pool_account, asset);
-        holding.locked = holding.locked.checked_sub(amount).ok_or(AssetError::SupplyInconsistency)?;
+        holding.locked =
+            holding.locked.checked_sub(amount).ok_or(AssetError::SupplyInconsistency)?;
         self.set_holding(holding);
         let mut supply = self.supply(asset);
         supply.locked = supply.locked.checked_sub(amount).ok_or(AssetError::SupplyInconsistency)?;
-        supply.circulating = supply
-            .circulating
-            .checked_sub(amount)
-            .ok_or(AssetError::SupplyInconsistency)?;
+        supply.circulating =
+            supply.circulating.checked_sub(amount).ok_or(AssetError::SupplyInconsistency)?;
         self.supplies.insert(asset, supply);
         let mut sink = self.holding(SKYREY_PROTOCOL_SINK_ACCOUNT, asset);
         sink.available = sink.available.checked_add(amount).ok_or(AssetError::Overflow)?;
@@ -197,12 +190,14 @@ impl NativeAssetLedger {
             return Err(AssetError::StatefulInvalid);
         }
         let mut pool_holding = self.holding(pool_account, asset);
-        pool_holding.locked = pool_holding.locked.checked_sub(quantity).ok_or(AssetError::Overflow)?;
+        pool_holding.locked =
+            pool_holding.locked.checked_sub(quantity).ok_or(AssetError::Overflow)?;
         self.set_holding(pool_holding);
         self.credit_available(recipient, asset, quantity)?;
         let mut supply = self.supply(asset);
         supply.locked = supply.locked.checked_sub(quantity).ok_or(AssetError::Overflow)?;
-        supply.circulating = supply.circulating.checked_add(quantity).ok_or(AssetError::Overflow)?;
+        supply.circulating =
+            supply.circulating.checked_add(quantity).ok_or(AssetError::Overflow)?;
         self.supplies.insert(asset, supply);
         let mut updated = lock;
         updated.quantity -= quantity;

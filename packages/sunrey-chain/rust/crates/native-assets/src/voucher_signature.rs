@@ -28,12 +28,7 @@ pub fn blind_voucher_signature_hex(
         serial_digest_hex,
     )?;
     let message = hex::decode(&message_hex).map_err(|_| AssetError::StatelessInvalid)?;
-    Ok(hex::encode(
-        Sha256::new()
-            .chain_update(signer_seed)
-            .chain_update(&message)
-            .finalize(),
-    ))
+    Ok(hex::encode(Sha256::new().chain_update(signer_seed).chain_update(&message).finalize()))
 }
 
 /// Testnet fixture profile: settlement signer seed is SHA-256(`fixture:skyrey-settlement-authority`)
@@ -67,10 +62,7 @@ pub fn blind_voucher_message_digest_hex(
     body.insert("serialDigest", serial_digest_hex.to_string());
     let canonical = serde_json::to_string(&body).map_err(|_| AssetError::StatelessInvalid)?;
     let commit_hex_str = hex::encode(Sha256::digest(canonical.as_bytes()));
-    Ok(civic_domain_digest_hex(
-        BLIND_VOUCHER_BODY_DOMAIN,
-        commit_hex_str.as_bytes(),
-    ))
+    Ok(civic_domain_digest_hex(BLIND_VOUCHER_BODY_DOMAIN, commit_hex_str.as_bytes()))
 }
 
 #[cfg(test)]
@@ -90,18 +82,10 @@ mod tests {
             &serial_digest_hex,
         )
         .unwrap();
-        assert_eq!(
-            message_hex,
-            "f6b401fcd1afb2078c4b3369b145046f415654bdafc7e79e3247573bbf89c001"
-        );
+        assert_eq!(message_hex, "f6b401fcd1afb2078c4b3369b145046f415654bdafc7e79e3247573bbf89c001");
         let seed = settlement_signer_seed_testnet();
         let message = hex::decode(&message_hex).unwrap();
-        let sig = hex::encode(
-            Sha256::new()
-                .chain_update(&seed)
-                .chain_update(&message)
-                .finalize(),
-        );
+        let sig = hex::encode(Sha256::new().chain_update(&seed).chain_update(&message).finalize());
         verify_testnet_fixture_voucher_signature(
             denomination_minor,
             &epoch_settlement_digest_hex,
@@ -119,11 +103,15 @@ pub fn verify_testnet_fixture_voucher_signature(
     signature_hex: &str,
 ) -> Result<(), AssetError> {
     let serial_digest_hex = hex::encode(serial_digest);
-    let message_hex =
-        blind_voucher_message_digest_hex(denomination_minor, epoch_settlement_digest_hex, &serial_digest_hex)?;
+    let message_hex = blind_voucher_message_digest_hex(
+        denomination_minor,
+        epoch_settlement_digest_hex,
+        &serial_digest_hex,
+    )?;
     let message = hex::decode(message_hex).map_err(|_| AssetError::StatelessInvalid)?;
     let seed = settlement_signer_seed_testnet();
-    let expected: [u8; 32] = Sha256::new().chain_update(&seed).chain_update(&message).finalize().into();
+    let expected: [u8; 32] =
+        Sha256::new().chain_update(&seed).chain_update(&message).finalize().into();
     let provided = hex::decode(signature_hex).map_err(|_| AssetError::StatelessInvalid)?;
     if provided.len() != 32 || provided.as_slice() != expected {
         return Err(AssetError::StatelessInvalid);

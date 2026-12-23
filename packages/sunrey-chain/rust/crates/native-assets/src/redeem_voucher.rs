@@ -45,7 +45,8 @@ impl RedeemVoucherPayload {
         if tag != REDEEM_VOUCHER_PAYLOAD_TAG {
             return Err(AssetError::SchemaInvalid);
         }
-        let version = sunrey_protocol::decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let version =
+            sunrey_protocol::decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         if version != REDEEM_VOUCHER_TX_VERSION {
             return Err(AssetError::SchemaInvalid);
         }
@@ -63,27 +64,17 @@ impl RedeemVoucherPayload {
         }
         let mut serial_digest = [0u8; 32];
         serial_digest.copy_from_slice(&serial_bytes);
-        let signature_hex =
-            decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+        let signature_hex = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         let recipient = decode_string(&mut input).map_err(|_| AssetError::DecodeFailed)?;
         if !input.is_empty() {
             return Err(AssetError::SchemaInvalid);
         }
-        Ok(Self {
-            version,
-            epoch,
-            denomination_minor,
-            serial_digest,
-            signature_hex,
-            recipient,
-        })
+        Ok(Self { version, epoch, denomination_minor, serial_digest, signature_hex, recipient })
     }
 
     pub fn looks_like(bytes: &[u8]) -> bool {
         let mut input = bytes;
-        decode_string(&mut input)
-            .ok()
-            .is_some_and(|tag| tag == REDEEM_VOUCHER_PAYLOAD_TAG)
+        decode_string(&mut input).ok().is_some_and(|tag| tag == REDEEM_VOUCHER_PAYLOAD_TAG)
     }
 }
 
@@ -98,14 +89,13 @@ pub fn apply_redeem_voucher(
     payload: &RedeemVoucherPayload,
     ctx: &ApplyContext<'_>,
 ) -> Result<(), AssetError> {
-    AssetPolicy::operation_available(NativeAssetOp::RedeemVoucher, ctx.protocol_version).require()?;
+    AssetPolicy::operation_available(NativeAssetOp::RedeemVoucher, ctx.protocol_version)
+        .require()?;
     if mainnet_rejects_redeem_voucher(ctx.network_id, ctx.production_network_enabled) {
         return Err(AssetError::PolicyDenied);
     }
     ledger.release_expired_voucher_pools(ctx.height)?;
-    let pool = ledger
-        .skyrey_voucher_pool(payload.epoch)
-        .ok_or(AssetError::StatefulInvalid)?;
+    let pool = ledger.skyrey_voucher_pool(payload.epoch).ok_or(AssetError::StatefulInvalid)?;
     let settlement_root_hex = hex::encode(pool.settlement_root_digest);
     verify_voucher_redemption_signature(
         ledger,

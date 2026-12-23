@@ -151,9 +151,7 @@ pub fn apply_emit_epoch(
         ctx.height
     };
     if payload.is_v3() {
-        let manifest = payload
-            .voucher_issuance_manifest_digest
-            .ok_or(AssetError::SchemaInvalid)?;
+        let manifest = payload.voucher_issuance_manifest_digest.ok_or(AssetError::SchemaInvalid)?;
         let settlement_root = payload.settlement_root_digest.ok_or(AssetError::SchemaInvalid)?;
         ledger.fund_voucher_pool(
             payload.epoch,
