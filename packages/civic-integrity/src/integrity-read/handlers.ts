@@ -15,12 +15,14 @@ import { CIVIC_WIRE_FIXTURES } from '../events/fixtures.ts';
 import type { ClaimEngineOutputRecord } from '../claim-engine/records.ts';
 import { queryCegEdges, queryCegNodes } from '../graph/query.ts';
 import {
-  wrapCivicIntegrityError,
   wrapCivicIntegritySuccess,
-  type CivicIntegrityApiEnvelope,
-  type CivicIntegrityApiErrorEnvelope,
+  type CipApiEnvelope,
   type CivicIntegrityPlatformEnvironment,
 } from '../api/envelope.ts';
+import {
+  wrapCivicIntegrityError,
+  type CivicIntegrityApiErrorEnvelope,
+} from '../api/integrity-envelope.ts';
 import type { SkyreyTradingProfile } from '../policy/facts.ts';
 import { civicIntegrityPaidApiAccessActive } from '../api/auth.ts';
 import { buildIntegrityExportChunk } from './export.ts';
@@ -41,7 +43,7 @@ export type IntegrityHandlerRequest = Readonly<{
   readonly params: Readonly<Record<string, string>>;
 }>;
 
-type HandlerSuccess<T> = CivicIntegrityApiEnvelope<T>;
+type HandlerSuccess<T> = CipApiEnvelope<T>;
 type HandlerFailure = CivicIntegrityApiErrorEnvelope;
 
 function measureEnvelopeState(

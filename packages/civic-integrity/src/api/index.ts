@@ -25,7 +25,6 @@ export {
   digestCipApiEnvelope,
   encodeCipApiEnvelopeWire,
   wrapCivicIntegritySuccess,
-  wrapCivicIntegrityError,
   CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA,
   CIP_API_AS_OF_MODES,
   CIP_API_DATA_STATES,
@@ -44,7 +43,6 @@ export {
   type CipApiSkyreyNetworkState,
   type CivicIntegrityNetworkState,
   type CivicIntegrityPlatformEnvironment,
-  type CivicIntegrityApiErrorEnvelope,
 } from './envelope.ts';
 
 export {

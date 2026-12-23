@@ -1,7 +1,8 @@
-import type { CivicIntegrityApiEnvelope, CivicIntegrityApiErrorEnvelope } from '../api/envelope.ts';
+import type { CipApiEnvelope } from '../api/envelope.ts';
+import type { CivicIntegrityApiErrorEnvelope } from '../api/integrity-envelope.ts';
 
 export type CivicIntegrityHandlerBody<T = unknown> =
-  | CivicIntegrityApiEnvelope<T>
+  | CipApiEnvelope<T>
   | CivicIntegrityApiErrorEnvelope;
 
 export function isCivicIntegrityErrorEnvelope(

@@ -305,33 +305,3 @@ export function wrapCivicIntegrityResponse<T>(input: {
     labels: civicIntegrityEnvelopeLabels({ networkState: input.tradingProfile }),
   });
 }
-
-export type CivicIntegrityApiEnvelope<T = unknown> = CipApiEnvelope<T>;
-
-export type CivicIntegrityApiErrorBody = Readonly<{
-  readonly code: string;
-  readonly message: string;
-  readonly retryable: boolean;
-}>;
-
-export type CivicIntegrityApiErrorEnvelope = Readonly<{
-  readonly schema: typeof CIP_API_ENVELOPE_SCHEMA;
-  readonly error: CivicIntegrityApiErrorBody;
-}>;
-
-export function wrapCivicIntegrityError(input: {
-  readonly requestId: string;
-  readonly asOf?: UtcInstant;
-  readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
-  readonly networkState: CivicIntegrityNetworkState;
-  readonly error: CivicIntegrityApiErrorBody;
-}): CivicIntegrityApiErrorEnvelope {
-  void input.requestId;
-  void input.asOf;
-  void input.platformEnvironment;
-  void input.networkState;
-  return Object.freeze({
-    schema: CIP_API_ENVELOPE_SCHEMA,
-    error: input.error,
-  });
-}
