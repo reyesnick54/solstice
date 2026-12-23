@@ -53,24 +53,17 @@ describe('Wave 8 P8.1 — measure board and lens plurality', () => {
     const log = new MeasureBoardLog();
     const t = asUtcInstant('2026-06-01T00:00:00.000Z');
     const base = buildWave8FixtureBoardLog().entries()[0]!;
-    log.append({
+    assert.equal(base.kind, 'APPROVE_LENS_VERSION');
+    const duplicate = {
       decisionId: base.decisionId,
-      kind: base.kind,
-      payload: base.kind === 'APPROVE_LENS_VERSION' ? base.payload : base.payload,
+      kind: 'APPROVE_LENS_VERSION' as const,
+      payload: base.payload,
       effectiveAt: t,
       recordedAt: t,
       approvers: ['a', 'b'],
-    });
-    assert.throws(() =>
-      log.append({
-        decisionId: base.decisionId,
-        kind: base.kind,
-        payload: base.kind === 'APPROVE_LENS_VERSION' ? base.payload : base.payload,
-        effectiveAt: t,
-        recordedAt: t,
-        approvers: ['a', 'b'],
-      }),
-    );
+    };
+    log.append(duplicate);
+    assert.throws(() => log.append(duplicate));
   });
 
   it('measures modules do not import gate, verification, privacy, or claim-engine writers', () => {
