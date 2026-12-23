@@ -123,7 +123,6 @@ export async function handleRevealBallot(
       ballot: input.ballot,
       nowUtc,
       window: ctx.ballotWindow,
-      assignment,
       store: ctx.ballotStore,
     });
     return {

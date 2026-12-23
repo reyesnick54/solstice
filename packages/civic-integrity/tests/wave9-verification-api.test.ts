@@ -18,9 +18,11 @@ import { q } from '../src/verification/fixed.ts';
 import { claimNullifier } from '../src/verification/identity.ts';
 import { issuerPublicKeyFromSeed } from '../src/verification/identity.ts';
 import {
+  PARTICIPATION_TOKEN_SCHEMA,
   participationEpochPseudonym,
   SimulatedPartnerIssuer,
   recordBindingMessage,
+  type ParticipationTokenV1,
 } from '../src/privacy/participation-tokens.ts';
 import { newRecordKey, obtainToken, publishTokenKey } from './wave7-test-helpers.ts';
 import { asUtcInstant } from '@solstice/domain';
@@ -76,10 +78,10 @@ describe('P9.5 wave9 verification API', () => {
   });
 
   it('verification rate-limit keys use epoch pseudonym, not IP', () => {
-    const token = {
-      schema: 'cip.participation_token.v1' as const,
+    const token: ParticipationTokenV1 = {
+      schemaVersion: PARTICIPATION_TOKEN_SCHEMA,
       issuerId: 'issuer.a',
-      tier: 'BASIC' as const,
+      tier: 'BASIC',
       epochId: SKYREY_VERIFICATION_FIXTURE_EPOCH,
       preparedHex: 'aa'.repeat(32),
       signatureHex: 'bb'.repeat(256),
