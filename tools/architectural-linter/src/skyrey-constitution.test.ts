@@ -46,6 +46,20 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     assert.match(hit!.message, /I1/);
   });
 
+  it('CIP I3 verification module rejects identity fields beside pseudonym types (fixture)', () => {
+    const rel = 'packages/civic-integrity/src/verification/bad-i3-identity-field.fixture.ts';
+    const source = `export type BadVerifierRow = Readonly<{
+  readonly walletAddress: string;
+  readonly ballot: string;
+}>;
+`;
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'cip-i3-verification-identity-field',
+    );
+    assert.ok(hit);
+    assert.match(hit!.message, /I3/);
+  });
+
   it('WISE paths reject localeCompare for epoch ordering (fixture)', () => {
     const rel = 'packages/sunrey-chain/src/native-assets/bad-locale.ts';
     const source = readFileSync(
