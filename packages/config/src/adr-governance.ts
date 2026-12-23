@@ -828,6 +828,20 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     externalApprovalState: 'RESEARCH_REQUIRED',
     notes: 'Wave 8 L4 C2G; PUBLICATION_ENABLED remains false until Wave 9+ board decision.',
   },
+  {
+    number: '0057',
+    title: 'SkyRey civic API platform',
+    file: 'ADR-0057-skyrey-civic-api-platform.md',
+    engineeringStatus: 'ACCEPTED_FOR_ENGINEERING',
+    legalConfidence: 'RESEARCH_REQUIRED',
+    implementationStatus: 'PARTIAL',
+    referencedByProductionCode: true,
+    legalApprovalRequired: true,
+    externalProviderApprovalRequired: false,
+    regulatoryApprovalRequired: true,
+    productionActivation: 'NOT_ALLOWED',
+    externalApprovalState: 'RESEARCH_REQUIRED',
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {

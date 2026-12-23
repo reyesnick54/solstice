@@ -1,0 +1,21 @@
+openapi: 3.1.0
+info:
+  title: Wave 9 envelope checker fixture (invalid)
+  version: fixture-invalid
+  description: CI fixture only — missing civic envelope on 200 responses.
+servers:
+  - url: https://fixture.invalid/v1
+paths:
+  /integrity/bad:
+    get:
+      operationId: get_integrity_bad_fixture
+      responses:
+        '200':
+          description: Intentionally missing envelope wrapper
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean

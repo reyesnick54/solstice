@@ -3,6 +3,7 @@
 export const CIVIC_WIRE_FORMAT_VERSION = 1 as const;
 
 export const CIVIC_HASH_DOMAINS = [
+  'sunrey/civic/api_envelope/v1',
   'sunrey/civic/evidence/v1',
   'sunrey/civic/claim/v1',
   'sunrey/civic/claim_proposal_body/v1',

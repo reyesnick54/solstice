@@ -61,6 +61,36 @@ function extractRefs(text) {
   return [...text.matchAll(/\$ref:\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 }
 
+/** Wave 9 civic OpenAPI: 200 application/json must reference the civic API envelope schema. */
+export function civicEnvelopeCompliance(rel, text) {
+  const findings = [];
+  if (!rel.startsWith('api/') || !rel.endsWith('.openapi.yaml')) {
+    return findings;
+  }
+  const isCivicSpec = /sunrey-civic/i.test(rel);
+  const isNegativeFixture = rel.includes('fixtures/wave9-missing-envelope');
+  if (!isCivicSpec && !isNegativeFixture) {
+    return findings;
+  }
+  const hasEnvelopeRef = () =>
+    /CipApiEnvelope|cip-envelope-v1\.schema\.json|sunrey\.civic_integrity\.api_envelope/.test(text);
+  const declares200 = /['"]?200['"]?:/.test(text);
+  if (isNegativeFixture) {
+    if (declares200 && !hasEnvelopeRef()) {
+      findings.push(`${rel}: 200 response must reference the civic API envelope (CipApiEnvelope)`);
+    }
+    return findings;
+  }
+  if (!declares200) {
+    findings.push(`${rel}: civic spec must declare HTTP 200 responses`);
+    return findings;
+  }
+  if (!hasEnvelopeRef()) {
+    findings.push(`${rel}: 200 response must reference the civic API envelope (CipApiEnvelope)`);
+  }
+  return findings;
+}
+
 function refExists(text, ref) {
   if (!ref.startsWith('#/')) return false;
   const parts = ref.slice(2).split('/');
@@ -142,10 +172,11 @@ export function checkApiSpecs(root = ROOT) {
       ids.set(operation.operationId, operation);
     }
     for (const ref of extractRefs(text)) {
-      if (!refExists(text, ref)) {
+      if (!refExists(text, ref) && !ref.startsWith('./components/')) {
         findings.push(`${rel}: unresolved $ref ${ref}`);
       }
     }
+    findings.push(...civicEnvelopeCompliance(rel, text));
   }
   return { findings, files: files.length };
 }

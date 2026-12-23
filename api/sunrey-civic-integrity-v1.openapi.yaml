@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info:
+  title: SunRey Civic Integrity API
+  version: v1
+  description: Read-only Civic Integrity Protocol (CIP) API. Every 200 response uses the civic API envelope.
+servers:
+  - url: https://api.sunrey.example/api/v1
+paths:
+  /integrity/status:
+    get:
+      operationId: get_integrity_status
+      summary: Civic integrity API capability surface (simulation)
+      responses:
+        '200':
+          description: Envelope-wrapped status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityStatusEnvelope'
+components:
+  schemas:
+    CipApiEnvelope:
+      $ref: ./components/cip-envelope-v1.schema.json
+    CivicIntegrityStatusEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/CipApiEnvelope'
+        - type: object
+          properties:
+            data:
+              type: object
+              additionalProperties: false
+              required: [service, legalReviewState]
+              properties:
+                service:
+                  type: string
+                  const: civic-integrity
+                legalReviewState:
+                  type: string
+                  const: RESEARCH_REQUIRED

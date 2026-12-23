@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunrey.civic_integrity.api_envelope/1",
+  "title": "Civic Integrity API envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "data",
+    "dataState",
+    "networkState",
+    "asOf",
+    "mode",
+    "provenance",
+    "legalReviewState",
+    "labels",
+    "envelopeDigest"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "cip.api_envelope.v1" },
+    "data": {},
+    "dataState": {
+      "type": "string",
+      "enum": ["SIMULATION_FIXTURE", "TESTNET", "UNPUBLISHED_MEASURE", "MAINNET"]
+    },
+    "networkState": {
+      "type": "string",
+      "enum": ["NOT_APPLICABLE", "simulation", "testnet", "live"]
+    },
+    "asOf": { "type": "string", "format": "date-time" },
+    "mode": { "type": "string", "enum": ["asKnown", "asPublished"] },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["graphSnapshotDigest", "anchorRefs", "parameterSetVersions", "lensVersionDigest"],
+      "properties": {
+        "graphSnapshotDigest": { "type": ["string", "null"] },
+        "anchorRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["evidenceAnchorTxId", "batchRoot"],
+            "properties": {
+              "evidenceAnchorTxId": { "type": "string" },
+              "batchRoot": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "parameterSetVersions": { "type": "array", "items": { "type": "string" } },
+        "lensVersionDigest": { "type": ["string", "null"] }
+      }
+    },
+    "legalReviewState": { "const": "RESEARCH_REQUIRED" },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["NON_PRODUCTION_TEST_COINS", "NOT_A_RANKING", "INSUFFICIENT_EVIDENCE"]
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nextCursor"],
+      "properties": {
+        "nextCursor": { "type": ["string", "null"] }
+      }
+    },
+    "envelopeDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}
