@@ -13,6 +13,7 @@ use sunrey_protocol::{hash_to_hex, transaction_id, BlockHeader, RejectReason};
 use tracing::{info, warn};
 
 mod security;
+mod skyrey_v1;
 mod v1;
 
 pub use security::{RpcPlane, RpcSecurityConfig, FORBIDDEN_PUBLIC_METHODS, PUBLIC_METHODS};
