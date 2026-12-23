@@ -32,40 +32,53 @@ const IDENTITY_FIELDS = Object.freeze([
   'legalName',
 ] as const);
 
-const DENY = new Set<string>([
+const WORK_PACKAGE_DENY = new Set<string>([
   ...CIVIC_POLITICAL_DATA_FIELD_DENYLIST,
   ...CIVIC_GRAPH_FIELD_DENYLIST,
   ...IDENTITY_FIELDS,
-  ...I3_TRACE_FORBIDDEN,
 ]);
+
+const MEASURE_TRACE_DENY = new Set<string>([...WORK_PACKAGE_DENY, ...I3_TRACE_FORBIDDEN]);
 
 /** Runtime scan for I3 — work-package records must not carry identity linkage fields. */
 export function workPackagePassesI3(records: readonly Record<string, unknown>[]): boolean {
+  return recordsPassDenylist(records, WORK_PACKAGE_DENY);
+}
+
+/**
+ * Measure trace payloads must not carry ballot/nullifier linkage fields (I3);
+ * gate work packages may include those fields for verification.
+ */
+export function measureTracePassesI3(records: readonly Record<string, unknown>[]): boolean {
+  return recordsPassDenylist(records, MEASURE_TRACE_DENY);
+}
+
+function recordsPassDenylist(records: readonly Record<string, unknown>[], deny: ReadonlySet<string>): boolean {
   for (const record of records) {
-    if (!scanRecord(record)) {
+    if (!scanRecord(record, deny)) {
       return false;
     }
   }
   return true;
 }
 
-function scanRecord(value: unknown): boolean {
+function scanRecord(value: unknown, deny: ReadonlySet<string>): boolean {
   if (value === null || typeof value !== 'object') {
     return true;
   }
   if (Array.isArray(value)) {
     for (const entry of value) {
-      if (!scanRecord(entry)) {
+      if (!scanRecord(entry, deny)) {
         return false;
       }
     }
     return true;
   }
   for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
-    if (DENY.has(key)) {
+    if (deny.has(key)) {
       return false;
     }
-    if (!scanRecord(nested)) {
+    if (!scanRecord(nested, deny)) {
       return false;
     }
   }

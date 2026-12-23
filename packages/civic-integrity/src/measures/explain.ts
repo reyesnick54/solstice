@@ -4,7 +4,7 @@ import { civicRecordDigest } from '../codec/hash.ts';
 import { asKnown } from '../graph/query.ts';
 import type { CegBindsEdge, CegCreatesEdge, CegEdge } from '../graph/edges.ts';
 import type { CegCommitmentNode } from '../graph/nodes.ts';
-import { workPackagePassesI3 } from '../gate/i3-scan.ts';
+import { measureTracePassesI3 } from '../gate/i3-scan.ts';
 import type { ApproveLensVersionDecision } from './board-decisions.ts';
 import { digestBoardDecision } from './board-decisions.ts';
 import { digestMeasureResult } from './digest.ts';
@@ -237,7 +237,7 @@ export function explainMeasure(result: MeasureResult, ctx: MeasureComputationCon
 }
 
 export function tracePassesI3(trace: MeasureTrace & Record<string, unknown>): boolean {
-  return workPackagePassesI3([trace]);
+  return measureTracePassesI3([trace]);
 }
 
 export type PublishableVerdict =
