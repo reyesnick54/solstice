@@ -31,7 +31,7 @@ pub fn blind_voucher_signature_hex(
     Ok(hex::encode(Sha256::new().chain_update(signer_seed).chain_update(&message).finalize()))
 }
 
-/// Testnet fixture profile: settlement signer seed is SHA-256(`fixture:skyrey-settlement-authority`)
+/// Testnet fixture profile: settlement signer seed is SHA-256(`fixture:settlement-signer`)
 /// matching civic-integrity voucher tests; zkryptium BBS+ blind proofs use the `signature` bytes when
 /// longer than 64 hex chars (see `verify_zkryptium_blind_voucher`).
 

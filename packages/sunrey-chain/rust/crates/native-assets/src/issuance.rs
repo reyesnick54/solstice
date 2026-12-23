@@ -248,7 +248,13 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
                 verify_emit_epoch_v2_router(payload, ledger, network_id, current_height)
             }
             EMIT_EPOCH_TX_VERSION_V3 => {
-                verify_emit_epoch_v3(payload, ledger, network_id, current_height)
+                verify_emit_epoch_v3(
+                    payload,
+                    ledger,
+                    network_id,
+                    current_height,
+                    production_network_enabled,
+                )
             }
             _ => Err(AssetError::SchemaInvalid),
         }
@@ -314,8 +320,9 @@ fn verify_emit_epoch_v3(
     ledger: &NativeAssetLedger,
     network_id: &str,
     current_height: u64,
+    production_network_enabled: bool,
 ) -> Result<(), AssetError> {
-    if mainnet_rejects_emit_epoch_v3(network_id, false) {
+    if mainnet_rejects_emit_epoch_v3(network_id, production_network_enabled) {
         return Err(AssetError::PolicyDenied);
     }
     if payload.parameter_set_version != SKYREY_TESTNET_PARAMETER_SET_VERSION_V3 {
