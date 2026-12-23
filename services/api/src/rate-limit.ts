@@ -158,6 +158,13 @@ export function defaultPolicies(perMinute: number): readonly RateLimitPolicy[] {
 }
 
 export function policyForEndpoint(endpointClass: string, perMinute: number): RateLimitPolicy {
+  if (endpointClass === 'civic-verifier') {
+    return Object.freeze({
+      name: 'civic-verifier',
+      dimensions: ['client'] as const,
+      perMinute: Math.max(20, perMinute),
+    });
+  }
   if (endpointClass === 'sensitive' || endpointClass === 'internal') {
     return Object.freeze({
       name: endpointClass,

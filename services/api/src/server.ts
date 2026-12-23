@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { addMs, systemClock, type Clock } from '../../../packages/config/src/clock.ts';
 
 import type { PlatformApiConfig } from './config.ts';
-import { deriveRequestContext, nullAuthenticator, type Authenticator, type RequestContext } from './context.ts';
+import { API_VERSION, deriveRequestContext, nullAuthenticator, type Authenticator, type RequestContext } from './context.ts';
 import { corsHeaders, resolveCors } from './cors.ts';
 import {
   apiError,
@@ -11,7 +11,16 @@ import {
   failClosedInternal,
   PlatformApiError,
 } from './errors.ts';
-import { clientIp, headerOf, matchPath, pickHeaders, queryOf, sendJson, type RouteDefinition } from './http.ts';
+import {
+  clientIp,
+  headerOf,
+  matchPath,
+  pickHeaders,
+  queryOf,
+  sendJson,
+  type HandlerResult,
+  type RouteDefinition,
+} from './http.ts';
 import {
   identityScopeKey,
   requestFingerprint,
@@ -65,15 +74,38 @@ export async function startPlatformApi(deps: PlatformApiDependencies): Promise<R
     const correlationHint = headerOf(req, 'x-correlation-id');
     let ctx: RequestContext | undefined;
 
-    const finish = (status: number, body: unknown, extraHeaders?: Readonly<Record<string, string>>): void => {
+    const finish = (
+      status: number,
+      body: unknown,
+      extraHeaders?: Readonly<Record<string, string>>,
+      raw?: { readonly rawBody: string; readonly contentType: string },
+    ): void => {
       const requestId = ctx?.requestId ?? requestIdHint ?? 'unknown';
       const correlationId = ctx?.correlationId ?? correlationHint ?? requestId;
-      sendJson(res, status, body, {
-        requestId,
-        correlationId,
-        cors,
-        ...(extraHeaders ? { extraHeaders } : {}),
-      });
+      if (raw) {
+        const headers: Record<string, string | number> = {
+          ...SECURITY_HEADERS,
+          ...corsHeaders(cors),
+          'content-type': raw.contentType,
+          'content-length': Buffer.byteLength(raw.rawBody),
+          'x-request-id': requestId,
+          'x-correlation-id': correlationId,
+          'x-sunrey-api-version': API_VERSION,
+          'x-sunrey-surface': 'PLATFORM_API',
+        };
+        if (extraHeaders) {
+          Object.assign(headers, extraHeaders);
+        }
+        res.writeHead(status, headers);
+        res.end(raw.rawBody);
+      } else {
+        sendJson(res, status, body, {
+          requestId,
+          correlationId,
+          cors,
+          ...(extraHeaders ? { extraHeaders } : {}),
+        });
+      }
       if (ctx) {
         logger.request(ctx, status, Date.now() - started);
       }
@@ -182,17 +214,25 @@ export async function startPlatformApi(deps: PlatformApiDependencies): Promise<R
       }
 
       const clientHeader = headerOf(req, 'x-sunrey-client');
+      const endpointClass = matched?.route.endpointClass ?? 'public';
+      const epochPseudonym = headerOf(req, 'x-sunrey-epoch-pseudonym');
       await enforceRateLimit({
         repository: deps.rateLimit,
-        policy: policyForEndpoint(matched?.route.endpointClass ?? 'public', config.rateLimitPerMinute),
-        keys: {
-          endpointClass: matched?.route.endpointClass ?? 'public',
-          ...(ctx.security.ip ? { ip: ctx.security.ip } : {}),
-          ...(ctx.userId ? { user: ctx.userId } : {}),
-          ...(ctx.sessionId ? { session: ctx.sessionId } : {}),
-          ...(ctx.deviceId ? { device: ctx.deviceId } : {}),
-          ...(ctx.clientId ? { client: ctx.clientId } : clientHeader ? { client: clientHeader } : {}),
-        },
+        policy: policyForEndpoint(endpointClass, config.rateLimitPerMinute),
+        keys:
+          endpointClass === 'civic-verifier'
+            ? {
+                endpointClass,
+                client: epochPseudonym && epochPseudonym.length > 0 ? epochPseudonym : 'civic-verifier-anonymous',
+              }
+            : {
+                endpointClass,
+                ...(ctx.security.ip ? { ip: ctx.security.ip } : {}),
+                ...(ctx.userId ? { user: ctx.userId } : {}),
+                ...(ctx.sessionId ? { session: ctx.sessionId } : {}),
+                ...(ctx.deviceId ? { device: ctx.deviceId } : {}),
+                ...(ctx.clientId ? { client: ctx.clientId } : clientHeader ? { client: clientHeader } : {}),
+              },
         nowMs: Date.parse(ctx.timestamp),
       });
 
@@ -217,6 +257,8 @@ export async function startPlatformApi(deps: PlatformApiDependencies): Promise<R
         'x-request-id',
         'x-correlation-id',
         'x-sunrey-client',
+        'x-sunrey-developer-key',
+        'x-sunrey-epoch-pseudonym',
         'x-sunrey-operator-role',
         'x-sunrey-internal-token',
       ]);
@@ -251,7 +293,16 @@ export async function startPlatformApi(deps: PlatformApiDependencies): Promise<R
               body,
             }),
         });
-        finish(result.status, result.body, result.extraHeaders);
+        if (result.rawBody !== undefined) {
+          finish(
+            result.status,
+            result.body,
+            result.extraHeaders,
+            { rawBody: result.rawBody, contentType: result.contentType ?? 'text/plain' },
+          );
+        } else {
+          finish(result.status, result.body, result.extraHeaders);
+        }
       } finally {
         inFlight -= 1;
       }
@@ -331,8 +382,8 @@ async function withIdempotency(input: {
   readonly ttlSeconds: number;
   readonly clock: Clock;
   readonly idempotencyKeyHeader: string | undefined;
-  readonly run: () => Promise<{ status: number; body: unknown; extraHeaders?: Readonly<Record<string, string>> }>;
-}): Promise<{ status: number; body: unknown; extraHeaders?: Readonly<Record<string, string>> }> {
+  readonly run: () => Promise<HandlerResult>;
+}): Promise<HandlerResult> {
   if (!input.route.requiresIdempotency) {
     return input.run();
   }
