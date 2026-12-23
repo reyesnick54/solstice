@@ -96,7 +96,6 @@ export function evaluateCommitment(input: EvaluateCommitmentInput): CommitmentEv
     });
   }
 
-  const graceEnd = compareUtcInstant(deadlineEnd, asOf) <= 0 ? asOf : deadlineEnd;
   const latestBySource = new Map<string, CommitmentObservationV1>();
   for (const obs of input.observations) {
     if (obs.commitmentNodeId !== commitment.nodeId) {
