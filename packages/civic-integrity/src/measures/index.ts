@@ -5,6 +5,7 @@
 export * from './board/index.ts';
 export { ONE, q, qmul, qdiv, qsqrt, floorDiv, compareCodeUnits, type Q32 } from './fixed-public.ts';
 
+export { displayDefaultLensId, publishableLensesFor, type ApprovedLensEntry } from './lens-registry.ts';
 export { computeDomainFigure, computeMeasureResult } from './compute.ts';
 export { compareLensResults, type LensComparison } from './compare.ts';
 export {

@@ -36,4 +36,5 @@ export {
   fixtureDomainTaxonomyDecision,
   fixtureEvidenceWeightsDecision,
   fixturePublicationThresholdsDecision,
+  fixturePluralLensDecisions,
 } from './fixtures.ts';

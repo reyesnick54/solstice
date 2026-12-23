@@ -1,6 +1,7 @@
 import { asUtcInstant } from '@solstice/domain';
 
 import { ONE, q } from '../fixed-public.ts';
+import { digestLensSpec, WAVE8_FIXTURE_LENS_LENIENT, WAVE8_FIXTURE_LENS_STRICT } from '../lens.ts';
 import type { BoardDecisionLog } from './registry.ts';
 import type { CipPolicyDomain } from './types.ts';
 
@@ -73,5 +74,45 @@ export function fixtureDomainTaxonomyDecision(board: BoardDecisionLog): void {
   });
   if ('code' in result) {
     throw new Error(result.message);
+  }
+}
+
+/** Approves two independent fixture lenses for every domain and sets the lenient lens as display default only. */
+export function fixturePluralLensDecisions(board: BoardDecisionLog): void {
+  const recorded = asUtcInstant('2026-01-01T00:00:00.000Z');
+  const effective = asUtcInstant('2026-01-01T00:00:00.000Z');
+  const approvers = ['cip.board.fixture.alpha', 'cip.board.fixture.beta'] as const;
+  for (const spec of [WAVE8_FIXTURE_LENS_STRICT, WAVE8_FIXTURE_LENS_LENIENT]) {
+    const result = board.append({
+      decisionId: `cip.board.fixture.approve.${spec.lensVersion}`,
+      kind: 'APPROVE_LENS_VERSION',
+      effectiveAt: effective,
+      recordedAt: recorded,
+      approvers: [...approvers],
+      payload: Object.freeze({
+        kind: 'APPROVE_LENS_VERSION',
+        lensId: spec.lensId,
+        lensVersion: spec.lensVersion,
+        parameterDigest: digestLensSpec(spec),
+      }),
+    });
+    if ('code' in result) {
+      throw new Error(result.message);
+    }
+  }
+  const defaultResult = board.append({
+    decisionId: 'cip.board.fixture.default_lens.lenient',
+    kind: 'SET_DEFAULT_LENS',
+    effectiveAt: effective,
+    recordedAt: recorded,
+    approvers: [...approvers],
+    payload: Object.freeze({
+      kind: 'SET_DEFAULT_LENS',
+      lensId: WAVE8_FIXTURE_LENS_LENIENT.lensId,
+      lensVersion: WAVE8_FIXTURE_LENS_LENIENT.lensVersion,
+    }),
+  });
+  if ('code' in defaultResult) {
+    throw new Error(defaultResult.message);
   }
 }
