@@ -26,6 +26,19 @@ export {
   type LensSpec,
 } from './lens.ts';
 export { clipQ32, ceilKappaTimesN, commitmentGapQ32, coverageQ32, weightedMeanGapQ32 } from './math.ts';
+export {
+  LN2_Q32,
+  MAX_REJECTION_ITERATIONS,
+  betaDrawStream,
+  qexp,
+  qln,
+  qpow,
+  sampleBetaQ32,
+  sampleGammaQ32,
+  sampleNormalQ32,
+  sampleStandardNormalQ32,
+  uOpen,
+} from './math/index.ts';
 export { percentileFromSorted } from './percentiles.ts';
 export { publishable, tracePublicationVerdict, type PublishableVerdict } from './publication.ts';
 export type {
