@@ -3,6 +3,19 @@ export {
   type SkyReyPrivacyDpParameterSet,
 } from './params.ts';
 export {
+  deriveDpEpochSeed,
+  dpEpochSeedCommitment,
+  dpNoiseRng,
+  epsilonToDeltaQ32,
+  expNegQ32,
+  releaseNoisyCount,
+  sampleDiscreteLaplace,
+  sampleGeometricQ32,
+  type DpAggregateReleaseRecordV1,
+  type DpReleaseRefusal,
+  type RationalEpsilon,
+} from './dp.ts';
+export {
   Q32_SCALE as DP_Q32_SCALE,
   SkyReyDpBudgetLedger,
   dpBudgetHeadDigest,
