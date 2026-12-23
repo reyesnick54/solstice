@@ -74,6 +74,8 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/verifier_gold_pool_manifest/v1',
   'sunrey/civic/verifier_issuer_registry_event/v1',
   'sunrey/civic/verifier_pseudonym/v1',
+  'sunrey/civic/verification_epoch_component/v1',
+  'sunrey/civic/verification_epoch_merkle_internal/v1',
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];
