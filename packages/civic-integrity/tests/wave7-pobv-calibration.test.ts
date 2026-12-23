@@ -79,6 +79,7 @@ describe('P7.1 v2 algorithms', () => {
   it('C4 v2 uses absolute level mu + b_c against lambdaPlus / lambdaMinus', () => {
     const params = SKYREY_VERIFICATION_PARAMS_TESTNET_V2;
     const base = {
+      coreModelMuQ32: 0n,
       coreInterceptQ32: q(20n, 100n),
       weightedSupportQ32: q(80n, 100n),
       supportingDispersionQ32: q(40n, 100n),
