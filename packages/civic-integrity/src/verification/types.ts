@@ -1,46 +1,38 @@
-import type { ClaimId, ClaimStatus } from '../status/status.ts';
-import type { CipSubjectKind } from '../subjects.ts';
+export type BallotRevealState = 'REVEALED' | 'NON_REVEAL';
 
-export type EpochPseudonym = string & { readonly __brand: 'EpochPseudonym' };
-
-export type RevealedBallotV1 = Readonly<{
+export type RevealedBallot = Readonly<{
   readonly nullifier: string;
-  readonly epochPseudonym: EpochPseudonym;
-  /** Support strength in Q32.32 on [0, ONE]. */
-  readonly ratingQ32: bigint;
-  /** Signed viewpoint coordinate from folded credential (Q32.32). */
-  readonly viewpointQ32: bigint;
+  readonly epochPseudonym: string;
+  readonly probabilityQ32: bigint;
+  readonly revealState: BallotRevealState;
 }>;
 
-export type VerifierTrackRecordV1 = Readonly<{
-  readonly epochPseudonym: EpochPseudonym;
-  readonly correctCount: bigint;
-  readonly totalCount: bigint;
-  readonly brierSumQ32: bigint;
+export type GateChallengeState = Readonly<{
+  readonly challengeWindowElapsed: boolean;
+  readonly pendingChallenge: boolean;
 }>;
 
-export type ClaimVerificationContextV1 = Readonly<{
-  readonly claimId: ClaimId;
-  readonly subjectKind: CipSubjectKind;
+export type GateSourceAdmission = Readonly<{
   readonly sourceId: string;
-  readonly citedSnapshotIds: readonly string[];
-  readonly citedRevisionDigests: readonly string[];
-  readonly status: ClaimStatus;
-  readonly challengeWindowOpenedAtUtc: string;
-  readonly successfulChallenge: boolean;
+  readonly revisionDigest: string;
+  readonly admitted: boolean;
 }>;
 
-export type BridgingMetricsV1 = Readonly<{
-  readonly coreInterceptQ32: bigint;
-  readonly weightedSupportQ32: bigint;
-  readonly supportingDispersionQ32: bigint;
-  readonly opposingDispersionQ32: bigint;
-  readonly coordinationFlagged: boolean;
+export type GateSubjectContext = Readonly<{
+  readonly subjectKind: string;
+  readonly privacyBundleOk: boolean;
 }>;
 
 export type CoordinationFlagRecordV1 = Readonly<{
   readonly schemaVersion: 'cip.coordination_flag.v1';
   readonly epochId: string;
-  readonly flaggedPseudonyms: readonly EpochPseudonym[];
+  readonly flaggedPseudonyms: readonly string[];
   readonly clusterDigest: string;
+}>;
+
+export type TrackRecordUpdateV1 = Readonly<{
+  readonly epochPseudonym: string;
+  readonly correctDelta: bigint;
+  readonly totalDelta: bigint;
+  readonly brierDeltaQ32: bigint;
 }>;

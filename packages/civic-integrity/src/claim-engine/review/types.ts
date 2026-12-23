@@ -8,6 +8,7 @@ export const CIP_REVIEW_TASK_TYPES = [
   'CONTRADICTION',
   'MALFORMED_EXTRACTION',
   'QUARANTINE_CLEARANCE',
+  'COLLUSION_COORDINATION',
 ] as const;
 
 export type CipReviewTaskType = (typeof CIP_REVIEW_TASK_TYPES)[number];
@@ -30,6 +31,7 @@ export const CIP_REVIEW_REASON_CODES = [
   'DISMISS_NO_ACTION',
   'CLEAR_QUARANTINE_APPROVED',
   'ESCALATION_SLA_BREACHED',
+  'COLLUSION_COORDINATION_FLAG',
 ] as const;
 
 export type CipReviewReasonCode = (typeof CIP_REVIEW_REASON_CODES)[number];

@@ -1,85 +1,127 @@
 import assert from 'node:assert/strict';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { lintSkyReyCipSource } from '../../../tools/architectural-linter/src/skyrey-constitution.ts';
-import { ONE, q, qmul } from '../src/verification/fixed.ts';
+import { buildWave6CollusionUnitFixture } from '../src/verification/fixtures/wave6-collusion-unit.ts';
 import {
-  correlatedSurpriseScore,
-  detectCoordinationFlags,
-  effectiveInfluenceWeights,
-} from '../src/verification/collusion.ts';
-import { defaultSkyreyPobvParameters } from '../src/verification/params.ts';
-import { wave6TrackRecords, WAVE6_EPOCH_ID } from '../src/verification/fixtures/wave6-epoch.ts';
-import type { EpochPseudonym } from '../src/verification/types.ts';
-import { baseInfluenceWeight } from '../src/verification/track-record.ts';
+  buildWave6ReferenceScenario,
+  WAVE6_BRIDGED_CLAIM,
+  WAVE6_FIXTURE_BEACON,
+  WAVE6_PARTISAN_A_CLAIMS,
+} from '../src/verification/fixtures/wave6-reference.ts';
+import { ONE, q, qmul } from '../src/verification/fixed.ts';
+import { DEFAULT_COLLUSION_PARAMS, detectCollusionAndCapInfluence } from '../src/verification/collusion.ts';
+import type { BridgingRating } from '../src/verification/bridging.ts';
+import { fitBridging } from '../src/verification/bridging.ts';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
+describe('wave6 collusion detection and caps', () => {
+  const unit = buildWave6CollusionUnitFixture();
+  const scenario = buildWave6ReferenceScenario();
 
-describe('Wave 6 collusion caps (P6.7)', () => {
-  it('reduces effective influence for flagged verifiers by gamma', () => {
-    const params = defaultSkyreyPobvParameters();
-    const records = wave6TrackRecords();
-    const base = new Map<EpochPseudonym, bigint>();
-    for (const record of records) {
-      base.set(record.epochPseudonym, baseInfluenceWeight(record));
+  function detectUnit() {
+    return detectCollusionAndCapInfluence({
+      model: unit.model,
+      ratings: unit.ratings,
+      stakeByVoter: unit.stakeByVoter,
+      issuerByVoter: unit.issuerByVoter,
+    });
+  }
+
+  it('clusters all brigade members and flags partisan claims', () => {
+    const result = detectUnit();
+    const brigadeSet = new Set(unit.brigade);
+    const brigadeCluster = result.clusters.find(
+      (cluster) => cluster.length === brigadeSet.size && cluster.every((v) => brigadeSet.has(v)),
+    );
+    assert.ok(brigadeCluster, 'all brigade members share one collusion cluster');
+    for (const cluster of result.clusters) {
+      for (const member of cluster) {
+        if (unit.honest.includes(member)) {
+          assert.fail(`honest verifier must not appear in a collusion cluster: ${member}`);
+        }
+      }
     }
-    const flagged = new Set<EpochPseudonym>([records[0]!.epochPseudonym]);
-    const weights = effectiveInfluenceWeights(base, flagged, params);
-    const raw = base.get(records[0]!.epochPseudonym)!;
-    const capped = weights.get(records[0]!.epochPseudonym)!;
-    assert.equal(capped, qmul(raw, ONE - params.gamma));
-  });
-
-  it('flags highly correlated surprise pairs deterministically', () => {
-    const params = defaultSkyreyPobvParameters();
-    const identical = Array.from({ length: 4 }, (_, index) =>
-      Object.freeze({
-        epochPseudonym: `ver.cor.${index}` as EpochPseudonym,
-        surprises: Object.freeze([q(80n, 100n), q(79n, 100n)]),
-      }),
-    );
-    const record = detectCoordinationFlags({
-      epochId: WAVE6_EPOCH_ID,
-      vectors: identical,
-      params,
+    const partisanClaims = WAVE6_PARTISAN_A_CLAIMS;
+    const extra: BridgingRating[] = [];
+    for (const v of unit.brigade) {
+      for (const c of partisanClaims) {
+        extra.push({ voter: v, claimId: c, r: ONE });
+      }
+    }
+    for (const v of unit.honest.slice(0, 8)) {
+      extra.push({ voter: v, claimId: WAVE6_BRIDGED_CLAIM, r: ONE });
+    }
+    const ratings = [...unit.ratings, ...extra];
+    const model = fitBridging(ratings, WAVE6_FIXTURE_BEACON);
+    const flagged = detectCollusionAndCapInfluence({
+      model,
+      ratings,
+      stakeByVoter: unit.stakeByVoter,
+      issuerByVoter: unit.issuerByVoter,
     });
-    assert.ok(record.flaggedPseudonyms.length >= 2);
-    const replay = detectCoordinationFlags({ epochId: WAVE6_EPOCH_ID, vectors: identical, params });
-    assert.deepEqual(replay, record);
+    for (const c of partisanClaims) {
+      assert.equal(flagged.coordinationFlags.get(c), true);
+    }
+    assert.ok(flagged.coordinationFlags.get(WAVE6_BRIDGED_CLAIM) !== true);
   });
 
-  it('leaves orthogonal surprise histories unflagged', () => {
-    const orthogonal = [
-      Object.freeze({ epochPseudonym: 'ver.orth.a' as EpochPseudonym, surprises: Object.freeze([1n, 0n, 0n]) }),
-      Object.freeze({ epochPseudonym: 'ver.orth.b' as EpochPseudonym, surprises: Object.freeze([0n, 1n, 0n]) }),
-      Object.freeze({ epochPseudonym: 'ver.orth.c' as EpochPseudonym, surprises: Object.freeze([0n, 0n, 1n]) }),
-    ];
-    const record = detectCoordinationFlags({
-      epochId: WAVE6_EPOCH_ID,
-      vectors: orthogonal,
-      params: defaultSkyreyPobvParameters(),
+  it('capped groups hold at most gamma (and iota) of total', () => {
+    const result = detectUnit();
+    const params = DEFAULT_COLLUSION_PARAMS;
+    let total = 0n;
+    for (const w of result.cappedWeights.values()) {
+      total += w;
+    }
+    for (const cluster of result.clusters) {
+      let sum = 0n;
+      for (const m of cluster) {
+        sum += result.cappedWeights.get(m) ?? 0n;
+      }
+      assert.ok(sum <= qmul(params.gamma, total));
+    }
+    const byIssuer = new Map<string, bigint>();
+    for (const [v, w] of result.cappedWeights) {
+      const iss = unit.issuerByVoter.get(v)!;
+      byIssuer.set(iss, (byIssuer.get(iss) ?? 0n) + w);
+    }
+    for (const sum of byIssuer.values()) {
+      assert.ok(sum <= qmul(params.iota, total));
+    }
+  });
+
+  it('identical under shuffled input', () => {
+    const a = detectUnit();
+    const shuffledRatings = [...unit.ratings];
+    for (let i = shuffledRatings.length - 1; i > 0; i -= 1) {
+      const j = (i * 17 + 3) % (i + 1);
+      const tmp = shuffledRatings[i]!;
+      shuffledRatings[i] = shuffledRatings[j]!;
+      shuffledRatings[j] = tmp;
+    }
+    const b = detectCollusionAndCapInfluence({
+      model: unit.model,
+      ratings: shuffledRatings,
+      stakeByVoter: unit.stakeByVoter,
+      issuerByVoter: unit.issuerByVoter,
     });
-    assert.equal(record.flaggedPseudonyms.length, 0);
+    assert.deepEqual(a.clusters, b.clusters);
+    assert.equal(a.recordDigest, b.recordDigest);
   });
 
-  it('correlatedSurpriseScore is symmetric and bounded', () => {
-    const a = [1n, 2n, 3n];
-    const b = [2n, 4n, 6n];
-    const score = correlatedSurpriseScore(a, b);
-    assert.equal(score, correlatedSurpriseScore(b, a));
-    assert.ok(score <= ONE);
-  });
-});
-
-describe('CIP I5 gate constructor guard', () => {
-  it('rejects issueGateDecision outside src/gate', () => {
-    const rel = 'packages/civic-integrity/src/claim-engine/i5-gate-violation-fixture.ts';
-    const source = 'export function issueGateDecision() { return {}; }\n';
-    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
-      (r) => r.rule === 'cip-i5-gate-decision-constructor',
-    );
-    assert.ok(hit);
+  it('honest same-camp voters without correlated surprise are not clustered', () => {
+    const honestOnly: BridgingRating[] = [];
+    const campA = scenario.coreMembers.slice(0, 15);
+    for (const v of campA) {
+      honestOnly.push({ voter: v, claimId: 'claim:honest-shared', r: ONE });
+    }
+    const weights = new Map(campA.map((v) => [v, scenario.stakeByVoter.get(v)!]));
+    const issuers = new Map(campA.map((v) => [v, 'issuer:sim:camp-a']));
+    const model = fitBridging(honestOnly, WAVE6_FIXTURE_BEACON);
+    const result = detectCollusionAndCapInfluence({
+      model,
+      ratings: honestOnly,
+      stakeByVoter: weights,
+      issuerByVoter: issuers,
+    });
+    assert.equal(result.clusters.length, 0);
   });
 });

@@ -10,7 +10,7 @@ import { civicRecordDigest } from '../codec/hash.ts';
 import type { CoordinationFlagRecordV1 } from './types.ts';
 import type { FoldedBridgingModelV1 } from './bridging/model.ts';
 import { foldedBridgingModelDigest } from './bridging/model.ts';
-import type { TrackRecordUpdateV1 } from './track-record.ts';
+import type { TrackRecordUpdateV1 } from './types.ts';
 
 export const VERIFICATION_EPOCH_ROOT_ANCHOR_SCHEMA =
   'sunrey.civic_integrity.verification_epoch_root.v1' as const;
