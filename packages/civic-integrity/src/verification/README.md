@@ -19,8 +19,8 @@ who a verifier is (CIP **I3**).
 3. **Pseudonym is not a SunRey identity** — No linkage to `packages/identity`, KYC, wallets,
    or settlement addresses except the existing WISE testnet mapping inside the settlement path
    (Wave 7 replaces this with blind vouchers).
-4. **Simulated credentials** — `VerifierCredentialPort` uses `SIMULATION_ISSUER_LINKABLE`
-   (issuer sees the pseudonym it signs). Wave 7 replaces this with BBS+.
+4. **Credentials** — Wave 6 `SIMULATION_ISSUER_LINKABLE` remains replayable. New testnet epochs
+   use blind BBS (`BBS_BLIND_UNLINKABLE` in `bbs-credentials.ts`, issuer does not learn holder pseudonyms).
 
 ## Bridging, track records, trusted core, collusion
 

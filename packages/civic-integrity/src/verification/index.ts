@@ -1,4 +1,5 @@
 export * from './identity.ts';
+export * from './bbs-credentials.ts';
 export * from './params.ts';
 export * from './fixed.ts';
 export * from './beacon.ts';

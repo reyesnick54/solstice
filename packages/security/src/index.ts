@@ -454,3 +454,5 @@ export {
   createDevelopmentKmsSimulator,
 } from './hsm-simulator.ts';
 export { deriveSimulationKeySecrets, MIN_SIMULATION_KEY_SEED_LENGTH } from './simulation-key-seed.ts';
+
+export * as bbs from './bbs/index.ts';

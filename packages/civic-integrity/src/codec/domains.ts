@@ -62,6 +62,8 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/collusion_cluster/v1',
   'sunrey/civic/collusion_epoch/v1',
   'sunrey/civic/epoch_pseudonym/v1',
+  'sunrey/civic/epoch_context/v1',
+  'sunrey/civic/track_record_context/v1',
   'sunrey/civic/record_pseudonym/v1',
   'sunrey/civic/gold_task_seed/v1',
   'sunrey/civic/epoch_verifier_registration/v1',
