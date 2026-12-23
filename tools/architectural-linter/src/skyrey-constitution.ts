@@ -157,6 +157,9 @@ function isScoreBlindnessPath(rel: string): boolean {
   if (p.startsWith('packages/civic-integrity/src/reward/')) {
     return true;
   }
+  if (p.startsWith('packages/civic-integrity/src/api/')) {
+    return true;
+  }
   if (p.startsWith('packages/civic-integrity/src/evidence/')) {
     return true;
   }
