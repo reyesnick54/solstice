@@ -15,6 +15,7 @@ import type { EventType } from '../types.ts';
 import { parseApiVersion } from '../versioning.ts';
 import { DevelopmentPlatform, errorStatus } from './platform.ts';
 import { objectHasPrivateKeyField } from './privacy.ts';
+import { handleSkyreyV1Get, isSkyreyV1Path } from './skyrey-v1.ts';
 
 export type GatewayOptions = {
   readonly host?: string;
@@ -419,6 +420,11 @@ function dispatch(
       epochs: [],
       legal_review_state: 'RESEARCH_REQUIRED',
     });
+  }
+
+  if (method === 'GET' && isSkyreyV1Path(path)) {
+    const skyrey = handleSkyreyV1Get(path);
+    return json(skyrey.status, skyrey.body);
   }
 
   if (method === 'GET' && path === '/v1/fees/schedule') {
@@ -943,6 +949,10 @@ export const PUBLIC_ROUTES = [
   'GET /v1/monetary/issuance/{id}',
   'GET /v1/monetary/burns',
   'GET /v1/monetary/supply/skyrey/epochs',
+  'GET /v1/skyrey/asset',
+  'GET /v1/skyrey/epochs',
+  'GET /v1/skyrey/markets',
+  'GET /v1/skyrey/authorities',
   'GET /v1/fees/estimate',
   'GET /v1/fees/policy',
   'GET /v1/fees/price',
