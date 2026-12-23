@@ -7,6 +7,34 @@ use crate::error::AssetError;
 use crate::skyrey_authorities::SKYREY_SETTLEMENT_AUTHORITY_ISSUER;
 
 const BLIND_VOUCHER_BODY_DOMAIN: &str = "sunrey/civic/blind_skyrey_voucher/v1";
+const BLIND_VOUCHER_SERIAL_DOMAIN: &str = "sunrey/civic/blind_voucher_serial/v1";
+
+pub fn blind_voucher_serial_digest_hex(epoch_id: &str, holder_blinding: &[u8]) -> String {
+    let mut payload = Vec::new();
+    sunrey_protocol::encode_string(&mut payload, epoch_id);
+    payload.extend_from_slice(holder_blinding);
+    civic_domain_digest_hex(BLIND_VOUCHER_SERIAL_DOMAIN, &payload)
+}
+
+pub fn blind_voucher_signature_hex(
+    denomination_minor: u128,
+    epoch_settlement_digest_hex: &str,
+    serial_digest_hex: &str,
+    signer_seed: &[u8],
+) -> Result<String, AssetError> {
+    let message_hex = blind_voucher_message_digest_hex(
+        denomination_minor,
+        epoch_settlement_digest_hex,
+        serial_digest_hex,
+    )?;
+    let message = hex::decode(&message_hex).map_err(|_| AssetError::StatelessInvalid)?;
+    Ok(hex::encode(
+        Sha256::new()
+            .chain_update(signer_seed)
+            .chain_update(&message)
+            .finalize(),
+    ))
+}
 
 /// Testnet fixture profile: settlement signer seed is SHA-256(`fixture:skyrey-settlement-authority`)
 /// matching civic-integrity voucher tests; zkryptium BBS+ blind proofs use the `signature` bytes when
@@ -14,7 +42,7 @@ const BLIND_VOUCHER_BODY_DOMAIN: &str = "sunrey/civic/blind_skyrey_voucher/v1";
 
 pub fn settlement_signer_seed_testnet() -> [u8; 32] {
     let mut h = Sha256::new();
-    h.update(b"fixture:skyrey-settlement-authority");
+    h.update(b"fixture:settlement-signer");
     h.finalize().into()
 }
 
@@ -33,19 +61,10 @@ pub fn blind_voucher_message_digest_hex(
     if epoch_settlement_digest_hex.len() != 64 || serial_digest_hex.len() != 64 {
         return Err(AssetError::StatelessInvalid);
     }
-    let mut body = indexmap::IndexMap::new();
-    body.insert(
-        "denominationMinor",
-        serde_json::Value::String(denomination_minor.to_string()),
-    );
-    body.insert(
-        "epochSettlementDigest",
-        serde_json::Value::String(epoch_settlement_digest_hex.to_string()),
-    );
-    body.insert(
-        "serialDigest",
-        serde_json::Value::String(serial_digest_hex.to_string()),
-    );
+    let mut body: std::collections::BTreeMap<&str, String> = std::collections::BTreeMap::new();
+    body.insert("denominationMinor", denomination_minor.to_string());
+    body.insert("epochSettlementDigest", epoch_settlement_digest_hex.to_string());
+    body.insert("serialDigest", serial_digest_hex.to_string());
     let canonical = serde_json::to_string(&body).map_err(|_| AssetError::StatelessInvalid)?;
     let commit_hex_str = hex::encode(Sha256::digest(canonical.as_bytes()));
     Ok(civic_domain_digest_hex(
@@ -61,14 +80,20 @@ mod tests {
     #[test]
     fn testnet_fixture_signature_verifies_for_wave7_vectors() {
         let denomination_minor = 1_250_000u128;
-        let epoch_settlement_digest_hex = "aa".repeat(64);
-        let serial_digest = [0xab; 32];
+        let epoch_settlement_digest_hex = "a".repeat(64);
+        let serial_digest_hex = "ab".repeat(32);
+        let mut serial_digest = [0u8; 32];
+        serial_digest.copy_from_slice(&hex::decode(&serial_digest_hex).unwrap());
         let message_hex = blind_voucher_message_digest_hex(
             denomination_minor,
             &epoch_settlement_digest_hex,
-            &hex::encode(serial_digest),
+            &serial_digest_hex,
         )
         .unwrap();
+        assert_eq!(
+            message_hex,
+            "f6b401fcd1afb2078c4b3369b145046f415654bdafc7e79e3247573bbf89c001"
+        );
         let seed = settlement_signer_seed_testnet();
         let message = hex::decode(&message_hex).unwrap();
         let sig = hex::encode(

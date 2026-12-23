@@ -43,7 +43,8 @@ pub use redeem_voucher::{
     RedeemVoucherPayload, NATIVE_ASSET_REDEEM_VOUCHER_OP, REDEEM_VOUCHER_PAYLOAD_TAG,
 };
 pub use voucher_signature::{
-    blind_voucher_message_digest_hex, settlement_signer_seed_testnet,
+    blind_voucher_message_digest_hex, blind_voucher_serial_digest_hex,
+    blind_voucher_signature_hex, settlement_signer_seed_testnet,
     verify_testnet_fixture_voucher_signature,
 };
 pub use authority::{AssetAuthority, AuthorityBoundary};

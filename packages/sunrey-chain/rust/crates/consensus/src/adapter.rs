@@ -100,6 +100,7 @@ impl ExecutionConsensusAdapter {
                 || sunrey_native_assets::CivicSettlementReversalPayload::looks_like(
                     &tx.unsigned.payload,
                 )
+                || sunrey_native_assets::RedeemVoucherPayload::looks_like(&tx.unsigned.payload)
             {
                 None
             } else {
@@ -243,6 +244,10 @@ impl ExecutionConsensusAdapter {
                     &unsigned.payload,
                 ) {
                     sunrey_native_assets::CivicSettlementReversalPayload::decode(&unsigned.payload)
+                        .map_err(map_asset)?;
+                } else if sunrey_native_assets::RedeemVoucherPayload::looks_like(&unsigned.payload)
+                {
+                    sunrey_native_assets::RedeemVoucherPayload::decode(&unsigned.payload)
                         .map_err(map_asset)?;
                 } else {
                     let (payload, rest) =
