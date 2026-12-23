@@ -3,6 +3,8 @@
  * Wave 6 PoBV identity layer — I3: no stored link between natural persons and ballots/rewards.
  */
 
+import { createHash } from 'node:crypto';
+
 import type { UtcInstant } from '@solstice/domain';
 import {
   createDefaultCryptoSuiteRegistry,
@@ -369,3 +371,8 @@ export class EpochVerifierRegistry {
 }
 
 export const DEFAULT_VERIFIER_CREDENTIAL_PORT = createSimulationVerifierCredentialPort();
+
+/** Deterministic 32-byte secret for Wave 6 fixtures (not for production clients). */
+export function fixtureSecret(label: string): Uint8Array {
+  return createHash('sha256').update(`sunrey/civic/fixture-secret/v1\0${label}`, 'utf8').digest();
+}

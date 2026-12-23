@@ -305,10 +305,10 @@ human governance and remain non-authoritative in Wave 0:
 | --- | --- | --- |
 | `beta_plus` | 0.40 | Q32.32 fixed-point |
 | `theta` | 0.67 | Bridging accept threshold |
-| `delta` | 0.25 | Abstention band width |
+| `delta` | 0.25 | Cross-viewpoint dispersion threshold (gate C4) |
 | `quorum` | 15 | Minimum valid ballots after nullifier dedup |
-| `iota` | 0.10 | Correlated-surprise penalty scale |
-| `gamma` | 0.15 | Collusion cap mixing |
+| `iota` | 0.10 | Per-credential-issuer influence cap |
+| `gamma` | 0.15 | Per-cluster influence cap |
 | `epoch_days` | 7 | Emission epoch length |
 | `challenge_window_days` | 14 | Institutional challenge period |
 | `trusted_core_threshold` | 0.60 | Wilson lower bound on trusted core |

@@ -1,63 +1,70 @@
 /**
- * Q32.32 fixed-point and deterministic RNG for Wave 6 PoBV (length-prefixed SHA-256 counter mode).
+ * Q32.32 fixed-point helpers for PoBV (Wave 6). Floor division throughout.
  */
 
 import { createHash } from 'node:crypto';
 
-import { encodeString, encodeU64 } from '@solstice/sunrey-chain/blocks';
+import { encodeString } from '@solstice/sunrey-chain/blocks';
 
 export const ONE = 1n << 32n;
 
-export function q(numerator: bigint, denominator: bigint): bigint {
-  if (denominator === 0n) {
-    throw new RangeError('q: denominator zero');
+export function q(n: bigint, d: bigint): bigint {
+  if (d === 0n) {
+    throw new RangeError('q divisor zero');
   }
-  return (numerator * ONE) / denominator;
+  return (n * ONE) / d;
 }
 
 export function qmul(a: bigint, b: bigint): bigint {
   return (a * b) / ONE;
 }
 
-/** Floor division; throws when divisor is zero. */
+/** Floor(a·ONE / b); b must be non-zero. */
 export function qdiv(a: bigint, b: bigint): bigint {
   if (b === 0n) {
-    throw new RangeError('qdiv: divisor zero');
+    throw new RangeError('qdiv divisor zero');
   }
   return (a * ONE) / b;
 }
 
-export function isqrt(value: bigint): bigint {
-  if (value < 0n) {
-    throw new RangeError('isqrt: negative');
+export function compareCodeUnits(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+export function isqrt(n: bigint): bigint {
+  if (n < 0n) {
+    throw new RangeError('isqrt negative');
   }
-  if (value < 2n) {
-    return value;
+  if (n === 0n) {
+    return 0n;
   }
-  let x0 = value;
-  let x1 = (x0 + value / x0) >> 1n;
-  while (x1 < x0) {
-    x0 = x1;
-    x1 = (x0 + value / x0) >> 1n;
+  let x = n;
+  let y = (x + 1n) / 2n;
+  while (y < x) {
+    x = y;
+    y = (x + n / x) / 2n;
   }
-  return x0;
+  return x;
 }
 
 export function qsqrt(a: bigint): bigint {
+  if (a < 0n) {
+    throw new RangeError('qsqrt negative');
+  }
   return isqrt(a * ONE);
 }
 
-function rngPayload(tag: string, seed: string, counter: bigint): Buffer {
-  return Buffer.concat([encodeString(tag), encodeString(seed), encodeU64(counter)]);
+function rngPayload(tag: string, seed: Uint8Array, counter: bigint): Buffer {
+  return Buffer.concat([encodeString(tag), seed, encodeString(counter.toString(10))]);
 }
 
-/** SHA-256 counter-mode generator with rejection sampling (no modulo bias). */
+/** SHA-256 counter-mode generator; rejection sampling below(n) avoids modulo bias. */
 export class DetRng {
   private counter = 0n;
   private readonly tag: string;
-  private readonly seed: string;
+  private readonly seed: Uint8Array;
 
-  constructor(tag: string, seed: string) {
+  constructor(tag: string, seed: Uint8Array) {
     this.tag = tag;
     this.seed = seed;
   }
@@ -65,32 +72,29 @@ export class DetRng {
   nextU64(): bigint {
     const digest = createHash('sha256').update(rngPayload(this.tag, this.seed, this.counter)).digest();
     this.counter += 1n;
-    let value = 0n;
-    for (let i = 0; i < 8; i += 1) {
-      value = (value << 8n) | BigInt(digest[i]!);
-    }
-    return value;
+    return digest.readBigUInt64BE(0);
   }
 
   below(n: bigint): bigint {
     if (n <= 0n) {
-      throw new RangeError('below: n must be positive');
+      throw new RangeError('below requires positive n');
     }
     const limit = (1n << 64n) / n;
-    const threshold = limit * n;
+    const max = limit * n;
     for (;;) {
-      const draw = this.nextU64();
-      if (draw < threshold) {
-        return draw % n;
+      const sample = this.nextU64();
+      if (sample < max) {
+        return sample / limit;
       }
     }
   }
 
   smallQ(scale: bigint): bigint {
-    return this.below(2n * scale + 1n) - scale;
+    const span = 2n * scale + 1n;
+    return this.below(span) - scale;
   }
 }
 
-export function compareCodeUnits(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
+export function sideQ32(x: bigint): 0 | 1 {
+  return x >= ONE / 2n ? 1 : 0;
 }

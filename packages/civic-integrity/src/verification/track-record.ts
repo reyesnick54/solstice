@@ -1,125 +1,119 @@
 import { civicRecordDigest } from '../codec/hash.ts';
-import { ONE, qdiv, qmul, qsqrt, compareCodeUnits, q } from './fixed.ts';
+import { compareCodeUnits, ONE, q, qdiv, qmul, qsqrt } from './fixed.ts';
 
-export type GateOutcomeLabel = 'CORROBORATED' | 'DISPUTED';
+const Z2 = q(38416n, 10000n);
+const Z = q(196n, 100n);
 
 export type TrackRecordCounters = Readonly<{
-  readonly goldCorrect: number;
-  readonly goldTotal: number;
-  readonly liveCorrect: number;
-  readonly liveTotal: number;
+  readonly correct: bigint;
+  readonly total: bigint;
 }>;
 
-export type TrackRecordEpochLeaf = Readonly<{
-  readonly epoch: string;
+export type TrackRecordEpochUpdate = Readonly<{
   readonly pseudonym: string;
-  readonly counters: TrackRecordCounters;
-  readonly wilsonLowerQ32: bigint;
-  readonly leafDigest: string;
+  readonly claimId: string;
+  readonly epoch: string;
+  readonly correct: boolean;
+  readonly updateDigest: string;
 }>;
 
-const emptyCounters = (): TrackRecordCounters =>
-  Object.freeze({ goldCorrect: 0, goldTotal: 0, liveCorrect: 0, liveTotal: 0 });
+/** Wilson lower bound in Q32.32 (conservative accuracy estimate). */
+export function wilsonLower(correct: bigint, total: bigint): bigint {
+  if (total === 0n) {
+    return 0n;
+  }
+  const n = q(total, 1n);
+  const phat = q(correct, total);
+  const denom = ONE + qdiv(Z2, n);
+  const centre = phat + qdiv(Z2, 2n * n);
+  const spread = qsqrt(qdiv(qmul(phat, ONE - phat), n) + qdiv(Z2, 4n * qmul(n, n)));
+  const raw = qdiv(centre - qmul(Z, spread), denom);
+  return raw < 0n ? 0n : raw;
+}
 
-export function ballotIsCorrect(rating: bigint, outcome: GateOutcomeLabel): boolean {
+export function ballotCorrectForOutcome(rating: bigint, outcome: 'CORROBORATED' | 'DISPUTED'): boolean {
   if (outcome === 'CORROBORATED') {
     return rating >= ONE / 2n;
   }
   return rating < ONE / 2n;
 }
 
-/** Wilson lower bound at z≈1.96 (Z2 = q(38416, 10000)), Q32.32 floor. */
-export function wilsonLower(correct: number, total: number): bigint {
-  if (total === 0) {
-    return 0n;
+export class TrackRecordStore {
+  private readonly seen = new Set<string>();
+  private readonly gold = new Map<string, TrackRecordCounters>();
+  private readonly live = new Map<string, TrackRecordCounters>();
+
+  private key(pseudonym: string, claimId: string): string {
+    return `${pseudonym}\0${claimId}`;
   }
-  const n = q(BigInt(total), 1n);
-  const phat = q(BigInt(correct), BigInt(total));
-  const Z2 = q(38416n, 10000n);
-  const denom = ONE + qdiv(Z2, n);
-  const centre = phat + qdiv(Z2, 2n * n);
-  const spread = qsqrt(qdiv(qmul(phat, ONE - phat), n) + qdiv(Z2, 4n * qmul(n, n)));
-  const raw = qdiv(centre - qmul(q(196n, 100n), spread), denom);
-  return raw < 0n ? 0n : raw;
-}
 
-export function aggregateCounters(left: TrackRecordCounters, right: TrackRecordCounters): TrackRecordCounters {
-  return Object.freeze({
-    goldCorrect: left.goldCorrect + right.goldCorrect,
-    goldTotal: left.goldTotal + right.goldTotal,
-    liveCorrect: left.liveCorrect + right.liveCorrect,
-    liveTotal: left.liveTotal + right.liveTotal,
-  });
-}
+  private bump(map: Map<string, TrackRecordCounters>, pseudonym: string, correct: boolean): TrackRecordEpochUpdate {
+    const prev = map.get(pseudonym) ?? { correct: 0n, total: 0n };
+    const next = Object.freeze({
+      correct: prev.correct + (correct ? 1n : 0n),
+      total: prev.total + 1n,
+    });
+    map.set(pseudonym, next);
+    return Object.freeze({
+      pseudonym,
+      claimId: '',
+      epoch: '',
+      correct,
+      updateDigest: civicRecordDigest('sunrey/civic/track_record/v1', {
+        pseudonym,
+        correct: next.correct.toString(),
+        total: next.total.toString(),
+      }),
+    });
+  }
 
-export function countersWilson(counters: TrackRecordCounters): bigint {
-  const correct = counters.goldCorrect + counters.liveCorrect;
-  const total = counters.goldTotal + counters.liveTotal;
-  return wilsonLower(correct, total);
-}
+  applyGold(input: Readonly<{ readonly pseudonym: string; readonly claimId: string; readonly epoch: string; readonly rating: bigint; readonly outcome: 'CORROBORATED' | 'DISPUTED' }>): TrackRecordEpochUpdate {
+    const dedupe = this.key(input.pseudonym, input.claimId);
+    if (this.seen.has(dedupe)) {
+      throw new Error(`duplicate track-record update for ${dedupe}`);
+    }
+    this.seen.add(dedupe);
+    const correct = ballotCorrectForOutcome(input.rating, input.outcome);
+    const counters = this.bump(this.gold, input.pseudonym, correct);
+    return Object.freeze({
+      pseudonym: input.pseudonym,
+      claimId: input.claimId,
+      epoch: input.epoch,
+      correct,
+      updateDigest: counters.updateDigest,
+    });
+  }
 
-export type TrackRecordUpdate = Readonly<{
-  readonly epoch: string;
-  readonly pseudonym: string;
-  readonly claimId: string;
-  readonly isGold: boolean;
-  readonly correct: boolean;
-}>;
-
-export class TrackRecordLedger {
-  private readonly byPseudonym = new Map<string, TrackRecordCounters>();
-  private readonly applied = new Set<string>();
-  private readonly epochLeaves: TrackRecordEpochLeaf[] = [];
+  applyLive(input: Readonly<{ readonly pseudonym: string; readonly claimId: string; readonly epoch: string; readonly rating: bigint; readonly outcome: 'CORROBORATED' | 'DISPUTED' }>): TrackRecordEpochUpdate {
+    const dedupe = `live:${this.key(input.pseudonym, input.claimId)}`;
+    if (this.seen.has(dedupe)) {
+      throw new Error(`duplicate live track-record update for ${dedupe}`);
+    }
+    this.seen.add(dedupe);
+    const correct = ballotCorrectForOutcome(input.rating, input.outcome);
+    const counters = this.bump(this.live, input.pseudonym, correct);
+    return Object.freeze({
+      pseudonym: input.pseudonym,
+      claimId: input.claimId,
+      epoch: input.epoch,
+      correct,
+      updateDigest: counters.updateDigest,
+    });
+  }
 
   counters(pseudonym: string): TrackRecordCounters {
-    return this.byPseudonym.get(pseudonym) ?? emptyCounters();
+    const g = this.gold.get(pseudonym) ?? { correct: 0n, total: 0n };
+    const l = this.live.get(pseudonym) ?? { correct: 0n, total: 0n };
+    return Object.freeze({ correct: g.correct + l.correct, total: g.total + l.total });
   }
 
-  apply(update: TrackRecordUpdate): TrackRecordCounters {
-    const key = `${update.pseudonym}|${update.claimId}`;
-    if (this.applied.has(key)) {
-      throw new Error('duplicate track-record update for pseudonym and claim');
-    }
-    this.applied.add(key);
-    const prev = this.counters(update.pseudonym);
-    const next: TrackRecordCounters = update.isGold
-      ? Object.freeze({
-          ...prev,
-          goldCorrect: prev.goldCorrect + (update.correct ? 1 : 0),
-          goldTotal: prev.goldTotal + 1,
-        })
-      : Object.freeze({
-          ...prev,
-          liveCorrect: prev.liveCorrect + (update.correct ? 1 : 0),
-          liveTotal: prev.liveTotal + 1,
-        });
-    this.byPseudonym.set(update.pseudonym, next);
-    return next;
+  weight(pseudonym: string): bigint {
+    const c = this.counters(pseudonym);
+    return wilsonLower(c.correct, c.total);
   }
 
-  sealEpoch(epoch: string, pseudonyms: readonly string[]): readonly TrackRecordEpochLeaf[] {
-    const leaves: TrackRecordEpochLeaf[] = [];
-    for (const pseudonym of [...pseudonyms].sort(compareCodeUnits)) {
-      const counters = this.counters(pseudonym);
-      const wilsonLowerQ32 = countersWilson(counters);
-      const leafDigest = civicRecordDigest('sunrey/civic/track_record_epoch/v1', {
-        epoch,
-        pseudonym,
-        counters,
-        wilsonLowerQ32: wilsonLowerQ32.toString(),
-      });
-      const leaf: TrackRecordEpochLeaf = Object.freeze({
-        epoch,
-        pseudonym,
-        counters,
-        wilsonLowerQ32,
-        leafDigest,
-      });
-      leaves.push(leaf);
-      this.epochLeaves.push(leaf);
-    }
-    return Object.freeze(leaves);
+  sortedPseudonyms(): readonly string[] {
+    const keys = new Set([...this.gold.keys(), ...this.live.keys()]);
+    return [...keys].sort(compareCodeUnits);
   }
-
-  readonly leaves = (): readonly TrackRecordEpochLeaf[] => Object.freeze([...this.epochLeaves]);
 }

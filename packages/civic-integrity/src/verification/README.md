@@ -19,3 +19,10 @@ who a verifier is (CIP **I3**).
    (Wave 7 replaces this with blind vouchers).
 4. **Simulated credentials** — `VerifierCredentialPort` uses `SIMULATION_ISSUER_LINKABLE`
    (issuer sees the pseudonym it signs). Wave 7 replaces this with BBS+.
+
+## Bridging, track records, trusted core, collusion
+
+Influence weights are **track-record Wilson lower bounds**, never coin balances (CIP **I1**).
+Bridging fits partisan intercepts over trusted-core ratings; trusted-core fold-in updates the
+global model. Collusion detection clusters pairwise correlated voters and applies γ (cluster)
+and ι (per-voter) influence caps before epoch sealing.

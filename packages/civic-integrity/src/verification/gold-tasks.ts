@@ -1,5 +1,9 @@
 import { createHash } from 'node:crypto';
 
+function rngSeed(beaconDigest: string, epochPseudonym: string): Uint8Array {
+  return createHash('sha256').update(`${beaconDigest}|${epochPseudonym}`, 'utf8').digest();
+}
+
 import { civicRecordDigest } from '../codec/hash.ts';
 import { type AssignableClaim, type AssignmentEpochRecord } from './assignment.ts';
 import { DetRng, ONE, compareCodeUnits } from './fixed.ts';
@@ -66,7 +70,7 @@ export function shouldInjectGoldTask(
   epochPseudonym: string,
   goldRateQ32: bigint,
 ): boolean {
-  const rng = new DetRng('gold-mix', `${beaconDigest}|${epochPseudonym}`);
+  const rng = new DetRng('gold-mix', rngSeed(beaconDigest, epochPseudonym));
   return rng.below(ONE) < goldRateQ32;
 }
 
@@ -79,7 +83,7 @@ export function pickGoldAssignmentForVerifier(input: {
   if (candidates.length === 0) {
     return undefined;
   }
-  const rng = new DetRng('gold-pick', `${input.beaconDigest}|${input.epochPseudonym}`);
+  const rng = new DetRng('gold-pick', rngSeed(input.beaconDigest, input.epochPseudonym));
   return candidates[Number(rng.below(BigInt(candidates.length)))];
 }
 
