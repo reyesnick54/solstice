@@ -8,6 +8,7 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/claim_proposal_body/v1',
   'sunrey/civic/claim_challenge_bond/v1',
   'sunrey/civic/gate_decision/v1',
+  'sunrey/civic/bridging_model/v1',
   'sunrey/civic/evidence_batch_leaf/v1',
   'sunrey/civic/source_version/v1',
   'sunrey/civic/ballot_commitment/v1',

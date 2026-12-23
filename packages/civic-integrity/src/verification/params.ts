@@ -27,6 +27,8 @@ export type SkyreyVerificationParameterSetV1 = Readonly<{
   readonly gammaQ32: bigint;
   readonly challengeWindowDays: number;
   readonly trustedCoreThresholdQ32: bigint;
+  /** Wilson z-score squared (1.96²) in Q32.32 for trusted-core bound. */
+  readonly wilsonZ2Q32: bigint;
   /** Default verifiers assigned per claim (blind assignment). */
   readonly assignKPerClaim: number;
   /** Finalized block lookback for epoch beacon (blocks). */
@@ -50,8 +52,16 @@ export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1: SkyreyVerificationParameterS
   gammaQ32: q32Floor(15n, 100n),
   challengeWindowDays: 14,
   trustedCoreThresholdQ32: q32Floor(60n, 100n),
+  wilsonZ2Q32: q32Floor(38416n, 10000n),
   assignKPerClaim: 21,
   beaconLookbackBlocks: 64,
+});
+
+/** Reduced quorum and no challenge delay for deterministic gate unit tests. */
+export const SKYREY_VERIFICATION_PARAMS_TEST_FIXTURE: SkyreyVerificationParameterSetV1 = Object.freeze({
+  ...SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
+  quorum: 3,
+  challengeWindowDays: 0,
 });
 
 const MS_PER_DAY = 86_400_000n;
