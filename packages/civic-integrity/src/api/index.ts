@@ -79,6 +79,23 @@ export {
   type CivicIntegrityBootstrapRequest,
 } from './bootstrap.ts';
 
+export {
+  dispatchSkyreyChainHttp,
+  skyreyChainCanonicalBody,
+  skyreyChainDataState,
+  skyreyChainPublicState,
+  wrapSkyreyChainPublic,
+  SKYREY_CHAIN_PUBLIC_ROUTE_PREFIXES,
+  type SkyreyChainDataState,
+  type SkyreyChainEpochRow,
+  type SkyreyChainPublicEnvelope,
+  type SkyreyChainPublicSnapshot,
+  type SkyreyChainPublicState,
+  type SkyreyChainRouteResult,
+} from './skyrey-chain.ts';
+
+export { canonicalJsonStringify } from './canonical-json.ts';
+
 export { wrapCivicIntegrityResponse } from './envelope.ts';
 
 export * from './verification-context.ts';
