@@ -804,4 +804,17 @@ describe('versioned SQL migrations', () => {
     assert.match(v079.sql, /REVOKE UPDATE, DELETE, TRUNCATE ON TABLE civic_integrity\.ceg_node/);
     assert.equal(/CREATE TABLE civic_integrity\.journal/i.test(v079.sql), false);
   });
+
+  it('customer V080 persists append-only civic measure read-model rows', () => {
+    const files = listMigrationFiles(migrationsRoot(REPO_ROOT, 'customer'));
+    const v080 = files.find((file) => file.version === 80);
+    assert.ok(v080);
+    assert.equal(v080.filename, 'V080__civic_measures.sql');
+    assert.match(v080.sql, /CREATE TABLE civic_integrity\.measure_board_decision/);
+    assert.match(v080.sql, /CREATE TABLE civic_integrity\.measure_result/);
+    assert.match(v080.sql, /CREATE TABLE civic_integrity\.measure_trace/);
+    assert.match(v080.sql, /REVOKE UPDATE, DELETE, TRUNCATE ON TABLE civic_integrity\.measure_result/);
+    assert.equal(/CREATE TABLE civic_integrity\.journal/i.test(v080.sql), false);
+    assert.equal(/\bbalance\b/i.test(v080.sql), false);
+  });
 });

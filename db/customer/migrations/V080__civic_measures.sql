@@ -1,4 +1,5 @@
 -- V080 Civic measures (CIP L4) append-only read-model backing store.
+-- Not a ledger, mint, or Kernel store.
 
 CREATE SCHEMA IF NOT EXISTS civic_integrity;
 
