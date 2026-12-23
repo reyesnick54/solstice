@@ -17,6 +17,7 @@
     "./developer-platform": "./src/developer-platform/index.ts"
   },
   "dependencies": {
+    "@solstice/civic-integrity": "0.1.0",
     "@solstice/sovereign-financial-fabric": "0.1.0"
   },
   "files": [

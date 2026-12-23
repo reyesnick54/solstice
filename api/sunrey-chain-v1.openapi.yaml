@@ -23,6 +23,7 @@ tags:
   - name: MACHINE_ECONOMY
   - name: INTEROPERABILITY
   - name: MONETARY
+  - name: SKYREY
 paths:
   /v1/chain/status:
     get:
@@ -249,6 +250,103 @@ paths:
       responses:
         "200":
           description: Current or requested epoch Cap_e with dataState and networkState envelope (RESEARCH_REQUIRED)
+  /v1/skyrey/asset:
+    get:
+      tags: [SKYREY]
+      operationId: getSkyreyAsset
+      summary: SkyRey native asset metadata and supply
+      responses:
+        "200":
+          description: Wave 9 SkyRey chain read envelope (RESEARCH_REQUIRED)
+  /v1/skyrey/epochs:
+    get:
+      tags: [SKYREY]
+      operationId: listSkyreyEpochs
+      summary: SkyRey epoch emission summaries
+      responses:
+        "200":
+          description: Epoch rows with Cap_e, W_e, E_e, settlement root, and EMIT_EPOCH reference (RESEARCH_REQUIRED)
+  /v1/skyrey/epochs/{epoch}:
+    get:
+      tags: [SKYREY]
+      operationId: getSkyreyEpoch
+      summary: SkyRey epoch detail
+      parameters:
+        - in: path
+          name: epoch
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Single-epoch SkyRey emission record (RESEARCH_REQUIRED)
+  /v1/skyrey/settlement-roots/{epoch}:
+    get:
+      tags: [SKYREY]
+      operationId: getSkyreySettlementRoot
+      summary: SkyRey settlement Merkle root for an epoch
+      parameters:
+        - in: path
+          name: epoch
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Settlement root with anchor reference (RESEARCH_REQUIRED)
+  /v1/skyrey/vouchers/keys/{epoch}:
+    get:
+      tags: [SKYREY]
+      operationId: getSkyreyVoucherKeys
+      summary: Registered blind voucher key certificates for an epoch
+      parameters:
+        - in: path
+          name: epoch
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Voucher issuer key certificates (RESEARCH_REQUIRED)
+  /v1/skyrey/vouchers/spent/{serialDigest}:
+    get:
+      tags: [SKYREY]
+      operationId: getSkyreyVoucherSpent
+      summary: Spent or unspent serial digest (no recipient)
+      parameters:
+        - in: path
+          name: serialDigest
+          required: true
+          schema: { type: string, pattern: "^[0-9a-fA-F]{64}$" }
+      responses:
+        "200":
+          description: Privacy-preserving spent flag only (RESEARCH_REQUIRED)
+  /v1/skyrey/authorities:
+    get:
+      tags: [SKYREY]
+      operationId: listSkyreySettlementAuthorities
+      summary: Registered SkyRey settlement authority public keys
+      responses:
+        "200":
+          description: F1 settlement signer keys (RESEARCH_REQUIRED)
+  /v1/skyrey/anchors/{txId}:
+    get:
+      tags: [SKYREY]
+      operationId: getSkyreyEvidenceAnchor
+      summary: Decoded civic EvidenceAnchor payload
+      parameters:
+        - in: path
+          name: txId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: EvidenceAnchor decode for civic schemas (RESEARCH_REQUIRED)
+  /v1/skyrey/markets:
+    get:
+      tags: [SKYREY]
+      operationId: listSkyreyTestnetMarkets
+      summary: Testnet Exchange markets for SkyRey
+      responses:
+        "200":
+          description: Read-only testnet market listing (RESEARCH_REQUIRED)
   /v1/treasury:
     get:
       tags: [TREASURY]
