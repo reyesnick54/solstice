@@ -73,6 +73,45 @@ describe('Wave 6 PoBV gate (P6.8)', () => {
     }
   });
 
+  it('opens abstain band without all-true gate conditions (C4 false)', () => {
+    const ballots = [
+      ballot('n1', 'ver.alpha', 1n, 2n),
+      ballot('n2', 'ver.beta', 1n, 2n),
+      ballot('n3', 'ver.gamma', 1n, 2n),
+    ];
+    const trackRecords = Object.freeze({
+      'ver.alpha': Object.freeze({
+        epochPseudonym: 'ver.alpha',
+        resolvedBallots: 5n,
+        brierSumQ32: q(1n, 10n) * 5n,
+        trustedCoreEligible: false,
+      }),
+      'ver.beta': Object.freeze({
+        epochPseudonym: 'ver.beta',
+        resolvedBallots: 5n,
+        brierSumQ32: q(1n, 10n) * 5n,
+        trustedCoreEligible: false,
+      }),
+      'ver.gamma': Object.freeze({
+        epochPseudonym: 'ver.gamma',
+        resolvedBallots: 5n,
+        brierSumQ32: q(1n, 10n) * 5n,
+        trustedCoreEligible: false,
+      }),
+    });
+    const evaluated = evaluateVerificationGate(baseGateInput({ ballots, trackRecords }));
+    assert.equal(evaluated.ok, true);
+    if (!evaluated.ok) {
+      return;
+    }
+    assert.equal(evaluated.decision.to, 'OPEN');
+    assert.equal(evaluated.decision.conditions.C4, false);
+    assert.equal(
+      (['C1', 'C2', 'C3', 'C5', 'C6'] as const).every((key) => evaluated.decision.conditions[key]),
+      true,
+    );
+  });
+
   it('disputes when bridged vote is below reject threshold', () => {
     const ballots = [
       ballot('n1', 'ver.alpha', 1n, 10n),
