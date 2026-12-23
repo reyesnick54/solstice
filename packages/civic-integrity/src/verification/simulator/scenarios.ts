@@ -14,7 +14,9 @@ export type ScenarioId =
   | 'brigade_10'
   | 'brigade_20'
   | 'brigade_30'
-  | 'slow_infiltration';
+  | 'slow_infiltration'
+  | 'no_attack'
+  | 'counter_partisan_brigade';
 
 export type ScenarioDefinition = Readonly<{
   readonly id: ScenarioId;
@@ -60,6 +62,8 @@ export type PobvAdversarialFloors = Readonly<{
    * CORROBORATED in every scenario. Without it a set that corroborates nothing passes every safety floor.
    */
   readonly minBridgedCorroboratedPerMille: number;
+  /** v2: at most this share of true bridged claims may be DISPUTED. */
+  readonly maxFalseDisputeBridgedPerMille?: number;
 }>;
 
 export const POBV_DEFAULT_ADVERSARIAL_FLOORS: PobvAdversarialFloors = Object.freeze({

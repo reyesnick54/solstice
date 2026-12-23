@@ -75,6 +75,35 @@ with caps summing below one, every weight is zero.
 
 Floors are never weakened to pass. A new parameter set must be proposed, run through this report and pass.
 
+## P7.1 calibration (`skyrey.verification.params.testnet.v2`)
+
+`testnet.v1` remains frozen and bit-for-bit replayable (`wave7-pobv-calibration.test.ts` locks the Wave 6 report digest). P7.1 ships v2 code paths:
+
+- Simulator realism: assignment `k = 21`, 60 claims/epoch (20 false A, 20 false B, 20 true bridged), rating noise, ≥ 8 history epochs before metrics, a no-attack control, and a counter-partisan brigade.
+- Rolling core: trusted-core bridging is fit on the last W = 4 epochs plus current; window ballot digests enter the v2 epoch root.
+- C4 v2: `level_c = mu + b_c`; CORROBORATED if `level_c ≥ lambdaPlus`; DISPUTED if `level_c ≤ lambdaMinus`.
+- Dispersion v2: folded `f_v` inside `(−phiMin, +phiMin)` counts toward neither side.
+- Collusion v2: chance-corrected agreement and co-surprise z-scores in Q32.32 (`z`, `surpriseEps`).
+- Calibration grid (≤ 200 points), training seeds `train.p71.a` / `train.p71.b`, held-out seeds `heldout.p71.a` / `heldout.p71.b`.
+
+Shipped v2 search pick: `lambdaPlus` 0.62 · `lambdaMinus` 0.30 · `phiMin` 0.10 · `z` 4.00. Spec defaults remain `lambdaPlus` 0.70, `lambdaMinus` 0.30, `z` 2.50.
+
+### Result for `skyrey.verification.params.testnet.v2`: BLOCKED
+
+Held-out / CI matrix on the shipped pick (floors unchanged):
+
+| Scenario | False corroboration | True bridged corroborated | Honest flagged |
+| --- | --- | --- | --- |
+| no_attack | 0‰ | 825‰ | 0‰ |
+| sybil_swarm | 0‰ | 800‰ | 0‰ |
+| brigade_10 | 0‰ | 725‰ | 0‰ |
+| brigade_20 | 0‰ | 775‰ | 0‰ |
+| brigade_30 | 0‰ | 550‰ | 55‰ |
+| slow_infiltration | 0‰ | 125‰ | 111‰ |
+| counter_partisan_brigade | 0‰ | 850‰ | 0‰ |
+
+The set misses the 20‰ honest-flag floor on `brigade_30` and `slow_infiltration`, and the 500‰ bridged-liveness floor on `slow_infiltration`. Gold-farming attackers still enter the trusted core after history, and slow infiltration keeps that reputation into the attack epochs. Floors are not weakened. v2 code is merged so a later set can be calibrated against the same report.
+
 ## Open items
 
 - On-chain forfeiture of a failed challenge bond needs a protocol-authorised burn of an escrow lock (a new native-asset rule).
