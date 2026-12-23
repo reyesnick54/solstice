@@ -196,9 +196,13 @@ paths:
           application/json:
             schema:
               type: object
-              required: [statementUtf8]
+              required: [rebuttalId, claimId, subjectId, statementUtf8]
               properties:
+                rebuttalId:
+                  type: string
                 claimId:
+                  type: string
+                subjectId:
                   type: string
                 statementUtf8:
                   type: string
@@ -272,23 +276,32 @@ components:
   schemas:
     CivicEnvelope:
       type: object
-      required: [envelopeDigest, asOf, dataState, accessClass, labels, data]
+      required: [schema, envelopeDigest, asOfUtc, dataState, labels, data]
       properties:
+        schema:
+          type: string
+          const: sunrey.civic.api_envelope.v1
         envelopeDigest:
           type: string
           pattern: '^[0-9a-f]{64}$'
-        asOf:
+        asOfUtc:
           type: string
+          format: date-time
         dataState:
           type: string
-        accessClass:
-          type: string
+          enum: [SIMULATION, SANDBOX, RESEARCH]
         labels:
-          type: array
-          items:
-            type: string
-        publicationStatus:
-          type: string
+          type: object
+          required: [legalReviewState, publicationEnabled, cipWave, accessClass]
+          properties:
+            legalReviewState:
+              type: string
+            publicationEnabled:
+              type: boolean
+            cipWave:
+              type: string
+            accessClass:
+              type: string
         data:
           type: object
           additionalProperties: true
