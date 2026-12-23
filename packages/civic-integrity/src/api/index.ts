@@ -10,7 +10,7 @@ export {
   type CivicIntegrityNetworkState,
   type CivicIntegrityPlatformEnvironment,
   type CivicIntegrityRecordDataState,
-} from './envelope.ts';
+} from './integrity-envelope.ts';
 
 export {
   skyreyWave9StateEnvelope,
@@ -49,3 +49,12 @@ export {
 export * from './verification-context.ts';
 export * from './verification-handlers.ts';
 export * from './verification-fixture.ts';
+export * from './access.ts';
+export * from './contract-routes.ts';
+export * from './envelope.ts';
+export * from './handlers.ts';
+export * from './http-adapter.ts';
+export * from './i3-scan.ts';
+export * from './i4-guard.ts';
+export * from './runtime.ts';
+export * from './verify-claim.ts';

@@ -1,7 +1,7 @@
 import type { CivicIntegrityPermission } from './auth.ts';
 import { CIVIC_INTEGRITY_PERMISSIONS, CIVIC_INTEGRITY_SCOPE_ALIASES } from './auth.ts';
-import type { CivicIntegrityApiEnvelope } from './envelope.ts';
-import { wrapCivicIntegritySuccess, type CivicIntegrityPlatformEnvironment } from './envelope.ts';
+import type { CivicIntegrityApiEnvelope } from './integrity-envelope.ts';
+import { wrapCivicIntegritySuccess, type CivicIntegrityPlatformEnvironment } from './integrity-envelope.ts';
 import type { SkyreyTradingProfile } from '../policy/facts.ts';
 
 export type CivicIntegrityBootstrapPayload = Readonly<{

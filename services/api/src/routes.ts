@@ -33,6 +33,7 @@ import { createInternalHeliosPlatformRoutes } from './internal-helios/platform-r
 import { createReyBeamExperienceRoutes } from './reybeam-experience-routes.ts';
 import { createCivicIntegrityRoutes } from './civic-integrity-routes.ts';
 import { createSkyreyVerificationRoutes } from './skyrey-verification-routes.ts';
+import { createCivicPlatformRoutes } from './civic-platform-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -148,14 +149,17 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createReyBeamExperienceRoutes());
   routes.push(
     ...createCivicIntegrityRoutes({
-      platformEnvironment:
-        deps.config.deploymentTier === 'development' || deps.config.deploymentTier === 'preview'
-          ? 'SIMULATION'
-          : 'SIMULATION',
+      platformEnvironment: 'SIMULATION',
       networkState: 'simulation',
     }),
   );
   routes.push(...createSkyreyVerificationRoutes());
+  routes.push(
+    ...createCivicPlatformRoutes({
+      deploymentTier: deps.config.deploymentTier,
+      environment: 'simulation',
+    }),
+  );
   routes.push(...createNexusSovereignInboxRoutes());
   routes.push(...createNexusEconomicPaymentRoutes({ environment: 'simulation' }));
   routes.push(...createHeliosNexusCommerceRoutes({ environment: 'simulation' }));

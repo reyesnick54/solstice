@@ -1,0 +1,32 @@
+openapi: 3.1.0
+info:
+  title: SunRey CIP Verifier Plane API
+  version: v1
+  description: Privacy-preserving verifier endpoints (epoch pseudonyms only; no cross-epoch client tracking).
+paths:
+  /api/v1/civic/verifier/participation-token:
+    post:
+      operationId: postCivicVerifierParticipationToken
+      responses:
+        '200':
+          description: Participation token issuance
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [envelopeDigest, asOf, dataState, accessClass, labels, data]
+                properties:
+                  envelopeDigest:
+                    type: string
+                  asOf:
+                    type: string
+                  dataState:
+                    type: string
+                  accessClass:
+                    type: string
+                  labels:
+                    type: array
+                    items:
+                      type: string
+                  data:
+                    type: object
