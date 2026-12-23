@@ -112,6 +112,59 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - $ref: '#/components/schemas/CivicIntegrityRebuttalListData'
+    post:
+      tags: [CIVIC_INTEGRITY]
+      operationId: postIntegrityRebuttal
+      summary: File a subject-representative signed institutional rebuttal
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Civic-Subject-Id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Civic-Representative-Key-Id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Civic-Signature-Timestamp
+          required: true
+          schema: { type: string, format: date-time }
+        - in: header
+          name: X-Civic-Signature
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reasonCode, statement, sources]
+              properties:
+                reasonCode:
+                  type: string
+                  enum:
+                    - FACTUALLY_INCORRECT
+                    - MISSING_CONTEXT
+                    - SUPERSEDED_BY_LATER_SOURCE
+                    - OUT_OF_SCOPE
+                    - OTHER
+                statement: { type: string }
+                sources:
+                  type: array
+                  minItems: 1
+                  items: { $ref: '#/components/schemas/CivicSourceRef' }
+      responses:
+        "201":
+          description: Due-process receipt in cip.api_envelope.v1
   /v1/integrity/claims/{claimId}/challenges:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -138,6 +191,48 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - $ref: '#/components/schemas/CivicIntegrityChallengeListData'
+    post:
+      tags: [CIVIC_INTEGRITY]
+      operationId: postIntegrityChallenge
+      summary: File a bonded third-party challenge (CIVIC_CHALLENGE scope)
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-SunRey-Developer-Key
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-SunRey-Developer-Scope
+          schema: { type: string, example: CIVIC_CHALLENGE }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bond, sources]
+              properties:
+                bond:
+                  type: object
+                  required: [transferId, lockId]
+                  properties:
+                    transferId: { type: string }
+                    lockId: { type: string }
+                statement: { type: string }
+                sources:
+                  type: array
+                  minItems: 1
+                  items: { $ref: '#/components/schemas/CivicSourceRef' }
+      responses:
+        "201":
+          description: Due-process receipt in cip.api_envelope.v1
 components:
   securitySchemes:
     DeveloperApiKey:
@@ -241,3 +336,15 @@ components:
               type: array
               items:
                 type: object
+    CivicSourceRef:
+      oneOf:
+        - type: object
+          required: [kind, url]
+          properties:
+            kind: { type: string, const: URL }
+            url: { type: string, format: uri }
+        - type: object
+          required: [kind, digest]
+          properties:
+            kind: { type: string, const: DOCUMENT_DIGEST }
+            digest: { type: string, pattern: '^[0-9a-f]{64}$' }

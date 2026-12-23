@@ -58,8 +58,9 @@ import type {
   TransactionStatus,
   PublicStreamEvent,
 } from '../types.ts';
-import { objectHasPrivateKeyField } from './privacy.ts';
 import { ConsumerGatewayApi } from './consumer-api.ts';
+import { type IntegrityGatewayDelegate, unmountedIntegrityDelegate } from './integrity-delegate.ts';
+import { objectHasPrivateKeyField } from './privacy.ts';
 
 export type RegisteredAccount = PublicAccount & {
   readonly publicKeyHex: string;
@@ -109,9 +110,11 @@ export class DevelopmentPlatform {
   private readonly orders = new Map<string, Readonly<Record<string, string>>>();
   private readonly trades = new Map<string, Readonly<Record<string, string>>>();
   readonly consumer = new ConsumerGatewayApi();
+  readonly integrityDelegate: IntegrityGatewayDelegate;
 
-  constructor(input: { readonly operatorToken?: string } = {}) {
+  constructor(input: { readonly operatorToken?: string; readonly integrityDelegate?: IntegrityGatewayDelegate } = {}) {
     this.operatorToken = input.operatorToken ?? 'dev-operator-token';
+    this.integrityDelegate = input.integrityDelegate ?? unmountedIntegrityDelegate();
     this.seedReadModels();
   }
 
