@@ -6,3 +6,4 @@ export {
 } from './gate-decision.ts';
 
 export type { GateConditionResults, GateDecision } from './decision.ts';
+export { runVerificationGate, type GateRuntimeInput, type GateRuntimeOutcome } from './runtime.ts';
