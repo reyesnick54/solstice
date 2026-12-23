@@ -105,7 +105,7 @@ The **MethodologyBoardRegistry** is append-only.
 Domain taxonomy (`cip.measure.domain_taxonomy.v1`) labels are checked against
 `src/graph/denylist.ts` and `CIVIC_DOMAIN_TAXONOMY_POLITICAL_TERMS`.
 
-Publication remains gated by `CIVIC_MEASURES_PUBLICATION_ENABLED` (false until P8.7).
+Publication remains gated by `PUBLICATION_ENABLED` in `src/measures/board/types.ts` (false until P8.7).
 
 ## Residual risks
 
