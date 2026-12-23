@@ -42,7 +42,10 @@ export class CivicIntegrityApiService {
   escrowLocks: EscrowLockRegistry;
   readonly auth: InstitutionalAuthPort;
   private readonly defaultNow: UtcInstant;
-  private readonly escrowLockTable = new Map<string, bigint>();
+  private readonly escrowLockTable = new Map<
+    string,
+    Readonly<{ readonly memberId: string; readonly amountMinor: bigint }>
+  >();
 
   constructor(options: CivicIntegrityApiServiceOptions = {}) {
     const now = options.nowUtc ?? asUtcInstant('2026-06-02T12:00:00.000Z');
@@ -58,8 +61,12 @@ export class CivicIntegrityApiService {
       options.escrowLocks ??
       Object.freeze({
         hasEscrowLock: (expected) => {
-          const amount = this.escrowLockTable.get(expected.lockId);
-          return amount !== undefined && amount === expected.amountMinor;
+          const row = this.escrowLockTable.get(expected.lockId);
+          return (
+            row !== undefined &&
+            row.memberId === expected.challengerMemberId &&
+            row.amountMinor === expected.amountMinor
+          );
         },
       });
     this.auth =
@@ -75,8 +82,10 @@ export class CivicIntegrityApiService {
   }
 
   registerEscrowLock(input: { readonly memberId: string; readonly lockId: string; readonly amountMinor: bigint }): void {
-    const _member = input.memberId;
-    this.escrowLockTable.set(input.lockId, input.amountMinor);
+    this.escrowLockTable.set(
+      input.lockId,
+      Object.freeze({ memberId: input.memberId, amountMinor: input.amountMinor }),
+    );
   }
 
   private seedFixtureClaim(): void {
