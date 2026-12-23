@@ -120,3 +120,29 @@ export {
 } from './status/transitions.ts';
 
 export type { GateDecision, GateConditionResults } from './gate/decision.ts';
+
+export {
+  DEFAULT_BRIDGING_PARAMS,
+  fitBridging,
+  predictBridging,
+  type BridgingModel,
+  type BridgingParams,
+  type BridgingRating,
+} from './verification/bridging.ts';
+export {
+  DEFAULT_COLLUSION_PARAMS,
+  detectCollusionAndCapInfluence,
+  coordinationFlagsForClusters,
+  type CollusionCluster,
+  type CollusionDetectionResult,
+  type CollusionParams,
+} from './verification/collusion.ts';
+export { wilsonLower, TrackRecordStore, type TrackRecordCounters } from './verification/track-record.ts';
+export {
+  DEFAULT_TRUSTED_CORE_PARAMS,
+  foldBridgingModel,
+  fitCoreBridging,
+  selectTrustedCoreMembership,
+  type FoldedBridgingModel,
+  type TrustedCoreMembership,
+} from './verification/trusted-core.ts';
