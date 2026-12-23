@@ -33,7 +33,7 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 | --- | --- | --- |
 | I1 | Score-blind economics and instruments | `cip-i1-score-blindness-import`, `cip-i1-score-blindness-instrument-field` |
 | I2 | Institution subjects only; no political fields | `cip-i2-political-field-denylist`, `cip-i2-subject-kind` |
-| I3 | Identity unlinkable from ballots/rewards | `cip-i3-identity-ballot-unlinkability` |
+| I3 | Identity unlinkable from ballots/rewards | `cip-i3-identity-ballot-unlinkability`, `cip-i3-privacy-plane-identity-link` |
 | I5 | Gate isolation | `cip-i5-gate-decision-constructor`, `cip-i5-claim-engine-gate-import` |
 | I6 | Integer quantities in gate/emission/settlement/clearing/reward paths | `cip-i6-no-float-or-random` |
 | — | ADR-0053 reserved paths | `cip-adr-0053-reserved-path` |
@@ -43,8 +43,15 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 `skyrey-constitution.ts` and `civic-integrity-guards.ts` both run under
 `npm run lint:architecture`.
 
+## Wave 7 privacy plane
+
+Blind BBS credentials, blind RSA vouchers, ephemeral viewpoints, digest-only revocation, DP budget,
+hybrid PQ settlement profile, and linkability games live under `src/privacy/`. See
+`docs/architecture/SKYREY_WAVE7_PRIVACY.md` and `docs/security/skyrey-wave7-crypto-audit/`.
+
 ## Layout
 
+- `src/privacy/` — Wave 7 privacy plane (credentials, vouchers, linkability)
 - `src/graph/` — institution subject kinds and political-field denylist
 - `src/measures/` — Wave 0 placeholder (must not be imported by Exchange or native-asset code)
 - `src/gate/` — sole owner of `GateDecision` construction

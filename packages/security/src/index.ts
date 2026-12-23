@@ -454,3 +454,27 @@ export {
   createDevelopmentKmsSimulator,
 } from './hsm-simulator.ts';
 export { deriveSimulationKeySecrets, MIN_SIMULATION_KEY_SEED_LENGTH } from './simulation-key-seed.ts';
+
+export {
+  SKYREY_BBS_CIPHER_SUITE,
+  SKYREY_BBS_CREDENTIAL_HEADER,
+  SKYREY_BBS_LIBRARY_PIN,
+  SKYREY_BBS_PRESENTATION_HEADER,
+  skyreyBbsDerivePresentation,
+  skyreyBbsGenerateKeyPair,
+  skyreyBbsMessageFromHexDigest,
+  skyreyBbsSignCredential,
+  skyreyBbsVerifyCredential,
+  skyreyBbsVerifyPresentation,
+  type SkyreyBbsKeyPair,
+} from './skyrey-bbs.ts';
+
+export {
+  SKYREY_BLIND_VOUCHER_LIBRARY_PIN,
+  skyreyBlindVoucherBegin,
+  skyreyBlindVoucherFinalize,
+  skyreyBlindVoucherSign,
+  skyreyBlindVoucherVerify,
+  skyreyVoucherGenerateIssuerKeys,
+  type SkyreyVoucherIssuerKeys,
+} from './skyrey-blind-voucher.ts';

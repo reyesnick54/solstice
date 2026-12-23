@@ -36,6 +36,10 @@ const IDENTITY_FIELD_RE =
 const BALLOT_REWARD_FIELD_RE =
   /\b(ballotId|ballotRef|rewardId|rewardRef|verificationBallot|skyreyReward|rewardAllocation|ballotHash)\b/;
 
+/** Wave 7 privacy-plane fields that must never appear with identity fields (CIP I3). */
+const PRIVACY_SENSITIVE_FIELD_RE =
+  /\b(psi_e|epochPseudonym|recordPseudonym|nullifier|ballot|ballotDigest|voucherSerial|voucherId|redemptionNonce|recipient|presentationProof)\b/;
+
 const VERIFICATION_IDENTITY_FIELD_RE =
   /\b(account|accountId|user|userId|email|phone|kyc|device|deviceId|wallet|walletAddress|address|name)\b\s*[?!]?\s*:/;
 
@@ -607,6 +611,7 @@ function lintCivicUnlinkability(rel: string, source: string): Finding[] {
     const slice = close >= 0 ? body.slice(0, close + 2) : body.slice(0, 400);
     const hasIdentity = IDENTITY_FIELD_RE.test(slice);
     const hasBallot = BALLOT_REWARD_FIELD_RE.test(slice);
+    const hasPrivacySensitive = PRIVACY_SENSITIVE_FIELD_RE.test(slice);
     if (hasIdentity && hasBallot) {
       const typeName = block.slice(0, splitAt).trim().split(/[<{]/)[0]?.trim() ?? 'type';
       findings.push(
@@ -618,6 +623,46 @@ function lintCivicUnlinkability(rel: string, source: string): Finding[] {
         ),
       );
     }
+    if (hasIdentity && hasPrivacySensitive) {
+      const typeName = block.slice(0, splitAt).trim().split(/[<{]/)[0]?.trim() ?? 'type';
+      findings.push(
+        finding(
+          'cip-i3-privacy-plane-identity-link',
+          rel,
+          1,
+          `CIP I3: '${typeName}' must not combine identity fields with epoch pseudonym, nullifier, ballot, or voucher linkage fields`,
+        ),
+      );
+    }
+  }
+  if (rel.startsWith(`${CIVIC_PKG}/src/events/`)) {
+    findings.push(...lintCivicEventSchemaUnlinkability(rel, source));
+  }
+  return findings;
+}
+
+function lintCivicEventSchemaUnlinkability(rel: string, source: string): Finding[] {
+  const findings: Finding[] = [];
+  if (!rel.endsWith('.schema.json')) {
+    return findings;
+  }
+  try {
+    const parsed = JSON.parse(source) as { readonly properties?: Record<string, unknown> };
+    const keys = Object.keys(parsed.properties ?? {});
+    const hasIdentity = keys.some((k) => IDENTITY_FIELD_RE.test(k));
+    const hasPrivacy = keys.some((k) => PRIVACY_SENSITIVE_FIELD_RE.test(k));
+    if (hasIdentity && hasPrivacy) {
+      findings.push(
+        finding(
+          'cip-i3-privacy-plane-identity-link',
+          rel,
+          1,
+          'CIP I3: civic event schema must not define both identity and privacy-sensitive linkage properties',
+        ),
+      );
+    }
+  } catch {
+    /* non-json or partial — other lint handles */
   }
   return findings;
 }

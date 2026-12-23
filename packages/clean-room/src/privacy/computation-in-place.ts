@@ -31,9 +31,9 @@ export type PrivateComputationProvider = {
 };
 
 export function createSimulationCleanRoomComputationProvider(): PrivateComputationProvider {
-  return Object.freeze({
+  const provider: PrivateComputationProvider = {
     capability: CLEAN_ROOM_CAPABILITY,
-    async execute(request) {
+    async execute(request: ComputationInPlaceRequest) {
       const seed = request.inputCommitmentHashes.join(':');
       return ok(
         Object.freeze({
@@ -44,17 +44,19 @@ export function createSimulationCleanRoomComputationProvider(): PrivateComputati
         }),
       );
     },
-  });
+  };
+  return Object.freeze(provider);
 }
 
 export function createUnavailableTeeComputationProvider(): PrivateComputationProvider {
-  return Object.freeze({
-    capability: TEE_CAPABILITY,
+  const provider: PrivateComputationProvider = {
+    capability: PRIVATE_COMPUTATION_CAPABILITY,
     async execute() {
       return err({
         code: 'TEE_NOT_CONFIGURED',
         message: 'trusted execution environment integration is not implemented',
       });
     },
-  });
+  };
+  return Object.freeze(provider);
 }

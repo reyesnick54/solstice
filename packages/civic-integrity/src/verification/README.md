@@ -18,7 +18,7 @@ who a verifier is (CIP **I3**).
    and never appears on a ballot, reveal or gate record.
 3. **Pseudonym is not a SunRey identity** — No linkage to `packages/identity`, KYC, wallets,
    or settlement addresses except the existing WISE testnet mapping inside the settlement path
-   (Wave 7 replaces this with blind vouchers).
+   (`src/privacy/vouchers.ts` — blind RFC 9474 vouchers; no pseudonym→address map).
 4. **Simulated credentials** — `VerifierCredentialPort` uses `SIMULATION_ISSUER_LINKABLE`
    (issuer sees the pseudonym it signs). Wave 7 replaces this with BBS+.
 
