@@ -17,10 +17,7 @@ fn simulation_envelope(data: Value) -> Value {
 }
 
 fn not_found() -> (&'static str, Value) {
-    (
-        "404 Not Found",
-        simulation_envelope(json!({ "error": "NOT_FOUND" })),
-    )
+    ("404 Not Found", simulation_envelope(json!({ "error": "NOT_FOUND" })))
 }
 
 pub fn dispatch_skyrey_v1(
@@ -44,11 +41,7 @@ pub fn dispatch_skyrey_v1(
         Err(_) => "simulation",
     };
 
-    let data_state = if profile == "testnet" {
-        "TESTNET"
-    } else {
-        "SIMULATION_FIXTURE"
-    };
+    let data_state = if profile == "testnet" { "TESTNET" } else { "SIMULATION_FIXTURE" };
 
     let wrap = |data: Value| -> Value {
         json!({
@@ -168,7 +161,7 @@ pub fn dispatch_skyrey_v1(
         }
     }
 
-    if let Some(epoch) = path.strip_prefix("/v1/skyrey/settlement-roots/") {
+    if path.strip_prefix("/v1/skyrey/settlement-roots/").is_some() {
         return Some(not_found());
     }
 
@@ -223,11 +216,9 @@ pub fn dispatch_skyrey_v1(
     if path == "/v1/skyrey/authorities" {
         let keys: Vec<String> = match node.lock() {
             Ok(guard) => match guard.native_assets() {
-                Ok(assets) => assets
-                    .skyrey_settlement_authorities
-                    .values()
-                    .map(hex::encode)
-                    .collect(),
+                Ok(assets) => {
+                    assets.skyrey_settlement_authorities.values().map(hex::encode).collect()
+                }
                 Err(_) => Vec::new(),
             },
             Err(_) => Vec::new(),

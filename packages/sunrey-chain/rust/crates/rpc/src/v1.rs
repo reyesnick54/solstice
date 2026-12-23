@@ -8,7 +8,9 @@ use serde_json::{json, Value};
 use sunrey_node::LocalNode;
 use sunrey_protocol::{environment_for_network, observe, FinalitySource, TransactionFinality};
 
-use crate::{block_by_height, skyrey_v1, status_json, submit, tx_lookup, wallet_account, wallet_fee_estimate};
+use crate::{
+    block_by_height, skyrey_v1, status_json, submit, tx_lookup, wallet_account, wallet_fee_estimate,
+};
 
 fn observation_states(node: &Mutex<LocalNode>) -> (Value, Value) {
     match node.lock() {
