@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import * as bbs from '@digitalbazaar/bbs-signatures';
 import { asUtcInstant } from '@solstice/domain';
+import { bbsGenerateFixtureKeyPair } from '@solstice/security/bbs';
 
 import { claimNullifier } from '../src/verification/identity.ts';
 import { buildBbsEpochRegistrationPresentation } from '../src/verification/bbs-registration.ts';
@@ -26,10 +26,7 @@ async function bbsIssuer(): Promise<{
   registry: VerifierIssuerRegistry;
   keys: { secretKey: Uint8Array; publicKey: Uint8Array };
 }> {
-  const keys = await bbs.generateKeyPair({
-    ciphersuite: 'BLS12-381-SHA-256',
-    seed: fixtureSecret(`issuer:${ISSUER_ID}`),
-  });
+  const keys = await bbsGenerateFixtureKeyPair(fixtureSecret(`issuer:${ISSUER_ID}`));
   const registry = new VerifierIssuerRegistry();
   registry.apply({
     op: 'ADD',

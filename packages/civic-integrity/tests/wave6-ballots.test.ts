@@ -17,7 +17,12 @@ import {
   preRevealTallySurface,
   revealBallot,
 } from '../src/verification/ballots.ts';
-import { claimNullifier, epochPseudonym, verifierPseudonymFromSecret } from '../src/verification/identity.ts';
+import {
+  VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE,
+  claimNullifier,
+  epochPseudonym,
+  verifierPseudonymFromSecret,
+} from '../src/verification/identity.ts';
 
 const SECRET = new Uint8Array(32).fill(0x55);
 const pseudonym = verifierPseudonymFromSecret(SECRET);
@@ -46,6 +51,7 @@ const assignment = buildAssignments({
       sequence: 0,
       epochId: epoch,
       epochPseudonym: psiE,
+      credentialIssuerMode: VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE,
       recordPseudonym: 'rp.' + psiE,
       issuerId: 'issuer',
       tier: 'BASIC',

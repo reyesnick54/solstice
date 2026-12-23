@@ -12,7 +12,12 @@ import {
   type AssignableClaim,
 } from '../src/verification/assignment.ts';
 import { EpochBeaconChain, createFixtureBeaconSource, loadChainBeaconSource } from '../src/verification/beacon.ts';
-import { epochPseudonym, verifierPseudonymFromSecret, type EpochVerifierRegistration } from '../src/verification/identity.ts';
+import {
+  VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE,
+  epochPseudonym,
+  verifierPseudonymFromSecret,
+  type EpochVerifierRegistration,
+} from '../src/verification/identity.ts';
 import { SKYREY_VERIFICATION_PARAMS_TESTNET_V1 } from '../src/verification/params.ts';
 
 const SECRET = new Uint8Array(32).fill(0x44);
@@ -28,6 +33,7 @@ function registrant(
     sequence: 0,
     epochId,
     epochPseudonym: epochPseudonymValue,
+    credentialIssuerMode: VERIFIER_CREDENTIAL_ISSUER_MODE_SIMULATION_LINKABLE,
     recordPseudonym: 'rp.' + epochPseudonymValue,
     issuerId: 'issuer.sim',
     tier,
