@@ -120,7 +120,9 @@ export async function issueBbsVerifierCredential(input: {
     header,
     messages,
     committedMessages: [],
-    mocked_random_scalars_options: input.mocked_random_scalars_options,
+    ...(input.mocked_random_scalars_options !== undefined
+      ? { mocked_random_scalars_options: input.mocked_random_scalars_options }
+      : {}),
   });
   const headerHex = toHex(header);
   const credentialDigest = bbsVerifierCredentialRecordDigest(body, headerHex);
