@@ -1,6 +1,5 @@
 import { civicRecordDigest } from '../codec/hash.ts';
 import { ONE, qdiv, qmul, qsqrt, compareCodeUnits, q } from './fixed.ts';
-import type { VerifierPseudonym } from './identity.ts';
 
 export type GateOutcomeLabel = 'CORROBORATED' | 'DISPUTED';
 
@@ -13,7 +12,7 @@ export type TrackRecordCounters = Readonly<{
 
 export type TrackRecordEpochLeaf = Readonly<{
   readonly epoch: string;
-  readonly pseudonym: VerifierPseudonym;
+  readonly pseudonym: string;
   readonly counters: TrackRecordCounters;
   readonly wilsonLowerQ32: bigint;
   readonly leafDigest: string;
@@ -61,7 +60,7 @@ export function countersWilson(counters: TrackRecordCounters): bigint {
 
 export type TrackRecordUpdate = Readonly<{
   readonly epoch: string;
-  readonly pseudonym: VerifierPseudonym;
+  readonly pseudonym: string;
   readonly claimId: string;
   readonly isGold: boolean;
   readonly correct: boolean;
@@ -72,7 +71,7 @@ export class TrackRecordLedger {
   private readonly applied = new Set<string>();
   private readonly epochLeaves: TrackRecordEpochLeaf[] = [];
 
-  counters(pseudonym: VerifierPseudonym): TrackRecordCounters {
+  counters(pseudonym: string): TrackRecordCounters {
     return this.byPseudonym.get(pseudonym) ?? emptyCounters();
   }
 
@@ -98,7 +97,7 @@ export class TrackRecordLedger {
     return next;
   }
 
-  sealEpoch(epoch: string, pseudonyms: readonly VerifierPseudonym[]): readonly TrackRecordEpochLeaf[] {
+  sealEpoch(epoch: string, pseudonyms: readonly string[]): readonly TrackRecordEpochLeaf[] {
     const leaves: TrackRecordEpochLeaf[] = [];
     for (const pseudonym of [...pseudonyms].sort(compareCodeUnits)) {
       const counters = this.counters(pseudonym);

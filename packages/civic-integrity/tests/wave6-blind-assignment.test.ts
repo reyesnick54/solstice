@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
+import { asUtcInstant } from '@solstice/domain';
+
 import {
   assignRank,
   buildAssignments,
@@ -10,32 +12,29 @@ import {
   type AssignableClaim,
 } from '../src/verification/assignment.ts';
 import { EpochBeaconChain, createFixtureBeaconSource } from '../src/verification/beacon.ts';
-import { deriveEpochPseudonym, deriveVerifierPseudonym, type EpochRegistration } from '../src/verification/identity.ts';
-import { buildSkyreyVerificationParamsV1 } from '../src/verification/params.ts';
+import { epochPseudonym, verifierPseudonymFromSecret, type EpochVerifierRegistration } from '../src/verification/identity.ts';
+import { SKYREY_VERIFICATION_PARAMS_TESTNET_V1 } from '../src/verification/params.ts';
 
 const SECRET = new Uint8Array(32).fill(0x44);
-const psi = deriveVerifierPseudonym(SECRET);
-const psiE = deriveEpochPseudonym(psi, '2026-W10');
+const psi = verifierPseudonymFromSecret(SECRET);
+const psiE = epochPseudonym(psi, '2026-W10');
 
-function registrant(epochPseudonym: typeof psiE, tier: 'BASIC' | 'ESTABLISHED' = 'ESTABLISHED'): EpochRegistration {
+function registrant(
+  epochPseudonymValue: string,
+  epochId: string,
+  tier: 'BASIC' | 'ESTABLISHED' = 'ESTABLISHED',
+): EpochVerifierRegistration {
   return Object.freeze({
-    epoch: '2026-W10',
-    epochPseudonym,
-    credential: Object.freeze({
-      body: Object.freeze({
-        pseudonym: psi,
-        issuerId: 'issuer.sim',
-        tier,
-        validFromUtc: '2026-01-01T00:00:00.000Z',
-        validUntilUtc: '2027-01-01T00:00:00.000Z',
-      }),
-      signatureSuiteId: 'sunrey-ed25519-v1',
-      signatureHex: '0'.repeat(128),
-    }),
-    subjectConflicts: Object.freeze(['conflict.subject']),
+    sequence: 0,
+    epochId,
+    epochPseudonym: epochPseudonymValue,
+    issuerId: 'issuer.sim',
+    tier,
+    credentialDigest: 'aa'.repeat(32),
+    subjectConflictIds: Object.freeze(['conflict.subject']),
     languages: Object.freeze(['en']),
-    registeredAtUtc: '2026-02-01T00:00:00.000Z',
-    registrationDigest: 'ab'.repeat(32),
+    registeredAtUtc: asUtcInstant('2026-02-01T00:00:00.000Z'),
+    registrationDigest: 'bb'.repeat(32),
   });
 }
 
@@ -61,30 +60,30 @@ describe('P6.2 blind assignment', () => {
       lookbackBlocks: 64n,
       source,
     });
-    const params = buildSkyreyVerificationParamsV1();
-    const registry = [registrant(psiE), registrant(deriveEpochPseudonym(psi, '2026-W11'))];
+    const params = SKYREY_VERIFICATION_PARAMS_TESTNET_V1;
+    const registry = [registrant(psiE, '2026-W10'), registrant(epochPseudonym(psi, '2026-W11'), '2026-W10')];
     const recordA = buildAssignments({
       epoch: '2026-W10',
       beaconDigest: sealed.beaconDigest,
-      k: params.assignmentPerClaim,
+      k: params.assignKPerClaim,
       claims: [...claims].reverse(),
       registry,
     });
     const recordB = buildAssignments({
       epoch: '2026-W10',
       beaconDigest: sealed.beaconDigest,
-      k: params.assignmentPerClaim,
+      k: params.assignKPerClaim,
       claims,
       registry,
     });
     assert.equal(recordA.assignmentsRootDigest, recordB.assignmentsRootDigest);
-    const again = rederiveAssignments(sealed.beaconDigest, registry, claims, '2026-W10', params.assignmentPerClaim);
+    const again = rederiveAssignments(sealed.beaconDigest, registry, claims, '2026-W10', params.assignKPerClaim);
     assert.equal(again.assignmentsRootDigest, recordA.assignmentsRootDigest);
   });
 
   it('excludes conflicts, tier, language, and self-dealing', () => {
     const beacon = 'cd'.repeat(32);
-    const basicOnly = registrant(deriveEpochPseudonym(psi, '2026-W12'), 'BASIC');
+    const basicOnly = registrant(epochPseudonym(psi, '2026-W12'), '2026-W12', 'BASIC');
     const record = buildAssignments({
       epoch: '2026-W12',
       beaconDigest: beacon,

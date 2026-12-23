@@ -16,7 +16,7 @@ import {
   TrackRecordLedger,
   wilsonLower,
 } from '../src/verification/track-record.ts';
-import { deriveVerifierPseudonym, type VerifierPseudonym } from '../src/verification/identity.ts';
+import { verifierPseudonymFromSecret } from '../src/verification/identity.ts';
 
 const vectors = JSON.parse(
   readFileSync(join(import.meta.dirname, 'vectors/wilson-lower.v1.json'), 'utf8'),
@@ -25,7 +25,7 @@ const vectors = JSON.parse(
 };
 
 const SECRET = new Uint8Array(32).fill(0x77);
-const pseudonym = deriveVerifierPseudonym(SECRET);
+const pseudonym = verifierPseudonymFromSecret(SECRET);
 
 describe('P6.4 track records and gold tasks', () => {
   it('wilsonLower matches shared vectors and monotonicity', () => {
@@ -64,7 +64,7 @@ describe('P6.4 track records and gold tasks', () => {
         correct: true,
       }),
     );
-    const leaves = ledger.sealEpoch('2026-W30', [pseudonym as VerifierPseudonym]);
+    const leaves = ledger.sealEpoch('2026-W30', [pseudonym]);
     assert.ok(leaves[0]!.wilsonLowerQ32 > 0n);
   });
 

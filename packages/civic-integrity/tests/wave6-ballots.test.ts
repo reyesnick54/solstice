@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ONE, q } from '../src/verification/fixed.ts';
+import { asUtcInstant } from '@solstice/domain';
+
+import { buildAssignments, type AssignableClaim } from '../src/verification/assignment.ts';
+import { q } from '../src/verification/fixed.ts';
 import {
   BALLOT_RATINGS,
   ballotAnchorRoot,
@@ -12,12 +15,11 @@ import {
   preRevealTallySurface,
   revealBallot,
 } from '../src/verification/ballots.ts';
-import { buildAssignments, type AssignableClaim } from '../src/verification/assignment.ts';
-import { deriveEpochPseudonym, deriveNullifier, deriveVerifierPseudonym } from '../src/verification/identity.ts';
+import { claimNullifier, epochPseudonym, verifierPseudonymFromSecret } from '../src/verification/identity.ts';
 
 const SECRET = new Uint8Array(32).fill(0x55);
-const pseudonym = deriveVerifierPseudonym(SECRET);
-const psiE = deriveEpochPseudonym(pseudonym, '2026-W20');
+const pseudonym = verifierPseudonymFromSecret(SECRET);
+const psiE = epochPseudonym(pseudonym, '2026-W20');
 const epoch = '2026-W20';
 const beacon = '11'.repeat(32);
 
@@ -39,22 +41,15 @@ const assignment = buildAssignments({
   claims,
   registry: [
     Object.freeze({
-      epoch,
+      sequence: 0,
+      epochId: epoch,
       epochPseudonym: psiE,
-      credential: Object.freeze({
-        body: Object.freeze({
-          pseudonym,
-          issuerId: 'issuer',
-          tier: 'BASIC',
-          validFromUtc: '2026-01-01T00:00:00.000Z',
-          validUntilUtc: '2027-01-01T00:00:00.000Z',
-        }),
-        signatureSuiteId: 'sunrey-ed25519-v1',
-        signatureHex: '0'.repeat(128),
-      }),
-      subjectConflicts: Object.freeze([]),
+      issuerId: 'issuer',
+      tier: 'BASIC',
+      credentialDigest: 'cc'.repeat(32),
+      subjectConflictIds: Object.freeze([]),
       languages: Object.freeze(['en']),
-      registeredAtUtc: '2026-05-01T00:00:00.000Z',
+      registeredAtUtc: asUtcInstant('2026-05-01T00:00:00.000Z'),
       registrationDigest: 'aa'.repeat(32),
     }),
   ],
@@ -66,7 +61,7 @@ function ballot(salt: string) {
     claimId,
     epoch,
     epochPseudonym: psiE,
-    nullifier: deriveNullifier(psiE, claimId, epoch),
+    nullifier: claimNullifier(psiE, claimId, epoch),
     rating: BALLOT_RATINGS.HELPFUL,
     p: q(50n, 100n),
     salt,
@@ -101,10 +96,10 @@ describe('P6.3 commit–reveal ballots', () => {
         store,
       }),
     );
-    const otherPsi = deriveEpochPseudonym(pseudonym, '2026-W21');
+    const otherPsi = epochPseudonym(pseudonym, '2026-W21');
     await assert.rejects(() =>
       commitBallot({
-        ballot: { ...ballot('x'), epochPseudonym: otherPsi, nullifier: deriveNullifier(otherPsi, 'claim.ballot', epoch) },
+        ballot: { ...ballot('x'), epochPseudonym: otherPsi, nullifier: claimNullifier(otherPsi, 'claim.ballot', epoch) },
         nowUtc: '2026-05-02T00:00:00.000Z',
         window,
         assignment,

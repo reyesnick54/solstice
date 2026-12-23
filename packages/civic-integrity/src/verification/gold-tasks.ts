@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { civicRecordDigest } from '../codec/hash.ts';
 import { assignRank, type AssignableClaim, type AssignmentEpochRecord, buildAssignments } from './assignment.ts';
 import { DetRng, ONE, compareCodeUnits } from './fixed.ts';
-import type { EpochPseudonym, EpochRegistration } from './identity.ts';
+import type { EpochVerifierRegistration } from './identity.ts';
 
 export type GoldTaskItem = Readonly<{
   readonly claimId: string;
@@ -63,7 +63,7 @@ export function goldTaskAssignableClaims(manifest: VerifierGoldPoolManifest): re
 
 export function shouldInjectGoldTask(
   beaconDigest: string,
-  epochPseudonym: EpochPseudonym,
+  epochPseudonym: string,
   goldRateQ32: bigint,
 ): boolean {
   const rng = new DetRng('gold-mix', `${beaconDigest}|${epochPseudonym}`);
@@ -72,7 +72,7 @@ export function shouldInjectGoldTask(
 
 export function pickGoldAssignmentForVerifier(input: {
   readonly goldRecord: AssignmentEpochRecord;
-  readonly epochPseudonym: EpochPseudonym;
+  readonly epochPseudonym: string;
   readonly beaconDigest: string;
 }): AssignmentEpochRecord['assignments'][number] | undefined {
   const candidates = input.goldRecord.assignments.filter((row) => row.epochPseudonym === input.epochPseudonym);

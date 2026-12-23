@@ -6,8 +6,7 @@ import { civicDomainDigest } from '../codec/hash.ts';
 import type { CipClaimKind } from '../claim-engine/taxonomy.ts';
 import { civicEvidenceBatchRoot } from '../evidence/merkle.ts';
 import { compareCodeUnits } from './fixed.ts';
-import type { EpochPseudonym, EpochRegistration } from './identity.ts';
-import type { VerifierTier } from './params.ts';
+import type { EpochVerifierRegistration, VerifierCredentialTier } from './identity.ts';
 
 export type AssignableClaim = Readonly<{
   readonly claimId: string;
@@ -22,7 +21,7 @@ export type AssignableClaim = Readonly<{
 
 export type AssignmentRow = Readonly<{
   readonly claimId: string;
-  readonly epochPseudonym: EpochPseudonym;
+  readonly epochPseudonym: string;
   /** Blind-assignment draw key (lowest keys win); not an institution rank (I4). */
   readonly drawKey: bigint;
 }>;
@@ -35,15 +34,15 @@ export type AssignmentEpochRecord = Readonly<{
   readonly shortfallClaims: readonly string[];
 }>;
 
-const TIER_RANK: Record<VerifierTier, number> = { BASIC: 1, ESTABLISHED: 2 };
-const KIND_MIN_TIER: Partial<Record<CipClaimKind, VerifierTier>> = Object.freeze({
+const TIER_RANK: Record<VerifierCredentialTier, number> = { BASIC: 1, ESTABLISHED: 2 };
+const KIND_MIN_TIER: Partial<Record<CipClaimKind, VerifierCredentialTier>> = Object.freeze({
   FACT: 'BASIC',
   VIEW: 'ESTABLISHED',
 });
 
 export function assignRank(input: {
   readonly beaconDigest: string;
-  readonly epochPseudonym: EpochPseudonym;
+  readonly epochPseudonym: string;
   readonly claimId: string;
 }): bigint {
   const seed = civicDomainDigest(
@@ -64,14 +63,14 @@ export function assignRank(input: {
 
 function eligible(
   claim: AssignableClaim,
-  registrant: EpochRegistration,
+  registrant: EpochVerifierRegistration,
 ): boolean {
-  const tier = registrant.credential.body.tier;
+  const tier = registrant.tier;
   const minTier = KIND_MIN_TIER[claim.claimKind] ?? 'BASIC';
   if (TIER_RANK[tier] < TIER_RANK[minTier]) {
     return false;
   }
-  if (registrant.subjectConflicts.includes(claim.subjectId)) {
+  if (registrant.subjectConflictIds.includes(claim.subjectId)) {
     return false;
   }
   if (!claim.languages.some((lang) => registrant.languages.includes(lang))) {
@@ -95,7 +94,7 @@ export function buildAssignments(input: {
   readonly beaconDigest: string;
   readonly k: number;
   readonly claims: readonly AssignableClaim[];
-  readonly registry: readonly EpochRegistration[];
+  readonly registry: readonly EpochVerifierRegistration[];
 }): AssignmentEpochRecord {
   const assignments: AssignmentRow[] = [];
   const shortfallClaims: string[] = [];
@@ -103,7 +102,7 @@ export function buildAssignments(input: {
   for (const claim of [...input.claims].sort((a, b) => compareCodeUnits(a.claimId, b.claimId))) {
     const ranked: AssignmentRow[] = [];
     for (const registrant of input.registry) {
-      if (registrant.epoch !== input.epoch) {
+      if (registrant.epochId !== input.epoch) {
         continue;
       }
       if (!eligible(claim, registrant)) {
@@ -153,13 +152,13 @@ export function buildAssignments(input: {
   });
 }
 
-export function isAssigned(record: AssignmentEpochRecord, claimId: string, epochPseudonym: EpochPseudonym): boolean {
+export function isAssigned(record: AssignmentEpochRecord, claimId: string, epochPseudonym: string): boolean {
   return record.assignments.some((row) => row.claimId === claimId && row.epochPseudonym === epochPseudonym);
 }
 
 export function rederiveAssignments(
   beaconDigest: string,
-  registry: readonly EpochRegistration[],
+  registry: readonly EpochVerifierRegistration[],
   claims: readonly AssignableClaim[],
   epoch: string,
   k: number,

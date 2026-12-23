@@ -2,146 +2,235 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
+import { asUtcInstant } from '@solstice/domain';
+import { SUITE_SUNREY_ED25519_V1 } from '@solstice/security';
+
 import { lintSkyReyCipSource } from '../../../tools/architectural-linter/src/skyrey-constitution.ts';
+import {
+  claimNullifier,
+  createSimulationVerifierCredentialPort,
+  epochPseudonym,
+  EpochVerifierRegistry,
+  issuerPublicKeyFromSeed,
+  verifierPseudonymFromSecret,
+  VerifierIssuerRegistry,
+} from '../src/verification/identity.ts';
+import { verificationEpochWindowSchedule } from '../src/verification/params.ts';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
-import {
-  createSimulationVerifierCredentialPort,
-  fixtureIssuerSeedHex,
-  issuerPublicKeyFromSeed,
-} from '../src/verification/credential.ts';
-import {
-  deriveEpochPseudonym,
-  deriveNullifier,
-  deriveVerifierPseudonym,
-  EpochVerifierRegistry,
-  VerifierIssuerRegistry,
-  type VerifierPseudonym,
-} from '../src/verification/identity.ts';
 
-const SECRET_A = new Uint8Array(32).fill(0x11);
-const SECRET_B = new Uint8Array(32).fill(0x22);
+const EPOCH = '2026-W33';
+const REG_AT = asUtcInstant('2026-08-10T00:00:00.000Z');
+const ISSUER_SEED = '11'.repeat(32);
+const VALID_FROM = asUtcInstant('2026-01-01T00:00:00.000Z');
+const VALID_UNTIL = asUtcInstant('2027-01-01T00:00:00.000Z');
 
-describe('P6.1 verifier identity', () => {
-  it('pseudonyms and nullifiers are deterministic and epoch-scoped', () => {
-    const psi = deriveVerifierPseudonym(SECRET_A);
-    const psiB = deriveVerifierPseudonym(SECRET_B);
-    assert.notEqual(psi, psiB);
-    const e1 = deriveEpochPseudonym(psi, '2026-W01');
-    const e2 = deriveEpochPseudonym(psi, '2026-W02');
-    assert.notEqual(e1, e2);
-    const n1 = deriveNullifier(e1, 'claim.alpha', '2026-W01');
-    const n2 = deriveNullifier(e1, 'claim.beta', '2026-W01');
+function secret(byte: number): Uint8Array {
+  const out = new Uint8Array(32);
+  out.fill(byte);
+  return out;
+}
+
+function setupIssuer(): VerifierIssuerRegistry {
+  const registry = new VerifierIssuerRegistry();
+  registry.apply({
+    op: 'ADD',
+    issuer: {
+      issuerId: 'issuer.fixture',
+      suiteId: SUITE_SUNREY_ED25519_V1,
+      publicKeyHex: issuerPublicKeyFromSeed(ISSUER_SEED, 'issuer.fixture'),
+    },
+    approvers: ['gov.alpha', 'gov.beta'],
+  });
+  return registry;
+}
+
+describe('Wave 6 verifier identity (P6.1)', () => {
+  it('derives stable pseudonyms, epoch pseudonyms, and nullifiers deterministically', () => {
+    const psi = verifierPseudonymFromSecret(secret(7));
+    const psiE1 = epochPseudonym(psi, EPOCH);
+    const psiE2 = epochPseudonym(psi, '2026-W34');
+    assert.notEqual(psiE1, psiE2);
+    assert.equal(psiE1, epochPseudonym(psi, EPOCH));
+    const n1 = claimNullifier(psiE1, 'claim.a', EPOCH);
+    const n2 = claimNullifier(psiE1, 'claim.b', EPOCH);
     assert.notEqual(n1, n2);
+    assert.equal(n1, claimNullifier(psiE1, 'claim.a', EPOCH));
   });
 
-  it('issuer registry requires two approvers and replays identically', () => {
-    const registry = new VerifierIssuerRegistry();
-    const seed = fixtureIssuerSeedHex('issuer.a');
-    const pub = issuerPublicKeyFromSeed(seed, 'issuer.a');
-    registry.apply({ op: 'ADD', issuerId: 'issuer.a', suiteId: 'sunrey-ed25519-v1', publicKeyHex: pub, approvers: ['a', 'b'] });
-    assert.throws(() =>
-      registry.apply({ op: 'ADD', issuerId: 'issuer.a', suiteId: 'sunrey-ed25519-v1', publicKeyHex: pub, approvers: ['a'] }),
-    );
-    const digestA = registry.snapshotDigest();
-    const replay = new VerifierIssuerRegistry();
-    replay.apply({ op: 'ADD', issuerId: 'issuer.a', suiteId: 'sunrey-ed25519-v1', publicKeyHex: pub, approvers: ['b', 'a'] });
-    assert.equal(replay.snapshotDigest(), digestA);
-  });
-
-  it('rejects expired, forged, and unregistered issuer credentials', () => {
-    const issuerRegistry = new VerifierIssuerRegistry();
-    const seed = fixtureIssuerSeedHex('issuer.sim');
-    const pub = issuerPublicKeyFromSeed(seed, 'issuer.sim');
-    issuerRegistry.apply({
-      op: 'ADD',
-      issuerId: 'issuer.sim',
-      suiteId: 'sunrey-ed25519-v1',
-      publicKeyHex: pub,
-      approvers: ['ops.a', 'ops.b'],
-    });
-    const port = createSimulationVerifierCredentialPort({ issuerId: 'issuer.sim', seedHex: seed, publicKeyHex: pub });
-    const pseudonym = deriveVerifierPseudonym(SECRET_A);
-    const good = port.sign({
-      pseudonym,
-      issuerId: 'issuer.sim',
+  it('rejects duplicate epoch pseudonym registration', () => {
+    const issuers = setupIssuer();
+    const port = createSimulationVerifierCredentialPort();
+    const registry = new EpochVerifierRegistry(port, issuers);
+    const psi = verifierPseudonymFromSecret(secret(3));
+    const psiE = epochPseudonym(psi, EPOCH);
+    const credential = port.issueCredential({
+      pseudonym: psi,
+      issuerId: 'issuer.fixture',
       tier: 'BASIC',
-      validFromUtc: '2026-01-01T00:00:00.000Z',
-      validUntilUtc: '2027-01-01T00:00:00.000Z',
+      validFromUtc: VALID_FROM,
+      validUntilUtc: VALID_UNTIL,
+      issuerSeedHex: ISSUER_SEED,
     });
-    const epochRegistry = new EpochVerifierRegistry();
-    const psiE = deriveEpochPseudonym(pseudonym, '2026-W01');
-    epochRegistry.register({
-      epoch: '2026-W01',
+    const first = registry.register({
+      epochId: EPOCH,
+      credential,
       epochPseudonym: psiE,
-      credential: good,
-      credentialPort: port,
-      issuerRegistry,
-      nowUtc: '2026-02-01T00:00:00.000Z',
-      subjectConflicts: [],
+      subjectConflictIds: [],
       languages: ['en'],
+      registeredAtUtc: REG_AT,
     });
-    assert.throws(() =>
-      epochRegistry.register({
-        epoch: '2026-W01',
-        epochPseudonym: psiE,
-        credential: good,
-        credentialPort: port,
-        issuerRegistry,
-        nowUtc: '2026-02-01T00:00:00.000Z',
-        subjectConflicts: [],
-        languages: ['en'],
-      }),
-    );
-    const expired = port.sign({ ...good.body, validUntilUtc: '2026-01-01T00:00:00.000Z' });
-    assert.throws(() =>
-      epochRegistry.register({
-        epoch: '2026-W02',
-        epochPseudonym: deriveEpochPseudonym(pseudonym, '2026-W02'),
-        credential: expired,
-        credentialPort: port,
-        issuerRegistry,
-        nowUtc: '2026-06-01T00:00:00.000Z',
-        subjectConflicts: [],
-        languages: ['en'],
-      }),
-    );
-    const badPort = createSimulationVerifierCredentialPort({
-      issuerId: 'issuer.sim',
-      seedHex: fixtureIssuerSeedHex('other'),
-      publicKeyHex: issuerPublicKeyFromSeed(fixtureIssuerSeedHex('other'), 'issuer.sim'),
+    assert.equal(first.ok, true);
+    const duplicate = registry.register({
+      epochId: EPOCH,
+      credential,
+      epochPseudonym: psiE,
+      subjectConflictIds: [],
+      languages: ['en'],
+      registeredAtUtc: REG_AT,
     });
-    assert.throws(() =>
-      epochRegistry.register({
-        epoch: '2026-W03',
-        epochPseudonym: deriveEpochPseudonym(pseudonym, '2026-W03'),
-        credential: badPort.sign(good.body),
-        credentialPort: port,
-        issuerRegistry,
-        nowUtc: '2026-02-01T00:00:00.000Z',
-        subjectConflicts: [],
-        languages: ['en'],
-      }),
-    );
-    const unknownIssuer = port.sign({ ...good.body, issuerId: 'missing' });
-    assert.throws(() =>
-      epochRegistry.register({
-        epoch: '2026-W04',
-        epochPseudonym: deriveEpochPseudonym(pseudonym, '2026-W04'),
-        credential: unknownIssuer,
-        credentialPort: port,
-        issuerRegistry,
-        nowUtc: '2026-02-01T00:00:00.000Z',
-        subjectConflicts: [],
-        languages: ['en'],
-      }),
+    assert.equal(duplicate.ok, false);
+    if (duplicate.ok) {
+      throw new Error('expected refusal');
+    }
+    assert.equal(duplicate.code, 'DUPLICATE_EPOCH_PSEUDONYM');
+  });
+
+  it('rejects expired, forged, and unregistered-issuer credentials', () => {
+    const issuers = setupIssuer();
+    const port = createSimulationVerifierCredentialPort();
+    const registry = new EpochVerifierRegistry(port, issuers);
+    const psi = verifierPseudonymFromSecret(secret(9));
+    const psiE = epochPseudonym(psi, EPOCH);
+    const expired = port.issueCredential({
+      pseudonym: psi,
+      issuerId: 'issuer.fixture',
+      tier: 'BASIC',
+      validFromUtc: asUtcInstant('2025-01-01T00:00:00.000Z'),
+      validUntilUtc: asUtcInstant('2025-12-31T23:59:59.999Z'),
+      issuerSeedHex: ISSUER_SEED,
+    });
+    const expiredResult = registry.register({
+      epochId: EPOCH,
+      credential: expired,
+      epochPseudonym: psiE,
+      subjectConflictIds: [],
+      languages: ['en'],
+      registeredAtUtc: REG_AT,
+    });
+    assert.equal(expiredResult.ok, false);
+    if (expiredResult.ok) {
+      throw new Error('expected refusal');
+    }
+    assert.equal(expiredResult.code, 'CREDENTIAL_EXPIRED');
+
+    const unknownIssuer = port.issueCredential({
+      pseudonym: psi,
+      issuerId: 'issuer.unknown',
+      tier: 'BASIC',
+      validFromUtc: VALID_FROM,
+      validUntilUtc: VALID_UNTIL,
+      issuerSeedHex: ISSUER_SEED,
+    });
+    const unknownResult = registry.register({
+      epochId: EPOCH,
+      credential: unknownIssuer,
+      epochPseudonym: psiE,
+      subjectConflictIds: [],
+      languages: ['en'],
+      registeredAtUtc: REG_AT,
+    });
+    assert.equal(unknownResult.ok, false);
+    if (unknownResult.ok) {
+      throw new Error('expected refusal');
+    }
+    assert.equal(unknownResult.code, 'ISSUER_NOT_REGISTERED');
+
+    const signed = port.issueCredential({
+      pseudonym: psi,
+      issuerId: 'issuer.fixture',
+      tier: 'BASIC',
+      validFromUtc: VALID_FROM,
+      validUntilUtc: VALID_UNTIL,
+      issuerSeedHex: ISSUER_SEED,
+    });
+    const forged = { ...signed, signatureHex: 'f'.repeat(128) };
+    const forgedResult = registry.register({
+      epochId: EPOCH,
+      credential: forged,
+      epochPseudonym: psiE,
+      subjectConflictIds: [],
+      languages: ['en'],
+      registeredAtUtc: REG_AT,
+    });
+    assert.equal(forgedResult.ok, false);
+    if (forgedResult.ok) {
+      throw new Error('expected refusal');
+    }
+    assert.equal(forgedResult.code, 'CREDENTIAL_SIGNATURE_INVALID');
+  });
+
+  it('requires two distinct approvers on the issuer registry', () => {
+    const registry = new VerifierIssuerRegistry();
+    assert.throws(
+      () =>
+        registry.apply({
+          op: 'ADD',
+          issuer: {
+            issuerId: 'issuer.lonely',
+            suiteId: SUITE_SUNREY_ED25519_V1,
+            publicKeyHex: issuerPublicKeyFromSeed('22'.repeat(32), 'issuer.lonely'),
+          },
+          approvers: ['only.one'],
+        }),
+      /two distinct approvers/,
     );
   });
 
-  it('linter catches injected identity field adjacent to pseudonym', () => {
-    const rel = 'packages/civic-integrity/src/verification/fixture-bad-identity.ts';
-    const source = 'export type Bad = { readonly email: string; readonly pseudonym: VerifierPseudonym };\n';
-    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i3-verification-identity-adjacency');
+  it('cip-i3-verification-identity-field catches identity beside pseudonym types', () => {
+    const rel = 'packages/civic-integrity/src/verification/bad-i3-identity-field.fixture.ts';
+    const source = `export type BadVerifierRow = Readonly<{
+  readonly email: string;
+  readonly epochPseudonym: string;
+}>;
+`;
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'cip-i3-verification-identity-field',
+    );
     assert.ok(hit);
+  });
+
+  it('epoch registry replay digest is stable across replay', () => {
+    const build = (): EpochVerifierRegistry => {
+      const issuers = setupIssuer();
+      const port = createSimulationVerifierCredentialPort();
+      const registry = new EpochVerifierRegistry(port, issuers);
+      for (const byte of [1, 2, 3]) {
+        const psi = verifierPseudonymFromSecret(secret(byte));
+        const credential = port.issueCredential({
+          pseudonym: psi,
+          issuerId: 'issuer.fixture',
+          tier: 'ESTABLISHED',
+          validFromUtc: VALID_FROM,
+          validUntilUtc: VALID_UNTIL,
+          issuerSeedHex: ISSUER_SEED,
+        });
+        registry.register({
+          epochId: EPOCH,
+          credential,
+          epochPseudonym: epochPseudonym(psi, EPOCH),
+          subjectConflictIds: ['subj.fixture'],
+          languages: ['en', 'es'],
+          registeredAtUtc: REG_AT,
+        });
+      }
+      return registry;
+    };
+    assert.equal(build().replayDigest(), build().replayDigest());
+  });
+
+  it('verification epoch windows sum to seven days', () => {
+    const schedule = verificationEpochWindowSchedule(EPOCH, REG_AT);
+    assert.equal(Date.parse(schedule.settlementCloseUtc) - Date.parse(schedule.epochStartUtc), 7 * 86_400_000);
   });
 });

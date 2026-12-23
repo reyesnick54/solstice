@@ -5,7 +5,6 @@ import { civicEvidenceBatchRoot } from '../evidence/merkle.ts';
 import { ONE, q } from './fixed.ts';
 import type { AssignmentEpochRecord } from './assignment.ts';
 import { isAssigned } from './assignment.ts';
-import type { CivicNullifier, EpochPseudonym } from './identity.ts';
 
 export const BALLOT_RATINGS = Object.freeze({
   UNHELPFUL: 0n,
@@ -16,8 +15,8 @@ export const BALLOT_RATINGS = Object.freeze({
 export type BallotPlaintext = Readonly<{
   readonly claimId: string;
   readonly epoch: string;
-  readonly epochPseudonym: EpochPseudonym;
-  readonly nullifier: CivicNullifier;
+  readonly epochPseudonym: string;
+  readonly nullifier: string;
   readonly rating: bigint;
   readonly p: bigint;
   readonly salt: string;
@@ -27,8 +26,8 @@ export type StoredBallotCommitment = Readonly<{
   readonly ballotCommitmentId: string;
   readonly claimId: string;
   readonly epoch: string;
-  readonly epochPseudonym: EpochPseudonym;
-  readonly nullifier: CivicNullifier;
+  readonly epochPseudonym: string;
+  readonly nullifier: string;
   readonly commitmentDigest: string;
   readonly committedAtUtc: string;
 }>;
@@ -86,7 +85,7 @@ export function assertValidProbabilityQ(p: bigint): void {
 
 export type BallotStorePort = Readonly<{
   putCommitment(row: StoredBallotCommitment): Promise<void>;
-  getCommitmentByNullifier(epoch: string, nullifier: CivicNullifier): Promise<StoredBallotCommitment | undefined>;
+  getCommitmentByNullifier(epoch: string, nullifier: string): Promise<StoredBallotCommitment | undefined>;
   listCommitments(epoch: string): Promise<readonly StoredBallotCommitment[]>;
   putReveal(outcome: BallotRevealOutcome): Promise<void>;
   listReveals(epoch: string): Promise<readonly BallotRevealOutcome[]>;
@@ -103,7 +102,7 @@ export class InMemoryBallotStore implements BallotStorePort {
     this.commitments.push(row);
   }
 
-  async getCommitmentByNullifier(epoch: string, nullifier: CivicNullifier): Promise<StoredBallotCommitment | undefined> {
+  async getCommitmentByNullifier(epoch: string, nullifier: string): Promise<StoredBallotCommitment | undefined> {
     return this.commitments.find((row) => row.epoch === epoch && row.nullifier === nullifier);
   }
 
