@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { asUtcInstant } from '@solstice/domain';
 
 import { CIP_API_ENVELOPE_SCHEMA } from '../src/api/envelope.ts';
-import { CIVIC_INTEGRITY_READ_ROUTES } from '../src/api/routes.ts';
+import { CIVIC_INTEGRITY_PUBLIC_ROUTES, CIVIC_INTEGRITY_READ_ROUTES } from '../src/api/routes.ts';
 import { CivicIntegrityApiService } from '../src/api/service.ts';
 import { workPackagePassesI3 } from '../src/gate/i3-scan.ts';
 
@@ -22,14 +22,15 @@ const T0 = asUtcInstant('2026-06-02T12:00:00.000Z');
 const T_BEFORE_CLAIM = asUtcInstant('2026-06-02T11:58:00.000Z');
 
 describe('Wave 9 civic integrity API (P9.3)', () => {
-  it('parses OpenAPI and lists claim integrity read operations', () => {
+  it('parses OpenAPI and lists civic integrity operations', () => {
     const api = checkApiSpecs(ROOT);
     assert.deepEqual(api.findings, []);
     const spec = readFileSync(join(ROOT, 'api/sunrey-integrity-v1.openapi.yaml'), 'utf8');
-    for (const route of CIVIC_INTEGRITY_READ_ROUTES) {
+    for (const route of CIVIC_INTEGRITY_PUBLIC_ROUTES) {
       const [, path] = route.split(' ');
       assert.ok(spec.includes(path ?? ''), route);
     }
+    assert.ok(CIVIC_INTEGRITY_READ_ROUTES.length >= 3);
   });
 
   it('returns envelope-wrapped claim reads with anchored record digests and asOf', () => {

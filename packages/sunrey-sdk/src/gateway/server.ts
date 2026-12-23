@@ -14,6 +14,7 @@ import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../pagination.ts';
 import type { EventType } from '../types.ts';
 import { parseApiVersion } from '../versioning.ts';
 import { DevelopmentPlatform, errorStatus } from './platform.ts';
+import { type IntegrityGatewayDelegate } from './integrity-delegate.ts';
 import { objectHasPrivateKeyField } from './privacy.ts';
 import { handleSkyreyV1Get, isSkyreyV1Path } from './skyrey-v1.ts';
 
@@ -22,6 +23,7 @@ export type GatewayOptions = {
   readonly port?: number;
   readonly platform?: DevelopmentPlatform;
   readonly autoFinalize?: boolean;
+  readonly integrityDelegate?: IntegrityGatewayDelegate;
 };
 
 export type RunningGateway = {
@@ -89,7 +91,13 @@ function pageSizeOf(raw: string | undefined): number {
 }
 
 export async function startPublicGateway(options: GatewayOptions = {}): Promise<RunningGateway> {
-  const platform = options.platform ?? new DevelopmentPlatform();
+  const platform =
+    options.platform ??
+    new DevelopmentPlatform(
+      options.integrityDelegate === undefined
+        ? {}
+        : { integrityDelegate: options.integrityDelegate },
+    );
   const host = options.host ?? '127.0.0.1';
   const autoFinalize = options.autoFinalize ?? true;
 
@@ -175,9 +183,11 @@ export async function startPublicGateway(options: GatewayOptions = {}): Promise<
     }
 
     let body: unknown = {};
+    let postBodyUtf8: string | undefined;
     if (method === 'POST' || method === 'PUT') {
       try {
         const raw = await readBody(req, PUBLIC_REQUEST_LIMITS.maximumBodyBytes);
+        postBodyUtf8 = raw;
         body = raw.length === 0 ? {} : JSON.parse(raw);
       } catch (error) {
         const oversized = error instanceof Error && error.message === 'OVERSIZED_REQUEST';
@@ -203,7 +213,22 @@ export async function startPublicGateway(options: GatewayOptions = {}): Promise<
 
     try {
       const authorization = typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined;
-      const result = dispatch(platform, method, path, query(url), body, requestId, autoFinalize, authorization);
+      const headerRecord: Record<string, string | string[] | undefined> = {};
+      for (const [key, value] of Object.entries(req.headers)) {
+        headerRecord[key] = value;
+      }
+      const result = dispatch(
+        platform,
+        method,
+        path,
+        query(url),
+        body,
+        postBodyUtf8,
+        requestId,
+        autoFinalize,
+        authorization,
+        headerRecord,
+      );
       if (result.kind === 'sse') {
         writeSse(res, platform, result.types, result.cursor);
         return;
@@ -280,14 +305,30 @@ function dispatch(
   path: string,
   q: Record<string, string>,
   body: unknown,
+  bodyUtf8: string | undefined,
   requestId: string,
   autoFinalize: boolean,
   authorization?: string,
+  headers: Readonly<Record<string, string | string[] | undefined>> = {},
 ): DispatchResult {
   const rec = (body ?? {}) as Record<string, unknown>;
   if (objectHasPrivateKeyField(body)) {
     const err = platform.rejectSensitive(body, requestId);
     return json(403, err);
+  }
+
+  if (path.startsWith('/v1/integrity/')) {
+    const civic = platform.integrityDelegate.dispatch({
+      method,
+      path,
+      query: q,
+      body,
+      ...(bodyUtf8 === undefined ? {} : { bodyUtf8 }),
+      headers,
+    });
+    if (civic !== null) {
+      return civic;
+    }
   }
 
   if (method === 'GET' && path === '/v1/chain/status') {
@@ -1037,6 +1078,11 @@ export const PUBLIC_ROUTES = [
   'GET /v1/hin/metrics',
   'GET /v1/hin/me/summary',
   'GET /v1/hin/valuation-methodologies',
+  'GET /v1/integrity/claims/{claimId}',
+  'GET /v1/integrity/claims/{claimId}/rebuttals',
+  'GET /v1/integrity/claims/{claimId}/challenges',
+  'POST /v1/integrity/claims/{claimId}/rebuttals',
+  'POST /v1/integrity/claims/{claimId}/challenges',
 ] as const;
 
 export const OPERATOR_ROUTES = ['POST /operator/v1/produce-block', 'GET /operator/v1/status'] as const;

@@ -1,4 +1,11 @@
-export type CivicApiErrorCode = 'NOT_FOUND' | 'VALIDATION_FAILED';
+export type CivicApiErrorCode =
+  | 'UNAUTHENTICATED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'VALIDATION_FAILED'
+  | 'IDEMPOTENCY_CONFLICT'
+  | 'RATE_LIMITED'
+  | 'MISSING_BOND';
 
 export type CivicApiErrorBody = Readonly<{
   readonly error: CivicApiErrorCode;

@@ -105,7 +105,21 @@ export * from './routes.ts';
 export * from './service.ts';
 export * from './errors.ts';
 export * from './integrity/index.ts';
-export type { CivicClaimApiView, CivicRebuttalView, CivicChallengeView } from './types.ts';
+export {
+  createIntegrityGatewayDelegate,
+  dispatchCivicIntegrityHttp,
+  type IntegrityGatewayDispatchInput,
+  type IntegrityGatewayDispatchResult,
+} from './http-dispatch.ts';
+export { canonicalizeCegUtcInstant as canonicalizeCivicIntegrityInstant } from '../graph/canonical-instant.ts';
+export type {
+  CivicChallengeView,
+  CivicClaimApiView,
+  CivicDueProcessReceipt,
+  CivicRebuttalView,
+  FileChallengeRequest,
+  FileRebuttalRequest,
+} from './types.ts';
 export {
   CIVIC_ACCESS_SCOPES,
   CIVIC_PLATFORM_API_ERROR_CODES,
