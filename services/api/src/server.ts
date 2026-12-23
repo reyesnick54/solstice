@@ -29,6 +29,8 @@ import {
 } from './idempotency.ts';
 import { createLogger } from './logging.ts';
 import { enforceRateLimit, policyForEndpoint, type RateLimitRepository } from './rate-limit.ts';
+import { parseVerifierSessionAuthorization } from '@solstice/civic-integrity/api';
+import { VERIFIER_ENDPOINT_CLASS, logVerifierHttpRequest } from './civic/verifier-privacy.ts';
 import { parseJsonBody, validateRequest } from './validation.ts';
 import { assertContentType, readBody, SECURITY_HEADERS } from './security.ts';
 
@@ -107,7 +109,21 @@ export async function startPlatformApi(deps: PlatformApiDependencies): Promise<R
         });
       }
       if (ctx) {
-        logger.request(ctx, status, Date.now() - started);
+        if (ctx.route.startsWith('/v1/verification')) {
+          logger.log('info', 'http_request', logVerifierHttpRequest({
+            timestamp: ctx.timestamp,
+            level: 'info',
+            service: 'sunrey-platform-api',
+            environment: config.environment,
+            message: 'http_request',
+            route: ctx.route,
+            method: ctx.method,
+            status,
+            latencyMs: Date.now() - started,
+          }));
+        } else {
+          logger.request(ctx, status, Date.now() - started);
+        }
       }
     };
 
@@ -216,14 +232,25 @@ export async function startPlatformApi(deps: PlatformApiDependencies): Promise<R
       const clientHeader = headerOf(req, 'x-sunrey-client');
       const endpointClass = matched?.route.endpointClass ?? 'public';
       const epochPseudonym = headerOf(req, 'x-sunrey-epoch-pseudonym');
+      const verifierSessionClient =
+        endpointClass === VERIFIER_ENDPOINT_CLASS
+          ? (() => {
+              const authHeader = headerOf(req, 'authorization') ?? headerOf(req, 'Authorization');
+              const bearer = parseVerifierSessionAuthorization(authHeader);
+              if (bearer) {
+                return bearer.slice(0, 16);
+              }
+              return epochPseudonym && epochPseudonym.length > 0 ? epochPseudonym : `redeem:${routePath}`;
+            })()
+          : undefined;
       await enforceRateLimit({
         repository: deps.rateLimit,
         policy: policyForEndpoint(endpointClass, config.rateLimitPerMinute),
         keys:
-          endpointClass === 'civic-verifier'
+          endpointClass === VERIFIER_ENDPOINT_CLASS
             ? {
                 endpointClass,
-                client: epochPseudonym && epochPseudonym.length > 0 ? epochPseudonym : 'civic-verifier-anonymous',
+                client: verifierSessionClient ?? 'civic-verifier-anonymous',
               }
             : {
                 endpointClass,

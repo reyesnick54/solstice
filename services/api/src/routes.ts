@@ -31,6 +31,7 @@ import { createNexusDeveloperRoutes } from './nexus-developer-routes.ts';
 import { createSff3AdministrativeRoutes } from './operations/governance-routes.ts';
 import { createInternalHeliosPlatformRoutes } from './internal-helios/platform-routes.ts';
 import { createReyBeamExperienceRoutes } from './reybeam-experience-routes.ts';
+import { createCivicVerificationRoutes } from './civic-verification-routes.ts';
 import { createCivicIntegrityRoutes } from './civic-integrity-routes.ts';
 import { createSkyreyVerificationRoutes } from './skyrey-verification-routes.ts';
 import { createCivicPlatformRoutes } from './civic-platform-routes.ts';
@@ -143,6 +144,7 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createInternalAtlasSettlementResilienceRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalPrismCrossRailSettlementRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalAtlasLedgerTwinRoutes({ operatorToken: deps.internalOperatorToken }));
+  routes.push(...createCivicVerificationRoutes());
   routes.push(...createAtlasInstitutionalRoutes());
   routes.push(...createInstitutionalNativeAssetOnrampRoutes());
   routes.push(...createPrismTreasuryRiskRoutes({ environment: deps.config.environment }));

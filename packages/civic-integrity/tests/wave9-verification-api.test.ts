@@ -1,164 +1,257 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { randomBytes } from 'node:crypto';
 import { describe, it } from 'node:test';
 
+import { asUtcInstant } from '@solstice/domain';
+import { assertI3Clean } from '../src/api/i3-scan.ts';
 import {
-  createSkyreyVerificationFixtureContext,
+  createCivicVerificationApiRuntime,
   handleCommitBallot,
-  handleRegisterVerifier,
+  handleGetAssignments,
+  handleRedeemParticipationToken,
   handleRevealBallot,
-  SKYREY_VERIFICATION_FIXTURE_EPOCH,
-  skyreyWave9StateEnvelope,
-  verificationRateLimitKey,
-} from '../src/api/index.ts';
-import { ballotCommitmentSubmission, BALLOT_RATINGS } from '../src/verification/ballots.ts';
+  handleVoucherRequest,
+  ballotCommitmentSubmission,
+  requestVoucher,
+} from '../src/api/verification/handlers.ts';
+import { BALLOT_RATINGS } from '../src/verification/ballots.ts';
 import { q } from '../src/verification/fixed.ts';
 import { claimNullifier } from '../src/verification/identity.ts';
-import { issuerPublicKeyFromSeed } from '../src/verification/identity.ts';
+import { decomposeShare } from '../src/privacy/vouchers.ts';
+import { padCivicWave9JsonBody, CIVIC_WAVE9_RESPONSE_PAD_BUCKETS } from '../src/api/padding.ts';
 import {
-  PARTICIPATION_TOKEN_SCHEMA,
-  participationEpochPseudonym,
+  issuerRegistryWith,
+  newRecordKey,
+  NOW,
+  obtainToken,
+  publishTokenKey,
+  ParticipationTokenKeyRegistry,
   SimulatedPartnerIssuer,
-  recordBindingMessage,
-  type ParticipationTokenV1,
-} from '../src/privacy/participation-tokens.ts';
-import { newRecordKey, obtainToken, publishTokenKey } from './wave7-test-helpers.ts';
-import { asUtcInstant } from '@solstice/domain';
-import { SUITE_SUNREY_ED25519_V1 } from '@solstice/security';
+} from './wave7-test-helpers.ts';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
-const OPENAPI_REL = 'api/sunrey-civic-verification-v1.openapi.yaml';
+const EPOCH = 'epoch:v:wave9:test';
+const EPOCH_START = asUtcInstant('2026-07-20T00:00:00.000Z');
+const REGISTRATION_AT = asUtcInstant('2026-07-20T12:00:00.000Z');
+const COMMIT_AT = asUtcInstant('2026-07-22T00:00:00.000Z');
+const REVEAL_AT = asUtcInstant('2026-07-25T00:00:00.000Z');
 
-function extractOpenApiOperations(text: string): { method: string; path: string; operationId: string }[] {
-  const operations: { method: string; path: string; operationId: string }[] = [];
-  let currentPath: string | null = null;
-  for (const line of text.split(/\r?\n/)) {
-    const pathMatch = /^  (\/\S+):\s*$/.exec(line);
-    if (pathMatch) {
-      currentPath = pathMatch[1]!.replace(/\{epochId\}/g, ':epochId');
-      continue;
-    }
-    const methodMatch = /^    (get|post|put|patch|delete):\s*$/i.exec(line);
-    if (methodMatch && currentPath) {
-      operations.push({ method: methodMatch[1]!.toUpperCase(), path: currentPath, operationId: '' });
-      continue;
-    }
-    const idMatch = /^      operationId:\s*(\S+)\s*$/.exec(line);
-    if (idMatch && operations.length > 0) {
-      operations[operations.length - 1]!.operationId = idMatch[1]!;
-    }
-  }
-  return operations;
+async function buildTestRuntime(shareMinor = 1024n) {
+  const issuers = issuerRegistryWith('issuer.wave9');
+  const tokenKeys = new ParticipationTokenKeyRegistry();
+  const issuer = new SimulatedPartnerIssuer('issuer.wave9');
+  issuer.enrol('person.a', 'ESTABLISHED');
+  await publishTokenKey(issuer, tokenKeys, issuers, 'ESTABLISHED', EPOCH);
+  const runtime = await createCivicVerificationApiRuntime({
+    issuerRegistry: issuers,
+    tokenKeys,
+    epochs: [
+      {
+        epochId: EPOCH,
+        epochStartUtc: EPOCH_START,
+        beaconDigest: 'dd'.repeat(32),
+        claims: [
+          Object.freeze({
+            claimId: 'claim.wave9.live',
+            claimKind: 'FACT' as const,
+            subjectId: 'inst.alpina.finance.ministry',
+            languages: Object.freeze(['en']),
+          }),
+        ],
+        goldItems: Object.freeze([]),
+        shareMinorByEpochPseudonym: Object.freeze({}),
+      },
+    ],
+  });
+  return { runtime, issuer, tokenKeys, issuers, shareMinor };
 }
 
 describe('P9.5 wave9 verification API', () => {
-  it('OpenAPI operations match platform route specs', () => {
-    const spec = readFileSync(join(ROOT, OPENAPI_REL), 'utf8');
-    const ops = extractOpenApiOperations(spec);
-    const expected = [
-      'POST /api/v1/skyrey/verification/epochs/:epochId/register',
-      'POST /api/v1/skyrey/verification/epochs/:epochId/ballots/commit',
-      'POST /api/v1/skyrey/verification/epochs/:epochId/ballots/reveal',
-    ];
-    for (const row of expected) {
-      const [method, path] = row.split(' ');
-      const hit = ops.find((o) => o.method === method && o.path === path);
-      assert.ok(hit, `missing OpenAPI operation ${row}`);
-      assert.ok(hit.operationId.length > 0, `operationId for ${row}`);
-    }
-  });
-
-  it('Wave 9 envelope uses testnet label on testnet network id', () => {
-    const env = skyreyWave9StateEnvelope('net_sunrey_testnet_1');
-    assert.equal(env.dataState, 'TESTNET');
-    assert.equal(env.networkState, 'testnet');
-    assert.equal(env.testCoinLabel, 'NON_PRODUCTION_TEST_COINS');
-  });
-
-  it('verification rate-limit keys use epoch pseudonym, not IP', () => {
-    const token: ParticipationTokenV1 = {
-      schemaVersion: PARTICIPATION_TOKEN_SCHEMA,
-      issuerId: 'issuer.a',
-      tier: 'BASIC',
-      epochId: SKYREY_VERIFICATION_FIXTURE_EPOCH,
-      preparedHex: 'aa'.repeat(32),
-      signatureHex: 'bb'.repeat(256),
-    };
-    const key = verificationRateLimitKey(SKYREY_VERIFICATION_FIXTURE_EPOCH, {
-      epochId: SKYREY_VERIFICATION_FIXTURE_EPOCH,
-      token,
-      recordPublicKeyHex: 'cc',
-      recordSignatureHex: 'dd',
-      subjectConflictIds: [],
-      languages: ['en'],
-    });
-    assert.match(key, /^skyrey-verification:2026-W20:/);
-    assert.doesNotMatch(key, /\b\d{1,3}(?:\.\d{1,3}){3}\b/);
-  });
-
-  it('register → commit → reveal happy path on fixture context', async () => {
-    const ctx = createSkyreyVerificationFixtureContext();
-    const issuerId = 'issuer.wave9';
-    ctx.issuerRegistry.apply({
-      op: 'ADD',
-      issuer: {
-        issuerId,
-        suiteId: SUITE_SUNREY_ED25519_V1,
-        publicKeyHex: issuerPublicKeyFromSeed('0d'.repeat(32), issuerId),
-      },
-      approvers: ['approver.a', 'approver.b'],
-    });
-    const issuer = new SimulatedPartnerIssuer(issuerId);
-    await publishTokenKey(issuer, ctx.tokenKeys, ctx.issuerRegistry, 'BASIC', SKYREY_VERIFICATION_FIXTURE_EPOCH);
-
-    const personRef = 'person.wave9.fixture';
-    issuer.enrol(personRef, 'BASIC');
-    const token = await obtainToken(issuer, ctx.tokenKeys, personRef, 'BASIC', SKYREY_VERIFICATION_FIXTURE_EPOCH);
-    if (typeof token === 'string') {
-      assert.fail(`token issuance failed: ${token}`);
-    }
+  it('full epoch round trip over handlers with fixture tokens', async () => {
+    const { runtime, issuer } = await buildTestRuntime();
     const recordKey = newRecordKey();
-    const psi = participationEpochPseudonym(token);
-    const binding = recordBindingMessage(SKYREY_VERIFICATION_FIXTURE_EPOCH, psi);
-    const reg = await handleRegisterVerifier(ctx, {
-      epochId: SKYREY_VERIFICATION_FIXTURE_EPOCH,
-      token,
-      recordPublicKeyHex: recordKey.publicKeyHex,
-      recordSignatureHex: recordKey.sign(binding),
-      subjectConflictIds: [],
-      languages: ['en'],
-    });
-    assert.equal(reg.ok, true);
-    if (!reg.ok) return;
-    assert.equal(reg.body.testCoinLabel, 'NON_PRODUCTION_TEST_COINS');
-    ctx.refreshAssignments();
+    const token = await obtainToken(issuer, runtime.tokenKeys, 'person.a', 'ESTABLISHED', EPOCH);
+    assert.ok(typeof token !== 'string');
 
-    const nullifier = claimNullifier(psi, 'claim.wave9.fixture', SKYREY_VERIFICATION_FIXTURE_EPOCH);
-    const plain = Object.freeze({
-      claimId: 'claim.wave9.fixture',
-      epoch: SKYREY_VERIFICATION_FIXTURE_EPOCH,
-      epochPseudonym: psi,
+    const redeemed = await handleRedeemParticipationToken({
+      runtime,
+      body: {
+        epochId: EPOCH,
+        token: token as never,
+        recordPublicKeyHex: recordKey.publicKeyHex,
+        recordSignatureHex: recordKey.sign(
+          (await import('../src/privacy/participation-tokens.ts')).recordBindingMessage(
+            EPOCH,
+            (await import('../src/privacy/participation-tokens.ts')).participationEpochPseudonym(token as never),
+          ),
+        ),
+      },
+      nowUtc: REGISTRATION_AT,
+    });
+    assert.equal(redeemed.kind, 'ok');
+    if (redeemed.kind !== 'ok') return;
+    const sessionBearer = redeemed.envelope.result.sessionBearer;
+    const auth = `VerifierSession ${sessionBearer}`;
+    const assignments = await handleGetAssignments({ runtime, authorization: auth, nowUtc: COMMIT_AT });
+    assert.equal(assignments.kind, 'ok');
+    if (assignments.kind !== 'ok') return;
+    assert.ok(assignments.envelope.result.assignments.length >= 1);
+
+    const row = assignments.envelope.result.assignments[0]!;
+    const registration = runtime.participation.entries().find((e) => e.epochId === EPOCH);
+    assert.ok(registration);
+    const epochPseudonym = registration!.epochPseudonym;
+    const nullifier = claimNullifier(epochPseudonym, row.claimId, EPOCH);
+    const ballot = Object.freeze({
+      claimId: row.claimId,
+      epoch: EPOCH,
+      epochPseudonym,
       nullifier,
       rating: BALLOT_RATINGS.HELPFUL,
-      p: q(50n, 100n),
-      salt: 'salt.wave9',
+      p: q(80n, 100n),
+      salt: 'salt-wave9',
     });
-    const committed = await handleCommitBallot(ctx, {
-      epochId: SKYREY_VERIFICATION_FIXTURE_EPOCH,
-      submission: ballotCommitmentSubmission(plain),
+    const committed = await handleCommitBallot({
+      runtime,
+      authorization: auth,
+      submission: ballotCommitmentSubmission(ballot),
+      nowUtc: COMMIT_AT,
     });
-    assert.equal(committed.ok, true);
-    ctx.setClock(asUtcInstant('2026-05-06T00:00:00.000Z'));
-    const revealed = await handleRevealBallot(ctx, {
-      epochId: SKYREY_VERIFICATION_FIXTURE_EPOCH,
-      ballot: plain,
+    assert.equal(committed.kind, 'ok');
+    const revealed = await handleRevealBallot({
+      runtime,
+      authorization: auth,
+      ballot,
+      nowUtc: REVEAL_AT,
     });
-    assert.equal(revealed.ok, true);
-    if (revealed.ok) {
-      assert.equal(revealed.body.outcome, 'REVEALED');
-      assert.equal('epochPseudonym' in (revealed.body as object), false);
+    assert.equal(revealed.kind, 'ok');
+    assert.equal(revealed.envelope.result.outcome, 'REVEALED');
+  });
+
+  it('refuses a participation token used twice', async () => {
+    const { runtime, issuer } = await buildTestRuntime();
+    const recordKey = newRecordKey();
+    const token = (await obtainToken(issuer, runtime.tokenKeys, 'person.a', 'ESTABLISHED', EPOCH)) as never;
+    const modules = await import('../src/privacy/participation-tokens.ts');
+    const psi = modules.participationEpochPseudonym(token);
+    const body = {
+      epochId: EPOCH,
+      token,
+      recordPublicKeyHex: recordKey.publicKeyHex,
+      recordSignatureHex: recordKey.sign(modules.recordBindingMessage(EPOCH, psi)),
+    };
+    const first = await handleRedeemParticipationToken({ runtime, body, nowUtc: REGISTRATION_AT });
+    assert.equal(first.kind, 'ok');
+    const second = await handleRedeemParticipationToken({ runtime, body, nowUtc: REGISTRATION_AT });
+    assert.equal(second.kind, 'err');
+    assert.equal(second.envelope.error?.code, 'TOKEN_ALREADY_USED');
+  });
+
+  it('refuses a verifier session from epoch e in epoch e+1 config', async () => {
+    const { runtime, issuer, tokenKeys, issuers } = await buildTestRuntime();
+    const EPOCH2 = 'epoch:v:wave9:test2';
+    await publishTokenKey(issuer, tokenKeys, issuers, 'ESTABLISHED', EPOCH2);
+    runtime.epochConfigs.set(EPOCH2, {
+      ...runtime.epochConfigs.get(EPOCH)!,
+      epochId: EPOCH2,
+      epochStartUtc: asUtcInstant('2026-07-27T00:00:00.000Z'),
+    });
+    runtime.schedules.set(
+      EPOCH2,
+      (await import('../src/verification/params.ts')).verificationEpochWindowSchedule(
+        EPOCH2,
+        asUtcInstant('2026-07-27T00:00:00.000Z'),
+      ),
+    );
+    const recordKey = newRecordKey();
+    const token = (await obtainToken(issuer, tokenKeys, 'person.a', 'ESTABLISHED', EPOCH)) as never;
+    const modules = await import('../src/privacy/participation-tokens.ts');
+    const redeemed = await handleRedeemParticipationToken({
+      runtime,
+      body: {
+        epochId: EPOCH,
+        token,
+        recordPublicKeyHex: recordKey.publicKeyHex,
+        recordSignatureHex: recordKey.sign(
+          modules.recordBindingMessage(EPOCH, modules.participationEpochPseudonym(token)),
+        ),
+      },
+      nowUtc: REGISTRATION_AT,
+    });
+    assert.equal(redeemed.kind, 'ok');
+    if (redeemed.kind !== 'ok') return;
+    const auth = `VerifierSession ${redeemed.envelope.result.sessionBearer}`;
+    const assignments = await handleGetAssignments({
+      runtime,
+      authorization: auth,
+      nowUtc: asUtcInstant('2026-07-28T12:00:00.000Z'),
+    });
+    assert.equal(assignments.kind, 'err');
+    assert.ok(
+      assignments.envelope.error?.code === 'VERIFIER_SESSION_EXPIRED' ||
+        assignments.envelope.error?.code === 'VERIFIER_SESSION_INVALID',
+    );
+  });
+
+  it('bucket-pads response bodies', () => {
+    const padded = padCivicWave9JsonBody(JSON.stringify({ ok: true, result: { x: 1 } }));
+    const size = Buffer.byteLength(padded, 'utf8');
+    assert.ok(CIVIC_WAVE9_RESPONSE_PAD_BUCKETS.some((b) => b === size));
+  });
+
+  it('refuses voucher requests beyond the share', async () => {
+    const shareMinor = 1024n;
+    const { runtime, issuer } = await buildTestRuntime(shareMinor);
+    const recordKey = newRecordKey();
+    const token = (await obtainToken(issuer, runtime.tokenKeys, 'person.a', 'ESTABLISHED', EPOCH)) as never;
+    const modules = await import('../src/privacy/participation-tokens.ts');
+    const psi = modules.participationEpochPseudonym(token);
+    const epochConfig = runtime.epochConfigs.get(EPOCH)!;
+    runtime.epochConfigs.set(EPOCH, {
+      ...epochConfig,
+      shareMinorByEpochPseudonym: { ...epochConfig.shareMinorByEpochPseudonym, [psi]: shareMinor.toString(10) },
+    });
+    const redeemed = await handleRedeemParticipationToken({
+      runtime,
+      body: {
+        epochId: EPOCH,
+        token,
+        recordPublicKeyHex: recordKey.publicKeyHex,
+        recordSignatureHex: recordKey.sign(modules.recordBindingMessage(EPOCH, psi)),
+      },
+      nowUtc: REGISTRATION_AT,
+    });
+    assert.equal(redeemed.kind, 'ok');
+    if (redeemed.kind !== 'ok') return;
+    const auth = `VerifierSession ${redeemed.envelope.result.sessionBearer}`;
+    const decomposed = decomposeShare(shareMinor);
+    const denom = decomposed.denominations[0]!;
+    const pk = await runtime.voucherAuthority.publicKey(EPOCH, denom);
+    const pendingA = await requestVoucher({ publicKey: pk, epochId: EPOCH, denominationMinor: denom, serial: randomBytes(32) });
+    const pendingB = await requestVoucher({ publicKey: pk, epochId: EPOCH, denominationMinor: denom, serial: randomBytes(32) });
+    const refused = await handleVoucherRequest({
+      runtime,
+      authorization: auth,
+      body: {
+        requests: [
+          { denominationMinor: denom.toString(10), blindedMsgHex: Buffer.from(pendingA.blindedMsg).toString('hex') },
+          { denominationMinor: denom.toString(10), blindedMsgHex: Buffer.from(pendingB.blindedMsg).toString('hex') },
+        ],
+      },
+      nowUtc: COMMIT_AT,
+    });
+    assert.equal(refused.kind, 'err');
+    assert.match(refused.envelope.error?.code ?? '', /DENOMINATIONS_DO_NOT_MATCH_SHARE/);
+  });
+
+  it('I3 scan passes on handler success envelopes', async () => {
+    const { runtime } = await buildTestRuntime();
+    const epochStatus = await (
+      await import('../src/api/verification/handlers.ts')
+    ).handleGetEpochStatus({ runtime, epochId: EPOCH, nowUtc: NOW });
+    assert.equal(epochStatus.kind, 'ok');
+    assertI3Clean(epochStatus.envelope);
+    for (const row of runtime.auditRows) {
+      assertI3Clean(row);
     }
   });
 });

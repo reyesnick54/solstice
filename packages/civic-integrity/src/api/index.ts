@@ -99,7 +99,14 @@ export { canonicalJsonStringify } from './canonical-json.ts';
 export { wrapCivicIntegrityResponse } from './envelope.ts';
 
 export * from './verification-context.ts';
-export * from './verification-handlers.ts';
+export {
+  handleRegisterVerifier,
+  handleCommitBallot as handleSkyreyVerificationCommitBallot,
+  handleRevealBallot as handleSkyreyVerificationRevealBallot,
+  verificationRateLimitKey,
+  type SkyreyApiErrorBody,
+  type SkyreyApiHandlerResult,
+} from './verification-handlers.ts';
 export * from './verification-fixture.ts';
 export * from './routes.ts';
 export * from './service.ts';
@@ -141,3 +148,10 @@ export * from './i4-guard.ts';
 export { CIVIC_API_DEFAULT_AS_OF, CIVIC_API_FIXTURE_CLOCK_ISO } from './constants.ts';
 export type { CivicApiRuntime, CivicVerificationEpochSummary } from './runtime-ports.ts';
 export * from './verify-claim.ts';
+export * from './wave9-civic-response-envelope.ts';
+export * from './padding.ts';
+export * from './verification/handlers.ts';
+export * from './verification/session.ts';
+export * from './verification/params.ts';
+export * from './verification/runtime.ts';
+export { parseVerifierSessionAuthorization } from './verification/session.ts';

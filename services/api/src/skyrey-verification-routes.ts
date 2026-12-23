@@ -1,9 +1,9 @@
 import type { ParticipationTokenV1 } from '@solstice/civic-integrity/privacy';
 import {
   createSkyreyVerificationFixtureContext,
-  handleCommitBallot,
+  handleSkyreyVerificationCommitBallot,
   handleRegisterVerifier,
-  handleRevealBallot,
+  handleSkyreyVerificationRevealBallot,
   type CommitBallotRequest,
   type RegisterVerifierRequest,
   type RevealBallotRequest,
@@ -62,7 +62,7 @@ export function createSkyreyVerificationRoutes(): readonly RouteDefinition[] {
           epochId: params.epochId ?? '',
           submission,
         });
-        const result = await handleCommitBallot(fixture, request);
+        const result = await handleSkyreyVerificationCommitBallot(fixture, request);
         return { status: result.status, body: result.ok ? result.body : result.body };
       },
     },
@@ -77,7 +77,7 @@ export function createSkyreyVerificationRoutes(): readonly RouteDefinition[] {
           epochId: params.epochId ?? '',
           ballot: record.ballot as RevealBallotRequest['ballot'],
         });
-        const result = await handleRevealBallot(fixture, request);
+        const result = await handleSkyreyVerificationRevealBallot(fixture, request);
         return { status: result.status, body: result.ok ? result.body : result.body };
       },
     },
