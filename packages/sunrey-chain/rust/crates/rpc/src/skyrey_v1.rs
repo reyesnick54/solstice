@@ -185,9 +185,16 @@ pub fn dispatch_skyrey_v1(
                         }
                         found
                     }
-                    Err(_) => false,
+                    Err(_) => {
+                        return Some(not_found());
+                    }
                 },
-                Err(_) => false,
+                Err(_) => {
+                    return Some((
+                        "500 Internal Server Error",
+                        wrap(json!({ "error": "NOT_READY" })),
+                    ));
+                }
             };
             return Some((
                 "200 OK",
