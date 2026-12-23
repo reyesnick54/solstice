@@ -49,6 +49,7 @@ export { QuotaLedger, createSimulationBillingPort } from './quotas.ts';
 export type { DeveloperBillingPort } from './quotas.ts';
 export { createSandboxAccount, sandboxCannotBecomeProduction } from './sandbox.ts';
 export { DeveloperFaucet } from './faucet.ts';
+export { credentialHasScope, ROLE_PERMISSIONS } from './permissions.ts';
 export { DeveloperPlatformEngine } from './portal.ts';
 export { startLocalDeveloperStack, createMockWebhookReceiver } from './local-devnet.ts';
 export { runSunReyDev, createCliContext } from './cli.ts';

@@ -31,6 +31,7 @@ import { createNexusDeveloperRoutes } from './nexus-developer-routes.ts';
 import { createSff3AdministrativeRoutes } from './operations/governance-routes.ts';
 import { createInternalHeliosPlatformRoutes } from './internal-helios/platform-routes.ts';
 import { createReyBeamExperienceRoutes } from './reybeam-experience-routes.ts';
+import { createCivicIntegrityRoutes } from './civic-integrity-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -56,6 +57,7 @@ export const FUTURE_NAMESPACES = [
   '/api/v1/nexus/economic-payments',
   '/api/v1/helios/nexus-commerce',
   '/api/v1/experience/reybeam',
+  '/v1/integrity',
 ] as const;
 
 export type RouteDependencies = {
@@ -143,6 +145,15 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createInstitutionalNativeAssetOnrampRoutes());
   routes.push(...createPrismTreasuryRiskRoutes({ environment: deps.config.environment }));
   routes.push(...createReyBeamExperienceRoutes());
+  routes.push(
+    ...createCivicIntegrityRoutes({
+      platformEnvironment:
+        deps.config.deploymentTier === 'development' || deps.config.deploymentTier === 'preview'
+          ? 'SIMULATION'
+          : 'SIMULATION',
+      networkState: 'simulation',
+    }),
+  );
   routes.push(...createNexusSovereignInboxRoutes());
   routes.push(...createNexusEconomicPaymentRoutes({ environment: 'simulation' }));
   routes.push(...createHeliosNexusCommerceRoutes({ environment: 'simulation' }));
