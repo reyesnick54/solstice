@@ -5,7 +5,8 @@ info:
   x-cip-wave9: true
   description: >
     Civic Integrity Protocol (CIP) anchored record: bootstrap, licensed export,
-    and read-only claim dossiers keyed by bitemporal asOf. Simulation and sandbox
+    read-only claim dossiers keyed by bitemporal asOf, institutional rebuttal,
+    and bonded third-party challenges. Simulation and sandbox
     only; measures stay unpublished unless the deployment environment is
     SIMULATION or SANDBOX. No subject measure ranking endpoints. Not legal
     advice. Does not activate live connectors or paid export without
@@ -112,6 +113,65 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - $ref: '#/components/schemas/CivicIntegrityRebuttalListData'
+    post:
+      tags: [CIVIC_INTEGRITY]
+      operationId: postIntegrityRebuttal
+      summary: File a subject-representative signed institutional rebuttal
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: X-Civic-Subject-Id
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: X-Civic-Representative-Key-Id
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: X-Civic-Signature-Timestamp
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - in: header
+          name: X-Civic-Signature
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CivicFileRebuttalRequest'
+      responses:
+        "201":
+          description: Due-process receipt in cip.api_envelope.v1
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicDueProcessReceiptData'
+        "200":
+          description: Idempotent replay in cip.api_envelope.v1
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicDueProcessReceiptData'
   /v1/integrity/claims/{claimId}/challenges:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -138,6 +198,46 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - $ref: '#/components/schemas/CivicIntegrityChallengeListData'
+    post:
+      tags: [CIVIC_INTEGRITY]
+      operationId: postIntegrityChallenge
+      summary: File a bonded third-party challenge (civic:challenge scope)
+      security:
+        - DeveloperApiKey: []
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CivicFileChallengeRequest'
+      responses:
+        "201":
+          description: Due-process receipt in cip.api_envelope.v1
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicDueProcessReceiptData'
+        "200":
+          description: Idempotent replay in cip.api_envelope.v1
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicDueProcessReceiptData'
 components:
   securitySchemes:
     DeveloperApiKey:
@@ -241,3 +341,79 @@ components:
               type: array
               items:
                 type: object
+    CivicFileRebuttalRequest:
+      type: object
+      required: [reasonCode, statement, sources]
+      properties:
+        reasonCode:
+          type: string
+          enum:
+            - FACTUALLY_INCORRECT
+            - MISSING_CONTEXT
+            - SUPERSEDED_BY_LATER_SOURCE
+            - OUT_OF_SCOPE
+            - OTHER
+        statement:
+          type: string
+        sources:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CivicSourceRef'
+    CivicFileChallengeRequest:
+      type: object
+      required: [bond, sources]
+      properties:
+        bond:
+          type: object
+          required: [transferId, lockId]
+          properties:
+            transferId:
+              type: string
+            lockId:
+              type: string
+        sources:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CivicSourceRef'
+        statement:
+          type: string
+    CivicSourceRef:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [URL, DOCUMENT_DIGEST]
+        url:
+          type: string
+        documentDigest:
+          type: string
+    CivicDueProcessReceiptData:
+      type: object
+      properties:
+        data:
+          type: object
+          required: [id, claimId, anchorReference, considerationEpochId, filedAtUtc]
+          properties:
+            id:
+              type: string
+            claimId:
+              type: string
+            anchorReference:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [NOT_ANCHORED_YET, ANCHORED]
+                evidenceAnchorTxId:
+                  type: string
+                batchId:
+                  type: string
+            considerationEpochId:
+              type: string
+            filedAtUtc:
+              type: string
+              format: date-time

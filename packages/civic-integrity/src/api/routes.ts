@@ -7,9 +7,25 @@ export const CIVIC_INTEGRITY_READ_ROUTES = Object.freeze([
 
 export type CivicIntegrityReadRoute = (typeof CIVIC_INTEGRITY_READ_ROUTES)[number];
 
-/** Catalog of civic integrity operations including bootstrap/export on main. */
+/** Mutating due-process routes (P9.4). */
+export const CIVIC_INTEGRITY_WRITE_ROUTES = Object.freeze([
+  'POST /v1/integrity/claims/{claimId}/rebuttals',
+  'POST /v1/integrity/claims/{claimId}/challenges',
+] as const);
+
+export type CivicIntegrityWriteRoute = (typeof CIVIC_INTEGRITY_WRITE_ROUTES)[number];
+
+/** Claim dossier and due-process routes exposed on the chain `/v1` gateway. */
+export const CIVIC_INTEGRITY_GATEWAY_ROUTES = Object.freeze([
+  ...CIVIC_INTEGRITY_READ_ROUTES,
+  ...CIVIC_INTEGRITY_WRITE_ROUTES,
+] as const);
+
+export type CivicIntegrityGatewayRoute = (typeof CIVIC_INTEGRITY_GATEWAY_ROUTES)[number];
+
+/** Catalog of civic integrity operations including bootstrap/export on the platform API. */
 export const CIVIC_INTEGRITY_PUBLIC_ROUTES = Object.freeze([
   'GET /v1/integrity/bootstrap',
   'GET /v1/integrity/export',
-  ...CIVIC_INTEGRITY_READ_ROUTES,
+  ...CIVIC_INTEGRITY_GATEWAY_ROUTES,
 ] as const);

@@ -1,4 +1,5 @@
 import {
+  canonicalizeCivicIntegrityInstant,
   cipApiError,
   CivicIntegrityApiService,
   civicIntegrityExportAccessDecision,
@@ -30,6 +31,16 @@ function developerHeaders(headers: Readonly<Record<string, string>>): {
     ...(credentialId !== undefined ? { credentialId } : {}),
     ...(secret !== undefined ? { secret } : {}),
   });
+}
+
+function headerOne(headers: Readonly<Record<string, string>>, name: string): string | undefined {
+  const lower = name.toLowerCase();
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === lower) {
+      return value;
+    }
+  }
+  return undefined;
 }
 
 export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): readonly RouteDefinition[] {
@@ -140,6 +151,86 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
       handler: async ({ params, query }) => {
         const asOfUtc = civic.parseAsOf(query.asOf);
         const result = civic.getChallenges(params.claimId ?? '', asOfUtc);
+        return { status: result.status, body: result.ok ? result.body : result.body };
+      },
+    },
+    {
+      method: 'POST',
+      path: '/v1/integrity/claims/:claimId/rebuttals',
+      endpointClass: 'sensitive',
+      requiresIdempotency: true,
+      handler: async ({ params, headers, rawBody, body }) => {
+        const claimId = params.claimId ?? '';
+        const path = `/v1/integrity/claims/${claimId}/rebuttals`;
+        const bodyUtf8 = rawBody.length > 0 ? rawBody : JSON.stringify(body ?? {});
+        const idempotencyKey = headerOne(headers, 'idempotency-key');
+        if (idempotencyKey === undefined || idempotencyKey.length === 0) {
+          return {
+            status: 400,
+            body: { error: 'VALIDATION_FAILED', message: 'Idempotency-Key required' },
+          };
+        }
+        const subjectId = headerOne(headers, 'x-civic-subject-id');
+        const representativeKeyId = headerOne(headers, 'x-civic-representative-key-id');
+        const signedAtUtc = headerOne(headers, 'x-civic-signature-timestamp');
+        const signatureHex = headerOne(headers, 'x-civic-signature');
+        if (
+          subjectId === undefined ||
+          representativeKeyId === undefined ||
+          signedAtUtc === undefined ||
+          signatureHex === undefined
+        ) {
+          return {
+            status: 401,
+            body: { error: 'UNAUTHENTICATED', message: 'subject representative headers required' },
+          };
+        }
+        const result = civic.postRebuttal({
+          claimId,
+          path,
+          method: 'POST',
+          bodyUtf8,
+          body,
+          idempotencyKey,
+          representative: Object.freeze({
+            subjectId,
+            representativeKeyId,
+            signedAtUtc: canonicalizeCivicIntegrityInstant(signedAtUtc),
+            signatureHex,
+          }),
+        });
+        return { status: result.status, body: result.ok ? result.body : result.body };
+      },
+    },
+    {
+      method: 'POST',
+      path: '/v1/integrity/claims/:claimId/challenges',
+      endpointClass: 'sensitive',
+      requiresIdempotency: true,
+      handler: async ({ params, headers, rawBody, body }) => {
+        const claimId = params.claimId ?? '';
+        const bodyUtf8 = rawBody.length > 0 ? rawBody : JSON.stringify(body ?? {});
+        const idempotencyKey = headerOne(headers, 'idempotency-key');
+        if (idempotencyKey === undefined || idempotencyKey.length === 0) {
+          return {
+            status: 400,
+            body: { error: 'VALIDATION_FAILED', message: 'Idempotency-Key required' },
+          };
+        }
+        const developerKey = headerOne(headers, 'x-sunrey-developer-key');
+        if (developerKey === undefined || developerKey.length === 0) {
+          return {
+            status: 401,
+            body: { error: 'UNAUTHENTICATED', message: 'X-SunRey-Developer-Key required' },
+          };
+        }
+        const result = civic.postChallenge({
+          claimId,
+          bodyUtf8,
+          body,
+          idempotencyKey,
+          developerApiKey: developerKey,
+        });
         return { status: result.status, body: result.ok ? result.body : result.body };
       },
     },
