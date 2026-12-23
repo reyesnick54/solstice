@@ -5,7 +5,6 @@ use sunrey_protocol::{decode_string, decode_u64, encode_string, encode_u64};
 use crate::apply::ApplyContext;
 use crate::error::AssetError;
 use crate::policy::AssetPolicy;
-use crate::registry::NativeAssetId;
 use crate::state::NativeAssetLedger;
 use crate::transaction::NativeAssetOp;
 use crate::voucher_pool::{self, voucher_pool_account};

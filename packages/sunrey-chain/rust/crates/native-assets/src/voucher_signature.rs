@@ -31,10 +31,9 @@ pub fn blind_voucher_signature_hex(
     Ok(hex::encode(Sha256::new().chain_update(signer_seed).chain_update(&message).finalize()))
 }
 
-/// Testnet fixture profile: settlement signer seed is SHA-256(`fixture:settlement-signer`)
-/// matching civic-integrity voucher tests; zkryptium BBS+ blind proofs use the `signature` bytes when
-/// longer than 64 hex chars (see `verify_zkryptium_blind_voucher`).
-
+/// Testnet fixture profile: settlement signer seed is SHA-256(`fixture:settlement-signer`), matching
+/// civic-integrity voucher tests; zkryptium BBS+ blind proofs use the `signature` bytes when longer
+/// than 64 hex chars (see `verify_zkryptium_blind_voucher`).
 pub fn settlement_signer_seed_testnet() -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(b"fixture:settlement-signer");
@@ -85,7 +84,7 @@ mod tests {
         assert_eq!(message_hex, "f6b401fcd1afb2078c4b3369b145046f415654bdafc7e79e3247573bbf89c001");
         let seed = settlement_signer_seed_testnet();
         let message = hex::decode(&message_hex).unwrap();
-        let sig = hex::encode(Sha256::new().chain_update(&seed).chain_update(&message).finalize());
+        let sig = hex::encode(Sha256::new().chain_update(seed).chain_update(&message).finalize());
         verify_testnet_fixture_voucher_signature(
             denomination_minor,
             &epoch_settlement_digest_hex,
@@ -111,7 +110,7 @@ pub fn verify_testnet_fixture_voucher_signature(
     let message = hex::decode(message_hex).map_err(|_| AssetError::StatelessInvalid)?;
     let seed = settlement_signer_seed_testnet();
     let expected: [u8; 32] =
-        Sha256::new().chain_update(&seed).chain_update(&message).finalize().into();
+        Sha256::new().chain_update(seed).chain_update(&message).finalize().into();
     let provided = hex::decode(signature_hex).map_err(|_| AssetError::StatelessInvalid)?;
     if provided.len() != 32 || provided.as_slice() != expected {
         return Err(AssetError::StatelessInvalid);
