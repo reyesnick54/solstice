@@ -185,7 +185,7 @@ export function parseCipApiReadModeParam(value: string | null | undefined): CipA
   if (!(CIP_API_READ_MODES as readonly string[]).includes(value)) {
     throw new TypeError('INVALID_READ_MODE');
   }
-  return value;
+  return value as CipApiReadMode;
 }
 
 export function normalizeCipApiPagination(pagination: CipApiPagination): CipApiPagination {
