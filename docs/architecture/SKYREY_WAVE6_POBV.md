@@ -94,7 +94,7 @@ dispersion, chance-corrected collusion in Q32.32, and a realistic simulator (`ru
 
 ### Result for `skyrey.verification.params.testnet.v2`: **PASS** (training and held-out seeds)
 
-Calibrated fields (ADR-0053 §8 amendment): `lambdaPlus` 0.28 · `lambdaMinus` 0.38 · `theta` 0.60 · `delta` 0.18 ·
+Calibrated fields (ADR-0053 §8 amendment): `lambdaPlus` 0.28 · `lambdaMinus` 0.38 · `theta` 0.60 · `delta` 0.12 ·
 `phiMin` 0.05 · `collusionZ` 3.0 · `collusionMinShared` 10 · `coreWindowEpochs` 4 · `ratingNoisePerMille` 15.
 
 Search grid (≤144 points): see `POBV_V2_CALIBRATION_GRID` in
