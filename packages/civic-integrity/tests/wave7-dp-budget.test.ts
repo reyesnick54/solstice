@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { canonicalizeCegUtcInstant } from '../src/graph/canonical-instant.ts';
 import {
   DP_Q32_SCALE,
+  generateHybridKemKeyPair,
   openDpSeed,
   sealDpSeed,
   SkyReyDpBudgetLedger,
@@ -54,20 +55,21 @@ describe('P7.8 DP budget ledger', () => {
     assert.equal(ledger.eventsFor(scope).length, 2);
   });
 
-  it('sealed DP seed round-trips with operator master key only', () => {
-    const masterKey = createHash('sha256').update('wave7-dp-test-master').digest();
+  it('sealed DP seed round-trips with hybrid KEM recipient secret only', () => {
+    const kem = generateHybridKemKeyPair(createHash('sha256').update('wave7-dp-kem').digest());
     const seed = createHash('sha256').update('draw-seed').digest();
     const record = sealDpSeed({
       seedId: 'seed-fixture-001',
       scopeDatasetId: 'civic.aggregate.verifier_counts.testnet',
       seedBytes: seed,
-      masterKey,
+      recipientPublicKey: kem.publicKey,
       keyId: 'simulation-dp-seed',
       keyVersion: 1,
     });
     assert.match(record.recordDigest, /^[0-9a-f]{64}$/u);
-    const opened = openDpSeed(masterKey, record);
+    const opened = openDpSeed(kem.secretKey, record);
     assert.equal(opened.equals(seed), true);
-    assert.throws(() => openDpSeed(createHash('sha256').update('wrong').digest(), record));
+    const wrong = generateHybridKemKeyPair(createHash('sha256').update('wrong').digest());
+    assert.throws(() => openDpSeed(wrong.secretKey, record));
   });
 });
