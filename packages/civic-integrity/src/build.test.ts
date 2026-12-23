@@ -19,7 +19,7 @@ describe('civic-integrity package scaffold', () => {
     const manifest = civicIntegrityPackageManifest();
     assert.equal(manifest.wave, 0);
     assert.equal(manifest.legalReviewState, 'RESEARCH_REQUIRED');
-    assert.equal(manifest.layers.length, 5);
+    assert.equal(manifest.layers.length, 4);
     assert.equal(defaultCipLegalReview().legalReviewState, 'RESEARCH_REQUIRED');
   });
 

@@ -3,51 +3,35 @@
 **Legal review state:** `RESEARCH_REQUIRED`  
 **Publication:** `PUBLICATION_ENABLED = false` (board/operator decision after Wave 9)
 
-Wave 8 adds domain-level Commitment–Conduct Gap (C2G) measures with plural
-independent lenses. Coin paths remain score-blind (CIP I1); see firewall evidence
-below.
+Wave 8 implements domain-level Commitment–Conduct Gap (C2G) measures with plural
+independent lenses on `main` (P8.1 board, P8.7 lens comparison). Coin paths remain
+score-blind (CIP I1).
 
-## C2G (as implemented)
+## C2G (as implemented on main)
 
 | Component | Path |
 | --- | --- |
-| Bayesian estimator (draw-based) | `packages/civic-integrity/src/measures/c2g/bayes-v1.ts` |
-| Commitment rows / coverage | `packages/civic-integrity/src/measures/c2g/commitment-rows.ts` |
-| Domain roll-up / comparisons | `packages/civic-integrity/src/measures/run.ts` |
-| Fixed-point helpers | `packages/civic-integrity/src/verification/fixed.ts`, `src/measures/common.ts` |
+| Measure computation | `packages/civic-integrity/src/measures/compute.ts` |
+| Lens plurality / disagreement | `packages/civic-integrity/src/measures/compare.ts`, `lens.ts` |
+| Methodology board | `packages/civic-integrity/src/measures/board/` |
+| Fixed-point / percentiles | `packages/civic-integrity/src/measures/math.ts`, `percentiles.ts`, `fixed-public.ts` |
+| Explainability | `packages/civic-integrity/src/measures/explain.ts` |
+| Wave 8 fixture graph | `packages/civic-integrity/src/measures/fixtures/wave8-context.ts` |
 
-Gap outputs use P5/P50/P95 on Q32.32 draws; below publication thresholds the state
-is `INSUFFICIENT_EVIDENCE` with no gap figures.
+Gap outputs use P5/P50/P95 on Q32.32 draws; below coverage thresholds the state is
+`INSUFFICIENT_EVIDENCE` with no gap figures (I4).
 
-## Testnet board decisions (development keys)
-
-Evidence weights (fixture `APPROVE_EVIDENCE_WEIGHTS`): CORROBORATED 1.00,
-SOURCE_ATTESTED 0.70, SCHEMA_VALID 0.30, HELD 0.00 (Q32).
-
-Fixture domains: `PUBLIC_FINANCE`, `TRANSPARENCY`, `STATISTICS`
-(`src/measures/domains.ts`).
-
-## Lenses (fixture)
-
-| Lens ID | Estimator | Notes |
-| --- | --- | --- |
-| `cip.lens.c2g.bayes@1` | `BAYES_C2G_V1` | Standard fixture weights; TEST draw count in tests |
-| `cip.lens.c2g.strict@1` | `BOOTSTRAP_C2G_V1` | CORROBORATED-only weights (planned bootstrap path) |
-
-Specifications: `src/measures/lens/fixture-board.ts`, registry in `src/measures/lens/board.ts`.
-
-## Firewall evidence (P8.10)
+## Firewall evidence (P8.10, this branch)
 
 | Layer | Location |
 | --- | --- |
-| Import ban + transitive graph | `tools/architectural-linter/src/skyrey-constitution.ts` (`isScoreBlindnessPath`, `lintScoreBlindTransitiveMeasuresImports`) |
-| Metamorphic consensus harness | `packages/sunrey-chain/src/skyrey/emission/consensus-metamorphic.ts`, `tests/cip-invariant-i1-no-measure-to-money.test.ts`, `packages/civic-integrity/tests/wave8-score-firewall.test.ts` |
-| ADR | `docs/architecture/adr/ADR-0056-skyrey-measures-and-lens-plurality.md` |
+| Score-blind paths + transitive import ban | `tools/architectural-linter/src/skyrey-constitution.ts` |
+| Metamorphic harness | `packages/civic-integrity/tests/wave8-score-firewall.test.ts`, `tests/cip-invariant-i1-no-measure-to-money.test.ts` |
+| Rust crate guard | `packages/sunrey-chain/rust/crates/native-assets/src/lib.rs` (`i1_native_assets_has_no_civic_measures_dependency`) |
+| ADR (measures governance) | `docs/architecture/adr/ADR-0056-skyrey-measures-and-lens-plurality.md` |
 
 ## Known limits
 
-- Testnet verification gate still blocks `skyrey.verification.params.testnet.v2`; measures
-  rest on `SOURCE_ATTESTED` / `SCHEMA_VALID` evidence in fixtures, not live corroboration.
-- Methodology board uses development keys; no counsel review.
-- Full observation pipeline, persistence read models, and production draw counts are
-  incremental follow-ups on this Wave 8 foundation.
+- Testnet verification gate still blocks live `CORROBORATED` via `skyrey.verification.params.testnet.v2`; fixtures use status-machine paths.
+- P8.9 persistence read models and full P8.10 metamorphic matrix (vouchers, custody, gate epoch bytes) remain follow-ups; emission/WISE consensus path is covered.
+- Board uses development keys; no counsel review.

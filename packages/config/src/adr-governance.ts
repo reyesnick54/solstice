@@ -826,6 +826,7 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     regulatoryApprovalRequired: true,
     productionActivation: 'NOT_ALLOWED',
     externalApprovalState: 'RESEARCH_REQUIRED',
+    notes: 'Wave 8 L4 C2G; PUBLICATION_ENABLED remains false until Wave 9+ board decision.',
   },
 ]);
 
