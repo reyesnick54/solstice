@@ -86,9 +86,12 @@ function isTestOrFixture(rel: string): boolean {
     /\.type-test\.ts$/.test(rel) ||
     /\/__tests__\//.test(rel) ||
     rel.startsWith('tools/architectural-linter/fixtures/') ||
-    /fixtures\.ts$/.test(rel)
+    /fixtures\.ts$/.test(rel) ||
+    /packages\/civic-integrity\/src\/measures\/fixtures\//.test(rel)
   );
 }
+
+const MEASURE_FORBIDDEN_FIELD_NAMES = ['rank', 'score', 'index', 'rating', 'grade'] as const;
 
 function isRustScoreBlindEmissionCrate(rel: string): boolean {
   const p = rel.replaceAll('\\', '/');
@@ -367,6 +370,22 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           'CIP I1: Exchange listing/instrument/market types must not reference civic measures or scores',
         ),
       );
+    }
+
+    if (posix.startsWith(`${CIVIC_PKG}/src/measures/`)) {
+      for (const fieldName of MEASURE_FORBIDDEN_FIELD_NAMES) {
+        const fieldPat = new RegExp(`\\b${fieldName}\\s*[?!]?\\s*:`, 'i');
+        if (fieldPat.test(line)) {
+          findings.push(
+            finding(
+              'cip-i4-measure-forbidden-field',
+              posix,
+              lineNo,
+              `CIP I4: measure types must not declare field '${fieldName}' (use gap, interval, coverage)`,
+            ),
+          );
+        }
+      }
     }
 
     if (posix.startsWith(`${CIVIC_PKG}/src/`) && !posix.endsWith('/denylist.ts')) {

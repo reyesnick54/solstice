@@ -51,6 +51,22 @@ export {
   WAVE8_FIXTURE_AS_OF,
 } from './fixtures/wave8-context.ts';
 export {
+  acceptCommitmentObservation,
+  parseQuantityMinorFromAssertion,
+  CIP_COMMITMENT_OBSERVATION_SCHEMA,
+  type CommitmentObservationV1,
+  type CommitmentObserved,
+} from './observations.ts';
+export {
+  evidenceState,
+  evidenceWeightsInForce,
+  weightForEvidenceState,
+  type LensEvidenceRules,
+  type SourceRevisionSignal,
+} from './evidence-weight.ts';
+export { evaluateCommitment, type CommitmentEvidenceSummary, type EvaluatedObservation } from './evaluate.ts';
+export { claimStatusAsOf } from './claim-status-read.ts';
+export {
   LENS_SPEC_DOMAIN,
   LENS_SPEC_SCHEMA,
   digestMethodSources,
@@ -86,6 +102,16 @@ export {
   LENS_AGGREGATION_RESULT_SCHEMA,
   type LensAggregationResult,
 } from './lens/aggregation.ts';
+export { anchorMeasureResults, evidenceAnchorMetadata, CIVIC_MEASURE_RESULTS_ANCHOR_SCHEMA } from './anchor.ts';
+export type { AnchoredMeasureResultBatch } from './anchor.ts';
+export { replayMeasure } from './replay.ts';
+export { measureDomain } from './measure-domain.ts';
+export {
+  measureResultCanonicalJson,
+  insufficientFiguresHaveNoInterval,
+  deepFigureHasInterval,
+  measureResultCanonicalBodyForTest,
+} from './encode.ts';
 
 export {
   MEASURE_OUTCOME_KINDS,
