@@ -1,4 +1,4 @@
-import { ok, type Result, type UtcInstant } from '@solstice/domain';
+import { type Result, type UtcInstant } from '@solstice/domain';
 
 import { applyTransition, type TransitionRefusal } from '../status/transitions.ts';
 import type { Claim } from '../status/status.ts';
