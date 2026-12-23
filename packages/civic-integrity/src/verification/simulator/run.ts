@@ -14,11 +14,15 @@ import {
 import { createCivicSourceRegistry } from '../../sources/registry.ts';
 import { claimId, createProposedClaim, type Claim } from '../../status/status.ts';
 import { applyTransition } from '../../status/transitions.ts';
-import type { CollusionParams } from '../collusion.ts';
+import { DEFAULT_COLLUSION_PARAMS, WAVE7_RELEASE_COLLUSION_PARAMS, type CollusionParams } from '../collusion.ts';
 import { DetRng, ONE } from '../fixed.ts';
 import { claimNullifier } from '../identity.ts';
 import { verifierLevelFor, type VerifierLevel } from '../levels.ts';
-import { SKYREY_VERIFICATION_PARAMS_TESTNET_V1, type SkyreyVerificationParameterSetV1 } from '../params.ts';
+import {
+  SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
+  SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID,
+  type SkyreyVerificationParameterSetV1,
+} from '../params.ts';
 import { settleEpoch } from '../settlement.ts';
 import { ballotCorrectForOutcome, type TrackRecordCounters } from '../track-record.ts';
 import { selectTrustedCoreMembership, type GenesisCoreList } from '../trusted-core.ts';
@@ -326,7 +330,11 @@ export function buildAdversarialReleaseReport(
   matrix: readonly ScenarioDefinition[] = CI_SCENARIO_MATRIX,
   floors: PobvAdversarialFloors = POBV_DEFAULT_ADVERSARIAL_FLOORS,
 ): PobvAdversarialReportV1 {
-  const scenarios = Object.freeze(matrix.map((def) => runScenario(def, params)));
+  const collusion =
+    params.parameterSetVersion === SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID
+      ? WAVE7_RELEASE_COLLUSION_PARAMS
+      : DEFAULT_COLLUSION_PARAMS;
+  const scenarios = Object.freeze(matrix.map((def) => runScenario(def, params, collusion)));
   const blockReasons = evaluateAdversarialFloors(scenarios, floors);
   const body = {
     schemaVersion: POBV_ADVERSARIAL_REPORT_KIND,

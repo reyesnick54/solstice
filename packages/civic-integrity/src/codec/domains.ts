@@ -88,6 +88,20 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/dp_budget_event/v1',
   'sunrey/civic/dp_budget_head/v1',
   'sunrey/civic/dp_seed_sealed/v1',
+  'sunrey/civic/privacy_hybrid_binding/v1',
+  'sunrey/civic/privacy_hybrid_co_signature/v1',
+  'sunrey/civic/privacy_attestation_key_registration/v1',
+  'sunrey/civic/privacy_voucher_key_registration/v1',
+  'sunrey/civic/privacy_voucher_authority_record/v1',
+  'sunrey/civic/privacy_sealed_blob/v1',
+  'sunrey/civic/privacy_issuer_registry_event/v1',
+  'sunrey/civic/prover_commitment/v1',
+  'sunrey/civic/bbs_issuer_key/v1',
+  'sunrey/civic/blind_verifier_credential/v1',
+  'sunrey/civic/blind_skyrey_voucher/v1',
+  'sunrey/civic/blind_voucher_serial/v1',
+  'sunrey/civic/blind_voucher_spent/v1',
+  'sunrey/civic/record_pseudonym_sanction/v1',
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];

@@ -194,6 +194,15 @@ export {
 export { signHybrid, verifyHybrid, type HybridSignInput } from './crypto-hybrid.ts';
 
 export {
+  generateHybridKemKeyPair,
+  openEnvelopeHybridKem,
+  openEnvelopeHybridKemWithClassicalOnlyMaster,
+  sealEnvelopeHybridKem,
+  type HybridKemEncryptedEnvelope,
+  type HybridKemKeyPair,
+} from './envelope-hybrid-kem.ts';
+
+export {
   CRYPTO_POLICY_ENGINE_ID,
   CRYPTO_POLICY_MUTATION_API,
   CRYPTO_POLICY_OUTCOMES,

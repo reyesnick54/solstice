@@ -25,6 +25,10 @@ export type SkyreyVerificationParameterSetV1 = Readonly<{
   readonly revealWindowDays: number;
   readonly settlementWindowDays: number;
   readonly betaPlusQ32: bigint;
+  /**
+   * When true, C4 compares `mu + b_c` against `betaPlusQ32` (P7.1). When false, only `b_c` is used (v1 replay).
+   */
+  readonly c4InterceptUsesMuPlusClaimIntercept: boolean;
   readonly thetaQ32: bigint;
   readonly deltaQ32: bigint;
   readonly quorum: number;
@@ -57,6 +61,7 @@ export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1: SkyreyVerificationParameterS
   revealWindowDays: 2,
   settlementWindowDays: 1,
   betaPlusQ32: q32Floor(40n, 100n),
+  c4InterceptUsesMuPlusClaimIntercept: false,
   thetaQ32: q32Floor(67n, 100n),
   deltaQ32: q32Floor(25n, 100n),
   quorum: 15,
@@ -73,10 +78,11 @@ export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1: SkyreyVerificationParameterS
   collusionTauQ32: q32Floor(10n, 100n),
 });
 
-/** Calibrated testnet set (P7.1): absolute `mu + b_c` gate level and stricter co-surprise linking. */
+/** Calibrated testnet set (P7.1): C4 uses `mu + b_c`; stricter co-surprise linking passes adversarial floors. */
 export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2: SkyreyVerificationParameterSetV1 = Object.freeze({
   ...SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
   parameterSetVersion: SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID,
+  c4InterceptUsesMuPlusClaimIntercept: true,
   collusionMinCoSurprise: 6,
   collusionTauSurpriseQ32: q32Floor(58n, 100n),
   collusionMinShared: 12,

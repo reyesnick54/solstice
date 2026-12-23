@@ -17,3 +17,54 @@ export {
   sealDpSeed,
   type DpSealedSeedRecordV1,
 } from './dp-seed-store.ts';
+export {
+  SKYREY_PRIVACY_HYBRID_DOMAIN,
+  coSignPrivacyPlaneRecord,
+  derivePrivacyHybridPublicKeys,
+  verifyPrivacyHybridCoSignature,
+  type PrivacyHybridCoSignatureV1,
+  type PrivacyHybridKeyMaterial,
+  type PrivacyHybridPublicKeysV1,
+} from './hybrid-co-sign.ts';
+export {
+  PRIVACY_HYBRID_CO_SIGNATURE_KIND,
+  sealPrivacyHybridCoSignature,
+} from './hybrid-evidence.ts';
+export {
+  registerAttestationKey,
+  verifyAttestationKeyRegistration,
+  type AttestationKeyRegistrationV1,
+} from './attestation-keys.ts';
+export {
+  registerVoucherAuthority,
+  registerVoucherKey,
+  verifyVoucherAuthorityRecord,
+  verifyVoucherKeyRegistration,
+  type VoucherAuthorityRecordV1,
+  type VoucherKeyRegistrationV1,
+} from './voucher-authority.ts';
+export {
+  augmentIssuerWithPostQuantumKey,
+  hybridIssuerRegistryCoSignature,
+  verifyIssuerRegistryCoSignature,
+  type HybridIssuerRecord,
+} from './issuer-registry-hybrid.ts';
+export {
+  generateHybridKemKeyPair,
+  openPrivacyBlob,
+  sealPrivacyBlob,
+  type SealedPrivacyBlobV1,
+} from './sealed-state.ts';
+export * from './week.ts';
+export * from './assignment.ts';
+export * from './credentials/types.ts';
+export * from './credentials/bbs.ts';
+export * from './credentials/issue.ts';
+export * from './credentials/presentation.ts';
+export * from './credentials/registration.ts';
+export * from './credentials/renewal.ts';
+export * from './credentials/revocation-policy.ts';
+export * from './sanctions/store.ts';
+export * from './vouchers/types.ts';
+export * from './vouchers/issue.ts';
+export * from './vouchers/redeem.ts';

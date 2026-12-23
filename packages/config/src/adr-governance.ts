@@ -799,6 +799,20 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     productionActivation: 'NOT_ALLOWED',
     externalApprovalState: 'RESEARCH_REQUIRED',
   },
+  {
+    number: '0055',
+    title: 'SkyRey Wave 7 privacy plane post-quantum profile',
+    file: 'ADR-0055-skyrey-wave7-privacy-pq-profile.md',
+    engineeringStatus: 'ACCEPTED_FOR_ENGINEERING',
+    legalConfidence: 'RESEARCH_REQUIRED',
+    implementationStatus: 'PARTIAL',
+    referencedByProductionCode: true,
+    legalApprovalRequired: true,
+    externalProviderApprovalRequired: false,
+    regulatoryApprovalRequired: true,
+    productionActivation: 'NOT_ALLOWED',
+    externalApprovalState: 'RESEARCH_REQUIRED',
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {

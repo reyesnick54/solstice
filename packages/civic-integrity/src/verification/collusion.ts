@@ -25,6 +25,14 @@ export const DEFAULT_COLLUSION_PARAMS: CollusionParams = Object.freeze({
   sMax: q(1n, 1n),
 });
 
+/** P7.1 adversarial release: fewer honest pairs join on two shared surprises alone. */
+export const WAVE7_RELEASE_COLLUSION_PARAMS: CollusionParams = Object.freeze({
+  ...DEFAULT_COLLUSION_PARAMS,
+  minShared: 10,
+  minCoSurprise: 5,
+  tauSurprise: q(25n, 100n),
+});
+
 export type CollusionCluster = readonly string[];
 
 export type CollusionDetectionResult = Readonly<{
