@@ -2,7 +2,6 @@ import type { UtcInstant } from '@solstice/domain';
 
 import { compareUtcInstant } from '../../graph/time.ts';
 import {
-  assertEvidenceWeightsPayload,
   type ApproveEvidenceWeightsPayloadV1,
   type BoardDecisionKind,
   type BoardDecisionV1,
@@ -19,20 +18,21 @@ function effectiveAtOrBefore(decision: BoardDecisionV1, asOf: UtcInstant): boole
   return compareUtcInstant(decision.effectiveAt, asOf) <= 0;
 }
 
+type BoardDecisionAppendInput =
+  | Omit<Extract<BoardDecisionV1, { kind: 'APPROVE_LENS_VERSION' }>, 'digest' | 'schema' | 'prevDecisionDigest'>
+  | Omit<Extract<BoardDecisionV1, { kind: 'APPROVE_EVIDENCE_WEIGHTS' }>, 'digest' | 'schema' | 'prevDecisionDigest'>;
+
 /** Append-only measure board log (Lens Plurality Protocol governance). */
 export class MeasureBoardLog {
   private readonly decisions: BoardDecisionV1[] = [];
 
-  append(input: Omit<BoardDecisionV1, 'digest' | 'schema' | 'prevDecisionDigest'>): BoardDecisionV1 {
+  append(input: BoardDecisionAppendInput): BoardDecisionV1 {
     const prevDecisionDigest =
       this.decisions.length === 0 ? '0'.repeat(64) : this.decisions[this.decisions.length - 1]!.digest;
     const decision =
-      input.kind === 'APPROVE_EVIDENCE_WEIGHTS'
+      input.kind === 'APPROVE_LENS_VERSION'
         ? buildBoardDecisionV1({ ...input, prevDecisionDigest })
         : buildBoardDecisionV1({ ...input, prevDecisionDigest });
-    if (decision.kind === 'APPROVE_EVIDENCE_WEIGHTS') {
-      assertEvidenceWeightsPayload(decision.payload);
-    }
     if (
       this.decisions.some(
         (row) => row.decisionId === decision.decisionId || row.digest === decision.digest,
@@ -57,7 +57,10 @@ export class MeasureBoardLog {
   }
 
   resolveEvidenceWeights(asOf: UtcInstant): ApproveEvidenceWeightsPayloadV1 | undefined {
-    const candidates = this.decisionsInForce(asOf, 'APPROVE_EVIDENCE_WEIGHTS');
+    const candidates = this.decisionsInForce(asOf, 'APPROVE_EVIDENCE_WEIGHTS').filter(
+      (row): row is Extract<BoardDecisionV1, { kind: 'APPROVE_EVIDENCE_WEIGHTS' }> =>
+        row.kind === 'APPROVE_EVIDENCE_WEIGHTS',
+    );
     if (candidates.length === 0) {
       return undefined;
     }

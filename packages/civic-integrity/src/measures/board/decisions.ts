@@ -31,11 +31,7 @@ export type ApproveLensVersionPayloadV1 = Readonly<{
   readonly lensSpec: LensSpecV1;
 }>;
 
-export type BoardDecisionPayloadV1 =
-  | { readonly kind: 'APPROVE_LENS_VERSION'; readonly payload: ApproveLensVersionPayloadV1 }
-  | { readonly kind: 'APPROVE_EVIDENCE_WEIGHTS'; readonly payload: ApproveEvidenceWeightsPayloadV1 };
-
-export type BoardDecisionV1 = Readonly<{
+type BoardDecisionCoreV1 = Readonly<{
   readonly schema: typeof CIP_BOARD_DECISION_SCHEMA;
   readonly decisionId: string;
   readonly effectiveAt: UtcInstant;
@@ -43,15 +39,29 @@ export type BoardDecisionV1 = Readonly<{
   readonly approvers: readonly string[];
   readonly prevDecisionDigest: string;
   readonly digest: string;
-} & BoardDecisionPayloadV1>;
+}>;
+
+export type BoardDecisionV1 =
+  | (BoardDecisionCoreV1 & {
+      readonly kind: 'APPROVE_LENS_VERSION';
+      readonly payload: ApproveLensVersionPayloadV1;
+    })
+  | (BoardDecisionCoreV1 & {
+      readonly kind: 'APPROVE_EVIDENCE_WEIGHTS';
+      readonly payload: ApproveEvidenceWeightsPayloadV1;
+    });
+
+export type BoardDecisionPayloadV1 = Pick<BoardDecisionV1, 'kind' | 'payload'>;
+
+export type BoardDecisionDigestInput =
+  | Omit<Extract<BoardDecisionV1, { kind: 'APPROVE_LENS_VERSION' }>, 'digest' | 'schema'>
+  | Omit<Extract<BoardDecisionV1, { kind: 'APPROVE_EVIDENCE_WEIGHTS' }>, 'digest' | 'schema'>;
 
 function compareCodeUnits(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-export function boardDecisionDigest(
-  body: Omit<BoardDecisionV1, 'digest' | 'schema'> & { readonly schema?: string },
-): string {
+export function boardDecisionDigest(body: BoardDecisionDigestInput): string {
   const base: Record<string, unknown> = {
     schema: CIP_BOARD_DECISION_SCHEMA,
     decisionId: body.decisionId,
@@ -76,10 +86,19 @@ export function boardDecisionDigest(
 }
 
 export function buildBoardDecisionV1(
-  input: Omit<BoardDecisionV1, 'digest' | 'schema'>,
+  input: Omit<Extract<BoardDecisionV1, { kind: 'APPROVE_LENS_VERSION' }>, 'digest' | 'schema'>,
+): Extract<BoardDecisionV1, { kind: 'APPROVE_LENS_VERSION' }>;
+export function buildBoardDecisionV1(
+  input: Omit<Extract<BoardDecisionV1, { kind: 'APPROVE_EVIDENCE_WEIGHTS' }>, 'digest' | 'schema'>,
+): Extract<BoardDecisionV1, { kind: 'APPROVE_EVIDENCE_WEIGHTS' }>;
+export function buildBoardDecisionV1(
+  input: BoardDecisionDigestInput,
 ): BoardDecisionV1 {
   if (input.approvers.length < 2) {
     throw new Error('board decisions require at least two approvers');
+  }
+  if (input.kind === 'APPROVE_EVIDENCE_WEIGHTS') {
+    assertEvidenceWeightsPayload(input.payload);
   }
   const digest = boardDecisionDigest(input);
   return Object.freeze({
