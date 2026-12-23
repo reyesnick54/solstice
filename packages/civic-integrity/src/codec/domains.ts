@@ -112,6 +112,7 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/blind_skyrey_voucher/v1',
   'sunrey/civic/blind_voucher_serial/v1',
   'sunrey/civic/blind_voucher_spent/v1',
+  'sunrey/civic/blind_voucher_issuance_manifest/v1',
   'sunrey/civic/record_pseudonym_sanction/v1',
 ] as const;
 
