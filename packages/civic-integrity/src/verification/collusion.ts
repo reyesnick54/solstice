@@ -1,7 +1,7 @@
 import { civicRecordDigest } from '../codec/hash.ts';
 import type { BridgingModel, BridgingRating } from './bridging.ts';
 import { predictBridging } from './bridging.ts';
-import { compareCodeUnits, ONE, q, qdiv, qmul, sideQ32 } from './fixed.ts';
+import { compareCodeUnits, ONE, q, qdiv, qmul, qsqrt, sideQ32 } from './fixed.ts';
 
 export type CollusionParams = Readonly<{
   readonly minShared: number;
@@ -333,6 +333,176 @@ export function detectCollusionAndCapInfluence(input: Readonly<{
     issuerCapApplied,
     coordinationFlags: [...coordinationFlags.entries()].sort((a, b) => compareCodeUnits(a[0], b[0])),
     cappedWeights: [...capped.entries()].sort((a, b) => compareCodeUnits(a[0], b[0])),
+  });
+
+  return Object.freeze({
+    clusters,
+    coordinationFlags,
+    cappedWeights: capped,
+    issuerCapApplied,
+    recordDigest,
+  });
+}
+
+/** P7.1 chance-corrected collusion parameters. All thresholds are Q32.32 except counts. */
+export type CollusionParamsV2 = Readonly<{
+  readonly minShared: number;
+  readonly z: bigint;
+  readonly surpriseEps: bigint;
+  readonly minCoSurprise: number;
+  readonly gamma: bigint;
+  readonly iota: bigint;
+  readonly sMax: bigint;
+}>;
+
+export const DEFAULT_COLLUSION_PARAMS_V2: CollusionParamsV2 = Object.freeze({
+  minShared: 5,
+  z: q(40n, 10n),
+  surpriseEps: q(3n, 10n),
+  minCoSurprise: 2,
+  gamma: q(15n, 100n),
+  iota: q(10n, 100n),
+  sMax: q(1n, 1n),
+});
+
+/**
+ * Chance-corrected z-score in Q32.32: (observedRate − expectedRate) / sqrt(p(1−p)/n).
+ * A non-positive variance with a positive excess returns a large z so a sure disagreement
+ * with independence still clusters; a match returns 0.
+ */
+export function chanceCorrectedZQ32(observedCount: number, n: number, expectedRateQ32: bigint): bigint {
+  if (n <= 0) {
+    return 0n;
+  }
+  const observedRate = q(BigInt(observedCount), BigInt(n));
+  const delta = observedRate - expectedRateQ32;
+  const p = expectedRateQ32 < 0n ? 0n : expectedRateQ32 > ONE ? ONE : expectedRateQ32;
+  const variance = qdiv(qmul(p, ONE - p), q(BigInt(n), 1n));
+  if (variance <= 0n) {
+    return delta > 0n ? q(8n, 1n) : 0n;
+  }
+  return qdiv(delta, qsqrt(variance));
+}
+
+function pairChanceCorrectedJoin(
+  mi: Map<string, bigint>,
+  mj: Map<string, bigint>,
+  model: BridgingModel,
+  vi: string,
+  vj: string,
+  params: CollusionParamsV2,
+): boolean {
+  const sharedClaims = [...mi.keys()].filter((c) => mj.has(c)).sort(compareCodeUnits);
+  const n = sharedClaims.length;
+  if (n < params.minShared) {
+    return false;
+  }
+  let obsAgree = 0;
+  let expAgree = 0;
+  let hiI = 0;
+  let loI = 0;
+  let hiJ = 0;
+  let loJ = 0;
+  let co = 0;
+  for (const c of sharedClaims) {
+    const ri = mi.get(c)!;
+    const rj = mj.get(c)!;
+    if (sideQ32(ri) === sideQ32(rj)) {
+      obsAgree += 1;
+    }
+    const predI = predictBridging(model, vi, c);
+    const predJ = predictBridging(model, vj, c);
+    if (sideQ32(predI) === sideQ32(predJ)) {
+      expAgree += 1;
+    }
+    const resI = ri - predI;
+    const resJ = rj - predJ;
+    const iHi = resI >= params.surpriseEps;
+    const iLo = resI <= -params.surpriseEps;
+    const jHi = resJ >= params.surpriseEps;
+    const jLo = resJ <= -params.surpriseEps;
+    if (iHi) hiI += 1;
+    if (iLo) loI += 1;
+    if (jHi) hiJ += 1;
+    if (jLo) loJ += 1;
+    if ((iHi && jHi) || (iLo && jLo)) {
+      co += 1;
+    }
+  }
+  const expectedAgree = q(BigInt(expAgree), BigInt(n));
+  const zAgree = chanceCorrectedZQ32(obsAgree, n, expectedAgree);
+  const pHiI = q(BigInt(hiI), BigInt(n));
+  const pLoI = q(BigInt(loI), BigInt(n));
+  const pHiJ = q(BigInt(hiJ), BigInt(n));
+  const pLoJ = q(BigInt(loJ), BigInt(n));
+  const expectedCo = qmul(pHiI, pHiJ) + qmul(pLoI, pLoJ);
+  const zSurprise = chanceCorrectedZQ32(co, n, expectedCo);
+  return zAgree >= params.z || (co >= params.minCoSurprise && zSurprise >= params.z);
+}
+
+/** P7.1 collusion: chance-corrected agreement and co-surprise, then the same γ/ι caps as v1. */
+export function detectCollusionAndCapInfluenceV2(input: Readonly<{
+  readonly model: BridgingModel;
+  readonly ratings: readonly BridgingRating[];
+  readonly stakeByVoter: ReadonlyMap<string, bigint>;
+  readonly issuerByVoter: ReadonlyMap<string, string>;
+  readonly params?: CollusionParamsV2;
+}>): CollusionDetectionResult {
+  const params = input.params ?? DEFAULT_COLLUSION_PARAMS_V2;
+  const voters = [...input.stakeByVoter.keys()].sort(compareCodeUnits);
+  const byVoter = ratingsByVoter(input.ratings);
+  const uf = new UnionFind(voters);
+
+  for (let i = 0; i < voters.length; i += 1) {
+    for (let j = i + 1; j < voters.length; j += 1) {
+      const vi = voters[i]!;
+      const vj = voters[j]!;
+      const mi = byVoter.get(vi);
+      const mj = byVoter.get(vj);
+      if (!mi || !mj) {
+        continue;
+      }
+      if (pairChanceCorrectedJoin(mi, mj, input.model, vi, vj, params)) {
+        uf.union(vi, vj);
+      }
+    }
+  }
+
+  const clusters: CollusionCluster[] = [];
+  for (const members of uf.components().values()) {
+    if (members.length < 2) {
+      continue;
+    }
+    clusters.push(Object.freeze([...members].sort(compareCodeUnits)));
+  }
+  clusters.sort((a, b) => compareCodeUnits(a[0]!, b[0]!));
+
+  const rawEff = new Map<string, bigint>();
+  for (const v of voters) {
+    rawEff.set(v, effectiveInfluence(input.stakeByVoter.get(v) ?? 0n, params.sMax));
+  }
+
+  const coordinationFlags = coordinationFlagsForClusters({
+    clusters,
+    ratings: input.ratings,
+    effectiveWeights: rawEff,
+    gamma: params.gamma,
+  });
+
+  const { capped, issuerCapApplied } = applyInfluenceCaps({
+    weights: rawEff,
+    clusters,
+    issuerByVoter: input.issuerByVoter,
+    gamma: params.gamma,
+    iota: params.iota,
+  });
+
+  const recordDigest = civicRecordDigest('sunrey/civic/collusion_epoch/v2', {
+    clusters,
+    issuerCapApplied,
+    coordinationFlags: [...coordinationFlags.entries()].sort((a, b) => compareCodeUnits(a[0], b[0])),
+    cappedWeights: [...capped.entries()].sort((a, b) => compareCodeUnits(a[0], b[0])),
+    chanceCorrected: true,
   });
 
   return Object.freeze({

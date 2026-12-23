@@ -1,4 +1,7 @@
-import { civicRecordDigest } from '../codec/hash.ts';
+import { encodeString } from '@solstice/sunrey-chain/blocks';
+
+import { civicDomainDigest, civicRecordDigest } from '../codec/hash.ts';
+import { civicEvidenceBatchRoot } from '../evidence/merkle.ts';
 import {
   type BridgingModel,
   type BridgingParams,
@@ -25,6 +28,13 @@ export const DEFAULT_TRUSTED_CORE_PARAMS: TrustedCoreParams = Object.freeze({
   minCoreRatings: 7,
   minCoreSize: 30,
   foldEpochs: 120,
+});
+
+/** v2: assignment k=21 means a claim sees fewer core ballots than the v1 everyone-rates world. */
+export const DEFAULT_TRUSTED_CORE_PARAMS_V2: TrustedCoreParams = Object.freeze({
+  ...DEFAULT_TRUSTED_CORE_PARAMS,
+  minCoreRatings: 5,
+  foldEpochs: 160,
 });
 
 export type TrustedCoreMembership = Readonly<{
@@ -198,6 +208,64 @@ export function countCoreRatings(ratings: readonly BridgingRating[], coreMembers
 
 export function predictFolded(folded: FoldedBridgingModel, voter: string, claimId: string): bigint {
   return predictBridging(mergedFoldedModel(folded), voter, claimId);
+}
+
+/** One prior epoch of core ratings, keyed by recordPseudonym so the window survives psi rotation. */
+export type RollingCoreWindowEpoch = Readonly<{
+  readonly epochId: string;
+  readonly ballotDigest: string;
+  readonly ratings: readonly BridgingRating[];
+}>;
+
+export function rollingWindowEpochDigest(epoch: RollingCoreWindowEpoch): string {
+  const ratings = [...epoch.ratings].sort(
+    (a, b) => compareCodeUnits(a.claimId, b.claimId) || compareCodeUnits(a.voter, b.voter),
+  );
+  return civicRecordDigest('sunrey/civic/rolling_window_epoch/v1', {
+    epochId: epoch.epochId,
+    ballotDigest: epoch.ballotDigest,
+    ratings: ratings.map((r) => ({ voter: r.voter, claimId: r.claimId, r: r.r.toString(10) })),
+  });
+}
+
+/** Sorted Merkle root of the last W window-epoch digests plus the current epoch digest. */
+export function rollingWindowDigest(window: readonly RollingCoreWindowEpoch[], currentBallotDigest: string): string {
+  const leaves = [
+    ...window.map((epoch) => rollingWindowEpochDigest(epoch)),
+    civicDomainDigest(
+      'sunrey/civic/rolling_window/v1',
+      encodeString(currentBallotDigest),
+    ),
+  ];
+  return civicEvidenceBatchRoot([...leaves].sort(compareCodeUnits));
+}
+
+/**
+ * Ratings the v2 core model is fit on: last W sealed window epochs plus the current epoch,
+ * restricted to current trusted-core recordPseudonyms.
+ */
+export function rollingCoreRatings(input: Readonly<{
+  readonly currentRatings: readonly BridgingRating[];
+  readonly coreRecordPseudonyms: ReadonlySet<string>;
+  readonly window: readonly RollingCoreWindowEpoch[];
+  readonly windowEpochs: number;
+}>): BridgingRating[] {
+  const take = Math.max(0, input.windowEpochs);
+  const prior = take === 0 ? [] : input.window.slice(-take);
+  const out: BridgingRating[] = [];
+  for (const epoch of prior) {
+    for (const rating of epoch.ratings) {
+      if (input.coreRecordPseudonyms.has(rating.voter)) {
+        out.push(rating);
+      }
+    }
+  }
+  for (const rating of input.currentRatings) {
+    if (input.coreRecordPseudonyms.has(rating.voter)) {
+      out.push(rating);
+    }
+  }
+  return out;
 }
 
 export function recordGenesisCoreList(pseudonyms: readonly string[], approvers: readonly string[]): GenesisCoreList {

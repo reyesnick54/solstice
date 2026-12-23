@@ -13,6 +13,7 @@ import { civicEvidenceBatchRoot } from '../evidence/merkle.ts';
 import { compareCodeUnits } from './fixed.ts';
 
 export const VERIFICATION_EPOCH_ROOT_ANCHOR_SCHEMA = 'sunrey.civic_integrity.verification_epoch_root.v1' as const;
+export const VERIFICATION_EPOCH_ROOT_ANCHOR_SCHEMA_V2 = 'sunrey.civic_integrity.verification_epoch_root.v2' as const;
 
 export type VerificationEpochRootInputs = Readonly<{
   readonly epochId: string;
@@ -100,6 +101,60 @@ export function buildVerificationEpochRoot(inputs: VerificationEpochRootInputs):
 
 /** Rebuild from anchored digests; identical by construction, kept as the named audit entry point. */
 export const replayVerificationEpochRoot = buildVerificationEpochRoot;
+
+export type VerificationEpochRootInputsV2 = VerificationEpochRootInputs &
+  Readonly<{
+    readonly rollingWindowDigest: string;
+  }>;
+
+/** v2 adds the rolling-window digest; v1 component order is unchanged. */
+export const VERIFICATION_EPOCH_ROOT_COMPONENTS_V2 = Object.freeze([
+  ...VERIFICATION_EPOCH_ROOT_COMPONENTS,
+  'rolling_window',
+] as const);
+
+export function verificationEpochRootLeavesV2(inputs: VerificationEpochRootInputsV2): readonly string[] {
+  const v1 = verificationEpochRootLeaves(inputs);
+  return Object.freeze([...v1, componentLeaf('rolling_window', inputs.rollingWindowDigest)]);
+}
+
+export function buildVerificationEpochRootV2(inputs: VerificationEpochRootInputsV2): string {
+  let level = [...verificationEpochRootLeavesV2(inputs)];
+  while (level.length > 1) {
+    const next: string[] = [];
+    for (let i = 0; i < level.length; i += 2) {
+      if (i + 1 >= level.length) {
+        next.push(level[i]!);
+        continue;
+      }
+      next.push(
+        civicDomainDigest(
+          'sunrey/civic/verification_epoch_merkle_internal/v1',
+          Buffer.concat([encodeString(level[i]!), encodeString(level[i + 1]!)]),
+        ),
+      );
+    }
+    level = next;
+  }
+  return civicDomainDigest(
+    'sunrey/civic/verification_epoch_root/v2',
+    Buffer.concat([encodeString(inputs.epochId), encodeString(level[0]!)]),
+  );
+}
+
+export const replayVerificationEpochRootV2 = buildVerificationEpochRootV2;
+
+export function verificationEpochAnchorPayloadV2(epochId: string, root: string): Readonly<{
+  readonly vaultRecordHash: string;
+  readonly schemaId: typeof VERIFICATION_EPOCH_ROOT_ANCHOR_SCHEMA_V2;
+  readonly purpose: string;
+}> {
+  return Object.freeze({
+    vaultRecordHash: root,
+    schemaId: VERIFICATION_EPOCH_ROOT_ANCHOR_SCHEMA_V2,
+    purpose: `cip.verification.epoch_root:${epochId}`,
+  });
+}
 
 export function gateDecisionRecordDigests(records: readonly CivicGateDecisionRecordV1[]): readonly string[] {
   return Object.freeze(records.map((record) => digestGateDecision(record)).sort(compareCodeUnits));
