@@ -14,7 +14,7 @@ export type CivicApiAuthContext = Readonly<{
   readonly developerKeyHint: string | null;
 }>;
 
-export const CIVIC_API_ERROR_CODES = [
+export const CIVIC_PLATFORM_API_ERROR_CODES = [
   'ACCESS_DENIED',
   'LICENSE_REQUIRED',
   'PUBLICATION_DISABLED',
@@ -23,29 +23,29 @@ export const CIVIC_API_ERROR_CODES = [
   'VALIDATION_FAILED',
 ] as const;
 
-export type CivicApiErrorCode = (typeof CIVIC_API_ERROR_CODES)[number];
+export type CivicPlatformApiErrorCode = (typeof CIVIC_PLATFORM_API_ERROR_CODES)[number];
 
-export type CivicApiErrorBody = Readonly<{
+export type CivicPlatformApiErrorBody = Readonly<{
   readonly schema: 'sunrey.civic.api_error.v1';
-  readonly code: CivicApiErrorCode;
+  readonly code: CivicPlatformApiErrorCode;
   readonly message: string;
   readonly retryable: boolean;
 }>;
 
-export class CivicApiError extends Error {
-  readonly code: CivicApiErrorCode;
+export class CivicPlatformApiError extends Error {
+  readonly code: CivicPlatformApiErrorCode;
   readonly httpStatus: number;
   readonly retryable: boolean;
 
-  constructor(input: { readonly code: CivicApiErrorCode; readonly message: string; readonly httpStatus: number; readonly retryable?: boolean }) {
+  constructor(input: { readonly code: CivicPlatformApiErrorCode; readonly message: string; readonly httpStatus: number; readonly retryable?: boolean }) {
     super(input.message);
-    this.name = 'CivicApiError';
+    this.name = 'CivicPlatformApiError';
     this.code = input.code;
     this.httpStatus = input.httpStatus;
     this.retryable = input.retryable ?? false;
   }
 
-  toBody(): CivicApiErrorBody {
+  toBody(): CivicPlatformApiErrorBody {
     return Object.freeze({
       schema: 'sunrey.civic.api_error.v1',
       code: this.code,
@@ -77,14 +77,14 @@ export function authFromDeveloperKey(developerKey: string | undefined): CivicApi
 
 export function assertAccess(auth: CivicApiAuthContext, required: CivicAccessScope): void {
   if (required === 'CIVIC_PAID_DATA' && !auth.scopes.includes('CIVIC_PAID_DATA')) {
-    throw new CivicApiError({
+    throw new CivicPlatformApiError({
       code: 'LICENSE_REQUIRED',
       message: 'paid civic data requires a licensed developer key',
       httpStatus: 403,
     });
   }
   if (!auth.scopes.includes(required) && required !== 'CIVIC_PUBLIC_READ') {
-    throw new CivicApiError({
+    throw new CivicPlatformApiError({
       code: 'ACCESS_DENIED',
       message: `missing scope ${required}`,
       httpStatus: 403,

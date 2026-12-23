@@ -106,7 +106,18 @@ export * from './service.ts';
 export * from './errors.ts';
 export * from './integrity/index.ts';
 export type { CivicClaimApiView, CivicRebuttalView, CivicChallengeView } from './types.ts';
-export * from './access.ts';
+export {
+  CIVIC_ACCESS_SCOPES,
+  CIVIC_PLATFORM_API_ERROR_CODES,
+  CivicPlatformApiError,
+  authFromDeveloperKey,
+  assertAccess,
+  type CivicAccessClass,
+  type CivicAccessScope,
+  type CivicApiAuthContext,
+  type CivicPlatformApiErrorBody,
+  type CivicPlatformApiErrorCode,
+} from './access.ts';
 export * from './contract-routes.ts';
 export * from './civic-platform-envelope.ts';
 export * from './handlers.ts';

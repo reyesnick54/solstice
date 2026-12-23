@@ -4,14 +4,14 @@
 
 import {
   CIVIC_PLATFORM_OPERATIONS,
-  CivicApiError,
+  CivicPlatformApiError,
   dispatchCivicHttp,
   type CivicApiRuntime,
   type CivicHandlerDeps,
+  type CivicPlatformApiErrorCode,
 } from '@solstice/civic-integrity/api';
 import { createCivicApiRuntimeReady } from '@solstice/civic-integrity/civic-platform-fixture';
 import { PlatformApiError, type ApiErrorCode } from './errors.ts';
-import type { CivicApiErrorCode } from '@solstice/civic-integrity/api';
 import type { RouteDefinition } from './http.ts';
 
 export type CivicPlatformRouteDeps = Readonly<{
@@ -34,7 +34,7 @@ function handlerDeps(runtime: CivicApiRuntime, deps: CivicPlatformRouteDeps): Ci
   });
 }
 
-function platformCodeForCivic(code: CivicApiErrorCode): ApiErrorCode {
+function platformCodeForCivic(code: CivicPlatformApiErrorCode): ApiErrorCode {
   switch (code) {
     case 'ACCESS_DENIED':
       return 'AUTHORIZATION_DENIED';
@@ -56,7 +56,7 @@ function platformCodeForCivic(code: CivicApiErrorCode): ApiErrorCode {
 }
 
 function mapCivicError(error: unknown): never {
-  if (error instanceof CivicApiError) {
+  if (error instanceof CivicPlatformApiError) {
     const code = platformCodeForCivic(error.code);
     throw new PlatformApiError({
       code,

@@ -11,7 +11,7 @@ import {
   type BallotPlaintext,
 } from '../verification/ballots.ts';
 import { claimNullifier, epochPseudonym, verifierPseudonymFromSecret } from '../verification/identity.ts';
-import { assertAccess, type CivicApiAuthContext, CivicApiError } from './access.ts';
+import { assertAccess, type CivicApiAuthContext, CivicPlatformApiError } from './access.ts';
 import {
   decimalStringFromQ32,
   defaultCivicApiLabels,
@@ -115,7 +115,7 @@ export function getSubject(
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
   const known = deps.runtime.listFixtureSubjects();
   if (!known.includes(subjectId)) {
-    throw new CivicApiError({ code: 'NOT_FOUND', message: 'subject not found', httpStatus: 404 });
+    throw new CivicPlatformApiError({ code: 'NOT_FOUND', message: 'subject not found', httpStatus: 404 });
   }
   return respond(deps, auth, asOf, 'CIVIC_PUBLIC_READ', {
     subjectId,
@@ -155,7 +155,7 @@ export function getClaim(
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
   const row = deps.runtime.listClaims().find((item) => item.claimId === claimId);
   if (!row) {
-    throw new CivicApiError({ code: 'NOT_FOUND', message: 'claim not found', httpStatus: 404 });
+    throw new CivicPlatformApiError({ code: 'NOT_FOUND', message: 'claim not found', httpStatus: 404 });
   }
   return respond(deps, auth, asOf, 'CIVIC_PUBLIC_READ', {
     claimId: row.claimId,
@@ -177,7 +177,7 @@ export function getClaimDossier(
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
   const row = deps.runtime.listClaims().find((item) => item.claimId === claimId);
   if (!row) {
-    throw new CivicApiError({ code: 'NOT_FOUND', message: 'claim not found', httpStatus: 404 });
+    throw new CivicPlatformApiError({ code: 'NOT_FOUND', message: 'claim not found', httpStatus: 404 });
   }
   const dossier = presentClaimDossier({
     context: {
@@ -247,7 +247,7 @@ export function listSourceVersions(
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
   const known = wave4SourceAdmissions().some((row) => row.sourceId === sourceId);
   if (!known) {
-    throw new CivicApiError({ code: 'NOT_FOUND', message: 'source not found', httpStatus: 404 });
+    throw new CivicPlatformApiError({ code: 'NOT_FOUND', message: 'source not found', httpStatus: 404 });
   }
   return respond(deps, auth, asOf, 'CIVIC_PUBLIC_READ', {
     sourceId,
@@ -283,7 +283,7 @@ export function getVerificationEpoch(
   const asOf = parseAsOf(query.asOf, CIVIC_API_DEFAULT_AS_OF);
   const epoch = deps.runtime.verificationEpochs.find((row) => row.epochId === epochId);
   if (!epoch) {
-    throw new CivicApiError({ code: 'NOT_FOUND', message: 'epoch not found', httpStatus: 404 });
+    throw new CivicPlatformApiError({ code: 'NOT_FOUND', message: 'epoch not found', httpStatus: 404 });
   }
   return respond(deps, auth, asOf, 'CIVIC_PUBLIC_READ', epoch);
 }
@@ -297,7 +297,7 @@ export function listMeasuresForSubject(
   assertNoI4QueryParams(query);
   assertAccess(auth, 'CIVIC_PAID_DATA');
   if (deps.environment !== 'simulation' && deps.environment !== 'sandbox') {
-    throw new CivicApiError({
+    throw new CivicPlatformApiError({
       code: 'PUBLICATION_DISABLED',
       message: 'measure endpoints are limited to simulation or sandbox until board publication',
       httpStatus: 403,
@@ -345,11 +345,11 @@ export function postInstitutionalRebuttal(
     statementUtf8?: string;
   };
   if (!input.rebuttalId || !input.claimId || !input.subjectId || !input.statementUtf8) {
-    throw new CivicApiError({ code: 'VALIDATION_FAILED', message: 'missing rebuttal fields', httpStatus: 400 });
+    throw new CivicPlatformApiError({ code: 'VALIDATION_FAILED', message: 'missing rebuttal fields', httpStatus: 400 });
   }
   const claim = deps.runtime.listClaims().find((row) => row.claimId === input.claimId);
   if (!claim) {
-    throw new CivicApiError({ code: 'NOT_FOUND', message: 'claim not found', httpStatus: 404 });
+    throw new CivicPlatformApiError({ code: 'NOT_FOUND', message: 'claim not found', httpStatus: 404 });
   }
   const filedAt = deps.runtime.clock.now();
   const dossier = presentClaimDossier({
@@ -392,7 +392,7 @@ export function postInstitutionalRebuttal(
     },
   });
   if (!filed.ok) {
-    throw new CivicApiError({
+    throw new CivicPlatformApiError({
       code: 'VALIDATION_FAILED',
       message: filed.error.message,
       httpStatus: 400,
@@ -414,7 +414,7 @@ export function requestParticipationToken(
   assertAccess(auth, 'CIVIC_VERIFIER');
   const input = body as { epochId?: string; epochPseudonym?: string };
   if (!input.epochId || !input.epochPseudonym) {
-    throw new CivicApiError({ code: 'VALIDATION_FAILED', message: 'epochId and epochPseudonym required', httpStatus: 400 });
+    throw new CivicPlatformApiError({ code: 'VALIDATION_FAILED', message: 'epochId and epochPseudonym required', httpStatus: 400 });
   }
   return respond(deps, auth, deps.runtime.clock.now(), 'CIVIC_VERIFIER', {
     epochId: input.epochId,
@@ -432,7 +432,7 @@ export async function postBallotCommit(
   assertAccess(auth, 'CIVIC_VERIFIER');
   const input = body as BallotPlaintext;
   if (!input?.claimId || !input.epoch || !input.epochPseudonym || !input.nullifier || input.salt === undefined) {
-    throw new CivicApiError({ code: 'VALIDATION_FAILED', message: 'ballot plaintext fields required', httpStatus: 400 });
+    throw new CivicPlatformApiError({ code: 'VALIDATION_FAILED', message: 'ballot plaintext fields required', httpStatus: 400 });
   }
   const submission = ballotCommitmentSubmission(input);
   await commitBallot({
@@ -442,7 +442,7 @@ export async function postBallotCommit(
     assignment: deps.runtime.ballotAssignment,
     store: deps.runtime.ballotStore,
   }).catch(() => {
-    throw new CivicApiError({ code: 'VALIDATION_FAILED', message: 'ballot commit rejected in fixture window', httpStatus: 400 });
+    throw new CivicPlatformApiError({ code: 'VALIDATION_FAILED', message: 'ballot commit rejected in fixture window', httpStatus: 400 });
   });
   return respond(deps, auth, asUtcInstant(deps.runtime.clock.now()), 'CIVIC_VERIFIER', {
     committed: true,
@@ -464,7 +464,7 @@ export async function postBallotReveal(
     window: deps.runtime.ballotWindow,
     store: deps.runtime.ballotStore,
   }).catch(() => {
-    throw new CivicApiError({ code: 'VALIDATION_FAILED', message: 'ballot reveal rejected', httpStatus: 400 });
+    throw new CivicPlatformApiError({ code: 'VALIDATION_FAILED', message: 'ballot reveal rejected', httpStatus: 400 });
   });
   return respond(deps, auth, asUtcInstant(deps.runtime.clock.now()), 'CIVIC_VERIFIER', {
     outcome: revealed.outcome,

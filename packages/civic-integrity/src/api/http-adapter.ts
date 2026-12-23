@@ -1,4 +1,4 @@
-import { authFromDeveloperKey, CivicApiError } from './access.ts';
+import { authFromDeveloperKey, CivicPlatformApiError } from './access.ts';
 import { CIVIC_PLATFORM_OPERATIONS } from './contract-routes.ts';
 import {
   getBoardDecisions,
@@ -75,7 +75,7 @@ export function matchCivicOperation(method: string, path: string) {
 export async function dispatchCivicHttp(deps: CivicHandlerDeps, request: CivicHttpRequest): Promise<CivicHttpResponse> {
   const matched = matchCivicOperation(request.method, request.path);
   if (!matched) {
-    throw new CivicApiError({ code: 'NOT_FOUND', message: 'civic route not found', httpStatus: 404 });
+    throw new CivicPlatformApiError({ code: 'NOT_FOUND', message: 'civic route not found', httpStatus: 404 });
   }
   const auth = authFromDeveloperKey(developerKey(request.headers));
   const { operation, params } = matched;
@@ -128,10 +128,10 @@ export async function dispatchCivicHttp(deps: CivicHandlerDeps, request: CivicHt
         };
       }
       default:
-        throw new CivicApiError({ code: 'NOT_FOUND', message: 'operation not implemented', httpStatus: 404 });
+        throw new CivicPlatformApiError({ code: 'NOT_FOUND', message: 'operation not implemented', httpStatus: 404 });
     }
   } catch (error) {
-    if (error instanceof CivicApiError) {
+    if (error instanceof CivicPlatformApiError) {
       return { status: error.httpStatus, body: error.toBody() };
     }
     throw error;
