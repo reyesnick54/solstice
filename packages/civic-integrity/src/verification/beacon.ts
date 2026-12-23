@@ -48,7 +48,7 @@ export class EpochBeaconChain {
       throw new RangeError('beacon lookback exceeds epoch start height');
     }
     const finalizedBlockHash = input.source.finalizedBlockHash(sourceHeight);
-  const prevBeacon = this.latest()?.beaconDigest ?? ZERO_BEACON;
+    const prevBeacon = this.latest()?.beaconDigest ?? ZERO_BEACON;
     const beaconDigest = deriveEpochBeacon({ epoch: input.epoch, finalizedBlockHash, prevBeacon });
     const record: EpochBeaconRecord = Object.freeze({
       epoch: input.epoch,

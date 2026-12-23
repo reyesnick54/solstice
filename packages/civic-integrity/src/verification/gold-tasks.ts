@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { civicRecordDigest } from '../codec/hash.ts';
-import { assignRank, type AssignableClaim, type AssignmentEpochRecord, buildAssignments } from './assignment.ts';
+import { type AssignableClaim, type AssignmentEpochRecord } from './assignment.ts';
 import { DetRng, ONE, compareCodeUnits } from './fixed.ts';
 import type { EpochVerifierRegistration } from './identity.ts';
 
