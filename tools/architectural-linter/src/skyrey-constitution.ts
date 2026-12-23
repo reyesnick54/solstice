@@ -36,6 +36,12 @@ const IDENTITY_FIELD_RE =
 const BALLOT_REWARD_FIELD_RE =
   /\b(ballotId|ballotRef|rewardId|rewardRef|verificationBallot|skyreyReward|rewardAllocation|ballotHash)\b/;
 
+const VERIFICATION_PII_FIELD_RE =
+  /\b(account|user|email|phone|kyc|device|wallet|address|name)\s*[?!]?\s*:/i;
+
+const VERIFICATION_PSEUDONYM_BALLOT_FIELD_RE =
+  /\b(pseudonym|ballot|rating)\s*[?!]?\s*:/i;
+
 const ASSET_COUNT_CAP_RE =
   /\b(MAX_NATIVE_ASSETS|MAX_PROTOCOL_NATIVE|NATIVE_ASSET_COUNT_CAP|ONLY_TWO_NATIVE_COINS|THREE_NATIVE_ASSETS_FORBIDDEN)\b/;
 
@@ -543,10 +549,43 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
     }
   }
 
+  if (posix.startsWith(`${CIVIC_PKG}/src/verification/`)) {
+    findings.push(...lintVerificationIdentityAdjacency(posix, source));
+  }
+
   if (posix.startsWith(`${CIVIC_PKG}/src/`)) {
     findings.push(...lintCivicUnlinkability(posix, source));
   }
 
+  return findings;
+}
+
+function lintVerificationIdentityAdjacency(rel: string, source: string): Finding[] {
+  const findings: Finding[] = [];
+  const blocks = source.split(/export\s+(?:type|interface)\s+/);
+  for (let i = 1; i < blocks.length; i += 1) {
+    const block = blocks[i]!;
+    const nameEnd = block.indexOf('=');
+    const braceEnd = block.indexOf('{');
+    const splitAt = nameEnd >= 0 ? nameEnd : braceEnd;
+    if (splitAt < 0) {
+      continue;
+    }
+    const body = block.slice(splitAt);
+    const close = body.indexOf('};');
+    const slice = close >= 0 ? body.slice(0, close + 2) : body.slice(0, 400);
+    if (VERIFICATION_PII_FIELD_RE.test(slice) && VERIFICATION_PSEUDONYM_BALLOT_FIELD_RE.test(slice)) {
+      const typeName = block.slice(0, splitAt).trim().split(/[<{]/)[0]?.trim() ?? 'type';
+      findings.push(
+        finding(
+          'cip-i3-verification-identity-adjacency',
+          rel,
+          1,
+          `CIP I3: '${typeName}' in verification must not combine identity-like fields with pseudonym/ballot/rating`,
+        ),
+      );
+    }
+  }
   return findings;
 }
 
