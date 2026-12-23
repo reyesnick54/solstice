@@ -40,23 +40,7 @@ export type {
   SnapshotRecord,
   SourceAdmissionRecord,
 } from './types.ts';
-export {
-  explainMeasure,
-  tracePassesI3,
-  type MeasureTrace,
-  type PublishableVerdict as TracePublishableVerdict,
-  type TraceCommitmentLeaf,
-  type TraceObservationLeaf,
-  type TraceSourceLeaf,
-} from './explain.ts';
-export { buildCounterfactualReport, type CounterfactualReport } from './counterfactual.ts';
-export { buildSensitivityReport, type LeaveOneOutRow, type SensitivityReport } from './sensitivity.ts';
-export {
-  CIP_MEASURE_ANALYSIS_VAULT_KIND,
-  digestMeasureAnalysisPayload,
-  fixtureMeasureAnalysisVault,
-  sealMeasureAnalysis,
-} from './analysis-vault.ts';
+export { explainMeasure, type MeasureTrace } from './explain.ts';
 export {
   buildWave8ComparisonContexts,
   buildWave8MeasureContext,
