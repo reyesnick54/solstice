@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "cip.wilson_lower_vectors.v1",
+  "cases": [
+    { "correct": 0, "total": 0, "expectedQ32Hex": "00000000" },
+    { "correct": 1, "total": 1, "expectedQ32Hex": "34e0056a" },
+    { "correct": 8, "total": 10, "expectedQ32Hex": "7d7aeb51" },
+    { "correct": 80, "total": 100, "expectedQ32Hex": "b60f2caf" },
+    { "correct": 800, "total": 1000, "expectedQ32Hex": "c62a24e8" }
+  ]
+}
