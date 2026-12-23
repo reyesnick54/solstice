@@ -95,6 +95,11 @@ function ratingsByVoter(ratings: readonly BridgingRating[]): Map<string, Map<str
   return out;
 }
 
+/** A group within total / 2^CAP_TOLERANCE_SHIFT (plus one unit per member) of its cap counts as capped. */
+export const CAP_TOLERANCE_SHIFT = 24n;
+/** A joint cap result whose total fell below input total / 2^COLLAPSE_SHIFT is the infeasible all-zero solution. */
+export const COLLAPSE_SHIFT = 20n;
+
 /** Scale a group down so it holds at most `capFraction` of the total after scaling. Returns true if it scaled. */
 function capGroup(
   weights: Map<string, bigint>,
@@ -109,7 +114,10 @@ function capGroup(
   for (const m of members) {
     sum += weights.get(m) ?? 0n;
   }
-  if (sum === 0n || sum <= qmul(capFraction, total)) {
+  // Integer rounding in qmul/qdiv/scaling can leave a group a few units over its cap forever, and the
+  // joint caps converge geometrically, so a group within CAP_TOLERANCE of its cap counts as capped.
+  const tolerance = (total >> CAP_TOLERANCE_SHIFT) + BigInt(members.length);
+  if (sum === 0n || sum <= qmul(capFraction, total) + tolerance) {
     return false;
   }
   const cap = qdiv(qmul(capFraction, total - sum), ONE - capFraction);
@@ -126,9 +134,16 @@ export const COLLUSION_CAP_MAX_ROUNDS = 512;
 /**
  * Apply the cluster cap (gamma) and the issuer cap (iota) together until no group exceeds its share
  * of the final total. A single pass is not enough: capping one group lowers the total and can push
- * an already-capped group back over its share. The issuer cap is only feasible when there are at
- * least ceil(1 / iota) issuers; with fewer, it cannot hold for every issuer at once and is skipped
- * (recorded as issuerCapApplied = false) rather than driving every weight to zero.
+ * an already-capped group back over its share.
+ *
+ * The two caps can be jointly infeasible: when a cluster contains every verifier of several issuers,
+ * the verifiers outside the cluster may not be able to hold (1 − gamma) of the total without some
+ * issuer exceeding iota, and the only joint solution is every weight at zero. The issuer cap is also
+ * infeasible outright with fewer than ceil(1 / iota) issuers. In both cases the cluster cap, which is
+ * the anti-brigade control, stays binding and the issuer cap is not applied (issuerCapApplied = false,
+ * which is part of the collusion record digest). If the clusters themselves cover every verifier with
+ * positive weight and their caps sum below one, there is no independent support at all and every
+ * weight is zero, so nothing can pass C4.
  */
 export function applyInfluenceCaps(input: Readonly<{
   readonly weights: ReadonlyMap<string, bigint>;
@@ -137,28 +152,52 @@ export function applyInfluenceCaps(input: Readonly<{
   readonly gamma: bigint;
   readonly iota: bigint;
 }>): Readonly<{ readonly capped: Map<string, bigint>; readonly issuerCapApplied: boolean; readonly rounds: number }> {
-  const capped = new Map(input.weights);
-  const voters = [...capped.keys()].sort(compareCodeUnits);
+  const voters = [...input.weights.keys()].sort(compareCodeUnits);
   const issuers = [...new Set(voters.map((v) => input.issuerByVoter.get(v) ?? 'unknown'))].sort(compareCodeUnits);
   const issuerGroups = issuers.map((issuer) => voters.filter((v) => (input.issuerByVoter.get(v) ?? 'unknown') === issuer));
-  const minIssuers = (ONE + input.iota - 1n) / input.iota;
-  const issuerCapApplied = input.iota > 0n && BigInt(issuers.length) >= minIssuers;
-  let rounds = 0;
-  for (; rounds < COLLUSION_CAP_MAX_ROUNDS; rounds += 1) {
-    let scaled = false;
-    for (const cluster of input.clusters) {
-      scaled = capGroup(capped, cluster, input.gamma) || scaled;
-    }
-    if (issuerCapApplied) {
-      for (const group of issuerGroups) {
-        scaled = capGroup(capped, group, input.iota) || scaled;
+  const minIssuers = input.iota > 0n ? (ONE + input.iota - 1n) / input.iota : 0n;
+  const issuerCapFeasible = input.iota > 0n && BigInt(issuers.length) >= minIssuers;
+
+  const clustered = new Set(input.clusters.flat());
+  const independent = voters.some((v) => !clustered.has(v) && (input.weights.get(v) ?? 0n) > 0n);
+  if (!independent && input.clusters.length > 0 && BigInt(input.clusters.length) * input.gamma < ONE) {
+    return Object.freeze({ capped: new Map(voters.map((v) => [v, 0n] as const)), issuerCapApplied: false, rounds: 0 });
+  }
+
+  const run = (withIssuerCap: boolean): Readonly<{ capped: Map<string, bigint>; rounds: number }> | null => {
+    const capped = new Map(input.weights);
+    for (let rounds = 0; rounds < COLLUSION_CAP_MAX_ROUNDS; rounds += 1) {
+      let scaled = false;
+      for (const cluster of input.clusters) {
+        scaled = capGroup(capped, cluster, input.gamma) || scaled;
+      }
+      if (withIssuerCap) {
+        for (const group of issuerGroups) {
+          scaled = capGroup(capped, group, input.iota) || scaled;
+        }
+      }
+      if (!scaled) {
+        return { capped, rounds };
       }
     }
-    if (!scaled) {
-      return Object.freeze({ capped, issuerCapApplied, rounds });
+    return null;
+  };
+
+  const totalOf = (m: ReadonlyMap<string, bigint>) => [...m.values()].reduce((a, b) => a + b, 0n);
+  const initialTotal = totalOf(input.weights);
+  if (issuerCapFeasible) {
+    const joint = run(true);
+    // An infeasible joint system has only the all-zero solution: the iteration decays toward zero and
+    // "converges" once weights are dust. Treat a collapse below 2^-COLLAPSE_SHIFT of the input total as infeasible.
+    if (joint && totalOf(joint.capped) > initialTotal >> COLLAPSE_SHIFT) {
+      return Object.freeze({ capped: joint.capped, issuerCapApplied: true, rounds: joint.rounds });
     }
   }
-  throw new Error('influence caps did not converge (fail closed)');
+  const clusterOnly = run(false);
+  if (!clusterOnly) {
+    throw new Error('cluster caps did not converge (fail closed)');
+  }
+  return Object.freeze({ capped: clusterOnly.capped, issuerCapApplied: false, rounds: clusterOnly.rounds });
 }
 
 function effectiveInfluence(raw: bigint, sMax: bigint): bigint {

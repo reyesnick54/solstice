@@ -1,30 +1,46 @@
 /**
- * Challenge bond lifecycle (Wave 6) — uses chain `LockPurpose::Escrow` for simulation locks.
- * Production path uses `ChallengeHold` on ledger; civic layer records intents only.
+ * Challenge bond resolution (P6.9). Third-party challenge bonds are locked on chain by the challenger
+ * with the existing native-asset lock (LockPurpose::Escrow); fileThirdPartyChallenge
+ * (src/claim-engine/challenge.ts) already refuses a challenge without that lock.
+ *
+ * On a final gate outcome the bond is resolved by a fixed rule, never by any score (I1):
+ * - challenge succeeded → RELEASE: the escrow lock is unlocked to the challenger (NATIVE_ASSET_UNLOCK);
+ * - challenge failed → FORFEIT: the bond is burned and never paid to verifiers.
+ *
+ * The chain has no protocol-authorised burn of a member's escrow lock yet (adding one is a new
+ * native-asset rule, outside this wave). Until it exists, FORFEIT keeps the lock in place and is
+ * recorded as FORFEIT_PENDING_CHAIN_RULE, so nothing is released and nothing is paid out.
  */
 
-export type ChallengeBondOutcome = 'SUCCESS' | 'FAILURE';
+import { civicRecordDigest } from '../codec/hash.ts';
 
-export type ChallengeBondLockIntent = Readonly<{
-  readonly bondLockId: string;
-  readonly challengerPseudonymRef: string;
-  readonly bondMinor: bigint;
-  readonly assetId: 'SKYREY_COIN';
-  /** Maps to `LockPurpose::Escrow` on chain (see native-assets transaction encoder). */
-  readonly lockPurpose: 'ESCROW';
-}>;
+export type ChallengeBondOutcome = 'CHALLENGE_SUCCEEDED' | 'CHALLENGE_FAILED';
 
 export type ChallengeBondResolution = Readonly<{
+  readonly challengeId: string;
   readonly bondLockId: string;
+  readonly bondAmountMinor: bigint;
   readonly outcome: ChallengeBondOutcome;
-  /** Released to challenger on success; burned on failure (never paid to verifiers). */
-  readonly action: 'RELEASE' | 'BURN';
+  readonly action: 'RELEASE_ESCROW_LOCK' | 'FORFEIT_PENDING_CHAIN_RULE';
+  readonly resolutionDigest: string;
 }>;
 
-export function resolveChallengeBond(lock: ChallengeBondLockIntent, outcome: ChallengeBondOutcome): ChallengeBondResolution {
+export function resolveChallengeBond(input: Readonly<{
+  readonly challengeId: string;
+  readonly bondLockId: string;
+  readonly bondAmountMinor: bigint;
+  readonly outcome: ChallengeBondOutcome;
+}>): ChallengeBondResolution {
+  const action = input.outcome === 'CHALLENGE_SUCCEEDED' ? 'RELEASE_ESCROW_LOCK' : 'FORFEIT_PENDING_CHAIN_RULE';
   return Object.freeze({
-    bondLockId: lock.bondLockId,
-    outcome,
-    action: outcome === 'SUCCESS' ? 'RELEASE' : 'BURN',
+    ...input,
+    action,
+    resolutionDigest: civicRecordDigest('sunrey/civic/challenge_bond_resolution/v1', {
+      challengeId: input.challengeId,
+      bondLockId: input.bondLockId,
+      bondAmountMinor: input.bondAmountMinor.toString(),
+      outcome: input.outcome,
+      action,
+    }),
   });
 }

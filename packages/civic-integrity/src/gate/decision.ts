@@ -41,6 +41,10 @@ function assertAllConditionsMet(conditions: GateConditionResults): void {
   }
 }
 
+/**
+ * CORROBORATED and DISPUTED need all six conditions. NEEDS_EVIDENCE is only for a failed C1.
+ * OPEN keeps C1 true and can never carry all-true conditions.
+ */
 function validateConditionsForTarget(to: ClaimStatus, conditions: GateConditionResults): void {
   if (to === 'CORROBORATED' || to === 'DISPUTED') {
     assertAllConditionsMet(conditions);
@@ -56,8 +60,7 @@ function validateConditionsForTarget(to: ClaimStatus, conditions: GateConditionR
     if (!conditions.C1) {
       throw new Error('OPEN requires C1=true');
     }
-    const allTrue = (['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] as const).every((key) => conditions[key]);
-    if (allTrue) {
+    if ((['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] as const).every((key) => conditions[key])) {
       throw new Error('OPEN cannot carry all-true gate conditions');
     }
     return;
