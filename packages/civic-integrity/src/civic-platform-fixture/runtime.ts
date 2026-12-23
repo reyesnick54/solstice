@@ -1,17 +1,15 @@
 import { FrozenClock } from '@solstice/config';
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
-import { runClaimEngineFixturePipeline, type ClaimEnginePipelineResult } from '../claim-engine/batch-fixture-pipeline.ts';
-import type { ClaimEngineOutputRecord } from '../claim-engine/records.ts';
-import type { CegEdge } from '../graph/edges.ts';
+import { CIVIC_API_FIXTURE_CLOCK_ISO } from '../api/constants.ts';
+import type { CivicApiRuntime } from '../api/runtime-ports.ts';
+import { runClaimEngineFixturePipeline } from '../claim-engine/batch-fixture-pipeline.ts';
 import {
   buildCegGraphSnapshot,
   queryCegEdges,
   queryCegNodes,
   type CegGraphQueryMode,
-  type CegGraphSnapshot,
 } from '../graph/query.ts';
-import type { CegNode } from '../graph/nodes.ts';
 import {
   applyIncrementalAnchored,
   buildBoardDecisionLog,
@@ -22,7 +20,6 @@ import {
   wave8AnchoredFixtureRecords,
   WAVE8_FIXTURE_DOMAIN,
   WAVE8_FIXTURE_SUBJECT,
-  WAVE8_FIXTURE_TIMES,
   type MeasureStoreSnapshot,
 } from '../measures/index.ts';
 import { WAVE4_SYNTHETIC_DOCUMENTS } from '../sources/fixtures.ts';
@@ -33,31 +30,34 @@ import { buildVerificationEpochRoot } from '../verification/epoch-root.ts';
 import { buildWave6ReferenceScenario } from '../verification/fixtures/wave6-reference.ts';
 import { verificationEpochWindowSchedule } from '../verification/params.ts';
 
-export const CIVIC_API_FIXTURE_CLOCK_ISO = '2026-07-02T12:00:00.000Z' as const;
-export const CIVIC_API_DEFAULT_AS_OF = WAVE8_FIXTURE_TIMES.T_ASOF;
+export type { CivicApiRuntime } from '../api/runtime-ports.ts';
 
-export type CivicVerificationEpochSummary = Readonly<{
-  readonly epochId: string;
-  readonly verificationEpochRoot: string;
-  readonly openedAtUtc: string;
-  readonly settledAtUtc: string | null;
-}>;
+export { CIVIC_API_DEFAULT_AS_OF, CIVIC_API_FIXTURE_CLOCK_ISO } from '../api/constants.ts';
 
-export type CivicApiRuntime = Readonly<{
-  readonly clock: FrozenClock;
-  readonly claimPipeline: ClaimEnginePipelineResult;
-  readonly measureSnapshot: MeasureStoreSnapshot;
-  readonly cegNodes: readonly CegNode[];
-  readonly cegEdges: readonly CegEdge[];
-  readonly verificationEpochs: readonly CivicVerificationEpochSummary[];
-  readonly ballotStore: InMemoryBallotStore;
-  readonly ballotWindow: BallotWindow;
-  readonly ballotAssignment: AssignmentEpochRecord;
-  readonly fixtureEpochPseudonym: string;
-  readonly wave6Scenario: ReturnType<typeof buildWave6ReferenceScenario>;
-  readonly listClaims: () => readonly ClaimEngineOutputRecord[];
-  readonly graphSnapshot: (mode: CegGraphQueryMode, at: UtcInstant) => CegGraphSnapshot;
-}>;
+function fixtureSubjectDirectory(): readonly string[] {
+  const ids = new Set<string>([WAVE8_FIXTURE_SUBJECT]);
+  for (const doc of WAVE4_SYNTHETIC_DOCUMENTS) {
+    ids.add(doc.subjectId);
+  }
+  return Object.freeze([...ids].sort((a, b) => a.localeCompare(b)));
+}
+
+function subjectMeasureViewAt(snapshot: MeasureStoreSnapshot, subjectId: string, at: UtcInstant) {
+  return buildSubjectDomainMeasureView(snapshot, {
+    subjectNodeId: subjectId,
+    policyDomainId: WAVE8_FIXTURE_DOMAIN,
+    mode: 'asPublished',
+    at,
+  });
+}
+
+function lensCatalogAt(snapshot: MeasureStoreSnapshot, at: UtcInstant) {
+  return buildLensCatalogView(snapshot, 'asPublished', at);
+}
+
+function boardDecisionsAt(snapshot: MeasureStoreSnapshot, at: UtcInstant) {
+  return buildBoardDecisionLog(snapshot, 'asPublished', at);
+}
 
 export async function createCivicApiRuntimeReady(): Promise<CivicApiRuntime> {
   const clock = new FrozenClock(asUtcInstant(CIVIC_API_FIXTURE_CLOCK_ISO));
@@ -95,7 +95,7 @@ export async function createCivicApiRuntimeReady(): Promise<CivicApiRuntime> {
   });
   const fixtureEpochPseudonym = epochPseudonym(verifierPseudonymFromSecret(new Uint8Array(32).fill(0x71)), epochId);
   const fixtureClaimId = 'cip.claim.wave5.borealis.budget.en.v1';
-  const ballotAssignment = buildAssignments({
+  const ballotAssignment: AssignmentEpochRecord = buildAssignments({
     epoch: epochId,
     beaconDigest: placeholder,
     k: 1,
@@ -136,7 +136,6 @@ export async function createCivicApiRuntimeReady(): Promise<CivicApiRuntime> {
   return Object.freeze({
     clock,
     claimPipeline,
-    measureSnapshot,
     cegNodes: graphNodes,
     cegEdges: graphEdges,
     verificationEpochs,
@@ -146,41 +145,21 @@ export async function createCivicApiRuntimeReady(): Promise<CivicApiRuntime> {
     fixtureEpochPseudonym,
     wave6Scenario,
     listClaims: () => Object.freeze([...claimPipeline.records]),
-    graphSnapshot: (mode, at) =>
+    graphSnapshot: (mode: CegGraphQueryMode, at: UtcInstant) =>
       buildCegGraphSnapshot({
         mode,
         at,
         nodes: queryCegNodes(graphNodes, mode, at),
         edges: queryCegEdges(graphEdges, mode, at),
       }),
+    listFixtureSubjects: () => fixtureSubjectDirectory(),
+    subjectMeasureViewAt: (subjectId: string, at: UtcInstant) =>
+      subjectMeasureViewAt(measureSnapshot, subjectId, at),
+    lensCatalogAt: (at: UtcInstant) => lensCatalogAt(measureSnapshot, at),
+    boardDecisionsAt: (at: UtcInstant) => boardDecisionsAt(measureSnapshot, at),
   });
 }
 
 export function createCivicApiRuntime(): CivicApiRuntime {
   throw new Error('createCivicApiRuntime is async; use createCivicApiRuntimeReady()');
-}
-
-export function fixtureSubjectDirectory(): readonly string[] {
-  const ids = new Set<string>([WAVE8_FIXTURE_SUBJECT]);
-  for (const doc of WAVE4_SYNTHETIC_DOCUMENTS) {
-    ids.add(doc.subjectId);
-  }
-  return Object.freeze([...ids].sort((a, b) => a.localeCompare(b)));
-}
-
-export function subjectMeasureViewAt(runtime: CivicApiRuntime, subjectId: string, at: UtcInstant) {
-  return buildSubjectDomainMeasureView(runtime.measureSnapshot, {
-    subjectNodeId: subjectId,
-    policyDomainId: WAVE8_FIXTURE_DOMAIN,
-    mode: 'asPublished',
-    at,
-  });
-}
-
-export function lensCatalogAt(runtime: CivicApiRuntime, at: UtcInstant) {
-  return buildLensCatalogView(runtime.measureSnapshot, 'asPublished', at);
-}
-
-export function boardDecisionsAt(runtime: CivicApiRuntime, at: UtcInstant) {
-  return buildBoardDecisionLog(runtime.measureSnapshot, 'asPublished', at);
 }

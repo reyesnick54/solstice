@@ -4,11 +4,8 @@ import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
-  createCivicApiRuntimeReady,
-  CIVIC_PLATFORM_OPERATIONS,
-  dispatchCivicHttp,
-} from '@solstice/civic-integrity/api';
+import { CIVIC_PLATFORM_OPERATIONS, dispatchCivicHttp } from '@solstice/civic-integrity/api';
+import { createCivicApiRuntimeReady } from '@solstice/civic-integrity/civic-platform-fixture';
 import { I4_FORBIDDEN_QUERY_PARAMS } from '@solstice/civic-integrity/api';
 import { assertNoI4ResponseFields } from '@solstice/civic-integrity/api';
 import { scanPublicCivicJson } from '@solstice/civic-integrity/api';

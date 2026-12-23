@@ -2,7 +2,6 @@ import type { UtcInstant } from '@solstice/domain';
 
 import { civicRecordDigest } from '../codec/hash.ts';
 import { CIVIC_LEGAL_REVIEW_STATE } from '../events/common.ts';
-import { PUBLICATION_ENABLED } from '../measures/board/types.ts';
 import type { CivicAccessClass } from './access.ts';
 
 export const CIVIC_API_ENVELOPE_SCHEMA = 'sunrey.civic.api_envelope.v1' as const;
@@ -80,7 +79,7 @@ export function envelopeDigestFor(input: {
 export function wrapCivicEnvelope<T>(data: T, ctx: CivicEnvelopeContext): CivicResponseEnvelope<T> {
   const labels = Object.freeze({
     legalReviewState: CIVIC_LEGAL_REVIEW_STATE,
-    publicationEnabled: PUBLICATION_ENABLED,
+    publicationEnabled: false,
     cipWave: 'wave9-api-platform' as const,
     accessClass: ctx.accessClass,
   });
@@ -103,7 +102,7 @@ export function wrapCivicEnvelope<T>(data: T, ctx: CivicEnvelopeContext): CivicR
 export function defaultCivicApiLabels(accessClass: CivicAccessClass): CivicApiLabels {
   return Object.freeze({
     legalReviewState: CIVIC_LEGAL_REVIEW_STATE,
-    publicationEnabled: PUBLICATION_ENABLED,
+    publicationEnabled: false,
     cipWave: 'wave9-api-platform',
     accessClass,
   });

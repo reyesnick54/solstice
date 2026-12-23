@@ -1,7 +1,7 @@
 import { civicEvidenceBatchInclusionProof } from '../evidence/merkle.ts';
 import { claimProposalBatchLeafDigest } from '../codec/hash.ts';
 import { verifyClaimEngineRecordInclusion } from '../claim-engine/verify.ts';
-import type { CivicApiRuntime } from './runtime.ts';
+import type { CivicApiRuntime } from './runtime-ports.ts';
 
 export type VerifyClaimOfflineResult = Readonly<{
   readonly claimId: string;

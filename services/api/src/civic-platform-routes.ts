@@ -5,12 +5,13 @@
 import {
   CIVIC_PLATFORM_OPERATIONS,
   CivicApiError,
-  createCivicApiRuntimeReady,
   dispatchCivicHttp,
   type CivicApiRuntime,
   type CivicHandlerDeps,
 } from '@solstice/civic-integrity/api';
-import { PlatformApiError } from './errors.ts';
+import { createCivicApiRuntimeReady } from '@solstice/civic-integrity/civic-platform-fixture';
+import { PlatformApiError, type ApiErrorCode } from './errors.ts';
+import type { CivicApiErrorCode } from '@solstice/civic-integrity/api';
 import type { RouteDefinition } from './http.ts';
 
 export type CivicPlatformRouteDeps = Readonly<{
@@ -33,12 +34,39 @@ function handlerDeps(runtime: CivicApiRuntime, deps: CivicPlatformRouteDeps): Ci
   });
 }
 
+function platformCodeForCivic(code: CivicApiErrorCode): ApiErrorCode {
+  switch (code) {
+    case 'ACCESS_DENIED':
+      return 'AUTHORIZATION_DENIED';
+    case 'LICENSE_REQUIRED':
+      return 'REGULATED_FEATURE_DISABLED';
+    case 'PUBLICATION_DISABLED':
+      return 'SANDBOX_ONLY';
+    case 'I4_FORBIDDEN_QUERY':
+      return 'POLICY_DENIED';
+    case 'NOT_FOUND':
+      return 'NOT_FOUND';
+    case 'VALIDATION_FAILED':
+      return 'VALIDATION_FAILED';
+    default: {
+      const exhaustive: never = code;
+      return exhaustive;
+    }
+  }
+}
+
 function mapCivicError(error: unknown): never {
   if (error instanceof CivicApiError) {
+    const code = platformCodeForCivic(error.code);
     throw new PlatformApiError({
-      code: error.code,
+      code,
       message: error.message,
-      category: error.code === 'ACCESS_DENIED' || error.code === 'LICENSE_REQUIRED' ? 'AUTHORIZATION' : 'VALIDATION',
+      category:
+        code === 'AUTHORIZATION_DENIED' || code === 'REGULATED_FEATURE_DISABLED'
+          ? 'AUTHORIZATION'
+          : code === 'POLICY_DENIED' || code === 'SANDBOX_ONLY'
+            ? 'POLICY'
+            : 'VALIDATION',
       retryable: error.retryable,
       httpStatus: error.httpStatus,
     });

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { createCivicApiRuntimeReady, dispatchCivicHttp } from '../src/api/index.ts';
+import { dispatchCivicHttp } from '../src/api/index.ts';
+import { createCivicApiRuntimeReady } from '../src/civic-platform-fixture/runtime.ts';
 
 describe('Wave 9 civic guide fixtures', () => {
   it('as-of reading example', async () => {

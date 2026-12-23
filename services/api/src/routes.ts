@@ -172,7 +172,11 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createSff3ProductRoutes({ operatorToken: deps.internalOperatorToken, repoRoot: process.cwd() }));
   routes.push(...createPrismEnterpriseRoutes());
   routes.push(...createNexusDeveloperRoutes());
-  routes.push(...createSff3AdministrativeRoutes({ operatorToken: deps.internalOperatorToken }));
+  routes.push(
+    ...createSff3AdministrativeRoutes({
+      ...(deps.internalOperatorToken !== undefined ? { operatorToken: deps.internalOperatorToken } : {}),
+    }),
+  );
   routes.push(
     ...createInternalHeliosPlatformRoutes({
       ...(deps.heliosOperatorDashboard ? { operatorDashboard: deps.heliosOperatorDashboard } : {}),
