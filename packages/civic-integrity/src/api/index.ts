@@ -1,0 +1,39 @@
+export {
+  CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA,
+  civicIntegrityApiState,
+  civicIntegrityRecordDataState,
+  wrapCivicIntegrityError,
+  wrapCivicIntegritySuccess,
+  type CivicIntegrityApiEnvelope,
+  type CivicIntegrityApiErrorEnvelope,
+  type CivicIntegrityApiState,
+  type CivicIntegrityNetworkState,
+  type CivicIntegrityPlatformEnvironment,
+  type CivicIntegrityRecordDataState,
+} from './envelope.ts';
+
+export {
+  CIVIC_INTEGRITY_ACCESS_CLASSES,
+  CIVIC_INTEGRITY_PERMISSIONS,
+  CIVIC_INTEGRITY_SCOPE_ALIASES,
+  civicIntegrityExportAccessDecision,
+  civicIntegrityPaidApiAccessActive,
+  civicIntegrityPermissionGranted,
+  evaluateCivicIntegrityRouteAuth,
+  normalizeCivicIntegrityScopes,
+  type CivicIntegrityAccessClass,
+  type CivicIntegrityAuthDecision,
+  type CivicIntegrityPermission,
+  type CivicIntegrityRouteAuthSpec,
+} from './auth.ts';
+
+export {
+  CIVIC_INTEGRITY_ROUTE_AUTH_CATALOG,
+  civicIntegrityAuthSpecForPath,
+} from './catalog.ts';
+
+export {
+  handleCivicIntegrityBootstrap,
+  type CivicIntegrityBootstrapPayload,
+  type CivicIntegrityBootstrapRequest,
+} from './bootstrap.ts';

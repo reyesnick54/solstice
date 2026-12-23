@@ -13,7 +13,8 @@
     "./nexus-economic-message": "./src/nexus-economic-message/index.ts",
     "./nexus-sovereign-inbox": "./src/nexus-sovereign-inbox/index.ts",
     "./nexus-developer": "./src/nexus-developer/index.ts",
-    "./sff3-product": "./src/sff3-product/index.ts"
+    "./sff3-product": "./src/sff3-product/index.ts",
+    "./developer-platform": "./src/developer-platform/index.ts"
   },
   "dependencies": {
     "@solstice/sovereign-financial-fabric": "0.1.0"

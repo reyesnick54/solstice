@@ -23,6 +23,8 @@ export const SCOPE_RESOURCE_COST: Readonly<Record<DeveloperPermission, number>> 
   HUMAN_INFORMATION_READ: 2,
   HUMAN_INFORMATION_REQUEST: 4,
   HUMAN_INFORMATION_CLEAN_ROOM: 6,
+  CIVIC_INTEGRITY_READ: 2,
+  CIVIC_INTEGRITY_EXPORT: 3,
 });
 
 export const DEFAULT_QUOTA: Omit<DeveloperQuota, 'quotaId' | 'appId' | 'environment'> = Object.freeze({
