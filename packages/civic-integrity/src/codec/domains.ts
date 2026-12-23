@@ -140,6 +140,7 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/methodology_board_registry_event/v1',
   'sunrey/civic/measure/domain_taxonomy/v1',
   'sunrey/civic/measure/commitment_domain_assignment/v1',
+  'sunrey/civic/commitment_observation/v1',
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];

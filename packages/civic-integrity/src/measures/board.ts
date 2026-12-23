@@ -69,7 +69,14 @@ export type CommitmentDomainAssignmentPayload = Readonly<{
   readonly commitmentNodeId: string;
   readonly domainId: string;
 }>;
-export type ApproveEvidenceWeightsPayload = Readonly<{ readonly weightsId: string; readonly version: string }>;
+export const EVIDENCE_WEIGHT_STATES = ['CORROBORATED', 'SOURCE_ATTESTED', 'SCHEMA_VALID', 'HELD'] as const;
+export type EvidenceWeightState = (typeof EVIDENCE_WEIGHT_STATES)[number];
+
+export type ApproveEvidenceWeightsPayload = Readonly<{
+  readonly weightsId: string;
+  readonly version: string;
+  readonly weights: Readonly<Record<EvidenceWeightState, bigint>>;
+}>;
 export type SetPublicationThresholdsPayload = Readonly<{ readonly thresholdSetId: string; readonly minEvidenceCount: number }>;
 export type ApproveLensVersionPayload = Readonly<{ readonly lensId: string; readonly version: string }>;
 export type RetireLensVersionPayload = Readonly<{ readonly lensId: string; readonly version: string }>;
@@ -163,7 +170,19 @@ export function boardDecisionPayloadDigest(kind: BoardDecisionKind, payload: Boa
         domainId: p.domainId,
       });
     }
-    case 'APPROVE_EVIDENCE_WEIGHTS':
+    case 'APPROVE_EVIDENCE_WEIGHTS': {
+      const p = payload as ApproveEvidenceWeightsPayload;
+      return civicRecordDigest('sunrey/civic/board_decision/v1', {
+        kind,
+        payload: {
+          weightsId: p.weightsId,
+          version: p.version,
+          weights: Object.fromEntries(
+            EVIDENCE_WEIGHT_STATES.map((state) => [state, p.weights[state].toString(10)]),
+          ),
+        },
+      });
+    }
     case 'SET_PUBLICATION_THRESHOLDS':
     case 'APPROVE_LENS_VERSION':
     case 'RETIRE_LENS_VERSION':
@@ -289,6 +308,14 @@ function validatePayload(kind: BoardDecisionKind, payload: BoardDecisionPayload)
     const member = (payload as AddMemberPayload).member;
     if (member.suiteId !== SUITE_SUNREY_ED25519_V1 || !/^[0-9a-f]{64}$/u.test(member.publicKeyHex)) {
       throw new Error('board member needs a sunrey-ed25519-v1 public key');
+    }
+  }
+  if (kind === 'APPROVE_EVIDENCE_WEIGHTS') {
+    const weights = (payload as ApproveEvidenceWeightsPayload).weights;
+    for (const state of EVIDENCE_WEIGHT_STATES) {
+      if (weights[state] < 0n) {
+        throw new Error(`evidence weight for ${state} must be non-negative`);
+      }
     }
   }
 }

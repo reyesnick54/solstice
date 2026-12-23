@@ -31,6 +31,7 @@ import {
 } from '../src/measures/board.ts';
 import {
   buildMeasureDomainTaxonomy,
+  fixtureEvidenceWeightsPayload,
   PUBLICATION_ENABLED,
   validateMeasureDomainTaxonomyDomains,
 } from '../src/measures/index.ts';
@@ -166,7 +167,7 @@ describe('Wave 8 methodology board (P8.1)', () => {
       {
         decisionId: 'dec.staff.only',
         kind: 'APPROVE_EVIDENCE_WEIGHTS' as const,
-        payload: { weightsId: 'w1', version: 'v1' },
+        payload: fixtureEvidenceWeightsPayload(),
         effectiveFrom: EFFECTIVE,
         decidedAt: DECIDED,
         recusals: [],
