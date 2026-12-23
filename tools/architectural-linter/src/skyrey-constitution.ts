@@ -130,6 +130,30 @@ function isTypeScriptEmissionSettlementModule(rel: string): boolean {
 
 function isScoreBlindnessPath(rel: string): boolean {
   const p = rel.replaceAll('\\', '/');
+  if (p.startsWith('packages/civic-integrity/src/gate/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/verification/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/privacy/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/claim-engine/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/emission/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/reward/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/evidence/')) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/rust/crates/')) {
+    return true;
+  }
   if (p.startsWith('packages/sunrey-exchange/')) {
     return true;
   }

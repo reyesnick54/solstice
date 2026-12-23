@@ -1,7 +1,13 @@
 import type { CipInvariantId } from './invariants.ts';
 
 /** Domain layers covered by this package (L1–L4). */
-export const CIP_DOMAIN_LAYERS = ['L1_ONTOLOGY', 'L2_PROPOSALS', 'L3_VERIFICATION_GATE', 'L4_APPEND_LOG'] as const;
+export const CIP_DOMAIN_LAYERS = [
+  'L1_ONTOLOGY',
+  'L2_PROPOSALS',
+  'L3_VERIFICATION_GATE',
+  'L4_APPEND_LOG',
+  'L4_MEASURES',
+] as const;
 
 export type CipDomainLayer = (typeof CIP_DOMAIN_LAYERS)[number];
 
@@ -36,6 +42,16 @@ export const CIP_LAYER_DESCRIPTORS: Readonly<Record<CipDomainLayer, CipLayerDesc
     ordinal: 4,
     purpose: 'Append-only event projections reproducible at a boundary timestamp.',
     invariantIds: Object.freeze(['I6_APPEND_ONLY_REPRODUCIBLE'] as const),
+  }),
+  L4_MEASURES: Object.freeze({
+    layer: 'L4_MEASURES',
+    ordinal: 4,
+    purpose: 'Commitment–conduct gap measures (domain-level); ADR-0053 L4 Measures row.',
+    invariantIds: Object.freeze([
+      'I1_NO_SCORE_LINKED_REWARDS',
+      'I4_NO_COMPOSITE_RANKINGS',
+      'I6_APPEND_ONLY_REPRODUCIBLE',
+    ] as const),
   }),
 });
 

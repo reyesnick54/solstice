@@ -96,6 +96,7 @@ not reused or silently changed.
 | 0053 | Civic Integrity Protocol and SkyRey Coin | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | no | legal + regulatory | no | [ADR-0053](./ADR-0053-civic-integrity-protocol.md) |
 | 0054 | SkyRey / CIP open-source component selection | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | no | legal + regulatory | no | [ADR-0054](./ADR-0054-skyrey-open-source-components.md) |
 | 0055 | SkyRey Wave 7 privacy plane | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory | no | [ADR-0055](./ADR-0055-skyrey-wave7-privacy-plane.md) |
+| 0056 | SkyRey measures and lens plurality | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory | no | [ADR-0056](./ADR-0056-skyrey-measures-and-lens-plurality.md) |
 
 ## Notes on ADR-0007
 
