@@ -81,7 +81,7 @@ function emptySnapshot(profile: SkyreyTradingProfile): SkyreyChainPublicSnapshot
     epochs: Object.freeze([]),
     settlementRoots: Object.freeze({}),
     voucherKeyCertsByEpoch: Object.freeze({}),
-    spentSerialDigests: new Set(),
+    spentSerialDigests: new Set<string>(),
     authorityPublicKeysHex: Object.freeze([]),
     evidenceAnchorsByTxId: Object.freeze({}),
     markets: Object.freeze([]),
