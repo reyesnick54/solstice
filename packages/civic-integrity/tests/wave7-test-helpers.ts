@@ -1,7 +1,7 @@
-import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 
 import { asUtcInstant } from '@solstice/domain';
-import { SUITE_SUNREY_ED25519_V1 } from '@solstice/security';
+import { SUITE_SUNREY_ED25519_V1, createEd25519SignatureProvider } from '@solstice/security';
 
 import {
   ParticipationEpochRegistry,
@@ -21,11 +21,22 @@ export const NOW = asUtcInstant('2026-07-20T00:00:00.000Z');
 export type RecordKey = Readonly<{ publicKeyHex: string; sign(message: Buffer): string }>;
 
 export function newRecordKey(): RecordKey {
-  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
-  const raw = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
+  const provider = createEd25519SignatureProvider();
+  const generated = provider.generateKey('GOVERNANCE_SIGNING', SUITE_SUNREY_ED25519_V1);
+  if (!generated.ok) {
+    throw new Error(generated.error.message);
+  }
+  const { publicKey, privateKey } = generated.value;
+  const secretHex = privateKey.reveal().toString('hex');
   return Object.freeze({
-    publicKeyHex: Buffer.from(raw).toString('hex'),
-    sign: (message: Buffer) => sign(null, message, privateKey).toString('hex'),
+    publicKeyHex: publicKey.publicKeyHex,
+    sign: (message: Buffer) => {
+      const signed = provider.signRaw(secretHex, publicKey.publicKeyHex, message);
+      if (!signed.ok) {
+        throw new Error(signed.error.message);
+      }
+      return signed.value.toString('hex');
+    },
   });
 }
 
