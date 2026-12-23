@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./bbs/civic-bbs": "./src/bbs/civic-bbs.ts"
   },
   "files": [
     "src"
@@ -16,6 +17,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@digitalbazaar/bbs-signatures": "^3.1.0",
     "@noble/post-quantum": "0.5.4"
   }
 }

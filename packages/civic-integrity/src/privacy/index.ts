@@ -68,3 +68,7 @@ export * from './sanctions/store.ts';
 export * from './vouchers/types.ts';
 export * from './vouchers/issue.ts';
 export * from './vouchers/redeem.ts';
+export * from './nullifiers.ts';
+export * from './pseudonyms.ts';
+export * from './bbs-credentials.ts';
+export * from './registration.ts';
