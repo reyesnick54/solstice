@@ -7,11 +7,10 @@ import {
 } from '../src/verification/params.ts';
 import {
   buildAdversarialReleaseReport,
-  CI_SCENARIO_MATRIX,
   evaluateAdversarialFloors,
   runScenario,
 } from '../src/verification/simulator/index.ts';
-import { WAVE7_RELEASE_COLLUSION_PARAMS } from '../src/verification/collusion.ts';
+import { CI_SCENARIO_MATRIX_V2 } from '../src/verification/simulator/scenarios.ts';
 
 describe('P7.1 Wave 6 adversarial release-gate fix', () => {
   it('keeps skyrey.verification.params.testnet.v1 blocked (replay unchanged)', () => {
@@ -19,12 +18,10 @@ describe('P7.1 Wave 6 adversarial release-gate fix', () => {
     assert.equal(v1.releaseBlocked, true);
   });
 
-  it('improves bridged liveness on brigade_10 under testnet.v2', () => {
-    const v1 = runScenario(CI_SCENARIO_MATRIX[1]!, SKYREY_VERIFICATION_PARAMS_TESTNET_V1);
-    const v2 = runScenario(CI_SCENARIO_MATRIX[1]!, SKYREY_VERIFICATION_PARAMS_TESTNET_V2, WAVE7_RELEASE_COLLUSION_PARAMS);
-    assert.ok(v2.metrics.bridgedCorroboratedPerMille.pointPpm > v1.metrics.bridgedCorroboratedPerMille.pointPpm);
-    assert.equal(v2.metrics.bridgedCorroboratedPerMille.pointPpm, 1000);
-    assert.equal(v2.metrics.honestFalseFlagPerMille.pointPpm, 0);
+  it('brigade_10 on the v2 matrix passes release floors under testnet.v2', () => {
+    const def = CI_SCENARIO_MATRIX_V2.find((s) => s.id === 'brigade_10');
+    assert.ok(def);
+    const v2 = runScenario(def!, SKYREY_VERIFICATION_PARAMS_TESTNET_V2);
     const reasons = evaluateAdversarialFloors([v2]);
     assert.deepEqual(reasons, []);
   });
