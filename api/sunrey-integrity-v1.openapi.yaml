@@ -388,8 +388,9 @@ components:
           enum: [URL, DOCUMENT_DIGEST]
         url:
           type: string
-        documentDigest:
+        digest:
           type: string
+          description: Lowercase hex SHA-256 for kind DOCUMENT_DIGEST (64 chars)
     CivicDueProcessReceiptData:
       type: object
       properties:
