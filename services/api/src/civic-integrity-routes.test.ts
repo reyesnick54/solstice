@@ -80,9 +80,10 @@ describe('P9.2 civic integrity HTTP routes', () => {
       body: undefined,
     });
     assert.equal(result.status, 200);
-    const body = result.body as { schema: string; state: { notARanking: boolean } };
-    assert.equal(body.schema, 'sunrey.civic_integrity.api_envelope.v1');
-    assert.equal(body.state.notARanking, true);
+    const body = result.body as { schema: string; labels: readonly string[]; envelopeDigest: string };
+    assert.equal(body.schema, 'cip.api_envelope.v1');
+    assert.ok(body.labels.includes('NOT_A_RANKING'));
+    assert.match(body.envelopeDigest, /^[0-9a-f]{64}$/);
   });
 
   it('rejects export without developer authentication', async () => {
@@ -113,8 +114,9 @@ describe('P9.2 civic integrity HTTP routes', () => {
       body: undefined,
     });
     assert.equal(result.status, 401);
-    const body = result.body as { error: { code: string } };
-    assert.equal(body.error.code, 'AUTHENTICATION_REQUIRED');
+    const body = result.body as { code: string; message: string; retryable: boolean };
+    assert.equal(body.code, 'UNAUTHENTICATED');
+    assert.equal(body.message, 'AUTHENTICATION_REQUIRED');
   });
 
   it('matches integrity paths independently of api prefix', () => {

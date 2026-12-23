@@ -25,9 +25,9 @@ describe('P9.1 civic integrity API envelope', () => {
       networkState: 'simulation',
     });
     assert.equal(envelope.schema, CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA);
-    assert.equal(envelope.state.notARanking, true);
-    assert.equal(envelope.state.anchoredRecordLabel, 'PUBLIC_INSTITUTIONAL_RECORD');
-    assert.equal(envelope.state.measurePublication, 'PUBLICATION_DISABLED');
+    assert.ok(envelope.labels.includes('NOT_A_RANKING'));
+    assert.equal(envelope.legalReviewState, 'RESEARCH_REQUIRED');
+    assert.match(envelope.envelopeDigest, /^[0-9a-f]{64}$/);
     assert.equal(envelope.data.schema, 'sunrey.civic_integrity.bootstrap.v1');
     assert.ok(workPackagePassesI3([envelope as unknown as Record<string, unknown>]));
   });

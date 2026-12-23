@@ -1,6 +1,6 @@
 import type { CivicIntegrityPermission } from './auth.ts';
 import { CIVIC_INTEGRITY_PERMISSIONS, CIVIC_INTEGRITY_SCOPE_ALIASES } from './auth.ts';
-import type { CivicIntegrityApiEnvelope } from './envelope.ts';
+import type { CipApiEnvelope } from './envelope.ts';
 import { wrapCivicIntegritySuccess, type CivicIntegrityPlatformEnvironment } from './envelope.ts';
 import type { SkyreyTradingProfile } from '../policy/facts.ts';
 
@@ -22,7 +22,7 @@ export type CivicIntegrityBootstrapRequest = Readonly<{
 
 export function handleCivicIntegrityBootstrap(
   request: CivicIntegrityBootstrapRequest,
-): CivicIntegrityApiEnvelope<CivicIntegrityBootstrapPayload> {
+): CipApiEnvelope<CivicIntegrityBootstrapPayload> {
   const envelope = wrapCivicIntegritySuccess<CivicIntegrityBootstrapPayload>({
     requestId: request.requestId,
     ...(request.asOf !== undefined ? { asOf: request.asOf } : {}),

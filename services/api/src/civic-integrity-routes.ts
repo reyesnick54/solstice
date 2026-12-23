@@ -1,7 +1,7 @@
 import {
+  cipApiError,
   civicIntegrityExportAccessDecision,
   handleCivicIntegrityBootstrap,
-  wrapCivicIntegrityError,
   type CivicIntegrityPlatformEnvironment,
 } from '@solstice/civic-integrity/api';
 import type { SkyreyTradingProfile } from '@solstice/civic-integrity';
@@ -84,30 +84,22 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
               : decision.code === 'WRONG_SCOPE' || decision.code === 'LICENSE_REQUIRED'
                 ? 403
                 : 400;
-          const body = wrapCivicIntegrityError({
-            requestId: ctx.requestId,
-            platformEnvironment: deps.platformEnvironment,
-            networkState: deps.networkState,
-            error: Object.freeze({
-              code: decision.code,
-              message: decision.code,
-              retryable: decision.code === 'LICENSE_REQUIRED',
-            }),
-          });
+          const body = cipApiError(
+            decision.code === 'AUTHENTICATION_REQUIRED'
+              ? 'UNAUTHENTICATED'
+              : decision.code === 'WRONG_SCOPE'
+                ? 'FORBIDDEN_SCOPE'
+                : decision.code === 'LICENSE_REQUIRED'
+                  ? 'LICENSE_REQUIRED'
+                  : 'INVALID_REQUEST',
+            decision.code,
+            { retryable: decision.code === 'LICENSE_REQUIRED' },
+          );
           return { status, body };
         }
         return {
           status: 501,
-          body: wrapCivicIntegrityError({
-            requestId: ctx.requestId,
-            platformEnvironment: deps.platformEnvironment,
-            networkState: deps.networkState,
-            error: Object.freeze({
-              code: 'TEMPORARY_UNAVAILABLE',
-              message: 'export stream not yet available',
-              retryable: false,
-            }),
-          }),
+          body: cipApiError('INVALID_REQUEST', 'export stream not yet available', { retryable: false }),
         };
       },
     },
