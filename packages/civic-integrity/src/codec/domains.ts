@@ -133,6 +133,8 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/verification_epoch_attestation/v1',
   'sunrey/civic/verification_epoch_erasure/v1',
   'sunrey/civic/sealed_blob_digest/v1',
+  'sunrey/civic/lens_board_decision/v1',
+  'sunrey/civic/measure_result/v1',
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];

@@ -44,7 +44,7 @@ export {
 export * from './graph/index.ts';
 export * from './sources/index.ts';
 export * from './claim-engine/index.ts';
-export { CIVIC_MEASURES_MODULE_PLACEHOLDER } from './measures/index.ts';
+export * from './measures/index.ts';
 export {
   SKYREY_TESTNET_EMISSION_PARAMS_V2,
   SKYREY_TESTNET_EMISSION_PARAMS_V3,
