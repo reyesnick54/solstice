@@ -59,6 +59,7 @@ export {
   type WiseParameterSet,
 } from './emission/index.ts';
 export { SKYREY_REWARD_MODULE_PLACEHOLDER } from './reward/index.ts';
+export * from './privacy/index.ts';
 
 export * from './events/index.ts';
 export * from './evidence/index.ts';

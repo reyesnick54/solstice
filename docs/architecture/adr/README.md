@@ -95,6 +95,7 @@ not reused or silently changed.
 | 0052 | SkyRey Coin third protocol-native asset | PROPOSED | RESEARCH_REQUIRED | no | legal + regulatory | no | [ADR-0052](./ADR-0052-skyrey-third-native-asset.md) |
 | 0053 | Civic Integrity Protocol and SkyRey Coin | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | no | legal + regulatory | no | [ADR-0053](./ADR-0053-civic-integrity-protocol.md) |
 | 0054 | SkyRey / CIP open-source component selection | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | no | legal + regulatory | no | [ADR-0054](./ADR-0054-skyrey-open-source-components.md) |
+| 0055 | SkyRey Wave 7 privacy plane post-quantum profile | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory | no | [ADR-0055](./ADR-0055-skyrey-wave7-privacy-pq-profile.md) |
 
 ## Notes on ADR-0007
 
