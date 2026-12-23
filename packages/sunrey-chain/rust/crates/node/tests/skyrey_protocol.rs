@@ -188,6 +188,7 @@ fn skyrey_known_attacks_rejected_uniformly() {
         asset_id: NativeAssetId::SkyReyCoin,
         epoch: 2,
         settlement_root_digest: None,
+        voucher_issuance_manifest_digest: None,
         emission_record_digest: [0xaa; 32],
         total_quantity: 999,
         distribution_root: distribution_merkle_root(&[DistributionEntry {

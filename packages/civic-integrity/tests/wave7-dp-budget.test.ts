@@ -76,7 +76,8 @@ describe('P7.8 DP budget ledger', () => {
   });
 });
 describe('P7.8 exact discrete Laplace releases', async () => {
-  const { sampleDiscreteLaplace, bernoulliExpNeg, releaseCount, DpLifetimeBudget, epsilonToQ32Ceil } = await import('../src/privacy/dp.ts');
+  const { sampleDiscreteLaplace, bernoulliExpNeg, releaseCount, epsilonToQ32Ceil } = await import('../src/privacy/dp.ts');
+  const { SKYREY_PRIVACY_DP_PARAMS_TESTNET_V1 } = await import('../src/privacy/params.ts');
   const { SkyReyDpBudgetLedger } = await import('../src/privacy/dp-budget.ts');
   const { DetRng } = await import('../src/verification/fixed.ts');
 
@@ -111,23 +112,44 @@ describe('P7.8 exact discrete Laplace releases', async () => {
   });
 
   it('suppresses small cells without spending budget, refuses when budgets run out, and reproduces with the seed', () => {
-    const ledger = new SkyReyDpBudgetLedger();
-    const lifetime = new DpLifetimeBudget({ parameterSetId: 'test', suppressBelowCount: 10n, lifetimeEpsilonLimitQ32: 2n << 32n });
+    const params = { ...SKYREY_PRIVACY_DP_PARAMS_TESTNET_V1, defaultEpsilonLimitQ32: 1n << 32n, lifetimeEpsilonLimitQ32: 2n << 32n };
+    const ledger = new SkyReyDpBudgetLedger(params);
     const scope = { datasetId: 'verifiers_by_issuer', purposeId: 'transparency', epochId: 'epoch:dp:1' };
     const seed = Buffer.alloc(32, 7);
-    const base = { ledger, lifetime, scope, epochSeed: seed, releasedAtUtc: asUtcInstant('2026-07-20T00:00:00.000Z'), params: { parameterSetId: 'test', suppressBelowCount: 10n, lifetimeEpsilonLimitQ32: 2n << 32n } };
+    const base = { ledger, params, scope, epochSeed: seed, releasedAtUtc: asUtcInstant('2026-07-20T00:00:00.000Z') };
     const small = releaseCount({ ...base, releaseId: 'r0', cellKey: 'issuer.tiny', trueCount: 3n, epsilon: { num: 1n, den: 2n } });
     assert.ok(small.ok && small.release.suppressed && small.release.noisyCount === null);
     assert.equal(ledger.head(scope).epsilonConsumedQ32, '0');
     const a = releaseCount({ ...base, releaseId: 'r1', cellKey: 'issuer.a', trueCount: 120n, epsilon: { num: 1n, den: 2n } });
     assert.ok(a.ok && !a.release.suppressed);
     assert.equal(ledger.head(scope).epsilonConsumedQ32, epsilonToQ32Ceil({ num: 1n, den: 2n }).toString());
-    const exhausted = releaseCount({ ...base, releaseId: 'r2', cellKey: 'issuer.b', trueCount: 120n, epsilon: { num: 1n, den: 1n } });
-    assert.equal(exhausted.ok, false);
-    const replayLedger = new SkyReyDpBudgetLedger();
-    const replay = releaseCount({ ...base, ledger: replayLedger, lifetime: new DpLifetimeBudget(), releaseId: 'r1', cellKey: 'issuer.a', trueCount: 120n, epsilon: { num: 1n, den: 2n } });
+    const epochOver = releaseCount({ ...base, releaseId: 'r2', cellKey: 'issuer.b', trueCount: 120n, epsilon: { num: 1n, den: 1n } });
+    assert.ok(!epochOver.ok && epochOver.code === 'EPOCH_BUDGET_REFUSED');
+    const scope2 = { ...scope, epochId: 'epoch:dp:2' };
+    assert.ok(releaseCount({ ...base, scope: scope2, releaseId: 'r3', cellKey: 'issuer.a', trueCount: 120n, epsilon: { num: 1n, den: 1n } }).ok);
+    const scope3 = { ...scope, epochId: 'epoch:dp:3' };
+    const lifetimeOver = releaseCount({ ...base, scope: scope3, releaseId: 'r4', cellKey: 'issuer.a', trueCount: 120n, epsilon: { num: 1n, den: 1n } });
+    assert.ok(!lifetimeOver.ok && lifetimeOver.code === 'LIFETIME_BUDGET_REFUSED');
+    const replay = releaseCount({ ...base, ledger: new SkyReyDpBudgetLedger(params), releaseId: 'r1', cellKey: 'issuer.a', trueCount: 120n, epsilon: { num: 1n, den: 2n } });
     assert.ok(a.ok && replay.ok && a.release.noisyCount === replay.release.noisyCount);
-    const otherSeed = releaseCount({ ...base, ledger: new SkyReyDpBudgetLedger(), lifetime: new DpLifetimeBudget(), epochSeed: Buffer.alloc(32, 8), releaseId: 'r1', cellKey: 'issuer.a', trueCount: 120n, epsilon: { num: 1n, den: 2n } });
-    assert.ok(otherSeed.ok);
+  });
+
+  it('agrees with the committed OpenDP 0.17 histogram for epsilon = 1 (L1 distance)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const fixture = JSON.parse(readFileSync(new URL('../src/privacy/fixtures/opendp-discrete-laplace-eps-1-1.json', import.meta.url), 'utf8')) as {
+      histogram: Record<string, number>;
+    };
+    const rng = new DetRng('test/opendp-crosscheck', Buffer.alloc(32, 5));
+    const n = 30_000;
+    const counts = new Map<string, number>();
+    for (let i = 0; i < n; i += 1) {
+      const x = sampleDiscreteLaplace(rng, { num: 1n, den: 1n }).toString();
+      counts.set(x, (counts.get(x) ?? 0) + 1);
+    }
+    let l1 = 0;
+    for (const key of new Set([...Object.keys(fixture.histogram), ...counts.keys()])) {
+      l1 += Math.abs((counts.get(key) ?? 0) / n - (fixture.histogram[key] ?? 0));
+    }
+    assert.ok(l1 < 0.05, `L1 ${l1}`);
   });
 });

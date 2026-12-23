@@ -16,6 +16,7 @@ also controls the issuer; network-level traffic analysis; compromised client dev
 | Use | Construction | Library (pinned) | Where |
 | --- | --- | --- | --- |
 | Participation tokens, vouchers | RFC 9474 RSABSSA-SHA384-PSS-Randomized, 2048-bit | `@cloudflare/blindrsa-ts` 0.4.6 | `packages/security/src/blind-rsa/blind-rsa.ts` |
+| On-chain voucher verification | RSASSA-PSS SHA-384 verify; Ed25519 authority certificate over the voucher key | RustCrypto `rsa` =0.9.8 | `crates/native-assets/src/voucher_signature.rs` |
 | Record keys | Ed25519 | Node `crypto` | `participation-tokens.ts` |
 | Governance co-signatures | Ed25519 + ML-DSA-65, REQUIRE_ALL | `@noble/post-quantum` 0.5.4 via `signHybrid` | `hybrid-co-sign.ts` |
 | Sealed state | AES-256-GCM DEK under ML-KEM-768 + X25519 | `@noble/post-quantum/hybrid.js` | `envelope-hybrid-kem.ts`, `sealed-state.ts` |
@@ -64,8 +65,7 @@ not expired; `serialDigest = H(epochId, d, serial)` not spent → credit d to re
 
 ## 6. Known gaps
 
-1. On-chain voucher redemption is not built (EMIT_EPOCH v3, `RedeemVoucher`, spent-serial state, expiry burn).
-2. Record keys are bearer secrets; reputation can be transferred.
+1. Record keys are bearer secrets; reputation can be transferred.
 3. A person accepted by two issuers holds two tokens per epoch (iota caps the influence).
 4. RSA blind signatures are not post-quantum for unforgeability; blindness is unconditional.
 5. The attested job is a simulation; a real enclave and its attestation chain are a later provider.

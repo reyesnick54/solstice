@@ -28,6 +28,4 @@ Cross-cutting layer **X**. `legalReviewState: RESEARCH_REQUIRED`.
 
 ## Not built yet
 
-- On-chain voucher redemption (EMIT_EPOCH v3 to a reward pool, `RedeemVoucher` op, spent-serial state, expiry
-  burn). Until then SkyRey is paid through EMIT_EPOCH v2.
 - A real enclave provider behind `AttestedComputePort` (the simulation is labelled `SIMULATION_ATTESTATION`).

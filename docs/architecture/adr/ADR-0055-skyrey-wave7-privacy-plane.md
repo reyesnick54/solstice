@@ -2,7 +2,7 @@
 
 **Engineering status:** ACCEPTED_FOR_ENGINEERING  
 **Legal / regulatory confidence:** RESEARCH_REQUIRED — not a legal opinion  
-**Implementation status:** PARTIAL (off-chain privacy plane built; on-chain voucher redemption not built)  
+**Implementation status:** PARTIAL (testnet only; real enclave provider and Blind BBS migration pending)  
 **Affected subsystem:** `packages/civic-integrity/src/privacy`, `packages/civic-integrity/src/verification/attested-job.ts`, `packages/security`  
 **Depends on:** ADR-0053, ADR-0054, ADR-0009, ADR-0025  
 **`legalReviewState`:** RESEARCH_REQUIRED
@@ -82,10 +82,22 @@ WASM verifier for the pinned zkryptium construction exists. That would remove pe
 - Redemption verifies the key, the epoch, the denomination, the signature and expiry, then spends the serial
   once through a `SpentSerialStore` port.
 
-**Not built:** the on-chain part of P7.6 — EMIT_EPOCH v3 to a reward pool, a `RedeemVoucher` native-asset op
-with a spent-serial set in state, and the expiry burn. Until it exists, SkyRey is paid through EMIT_EPOCH v2,
-which credits epoch pseudonyms. Rust needs an RSA-PSS verifier for this: the RustCrypto `rsa` crate, which is
-not yet in ADR-0054 and must be pinned and licence-checked first, or zkryptium Blind BBS.
+**On chain (testnet and development only; mainnet rejects both ops).** `EMIT_EPOCH` v3 funds a per-epoch reward
+pool instead of crediting epoch pseudonyms. `NATIVE_ASSET_REDEEM_VOUCHER` (payload V2) carries the prepared
+message, the RFC 9474 signature, the voucher key (SPKI DER) and the settlement authority's Ed25519 certificate over
+`H('sunrey/skyrey/voucher_key_certificate/v1' ‖ u64 epoch ‖ u128 denomination ‖ spki)`. Consensus checks that:
+
+- the certificate verifies under the registered settlement authority (F1);
+- the parsed epoch and denomination match, and the denomination is a power of two;
+- the RSASSA-PSS (SHA-384) signature verifies, with a key of at least 2048 bits;
+- the serial digest has not been spent and the pool is not expired.
+
+The expired remainder is burned. Verification uses the RustCrypto `rsa` crate `=0.9.8` (MIT OR Apache-2.0,
+verification only; RUSTSEC-2023-0071 concerns private-key operations and does not apply). This amends ADR-0054.
+
+The first P7.6 merge verified `SHA-256(seed ‖ message)` with a seed derived from a public string, so anyone could
+mint vouchers and drain a testnet pool. Its empty `zkryptium` feature flag verified nothing. Both are removed, and
+redemption payload V1 is rejected.
 
 ## Decision 5 — differential privacy for published aggregates (P7.8)
 

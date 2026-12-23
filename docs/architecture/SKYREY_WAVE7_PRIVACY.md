@@ -8,7 +8,7 @@
 | P7.2 / P7.3 | Per-epoch blind participation tokens (RFC 9474); epoch pseudonym from the token; record keys for track records | `privacy/participation-tokens.ts`, `packages/security/src/blind-rsa` |
 | P7.4 | Epoch gate in an attested job (simulated enclave); sealed mapping erased at window close; durable seal holds digests only | `verification/attested-job.ts`, `verification/viewpoint-erasure.ts` |
 | P7.5 | Blind vouchers in power-of-two denominations; exact share check; one issuance per epoch pseudonym | `privacy/vouchers.ts` |
-| P7.6 | Off-chain redemption with spent serials and expiry; **on-chain op not built** | `privacy/vouchers.ts` |
+| P7.6 | Off-chain redemption; on-chain `EMIT_EPOCH` v3 reward pool and `NATIVE_ASSET_REDEEM_VOUCHER` V2 with RFC 9474 verification and an authority-certified voucher key (testnet only) | `privacy/vouchers.ts`, `crates/native-assets/src/voucher_signature.rs`, `redeem_voucher.rs` |
 | P7.7 | Revocation by refusing issuance; emergency issuer removal; pseudonymous sanctions | `privacy/participation-tokens.ts`, `privacy/sanctions.ts` |
 | P7.8 | Exact discrete Laplace; k = 10 suppression; per-epoch and lifetime budgets; sealed seeds | `privacy/dp.ts`, `dp-budget.ts`, `dp-seed-store.ts` |
 | P7.9 | Ed25519 + ML-DSA-65 co-signatures; ML-KEM-768 + X25519 sealed state | `privacy/hybrid-co-sign.ts`, `sealed-state.ts`, `packages/security/src/envelope-hybrid-kem.ts` |

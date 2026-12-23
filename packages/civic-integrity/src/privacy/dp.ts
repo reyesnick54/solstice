@@ -8,7 +8,7 @@
  * holding the seed can reproduce every draw.
  *
  * Cells below k are suppressed before any noise and consume no budget. Every release draws on the
- * per-epoch ledger (dp-budget.ts) and on a lifetime limit per dataset. DP never touches gate decisions,
+ * ledger (dp-budget.ts), which enforces both the per-epoch and the lifetime limit. DP never touches gate decisions,
  * ballots, epoch roots, settlement or emission (I1); those stay exact and public.
  */
 
@@ -18,6 +18,7 @@ import { civicDomainDigest, civicRecordDigest } from '../codec/hash.ts';
 import { requireCanonicalCegUtcInstant } from '../graph/canonical-instant.ts';
 import { DetRng } from '../verification/fixed.ts';
 import type { DpBudgetScope, SkyReyDpBudgetLedger } from './dp-budget.ts';
+import { SKYREY_PRIVACY_DP_PARAMS_TESTNET_V1, type SkyReyPrivacyDpParameterSet } from './params.ts';
 
 export type RationalEpsilon = Readonly<{ readonly num: bigint; readonly den: bigint }>;
 
@@ -78,20 +79,6 @@ export function epsilonToQ32Ceil(epsilon: RationalEpsilon): bigint {
   return (epsilon.num * (1n << 32n) + epsilon.den - 1n) / epsilon.den;
 }
 
-export type DpReleaseParameterSet = Readonly<{
-  readonly parameterSetId: string;
-  /** Cells with a true count below this are suppressed before noise and spend no budget. */
-  readonly suppressBelowCount: bigint;
-  /** Lifetime epsilon per dataset across all epochs, Q32.32. */
-  readonly lifetimeEpsilonLimitQ32: bigint;
-}>;
-
-export const SKYREY_DP_RELEASE_PARAMS_TESTNET_V1: DpReleaseParameterSet = Object.freeze({
-  parameterSetId: 'skyrey.privacy.dp.release.testnet.v1',
-  suppressBelowCount: 10n,
-  lifetimeEpsilonLimitQ32: 20n << 32n,
-});
-
 export function dpSeedCommitment(seed: Uint8Array): string {
   if (seed.length !== 32) throw new TypeError('DP epoch seed must be 32 bytes');
   return civicDomainDigest('sunrey/civic/dp_epoch_seed/v1', seed);
@@ -116,29 +103,10 @@ export type DpReleaseResult =
   | Readonly<{ ok: true; release: DpReleaseRecordV1 }>
   | Readonly<{ ok: false; code: 'EPOCH_BUDGET_REFUSED' | 'LIFETIME_BUDGET_REFUSED'; message: string }>;
 
-/** Per-dataset lifetime epsilon tracker (append-only). */
-export class DpLifetimeBudget {
-  private readonly spent = new Map<string, bigint>();
-  private readonly params: DpReleaseParameterSet;
-  constructor(params: DpReleaseParameterSet = SKYREY_DP_RELEASE_PARAMS_TESTNET_V1) {
-    this.params = params;
-  }
-  canSpend(datasetId: string, q32: bigint): boolean {
-    return (this.spent.get(datasetId) ?? 0n) + q32 <= this.params.lifetimeEpsilonLimitQ32;
-  }
-  spend(datasetId: string, q32: bigint): void {
-    this.spent.set(datasetId, (this.spent.get(datasetId) ?? 0n) + q32);
-  }
-  spentQ32(datasetId: string): bigint {
-    return this.spent.get(datasetId) ?? 0n;
-  }
-}
-
 /** Release one count cell: suppress small cells, else spend budget and add exact discrete Laplace noise. */
 export function releaseCount(input: {
   readonly ledger: SkyReyDpBudgetLedger;
-  readonly lifetime: DpLifetimeBudget;
-  readonly params?: DpReleaseParameterSet;
+  readonly params?: SkyReyPrivacyDpParameterSet;
   readonly scope: DpBudgetScope;
   readonly releaseId: string;
   readonly cellKey: string;
@@ -147,7 +115,7 @@ export function releaseCount(input: {
   readonly epochSeed: Uint8Array;
   readonly releasedAtUtc: UtcInstant;
 }): DpReleaseResult {
-  const params = input.params ?? SKYREY_DP_RELEASE_PARAMS_TESTNET_V1;
+  const params = input.params ?? SKYREY_PRIVACY_DP_PARAMS_TESTNET_V1;
   const at = requireCanonicalCegUtcInstant(input.releasedAtUtc);
   const seedCommitment = dpSeedCommitment(input.epochSeed);
   const seal = (noisyCount: string | null, suppressed: boolean): DpReleaseRecordV1 => {
@@ -165,13 +133,10 @@ export function releaseCount(input: {
     };
     return Object.freeze({ ...body, recordDigest: civicRecordDigest('sunrey/civic/dp_release/v1', body) });
   };
-  if (input.trueCount < params.suppressBelowCount) {
+  if (input.trueCount < BigInt(params.suppressionThresholdK)) {
     return { ok: true, release: seal(null, true) };
   }
   const q32 = epsilonToQ32Ceil(input.epsilon);
-  if (!input.lifetime.canSpend(input.scope.datasetId, q32)) {
-    return { ok: false, code: 'LIFETIME_BUDGET_REFUSED', message: `lifetime epsilon exhausted for ${input.scope.datasetId}` };
-  }
   const consumed = input.ledger.consume({
     scope: input.scope,
     releaseId: input.releaseId,
@@ -179,8 +144,13 @@ export function releaseCount(input: {
     queryClass: 'COUNT',
     consumedAtUtc: input.releasedAtUtc,
   });
-  if (!consumed.ok) return { ok: false, code: 'EPOCH_BUDGET_REFUSED', message: consumed.error.message };
-  input.lifetime.spend(input.scope.datasetId, q32);
+  if (!consumed.ok) {
+    return {
+      ok: false,
+      code: consumed.error.code === 'LIFETIME_EPSILON_EXCEEDED' ? 'LIFETIME_BUDGET_REFUSED' : 'EPOCH_BUDGET_REFUSED',
+      message: consumed.error.message,
+    };
+  }
   const rng = new DetRng(`sunrey/civic/dp_noise/${input.scope.datasetId}/${input.releaseId}/${input.cellKey}`, input.epochSeed);
   const noisy = input.trueCount + sampleDiscreteLaplace(rng, input.epsilon);
   return { ok: true, release: seal(noisy.toString(10), false) };

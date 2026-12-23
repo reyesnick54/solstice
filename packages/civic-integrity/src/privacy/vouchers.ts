@@ -11,8 +11,10 @@
  * redemption cannot be matched to an issuance better than by its epoch and denomination; redemption
  * timing and address reuse can still link and are documented residual risks.
  *
- * On-chain redemption (EMIT_EPOCH v3 to a reward pool and a RedeemVoucher op with a spent-serial set in
- * native-asset state) is not built yet; until it is, SkyRey is still paid through the EMIT_EPOCH v2 path.
+ * On chain (testnet), EMIT_EPOCH v3 funds a per-epoch pool and NATIVE_ASSET_REDEEM_VOUCHER V2 verifies the same
+ * prepared bytes with RSASSA-PSS (SHA-384) under a voucher key certified by the settlement authority
+ * (packages/sunrey-chain/rust/crates/native-assets/src/voucher_signature.rs). For on-chain redemption the
+ * epochId must be the chain epoch number in decimal.
  */
 
 import {

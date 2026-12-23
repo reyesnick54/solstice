@@ -157,3 +157,10 @@ to active when code imports land.
 **ACCEPTED_FOR_ENGINEERING** for simulation and testnet scaffolding. Component
 pins are binding for dependency adds. Numbers **0052** and **0053** remain
 reserved; this record is **ADR-0054**.
+
+## Amendment (Wave 7, ADR-0055)
+
+| Need | Component | Version | Licence | Use |
+| --- | --- | --- | --- | --- |
+| RFC 9474 voucher verification in consensus (Rust) | **rsa** (RustCrypto) | `=0.9.8` | MIT OR Apache-2.0 | RSASSA-PSS (SHA-384) verification only, in `crates/native-assets/src/voucher_signature.rs`. RUSTSEC-2023-0071 (Marvin) affects private-key operations, which consensus never performs |
+| RFC 9474 blind signing and verification (TypeScript) | **@cloudflare/blindrsa-ts** (row 5 fallback, now primary for tokens and vouchers) | `0.4.6` | Apache-2.0 | `packages/security/src/blind-rsa` |
