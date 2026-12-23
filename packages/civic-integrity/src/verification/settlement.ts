@@ -10,17 +10,17 @@ import {
   SKYREY_TESTNET_EMISSION_PARAMS_V3,
   wiseParameterSetForEpoch,
 } from '@solstice/sunrey-chain/native-assets/wise';
-
-export type SettlementContribution = Readonly<{
-  readonly epochPseudonym: string;
-  readonly deltaRMinor: bigint;
-}>;
 import type { ClaimStatus } from '../status/status.ts';
 import { ONE, qmul } from './fixed.ts';
 import { rhoForLevel, type VerifierLevel } from './levels.ts';
 import { cappedInfluence, stakeFromTrackRecord, type VerifierTrackRecord } from './gate-influence.ts';
 import type { SkyreyVerificationParameterSetV1 } from './params.ts';
 import type { RevealedBallot } from './types.ts';
+
+export type SettlementContribution = Readonly<{
+  readonly epochPseudonym: string;
+  readonly deltaRMinor: bigint;
+}>;
 
 /** Fixed Q32.32 → minor-units floor (inverse of `workMinorToWQ32`). */
 export const DELTA_R_Q32_TO_MINOR_RULE =
