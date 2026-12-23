@@ -6,7 +6,7 @@ import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 import { civicDomainDigest } from '../codec/hash.ts';
 import { requireCanonicalCegUtcInstant } from '../graph/canonical-instant.ts';
 import { CIP_LEGAL_REVIEW_STATES, type CipLegalReviewState } from '../legal-review.ts';
-import { compareCodeUnits } from '../measures/fixed-public.ts';
+import { compareCodeUnits } from '../verification/fixed.ts';
 import type { SkyreyTradingProfile } from '../policy/facts.ts';
 
 /** @deprecated Use `CIP_API_ENVELOPE_SCHEMA`. */
