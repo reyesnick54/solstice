@@ -55,6 +55,12 @@ export type EpochVerifierRegistration = Readonly<{
   readonly sequence: number;
   readonly epochId: string;
   readonly epochPseudonym: string;
+  /**
+   * Stable, identity-free key that carries a verifier's track record across epochs
+   * (recordPseudonym = H('sunrey/civic/record_pseudonym/v1', pseudonym)). It links a verifier's
+   * epochs to each other, never to a person (I3), and is never placed on a ballot or reveal.
+   */
+  readonly recordPseudonym: string;
   readonly issuerId: string;
   readonly tier: VerifierCredentialTier;
   readonly credentialDigest: string;
@@ -70,6 +76,11 @@ function compareCodeUnits(a: string, b: string): number {
 
 function encodeStringChain(parts: readonly string[]): Buffer {
   return Buffer.concat(parts.map((part) => encodeString(part)));
+}
+
+/** Track-record key derived from the stable verifier pseudonym (see EpochVerifierRegistration). */
+export function recordPseudonym(pseudonym: string): string {
+  return civicDomainDigest('sunrey/civic/record_pseudonym/v1', encodeString(pseudonym));
 }
 
 /** Client-side stable pseudonym from a 32-byte secret (server must never receive the secret). */
@@ -318,10 +329,12 @@ export class EpochVerifierRegistry {
     const languages = [...new Set(input.languages.filter((l) => l.length > 0))].sort(compareCodeUnits);
     const sequence = this.log.length;
     const prev = sequence === 0 ? '0'.repeat(64) : this.log[sequence - 1]!.registrationDigest;
+    const recordPseudonymValue = recordPseudonym(input.credential.pseudonym);
     const registrationDigest = civicRecordDigest('sunrey/civic/epoch_verifier_registration/v1', {
       sequence,
       epochId: input.epochId,
       epochPseudonym: input.epochPseudonym,
+      recordPseudonym: recordPseudonymValue,
       issuerId: input.credential.issuerId,
       tier: input.credential.tier,
       credentialDigest: input.credential.credentialDigest,
@@ -334,6 +347,7 @@ export class EpochVerifierRegistry {
       sequence,
       epochId: input.epochId,
       epochPseudonym: input.epochPseudonym,
+      recordPseudonym: recordPseudonymValue,
       issuerId: input.credential.issuerId,
       tier: input.credential.tier,
       credentialDigest: input.credential.credentialDigest,
@@ -353,6 +367,11 @@ export class EpochVerifierRegistry {
 
   get(epochPseudonymValue: string): EpochVerifierRegistration | undefined {
     return this.byEpochPseudonym.get(epochPseudonymValue);
+  }
+
+  /** Track-record key for a registered psi_e (used only by track-record and settlement code). */
+  recordPseudonymOf(epochPseudonymValue: string): string | undefined {
+    return this.byEpochPseudonym.get(epochPseudonymValue)?.recordPseudonym;
   }
 
   /** Merkle-ready epoch registry root digest (no identity fields). */

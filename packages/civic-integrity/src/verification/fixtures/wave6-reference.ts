@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { BridgingRating } from '../bridging.ts';
 import { ONE, q } from '../fixed.ts';
 import { fixtureSecret, verifierPseudonymFromSecret } from '../identity.ts';
-import { TrackRecordStore } from '../track-record.ts';
+import { TrackRecordStore, type TrackRecordCounters } from '../track-record.ts';
 
 export const WAVE6_FIXTURE_BEACON = createHash('sha256').update('sunrey/civic/fixture-beacon/v1', 'utf8').digest();
 
@@ -23,6 +23,7 @@ export type Wave6ReferenceScenario = Readonly<{
   readonly coreMembers: readonly string[];
   readonly brigadeMembers: readonly string[];
   readonly stakeByVoter: ReadonlyMap<string, bigint>;
+  readonly countersByVoter: ReadonlyMap<string, TrackRecordCounters>;
   readonly issuerByVoter: ReadonlyMap<string, string>;
 }>;
 
@@ -33,9 +34,9 @@ function pseudonym(label: string): string {
 function seedTrackRecord(store: TrackRecordStore, voter: string, correct: bigint, total: bigint): void {
   for (let i = 0; i < Number(total); i += 1) {
     const claimId = `gold:${voter}:${i}`;
-    const outcome = i < Number(correct) ? 'CORROBORATED' : 'DISPUTED';
-    const rating = outcome === 'CORROBORATED' ? ONE : 0n;
-    store.applyGold({ pseudonym: voter, claimId, epoch: 'e0', rating, outcome });
+    // Every gold outcome is CORROBORATED; a correct answer rates it true, a wrong one false.
+    const rating = i < Number(correct) ? ONE : 0n;
+    store.applyGold({ pseudonym: voter, claimId, epoch: 'e0', rating, outcome: 'CORROBORATED' });
   }
 }
 
@@ -101,12 +102,14 @@ export function buildWave6ReferenceScenario(): Wave6ReferenceScenario {
   }
 
   const stakeByVoter = new Map<string, bigint>();
+  const countersByVoter = new Map<string, TrackRecordCounters>();
   const issuerByVoter = new Map<string, string>();
   const campASet = new Set(campA);
   const brigadeSet = new Set(brigade);
   const allVoters = [...coreMembers, ...brigade];
   for (const v of allVoters) {
     stakeByVoter.set(v, store.weight(v));
+    countersByVoter.set(v, store.counters(v));
     if (brigadeSet.has(v)) {
       issuerByVoter.set(v, 'issuer:sim:brigade');
     } else if (campASet.has(v)) {
@@ -121,6 +124,7 @@ export function buildWave6ReferenceScenario(): Wave6ReferenceScenario {
     coreMembers: Object.freeze(coreMembers),
     brigadeMembers: Object.freeze(brigade),
     stakeByVoter,
+    countersByVoter,
     issuerByVoter,
   });
 }

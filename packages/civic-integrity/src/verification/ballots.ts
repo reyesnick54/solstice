@@ -5,6 +5,7 @@ import { civicEvidenceBatchRoot } from '../evidence/merkle.ts';
 import { ONE, q } from './fixed.ts';
 import type { AssignmentEpochRecord } from './assignment.ts';
 import { isAssigned } from './assignment.ts';
+import { claimNullifier } from './identity.ts';
 
 export const BALLOT_RATINGS = Object.freeze({
   UNHELPFUL: 0n,
@@ -21,6 +22,29 @@ export type BallotPlaintext = Readonly<{
   readonly p: bigint;
   readonly salt: string;
 }>;
+
+/**
+ * What the client sends at commit time: the commitment digest only. Rating, probability and salt
+ * stay on the client until the reveal window, so the server cannot see or tally votes early.
+ */
+export type BallotCommitmentSubmission = Readonly<{
+  readonly claimId: string;
+  readonly epoch: string;
+  readonly epochPseudonym: string;
+  readonly nullifier: string;
+  readonly commitmentDigest: string;
+}>;
+
+/** Client-side helper: build the submission from a plaintext ballot that never leaves the device. */
+export function ballotCommitmentSubmission(ballot: BallotPlaintext): BallotCommitmentSubmission {
+  return Object.freeze({
+    claimId: ballot.claimId,
+    epoch: ballot.epoch,
+    epochPseudonym: ballot.epochPseudonym,
+    nullifier: ballot.nullifier,
+    commitmentDigest: ballotCommitmentDigestFromPlaintext(ballot),
+  });
+}
 
 export type StoredBallotCommitment = Readonly<{
   readonly ballotCommitmentId: string;
@@ -129,29 +153,34 @@ export function preRevealTallySurface(epoch: string, commitments: readonly Store
 }
 
 export async function commitBallot(input: {
-  readonly ballot: BallotPlaintext;
+  readonly submission: BallotCommitmentSubmission;
   readonly nowUtc: string;
   readonly window: BallotWindow;
   readonly assignment: AssignmentEpochRecord;
   readonly store: BallotStorePort;
 }): Promise<StoredBallotCommitment> {
-  const { ballot, window } = input;
+  const { submission, window } = input;
   if (input.nowUtc < window.commitStartUtc || input.nowUtc >= window.commitEndUtc) {
     throw new Error('outside commit window');
   }
-  if (!isAssigned(input.assignment, ballot.claimId, ballot.epochPseudonym)) {
+  if (!isAssigned(input.assignment, submission.claimId, submission.epochPseudonym)) {
     throw new Error('verifier not assigned to claim');
   }
-  assertValidBallotRating(ballot.rating);
-  assertValidProbabilityQ(ballot.p);
-  const commitmentDigest = ballotCommitmentDigestFromPlaintext(ballot);
+  // One ballot per (verifier, claim, epoch): the nullifier must be the one derived from psi_e, so a
+  // verifier cannot commit twice under different nullifiers.
+  if (submission.nullifier !== claimNullifier(submission.epochPseudonym, submission.claimId, submission.epoch)) {
+    throw new Error('nullifier does not match epoch pseudonym, claim and epoch');
+  }
+  if (!/^[0-9a-f]{64}$/u.test(submission.commitmentDigest)) {
+    throw new Error('commitment digest must be 64 lowercase hex characters');
+  }
   const row: StoredBallotCommitment = Object.freeze({
-    ballotCommitmentId: commitmentDigest,
-    claimId: ballot.claimId,
-    epoch: ballot.epoch,
-    epochPseudonym: ballot.epochPseudonym,
-    nullifier: ballot.nullifier,
-    commitmentDigest,
+    ballotCommitmentId: submission.commitmentDigest,
+    claimId: submission.claimId,
+    epoch: submission.epoch,
+    epochPseudonym: submission.epochPseudonym,
+    nullifier: submission.nullifier,
+    commitmentDigest: submission.commitmentDigest,
     committedAtUtc: input.nowUtc,
   });
   await input.store.putCommitment(row);
@@ -171,6 +200,15 @@ export async function revealBallot(input: {
   if (input.nowUtc < input.window.revealStartUtc || input.nowUtc >= input.window.revealEndUtc) {
     throw new Error('outside reveal window');
   }
+  if (
+    input.ballot.claimId !== stored.claimId ||
+    input.ballot.epochPseudonym !== stored.epochPseudonym ||
+    input.ballot.epoch !== stored.epoch
+  ) {
+    throw new Error('reveal does not match the committed claim, pseudonym or epoch');
+  }
+  assertValidBallotRating(input.ballot.rating);
+  assertValidProbabilityQ(input.ballot.p);
   const digest = ballotCommitmentDigestFromPlaintext(input.ballot);
   if (digest !== stored.commitmentDigest) {
     throw new Error('reveal does not match commitment');
@@ -206,6 +244,25 @@ export function markNonReveal(input: {
 export function ballotAnchorRoot(commitments: readonly StoredBallotCommitment[]): string {
   const leaves = commitments.map((row) => row.commitmentDigest).sort();
   return civicEvidenceBatchRoot(leaves);
+}
+
+/** Leaf for one reveal (or NON_REVEAL) record, anchored with CIVIC_BALLOT_REVEALS_ANCHOR_SCHEMA. */
+export function ballotRevealLeafDigest(reveal: BallotRevealOutcome): string {
+  return civicDomainDigest(
+    'sunrey/civic/ballot_reveal/v1',
+    Buffer.concat([
+      encodeString(reveal.claimId),
+      encodeString(reveal.epoch),
+      encodeString(reveal.nullifier),
+      encodeString(reveal.outcome),
+      encodeString(reveal.rating.toString()),
+      encodeString(reveal.p.toString()),
+    ]),
+  );
+}
+
+export function ballotRevealRoot(reveals: readonly BallotRevealOutcome[]): string {
+  return civicEvidenceBatchRoot(reveals.map(ballotRevealLeafDigest).sort());
 }
 
 export const CIVIC_BALLOT_COMMITMENTS_ANCHOR_SCHEMA = 'sunrey.civic_integrity.ballot_commitments.v1' as const;

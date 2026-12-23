@@ -53,12 +53,10 @@ export function assignRank(input: {
       encodeString(input.claimId),
     ]),
   );
+  // The full 256-bit SHA-256 digest, read as an unsigned big-endian integer (ties are then impossible
+  // in practice; equal keys still fall back to psi_e code-unit order).
   const hash = createHash('sha256').update(Buffer.from(seed, 'hex')).digest();
-  let value = 0n;
-  for (let i = 0; i < 8; i += 1) {
-    value = (value << 8n) | BigInt(hash[i]!);
-  }
-  return value;
+  return BigInt(`0x${hash.toString('hex')}`);
 }
 
 function eligible(

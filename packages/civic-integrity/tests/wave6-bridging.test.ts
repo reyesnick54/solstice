@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { fitBridging, predictBridging, type BridgingRating } from '../src/verification/bridging.ts';
@@ -49,9 +51,40 @@ describe('wave6 bridging model', () => {
       claimId: WAVE6_BRIDGED_CLAIM,
       r: ONE,
     };
-    const weights = new Map<string, bigint>([[ghost.voter, 0n]]);
+    // A weight map lists every voter; unlisted or zero-weight voters are inert.
+    const weights = new Map<string, bigint>(ratings.map((r) => [r.voter, ONE] as const));
+    const weighted = fitBridging(ratings, WAVE6_FIXTURE_BEACON, undefined, weights);
+    assert.equal(weighted.digest, base.digest, 'uniform weights equal the unweighted fit');
+    weights.set(ghost.voter, 0n);
     const withGhost = fitBridging([...ratings, ghost], WAVE6_FIXTURE_BEACON, undefined, weights);
     assert.equal(withGhost.digest, base.digest);
+    const unlisted = fitBridging(
+      [...ratings, { ...ghost, voter: 'ghost-unlisted' }],
+      WAVE6_FIXTURE_BEACON,
+      undefined,
+      weights,
+    );
+    assert.equal(unlisted.digest, base.digest, 'a voter missing from the weight map is inert');
+  });
+
+  it('matches the shared golden vectors (tests/vectors/bridging.v1.json)', () => {
+    const vectors = JSON.parse(readFileSync(join(import.meta.dirname, 'vectors/bridging.v1.json'), 'utf8')) as {
+      beaconHex: string;
+      ratings: Array<{ voter: string; claimId: string; r: string }>;
+      cases: Array<{ weights: Record<string, string> | null; expected: { digest: string; mu: string; bC: Record<string, string> } }>;
+    };
+    const input = vectors.ratings.map((row) => ({ voter: row.voter, claimId: row.claimId, r: BigInt(row.r) }));
+    for (const vector of vectors.cases) {
+      const weights = vector.weights
+        ? new Map(Object.entries(vector.weights).map(([k, v]) => [k, BigInt(v)] as const))
+        : undefined;
+      const model = fitBridging(input, Buffer.from(vectors.beaconHex, 'hex'), undefined, weights);
+      assert.equal(model.digest, vector.expected.digest);
+      assert.equal(model.mu.toString(), vector.expected.mu);
+      for (const [claim, value] of Object.entries(vector.expected.bC)) {
+        assert.equal(model.bC.get(claim)!.toString(), value);
+      }
+    }
   });
 
   it('rating cap fails closed', () => {

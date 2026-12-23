@@ -11,7 +11,7 @@ import {
   rederiveAssignments,
   type AssignableClaim,
 } from '../src/verification/assignment.ts';
-import { EpochBeaconChain, createFixtureBeaconSource } from '../src/verification/beacon.ts';
+import { EpochBeaconChain, createFixtureBeaconSource, loadChainBeaconSource } from '../src/verification/beacon.ts';
 import { epochPseudonym, verifierPseudonymFromSecret, type EpochVerifierRegistration } from '../src/verification/identity.ts';
 import { SKYREY_VERIFICATION_PARAMS_TESTNET_V1 } from '../src/verification/params.ts';
 
@@ -28,6 +28,7 @@ function registrant(
     sequence: 0,
     epochId,
     epochPseudonym: epochPseudonymValue,
+    recordPseudonym: 'rp.' + epochPseudonymValue,
     issuerId: 'issuer.sim',
     tier,
     credentialDigest: 'aa'.repeat(32),
@@ -112,3 +113,20 @@ describe('P6.2 blind assignment', () => {
     }
   });
 });
+
+describe('P6.2 chain beacon source', () => {
+  it('reads a finalized block id over the node RPC shape and rejects unfinalized heights', async () => {
+    const blockId = 'ab'.repeat(32);
+    const get = async (path: string) => {
+      if (path === '/v1/chain/blocks/finalized') return { height: 200, block_id: 'cd'.repeat(32) };
+      if (path === '/v1/chain/blocks/136') return { height: 136, block_id: blockId };
+      throw new Error(`unexpected path ${path}`);
+    };
+    const source = await loadChainBeaconSource({ get, height: 136n });
+    const chain = new EpochBeaconChain();
+    const record = chain.sealEpoch({ epoch: 'e1', epochStartHeight: 200n, lookbackBlocks: 64n, source });
+    assert.equal(record.finalizedBlockHash, blockId);
+    await assert.rejects(() => loadChainBeaconSource({ get, height: 201n }), /not finalized/);
+  });
+});
+

@@ -12,8 +12,10 @@ who a verifier is (CIP **I3**).
    or `rating` fields. The SkyRey constitution linter enforces this (`cip-i3-verification-identity-field`).
 2. **Server never persists the stable pseudonym** — Epoch registration verifies a signed
    credential and that `psi_e` matches `epochPseudonym(credential.pseudonym, epoch)`, then
-   appends only `epochPseudonym`, tier, conflicts, languages, and credential digest to the
-   epoch registry.
+   appends `epochPseudonym`, a one-way `recordPseudonym` (`H(record_pseudonym/v1, pseudonym)`),
+   tier, conflicts, languages, and credential digest. `recordPseudonym` exists only so track
+   records carry across epochs; it links a verifier's epochs to each other, never to a person,
+   and never appears on a ballot, reveal or gate record.
 3. **Pseudonym is not a SunRey identity** — No linkage to `packages/identity`, KYC, wallets,
    or settlement addresses except the existing WISE testnet mapping inside the settlement path
    (Wave 7 replaces this with blind vouchers).
@@ -24,5 +26,5 @@ who a verifier is (CIP **I3**).
 
 Influence weights are **track-record Wilson lower bounds**, never coin balances (CIP **I1**).
 Bridging fits partisan intercepts over trusted-core ratings; trusted-core fold-in updates the
-global model. Collusion detection clusters pairwise correlated voters and applies γ (cluster)
-and ι (per-voter) influence caps before epoch sealing.
+global model. Collusion detection clusters pairwise correlated voters and applies γ (per-cluster)
+and ι (per-issuer) influence caps before epoch sealing.

@@ -12,19 +12,29 @@ export function q(n: bigint, d: bigint): bigint {
   if (d === 0n) {
     throw new RangeError('q divisor zero');
   }
-  return (n * ONE) / d;
+  return floorDiv(n * ONE, d);
 }
 
+/** Integer floor division (rounds toward negative infinity, unlike BigInt `/`). */
+export function floorDiv(n: bigint, d: bigint): bigint {
+  if (d === 0n) {
+    throw new RangeError('floorDiv divisor zero');
+  }
+  const quotient = n / d;
+  return n % d !== 0n && (n < 0n) !== (d < 0n) ? quotient - 1n : quotient;
+}
+
+/** floor(a·b / ONE): arithmetic shift right by 32, exact floor for negative values too. */
 export function qmul(a: bigint, b: bigint): bigint {
-  return (a * b) / ONE;
+  return (a * b) >> 32n;
 }
 
-/** Floor(a·ONE / b); b must be non-zero. */
+/** floor(a·ONE / b), rounding toward negative infinity; b must be non-zero. */
 export function qdiv(a: bigint, b: bigint): bigint {
   if (b === 0n) {
     throw new RangeError('qdiv divisor zero');
   }
-  return (a * ONE) / b;
+  return floorDiv(a * ONE, b);
 }
 
 export function compareCodeUnits(a: string, b: string): number {
@@ -79,12 +89,12 @@ export class DetRng {
     if (n <= 0n) {
       throw new RangeError('below requires positive n');
     }
-    const limit = (1n << 64n) / n;
-    const max = limit * n;
+    // Reference A4–A8: accept samples below floor(2^64 / n)·n, then reduce modulo n (no bias).
+    const max = ((1n << 64n) / n) * n;
     for (;;) {
       const sample = this.nextU64();
       if (sample < max) {
-        return sample / limit;
+        return sample % n;
       }
     }
   }

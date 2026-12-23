@@ -17,7 +17,7 @@ export type CollusionParams = Readonly<{
 export const DEFAULT_COLLUSION_PARAMS: CollusionParams = Object.freeze({
   minShared: 5,
   tau: q(1n, 10n),
-  surpriseEps: q(3n, 100n),
+  surpriseEps: q(3n, 10n),
   minCoSurprise: 2,
   tauSurprise: q(15n, 100n),
   gamma: q(15n, 100n),
@@ -31,6 +31,8 @@ export type CollusionDetectionResult = Readonly<{
   readonly clusters: readonly CollusionCluster[];
   readonly coordinationFlags: ReadonlyMap<string, boolean>;
   readonly cappedWeights: ReadonlyMap<string, bigint>;
+  /** False when there are too few issuers for the iota cap to hold for all of them at once. */
+  readonly issuerCapApplied: boolean;
   readonly recordDigest: string;
 }>;
 
@@ -93,11 +95,12 @@ function ratingsByVoter(ratings: readonly BridgingRating[]): Map<string, Map<str
   return out;
 }
 
+/** Scale a group down so it holds at most `capFraction` of the total after scaling. Returns true if it scaled. */
 function capGroup(
   weights: Map<string, bigint>,
   members: readonly string[],
   capFraction: bigint,
-): void {
+): boolean {
   let total = 0n;
   for (const id of weights.keys()) {
     total += weights.get(id)!;
@@ -106,14 +109,56 @@ function capGroup(
   for (const m of members) {
     sum += weights.get(m) ?? 0n;
   }
-  if (sum <= qmul(capFraction, total) || sum === 0n) {
-    return;
+  if (sum === 0n || sum <= qmul(capFraction, total)) {
+    return false;
   }
   const cap = qdiv(qmul(capFraction, total - sum), ONE - capFraction);
   for (const m of members) {
     const s = weights.get(m) ?? 0n;
     weights.set(m, (s * cap) / sum);
   }
+  return true;
+}
+
+/** Maximum capping rounds before failing closed (weights only ever decrease, so this converges). */
+export const COLLUSION_CAP_MAX_ROUNDS = 512;
+
+/**
+ * Apply the cluster cap (gamma) and the issuer cap (iota) together until no group exceeds its share
+ * of the final total. A single pass is not enough: capping one group lowers the total and can push
+ * an already-capped group back over its share. The issuer cap is only feasible when there are at
+ * least ceil(1 / iota) issuers; with fewer, it cannot hold for every issuer at once and is skipped
+ * (recorded as issuerCapApplied = false) rather than driving every weight to zero.
+ */
+export function applyInfluenceCaps(input: Readonly<{
+  readonly weights: ReadonlyMap<string, bigint>;
+  readonly clusters: readonly CollusionCluster[];
+  readonly issuerByVoter: ReadonlyMap<string, string>;
+  readonly gamma: bigint;
+  readonly iota: bigint;
+}>): Readonly<{ readonly capped: Map<string, bigint>; readonly issuerCapApplied: boolean; readonly rounds: number }> {
+  const capped = new Map(input.weights);
+  const voters = [...capped.keys()].sort(compareCodeUnits);
+  const issuers = [...new Set(voters.map((v) => input.issuerByVoter.get(v) ?? 'unknown'))].sort(compareCodeUnits);
+  const issuerGroups = issuers.map((issuer) => voters.filter((v) => (input.issuerByVoter.get(v) ?? 'unknown') === issuer));
+  const minIssuers = (ONE + input.iota - 1n) / input.iota;
+  const issuerCapApplied = input.iota > 0n && BigInt(issuers.length) >= minIssuers;
+  let rounds = 0;
+  for (; rounds < COLLUSION_CAP_MAX_ROUNDS; rounds += 1) {
+    let scaled = false;
+    for (const cluster of input.clusters) {
+      scaled = capGroup(capped, cluster, input.gamma) || scaled;
+    }
+    if (issuerCapApplied) {
+      for (const group of issuerGroups) {
+        scaled = capGroup(capped, group, input.iota) || scaled;
+      }
+    }
+    if (!scaled) {
+      return Object.freeze({ capped, issuerCapApplied, rounds });
+    }
+  }
+  throw new Error('influence caps did not converge (fail closed)');
 }
 
 function effectiveInfluence(raw: bigint, sMax: bigint): bigint {
@@ -236,18 +281,17 @@ export function detectCollusionAndCapInfluence(input: Readonly<{
     gamma: params.gamma,
   });
 
-  const capped = new Map(rawEff);
-  for (const cluster of clusters) {
-    capGroup(capped, cluster, params.gamma);
-  }
-  const issuers = [...new Set([...input.issuerByVoter.values()])].sort(compareCodeUnits);
-  for (const issuer of issuers) {
-    const members = voters.filter((v) => input.issuerByVoter.get(v) === issuer);
-    capGroup(capped, members, params.iota);
-  }
+  const { capped, issuerCapApplied } = applyInfluenceCaps({
+    weights: rawEff,
+    clusters,
+    issuerByVoter: input.issuerByVoter,
+    gamma: params.gamma,
+    iota: params.iota,
+  });
 
   const recordDigest = civicRecordDigest('sunrey/civic/collusion_epoch/v1', {
     clusters,
+    issuerCapApplied,
     coordinationFlags: [...coordinationFlags.entries()].sort((a, b) => compareCodeUnits(a[0], b[0])),
     cappedWeights: [...capped.entries()].sort((a, b) => compareCodeUnits(a[0], b[0])),
   });
@@ -256,6 +300,7 @@ export function detectCollusionAndCapInfluence(input: Readonly<{
     clusters,
     coordinationFlags,
     cappedWeights: capped,
+    issuerCapApplied,
     recordDigest,
   });
 }

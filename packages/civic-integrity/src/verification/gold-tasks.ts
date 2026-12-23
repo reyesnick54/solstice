@@ -1,7 +1,18 @@
 import { createHash } from 'node:crypto';
 
+import { encodeString } from '@solstice/sunrey-chain/blocks';
+
+import { civicDomainDigest } from '../codec/hash.ts';
+
+/** Beacon-derived seed per verifier, through the civic codec (length-prefixed, domain-tagged). */
 function rngSeed(beaconDigest: string, epochPseudonym: string): Uint8Array {
-  return createHash('sha256').update(`${beaconDigest}|${epochPseudonym}`, 'utf8').digest();
+  return Buffer.from(
+    civicDomainDigest(
+      'sunrey/civic/gold_task_seed/v1',
+      Buffer.concat([encodeString(beaconDigest), encodeString(epochPseudonym)]),
+    ),
+    'hex',
+  );
 }
 
 import { civicRecordDigest } from '../codec/hash.ts';
@@ -49,9 +60,15 @@ export function buildVerifierGoldPoolManifest(input: {
   });
 }
 
-/** Disjoint from Wave 5 calibration split by domain + pool version hash. */
-export function goldPoolDisjointFromCalibrationSplit(manifest: VerifierGoldPoolManifest, calibrationSplitDomain: string): boolean {
-  return manifest.splitDomain !== calibrationSplitDomain;
+/**
+ * The verifier gold pool must never overlap the Wave 5 gold sets: no shared item id and no shared
+ * snapshot or claim reference. Checked item by item (a different domain string alone proves nothing).
+ */
+export function goldPoolDisjointFromCalibrationSplit(
+  manifest: VerifierGoldPoolManifest,
+  wave5ItemRefs: ReadonlySet<string>,
+): boolean {
+  return manifest.items.every((item) => !wave5ItemRefs.has(item.claimId));
 }
 
 export function goldTaskAssignableClaims(manifest: VerifierGoldPoolManifest): readonly AssignableClaim[] {
@@ -70,7 +87,7 @@ export function shouldInjectGoldTask(
   epochPseudonym: string,
   goldRateQ32: bigint,
 ): boolean {
-  const rng = new DetRng('gold-mix', rngSeed(beaconDigest, epochPseudonym));
+  const rng = new DetRng('sunrey/civic/gold-mix/v1', rngSeed(beaconDigest, epochPseudonym));
   return rng.below(ONE) < goldRateQ32;
 }
 
@@ -83,7 +100,7 @@ export function pickGoldAssignmentForVerifier(input: {
   if (candidates.length === 0) {
     return undefined;
   }
-  const rng = new DetRng('gold-pick', rngSeed(input.beaconDigest, input.epochPseudonym));
+  const rng = new DetRng('sunrey/civic/gold-pick/v1', rngSeed(input.beaconDigest, input.epochPseudonym));
   return candidates[Number(rng.below(BigInt(candidates.length)))];
 }
 
