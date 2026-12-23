@@ -54,7 +54,12 @@ export function scanValueForI3(path: string, value: unknown, findings: I3ScanFin
     return;
   }
   if (typeof value === 'string') {
-    if (path.endsWith('userAgent') || path.includes('.ip') || path.includes('sessionBearer')) {
+    const isRedeemSessionBearer = path.endsWith('.result.sessionBearer') || path === 'result.sessionBearer';
+    if (
+      path.endsWith('userAgent') ||
+      path.includes('.ip') ||
+      (path.includes('sessionBearer') && !isRedeemSessionBearer)
+    ) {
       findings.push({ path, reason: 'verifier-private cross-epoch or network identifier in payload' });
     }
     if (VERIFIER_I3_FORBIDDEN_VALUE_RE.test(value) && (path.includes('response') || path === '$')) {
