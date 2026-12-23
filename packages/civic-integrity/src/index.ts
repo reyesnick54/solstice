@@ -14,6 +14,7 @@ export {
 } from './invariants.ts';
 export {
   CIP_DOMAIN_LAYERS,
+  CIP_L4_MEASURES_DESCRIPTOR,
   CIP_LAYER_DESCRIPTORS,
   layerOrdinal,
   type CipDomainLayer,
