@@ -145,6 +145,19 @@ PoBV is the verification gate implementation. Required properties:
 5. **Correlated-surprise collusion caps** — detected correlation reduces weight
    deterministically; parameters are governance-bounded (§8).
 
+**Epoch verification beacon (assignment randomness).** Each verification epoch
+derives a public beacon digest from the epoch id, the finalized block id at
+`epoch_start_height − L` (default lookback `L = 64` blocks), and the previous
+epoch beacon (`beacon_0` is 64 zero digits). Blind assignment ranks are a
+deterministic function of that beacon and registered `psi_e` values.
+
+| Topic | Posture |
+| --- | --- |
+| Residual risk | A block proposer can withhold one block to bias which finalized hash anchors `h_e` at the lookback boundary |
+| Mitigations | Lookback depth `L`, beacon chaining across epochs, public replay of assignment roots |
+| Future options | VRF-based beacon or an external unbiased randomness beacon (not implemented in simulation) |
+| `legalReviewState` | `RESEARCH_REQUIRED` — not counsel advice on production beacon sourcing |
+
 **Gate acceptance conditions (C1–C6)** — all must hold for a claim transition to
 `VERIFIED` (names are stable contracts for later code):
 

@@ -41,6 +41,30 @@ function assertAllConditionsMet(conditions: GateConditionResults): void {
   }
 }
 
+function validateConditionsForTarget(to: ClaimStatus, conditions: GateConditionResults): void {
+  if (to === 'CORROBORATED' || to === 'DISPUTED') {
+    assertAllConditionsMet(conditions);
+    return;
+  }
+  if (to === 'NEEDS_EVIDENCE') {
+    if (conditions.C1) {
+      throw new Error('NEEDS_EVIDENCE requires C1=false');
+    }
+    return;
+  }
+  if (to === 'OPEN') {
+    if (!conditions.C1) {
+      throw new Error('OPEN requires C1=true');
+    }
+    const allTrue = (['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] as const).every((key) => conditions[key]);
+    if (allTrue) {
+      throw new Error('OPEN cannot carry all-true gate conditions');
+    }
+    return;
+  }
+  throw new Error(`issueGateDecision does not support target status ${to}`);
+}
+
 /**
  * Internal gate constructor — not re-exported from the package index.
  * Wave 0 simulation only; production verification uses the governed gate runtime.
@@ -55,7 +79,7 @@ export function issueGateDecision(input: IssueGateDecisionInput): GateDecision {
   if (input.parameterSetVersion.length === 0) {
     throw new TypeError('parameterSetVersion required');
   }
-  assertAllConditionsMet(input.conditions);
+  validateConditionsForTarget(input.to, input.conditions);
   return Object.freeze({
     [gateDecisionBrand]: true as const,
     claimId: input.claimId,

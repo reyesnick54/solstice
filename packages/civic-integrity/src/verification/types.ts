@@ -22,3 +22,17 @@ export type GateSubjectContext = Readonly<{
   readonly subjectKind: string;
   readonly privacyBundleOk: boolean;
 }>;
+
+export type CoordinationFlagRecordV1 = Readonly<{
+  readonly schemaVersion: 'cip.coordination_flag.v1';
+  readonly epochId: string;
+  readonly flaggedPseudonyms: readonly string[];
+  readonly clusterDigest: string;
+}>;
+
+export type TrackRecordUpdateV1 = Readonly<{
+  readonly epochPseudonym: string;
+  readonly correctDelta: bigint;
+  readonly totalDelta: bigint;
+  readonly brierDeltaQ32: bigint;
+}>;
