@@ -4,7 +4,7 @@ import { participationEpochPseudonym } from '../privacy/participation-tokens.ts'
 import { buildAssignments, type AssignableClaim, type AssignmentEpochRecord } from '../verification/assignment.ts';
 import { commitBallot, revealBallot } from '../verification/ballots.ts';
 import type { EpochVerifierRegistration } from '../verification/identity.ts';
-import { wrapSkyreyWave9Body } from './envelope.ts';
+import { wrapSkyreyWave9Body } from './wave9-envelope.ts';
 import type {
   CommitBallotRequest,
   RegisterVerifierRequest,

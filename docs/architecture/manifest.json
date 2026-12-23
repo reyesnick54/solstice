@@ -1555,6 +1555,8 @@
         "packages/persistence",
         "packages/treasury",
         "packages/sunrey-chain",
+        "packages/civic-integrity",
+        "packages/sunrey-sdk",
         "packages/sunrey-agent",
         "packages/personal-economic-graph",
         "packages/platform",

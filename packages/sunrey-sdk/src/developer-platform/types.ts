@@ -45,6 +45,8 @@ export const DEVELOPER_SCOPES = [
   'HUMAN_INFORMATION_READ',
   'HUMAN_INFORMATION_REQUEST',
   'HUMAN_INFORMATION_CLEAN_ROOM',
+  'CIVIC_INTEGRITY_READ',
+  'CIVIC_INTEGRITY_EXPORT',
 ] as const;
 export type DeveloperPermission = (typeof DEVELOPER_SCOPES)[number];
 

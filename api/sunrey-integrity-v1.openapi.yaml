@@ -1,0 +1,127 @@
+openapi: 3.1.0
+info:
+  title: SunRey Civic Integrity public API
+  version: v1
+  description: >
+    Read-mostly Civic Integrity Protocol (CIP) anchored record. Simulation and
+    sandbox only; measures stay unpublished unless the deployment environment
+    is SIMULATION or SANDBOX. No subject measure ranking endpoints. Not legal
+    advice. Does not activate live connectors or paid export without
+    skyrey-integrity-api-paid-access.
+servers:
+  - url: http://127.0.0.1:18443
+    description: Local platform API integrity surface
+tags:
+  - name: CIVIC_INTEGRITY
+paths:
+  /v1/integrity/bootstrap:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityBootstrap
+      summary: Capability, scope, and envelope metadata for the integrity API
+      responses:
+        "200":
+          description: Bootstrap payload in CivicIntegrityApiEnvelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityBootstrapResponse'
+  /v1/integrity/export:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityExport
+      summary: Resumable canonical NDJSON export (developer scope civic:export)
+      security:
+        - DeveloperApiKey: []
+      parameters:
+        - in: query
+          name: asOf
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Envelope metadata; body may stream NDJSON when license active
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+        "403":
+          description: Missing scope or LICENSE_REQUIRED for export
+components:
+  securitySchemes:
+    DeveloperApiKey:
+      type: apiKey
+      in: header
+      name: X-SunRey-Developer-Key
+      description: Server credential id. Pair with X-SunRey-Developer-Secret for DEVELOPER routes.
+  schemas:
+    CivicIntegrityApiEnvelope:
+      type: object
+      required: [schema, apiVersion, requestId, asOf, state, data]
+      properties:
+        schema:
+          type: string
+          const: sunrey.civic_integrity.api_envelope.v1
+        apiVersion:
+          type: string
+          const: v1
+        requestId:
+          type: string
+        asOf:
+          type: string
+          format: date-time
+        state:
+          $ref: '#/components/schemas/CivicIntegrityApiState'
+        data:
+          type: object
+    CivicIntegrityApiState:
+      type: object
+      required:
+        - dataState
+        - networkState
+        - anchoredRecordLabel
+        - notARanking
+        - measurePublication
+      properties:
+        dataState:
+          type: string
+        networkState:
+          type: string
+        anchoredRecordLabel:
+          type: string
+          const: PUBLIC_INSTITUTIONAL_RECORD
+        notARanking:
+          type: boolean
+          const: true
+        measurePublication:
+          type: string
+    CivicIntegrityBootstrapResponse:
+      allOf:
+        - $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+        - type: object
+          properties:
+            data:
+              type: object
+              required: [schema, permissions, scopeAliases, exportLicenseRequired]
+              properties:
+                schema:
+                  type: string
+                  const: sunrey.civic_integrity.bootstrap.v1
+                permissions:
+                  type: array
+                  items:
+                    type: string
+                scopeAliases:
+                  type: object
+                  additionalProperties:
+                    type: string
+                exportLicenseRequired:
+                  type: boolean
+                  const: true

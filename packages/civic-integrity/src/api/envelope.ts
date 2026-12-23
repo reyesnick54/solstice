@@ -1,36 +1,117 @@
-/**
- * Wave 9 uniform response envelope (P9.1). Used by civic platform and chain SkyRey read APIs.
- */
+import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
-export type SkyreyApiDataState = 'TESTNET' | 'SIMULATION_FIXTURE';
+import type { SkyreyTradingProfile } from '../policy/facts.ts';
 
-export type SkyreyApiNetworkState = 'testnet' | 'simulation';
+export const CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA = 'sunrey.civic_integrity.api_envelope.v1' as const;
 
-export type SkyreyWave9StateEnvelope = Readonly<{
-  readonly dataState: SkyreyApiDataState;
-  readonly networkState: SkyreyApiNetworkState;
-  readonly testCoinLabel: 'NON_PRODUCTION_TEST_COINS';
+export type CivicIntegrityApiVersion = 'v1';
+
+export type CivicIntegrityRecordDataState =
+  | 'CIVIC_RECORD_SIMULATION'
+  | 'CIVIC_RECORD_SANDBOX'
+  | 'CIVIC_RECORD_TESTNET'
+  | 'CIVIC_RECORD_UNAVAILABLE';
+
+export type CivicIntegrityNetworkState = SkyreyTradingProfile;
+
+export type CivicIntegrityApiState = Readonly<{
+  readonly dataState: CivicIntegrityRecordDataState;
+  readonly networkState: CivicIntegrityNetworkState;
+  readonly anchoredRecordLabel: 'PUBLIC_INSTITUTIONAL_RECORD';
+  readonly notARanking: true;
+  readonly measurePublication: 'UNPUBLISHED' | 'PUBLICATION_DISABLED' | 'UNPUBLISHED_MEASURE';
 }>;
 
-export function skyreyApiDataStateForNetworkId(networkId: string): SkyreyApiDataState {
-  return networkId.includes('testnet') ? 'TESTNET' : 'SIMULATION_FIXTURE';
+export type CivicIntegrityApiEnvelope<T> = Readonly<{
+  readonly schema: typeof CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA;
+  readonly apiVersion: CivicIntegrityApiVersion;
+  readonly requestId: string;
+  readonly asOf: UtcInstant;
+  readonly state: CivicIntegrityApiState;
+  readonly data: T;
+}>;
+
+export type CivicIntegrityApiErrorBody = Readonly<{
+  readonly code: string;
+  readonly message: string;
+  readonly retryable: boolean;
+}>;
+
+export type CivicIntegrityApiErrorEnvelope = Readonly<{
+  readonly schema: typeof CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA;
+  readonly apiVersion: CivicIntegrityApiVersion;
+  readonly requestId: string;
+  readonly asOf: UtcInstant;
+  readonly state: CivicIntegrityApiState;
+  readonly error: CivicIntegrityApiErrorBody;
+}>;
+
+export type CivicIntegrityPlatformEnvironment = 'SIMULATION' | 'SANDBOX' | 'PRODUCTION';
+
+export function civicIntegrityRecordDataState(input: {
+  readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
+  readonly networkState: CivicIntegrityNetworkState;
+}): CivicIntegrityRecordDataState {
+  if (input.platformEnvironment === 'SIMULATION') {
+    return 'CIVIC_RECORD_SIMULATION';
+  }
+  if (input.platformEnvironment === 'SANDBOX') {
+    return 'CIVIC_RECORD_SANDBOX';
+  }
+  if (input.networkState === 'testnet') {
+    return 'CIVIC_RECORD_TESTNET';
+  }
+  return 'CIVIC_RECORD_UNAVAILABLE';
 }
 
-export function skyreyApiNetworkStateForNetworkId(networkId: string): SkyreyApiNetworkState {
-  return networkId.includes('testnet') ? 'testnet' : 'simulation';
-}
-
-export function skyreyWave9StateEnvelope(networkId: string): SkyreyWave9StateEnvelope {
+export function civicIntegrityApiState(input: {
+  readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
+  readonly networkState: CivicIntegrityNetworkState;
+  readonly measurePublication?: CivicIntegrityApiState['measurePublication'];
+}): CivicIntegrityApiState {
   return Object.freeze({
-    dataState: skyreyApiDataStateForNetworkId(networkId),
-    networkState: skyreyApiNetworkStateForNetworkId(networkId),
-    testCoinLabel: 'NON_PRODUCTION_TEST_COINS',
+    dataState: civicIntegrityRecordDataState(input),
+    networkState: input.networkState,
+    anchoredRecordLabel: 'PUBLIC_INSTITUTIONAL_RECORD',
+    notARanking: true,
+    measurePublication: input.measurePublication ?? 'PUBLICATION_DISABLED',
   });
 }
 
-export function wrapSkyreyWave9Body<T extends Record<string, unknown>>(
-  networkId: string,
-  data: T,
-): SkyreyWave9StateEnvelope & T {
-  return Object.freeze({ ...skyreyWave9StateEnvelope(networkId), ...data });
+export function wrapCivicIntegritySuccess<T>(input: {
+  readonly requestId: string;
+  readonly asOf?: UtcInstant;
+  readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
+  readonly networkState: CivicIntegrityNetworkState;
+  readonly measurePublication?: CivicIntegrityApiState['measurePublication'];
+  readonly data: T;
+}): CivicIntegrityApiEnvelope<T> {
+  const asOf = input.asOf ?? asUtcInstant(new Date().toISOString());
+  return Object.freeze({
+    schema: CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA,
+    apiVersion: 'v1',
+    requestId: input.requestId,
+    asOf,
+    state: civicIntegrityApiState(input),
+    data: input.data,
+  });
+}
+
+export function wrapCivicIntegrityError(input: {
+  readonly requestId: string;
+  readonly asOf?: UtcInstant;
+  readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
+  readonly networkState: CivicIntegrityNetworkState;
+  readonly measurePublication?: CivicIntegrityApiState['measurePublication'];
+  readonly error: CivicIntegrityApiErrorBody;
+}): CivicIntegrityApiErrorEnvelope {
+  const asOf = input.asOf ?? asUtcInstant(new Date().toISOString());
+  return Object.freeze({
+    schema: CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA,
+    apiVersion: 'v1',
+    requestId: input.requestId,
+    asOf,
+    state: civicIntegrityApiState(input),
+    error: input.error,
+  });
 }
