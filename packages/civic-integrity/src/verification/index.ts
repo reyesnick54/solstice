@@ -5,3 +5,26 @@ export * from './track-record.ts';
 export * from './trusted-core.ts';
 export * from './collusion.ts';
 export * from './collusion-review.ts';
+export {
+  decideGateBridgingOutcome,
+  computeGateBridgedSignal,
+  digestGateBridgingModel,
+  type GateBridgingBallot,
+  type GateBridgingResult,
+  type GateBridgingOutcome,
+} from './gate-bridging.ts';
+export {
+  stakeFromTrackRecord,
+  cappedInfluence,
+  S_EFF_CAP_Q32,
+  applyGateCollusionCap,
+  type VerifierTrackRecord,
+  type BallotInfluenceInput,
+} from './gate-influence.ts';
+export type {
+  BallotRevealState,
+  RevealedBallot,
+  GateChallengeState,
+  GateSourceAdmission,
+  GateSubjectContext,
+} from './types.ts';
