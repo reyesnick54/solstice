@@ -19,7 +19,16 @@ export function computeLensDisagreement(results: readonly MeasureResult[]): Lens
       outcomeStatesDiffer: false,
     });
   }
-  const [a, b] = results;
+  const a = results[0];
+  const b = results[1];
+  if (!a || !b) {
+    return Object.freeze({
+      intervalsOverlap: true,
+      medianGapDifferenceQ32: 0n,
+      coverageDifferenceQ32: 0n,
+      outcomeStatesDiffer: false,
+    });
+  }
   const overlap =
     a.gapInterval !== null &&
     b.gapInterval !== null &&

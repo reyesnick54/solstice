@@ -1,6 +1,7 @@
 import type { UtcInstant } from '@solstice/domain';
 
-import type { CegEdge, CegNode } from '../graph/nodes.ts';
+import type { CegEdge } from '../graph/edges.ts';
+import type { CegNode } from '../graph/nodes.ts';
 import { queryCegEdges, queryCegNodes, type CegGraphQueryMode } from '../graph/query.ts';
 import { compareCodeUnits } from './common.ts';
 import type { AssignCommitmentDomainPayload, BoardDecisionV1 } from './board.ts';

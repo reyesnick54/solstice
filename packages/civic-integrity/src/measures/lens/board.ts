@@ -28,7 +28,7 @@ export type LensRegistrySnapshot = Readonly<{
   readonly defaultDisplayLensIdByDomain: ReadonlyMap<CivicPolicyDomainId, string>;
 }>;
 
-function digestPayload(tag: string, payload: Record<string, unknown>): string {
+function digestLensBoardPayload(tag: 'sunrey/civic/board_decision/v1', payload: Record<string, unknown>): string {
   return civicRecordDigest(tag, payload);
 }
 
@@ -36,7 +36,7 @@ export function buildLensRegistryFromDecisions(
   decisions: readonly LensBoardDecision[],
   lensSpecs: readonly ApprovedLensSpec[],
 ): LensRegistrySnapshot {
-  const lensesByDomain = new Map<CivicPolicyDomainId, ApprovedLensSpec[]>();
+  const lensesByDomain = new Map<CivicPolicyDomainId, readonly ApprovedLensSpec[]>();
   const defaultDisplayLensIdByDomain = new Map<CivicPolicyDomainId, string>();
   const approvedPairs = new Set<string>();
 
@@ -66,15 +66,16 @@ export function buildLensRegistryFromDecisions(
       if (!approvedPairs.has(`${domainId}\0${spec.lensId}`)) {
         continue;
       }
-      const bucket = lensesByDomain.get(domainId) ?? [];
-      bucket.push(spec);
+      const bucket = [...(lensesByDomain.get(domainId) ?? []), spec];
       lensesByDomain.set(domainId, bucket);
     }
   }
 
   for (const [domainId, bucket] of lensesByDomain.entries()) {
-    bucket.sort((left, right) => (left.lensId < right.lensId ? -1 : left.lensId > right.lensId ? 1 : 0));
-    lensesByDomain.set(domainId, Object.freeze([...bucket]));
+    const sorted = [...bucket].sort((left, right) =>
+      left.lensId < right.lensId ? -1 : left.lensId > right.lensId ? 1 : 0,
+    );
+    lensesByDomain.set(domainId, Object.freeze(sorted));
   }
 
   return Object.freeze({
@@ -106,7 +107,7 @@ export function lensBoardDecisionDigest(input: {
   readonly parameters?: LensParameters;
   readonly evidenceWeights?: EvidenceWeightTable;
 }): string {
-  return digestPayload('sunrey/civic/board_decision/v1', {
+  return digestLensBoardPayload('sunrey/civic/board_decision/v1', {
     kind: input.kind,
     lensId: input.lensId,
     lensVersion: input.lensVersion,
