@@ -45,3 +45,27 @@ export {
   buildWave8FixtureBoardLog,
   wave8FixtureBoardDecisions,
 } from './board/fixtures.ts';
+
+export {
+  CIP_COMMITMENT_OBSERVATION_SCHEMA,
+  OBSERVATION_REFUSAL_CODES,
+  buildCommitmentObservationV1,
+  commitmentObservationDigest,
+  proposedFactClaimId,
+  resolveObservationPredicate,
+  validateCommitmentObservationProposal,
+  type CommitmentObservationV1,
+  type CommitmentObservedV1,
+  type ObservationRefusal,
+  type ObservationRefusalCode,
+} from './observations.ts';
+
+export {
+  evidenceIsStale,
+  evidenceState,
+  evidenceWeightQ32,
+  type EvidenceStateInput,
+  type SourceRevisionDetected,
+} from './evidence-weight.ts';
+
+export { evaluateCommitment, type CommitmentEvidenceSummary, type ObservationEvaluationRow } from './evaluate.ts';

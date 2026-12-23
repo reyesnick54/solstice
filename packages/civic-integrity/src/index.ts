@@ -120,6 +120,8 @@ export {
   type TransitionRefusalCode,
 } from './status/transitions.ts';
 
+export { claimStatusAsOf } from './status/read.ts';
+
 export type { GateDecision, GateConditionResults } from './gate/decision.ts';
 
 export * from './verification/index.ts';

@@ -246,3 +246,48 @@ export function extractNormalizedFigures(text: string): readonly string[] {
 function compareCodeUnits(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
+
+/**
+ * Parse a normalized `N:` figure into integer minor units (scale 0).
+ * Uses the first matching figure when several numbers are cited.
+ */
+export function minorUnitsFromNormalizedFigures(figures: readonly string[]): bigint | undefined {
+  for (const figure of figures) {
+    if (!figure.startsWith('N:')) {
+      continue;
+    }
+    const raw = figure.slice(2);
+    const [intPart, fracPart] = raw.split('.');
+    if (fracPart !== undefined && fracPart.replace(/0+$/u, '').length > 0) {
+      return undefined;
+    }
+    try {
+      return BigInt(intPart!);
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+export function observationQuantityEntailedBySpans(input: {
+  readonly assertionUtf8: string;
+  readonly valueMinor: bigint;
+  readonly citations: CipSpanEntailmentInput['citations'];
+}, evidence: CipSpanEvidencePort): CipSpanEntailmentResult {
+  const entailment = checkSpanEntailment(
+    { assertionUtf8: input.assertionUtf8, citations: input.citations },
+    evidence,
+  );
+  if (!entailment.ok) {
+    return entailment;
+  }
+  const minor = minorUnitsFromNormalizedFigures(entailment.figures);
+  if (minor === undefined) {
+    return reject('VALUE_NOT_IN_SPAN', { figure: input.valueMinor.toString(10) });
+  }
+  if (minor !== input.valueMinor) {
+    return reject('VALUE_NOT_IN_SPAN', { figure: input.valueMinor.toString(10) });
+  }
+  return entailment;
+}
