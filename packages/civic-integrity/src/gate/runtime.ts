@@ -89,6 +89,7 @@ export type GateEpochInput = Readonly<{
 }>;
 
 export type GateClaimMetrics = Readonly<{
+  readonly coreModelMuQ32: bigint;
   readonly coreInterceptQ32: bigint | null;
   readonly weightedSupportQ32: bigint;
   readonly supportingDispersionQ32: bigint;
@@ -194,6 +195,7 @@ export function computeClaimMetrics(input: Readonly<{
     }
   }
   return Object.freeze({
+    coreModelMuQ32: input.coreModel.mu,
     coreInterceptQ32: claimIntercept(
       input.coreModel,
       input.claimId,
@@ -208,21 +210,30 @@ export function computeClaimMetrics(input: Readonly<{
   });
 }
 
+function c4ClaimIntercept(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): bigint | null {
+  if (m.coreInterceptQ32 === null) {
+    return null;
+  }
+  return params.c4InterceptUsesMuPlusClaimIntercept ? m.coreModelMuQ32 + m.coreInterceptQ32 : m.coreInterceptQ32;
+}
+
 export function evaluateC4Corroboration(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): boolean {
+  const intercept = c4ClaimIntercept(m, params);
   return (
     !m.coordinationFlagged &&
-    m.coreInterceptQ32 !== null &&
-    m.coreInterceptQ32 >= params.betaPlusQ32 &&
+    intercept !== null &&
+    intercept >= params.betaPlusQ32 &&
     m.weightedSupportQ32 >= params.thetaQ32 &&
     m.supportingDispersionQ32 >= params.deltaQ32
   );
 }
 
 export function evaluateC4Disputed(m: GateClaimMetrics, params: SkyreyVerificationParameterSetV1): boolean {
+  const intercept = c4ClaimIntercept(m, params);
   return (
     !m.coordinationFlagged &&
-    m.coreInterceptQ32 !== null &&
-    m.coreInterceptQ32 <= -params.betaPlusQ32 &&
+    intercept !== null &&
+    intercept <= -params.betaPlusQ32 &&
     m.weightedSupportQ32 <= ONE - params.thetaQ32 &&
     m.opposingDispersionQ32 >= params.deltaQ32
   );
