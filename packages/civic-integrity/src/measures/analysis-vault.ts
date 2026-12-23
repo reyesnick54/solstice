@@ -26,8 +26,8 @@ export function sealMeasureAnalysis(
 ): string {
   const payload: MeasureAnalysisSeal = Object.freeze({
     schemaVersion: 'cip.measure_analysis.v1',
-    label: 'analysis',
     ...input,
+    label: 'analysis',
     legalReviewState: 'RESEARCH_REQUIRED',
   });
   const record = vault.seal(CIP_MEASURE_ANALYSIS_VAULT_KIND, payload);

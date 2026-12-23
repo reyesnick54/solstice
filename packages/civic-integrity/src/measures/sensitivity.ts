@@ -32,10 +32,6 @@ export type SensitivityReport = MeasureAnalysisSeal & {
   };
 };
 
-function seedBytes(base: string, suffix: string): Uint8Array {
-  return Uint8Array.from(Buffer.concat([encodeString(base), encodeString(suffix)]));
-}
-
 function domainKey(ctx: MeasureComputationContext): { domainId: string; subjectId: string } {
   const binding = ctx.domainBindings[0];
   if (!binding) {
@@ -171,6 +167,7 @@ export function buildSensitivityReport(
   });
 
   const vaultRecordSha256 = sealMeasureAnalysis(vault, {
+    label: 'analysis',
     lensVersion: report.lensVersion,
     seed: report.seed,
     snapshotDigest: report.snapshotDigest,

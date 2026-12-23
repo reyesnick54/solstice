@@ -116,6 +116,7 @@ export function buildCounterfactualReport(
   });
 
   const vaultRecordSha256 = sealMeasureAnalysis(vault, {
+    label: 'analysis',
     lensVersion: report.lensVersion,
     seed: report.seed,
     snapshotDigest: report.snapshotDigest,
