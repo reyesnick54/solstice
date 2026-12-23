@@ -42,6 +42,35 @@ export type CivicPoliticalDataField = (typeof CIVIC_POLITICAL_DATA_FIELD_DENYLIS
 export type CivicGraphDeniedField = CivicPoliticalDataField;
 
 /**
+ * Substrings refused in measure domain taxonomy ids and labels (P8.1 — not party/ideology/campaign vocabulary).
+ */
+export const CIVIC_POLITICAL_TAXONOMY_TERM_DENYLIST = Object.freeze([
+  'campaign',
+  'conservative',
+  'democrat',
+  'election',
+  'electoral',
+  'gop',
+  'ideology',
+  'labour',
+  'left-wing',
+  'left_wing',
+  'leftwing',
+  'liberal',
+  'partisan',
+  'political-party',
+  'political_party',
+  'republican',
+  'right-wing',
+  'right_wing',
+  'rightwing',
+  'socialist',
+  'tory',
+] as const);
+
+export type CivicPoliticalTaxonomyTerm = (typeof CIVIC_POLITICAL_TAXONOMY_TERM_DENYLIST)[number];
+
+/**
  * Field names that identify a natural person as a civic graph subject (I2).
  */
 export const CIVIC_NATURAL_PERSON_SUBJECT_FIELD_DENYLIST = Object.freeze([

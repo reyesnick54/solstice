@@ -44,7 +44,43 @@ export {
 export * from './graph/index.ts';
 export * from './sources/index.ts';
 export * from './claim-engine/index.ts';
-export { CIVIC_MEASURES_MODULE_PLACEHOLDER } from './measures/index.ts';
+export { PUBLICATION_ENABLED } from './measures/index.ts';
+export type {
+  BoardDecisionApproval,
+  BoardDecisionKind,
+  BoardDecisionPayload,
+  BoardDecisionV1,
+  MethodologyBoardGenesisV1,
+  MethodologyBoardMember,
+  MethodologyBoardRegistryEvent,
+} from './measures/board.ts';
+export {
+  BOARD_DECISION_SCHEMA,
+  DEFAULT_METHODOLOGY_BOARD_QUORUM,
+  MethodologyBoardRegistry,
+  activeDecisions,
+  boardDecisionPayloadDigest,
+  boardMemberPublicKeyFromSeed,
+  commitmentsInDomain,
+  domainOf,
+  fixtureTaxonomyPayload,
+  recordMethodologyBoardGenesis,
+  sealBoardDecision,
+  signBoardDecisionApproval,
+} from './measures/board.ts';
+export type { MeasureDomainDefinition, MeasureDomainTaxonomyV1 } from './measures/domain.ts';
+export {
+  FIXTURE_MEASURE_DOMAIN_TAXONOMY_DOMAINS,
+  MEASURE_DOMAIN_TAXONOMY_SCHEMA,
+  buildMeasureDomainTaxonomy,
+  fixtureMeasureDomainTaxonomy,
+  validateMeasureDomainTaxonomyDomains,
+} from './measures/domain.ts';
+export {
+  CIVIC_BOARD_DECISIONS_ANCHOR_SCHEMA,
+  boardDecisionsAnchorPayload,
+  buildBoardDecisionsAnchorBatch,
+} from './measures/anchor.ts';
 export {
   SKYREY_TESTNET_EMISSION_PARAMS_V2,
   SKYREY_TESTNET_EMISSION_PARAMS_V3,

@@ -28,7 +28,7 @@ describe('CIP invariant I1 — no measure-to-money', () => {
 
   it('linter fixture: measures import on emission path names I1', () => {
     const rel = 'packages/sunrey-chain/src/skyrey/emission/bad-import-fixture.ts';
-    const source = "import { CIVIC_MEASURES_MODULE_PLACEHOLDER } from '../../../../civic-integrity/src/measures/index.ts';\nvoid CIVIC_MEASURES_MODULE_PLACEHOLDER;\n";
+    const source = "import { PUBLICATION_ENABLED } from '../../../../civic-integrity/src/measures/index.ts';\nvoid PUBLICATION_ENABLED;\n";
     const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((row) => row.rule === 'cip-i1-score-blindness-import');
     assert.ok(hit);
     assert.match(hit!.message, /I1/);

@@ -1,1 +1,2 @@
-import { CIVIC_MEASURES_MODULE_PLACEHOLDER } from '@solstice/civic-integrity/measures';
+import { PUBLICATION_ENABLED } from '@solstice/civic-integrity/measures';
+void PUBLICATION_ENABLED;

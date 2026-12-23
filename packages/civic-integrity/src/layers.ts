@@ -1,13 +1,19 @@
 import type { CipInvariantId } from './invariants.ts';
 
-/** Domain layers covered by this package (L1–L4). */
-export const CIP_DOMAIN_LAYERS = ['L1_ONTOLOGY', 'L2_PROPOSALS', 'L3_VERIFICATION_GATE', 'L4_APPEND_LOG'] as const;
+/** Domain layers covered by this package (L1–L4 plus L4 measures descriptor; see ADR-0056). */
+export const CIP_DOMAIN_LAYERS = [
+  'L1_ONTOLOGY',
+  'L2_PROPOSALS',
+  'L3_VERIFICATION_GATE',
+  'L4_APPEND_LOG',
+  'L4_MEASURES',
+] as const;
 
 export type CipDomainLayer = (typeof CIP_DOMAIN_LAYERS)[number];
 
 export type CipLayerDescriptor = Readonly<{
   layer: CipDomainLayer;
-  ordinal: 1 | 2 | 3 | 4;
+  ordinal: 1 | 2 | 3 | 4 | 5;
   purpose: string;
   invariantIds: readonly CipInvariantId[];
 }>;
@@ -37,8 +43,15 @@ export const CIP_LAYER_DESCRIPTORS: Readonly<Record<CipDomainLayer, CipLayerDesc
     purpose: 'Append-only event projections reproducible at a boundary timestamp.',
     invariantIds: Object.freeze(['I6_APPEND_ONLY_REPRODUCIBLE'] as const),
   }),
+  L4_MEASURES: Object.freeze({
+    layer: 'L4_MEASURES',
+    ordinal: 5,
+    purpose:
+      'Domain-level measures, plural lenses, and methodology board decisions (ADR-0053 L4; ADR-0056). Not person scores.',
+    invariantIds: Object.freeze(['I1_NO_SCORE_LINKED_REWARDS', 'I4_NO_COMPOSITE_RANKINGS', 'I6_APPEND_ONLY_REPRODUCIBLE'] as const),
+  }),
 });
 
-export function layerOrdinal(layer: CipDomainLayer): 1 | 2 | 3 | 4 {
+export function layerOrdinal(layer: CipDomainLayer): 1 | 2 | 3 | 4 | 5 {
   return CIP_LAYER_DESCRIPTORS[layer].ordinal;
 }

@@ -1,5 +1,10 @@
 /**
- * Wave 0 placeholder. Civic measures and lenses live here in later waves.
- * Downstream economics and Exchange code must not import this module (CIP I1).
+ * Civic measures and methodology board (P8.1). Publication remains off until counsel review.
  */
-export const CIVIC_MEASURES_MODULE_PLACEHOLDER = 'WAVE_0_INACTIVE' as const;
+
+/** Not a LIVE_* flag — publication API stays disabled in testnet scaffolding. */
+export const PUBLICATION_ENABLED = false as const;
+
+export * from './anchor.ts';
+export * from './board.ts';
+export * from './domain.ts';
