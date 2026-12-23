@@ -1,4 +1,13 @@
-import { createHash } from 'node:crypto';
+/**
+ * Brier settlement (P6.9, algorithm A7 part 2).
+ *
+ * After a claim's challenge window closes with a final gate outcome, every revealed ballot earns
+ *   ΔR = qmul(qmul(rho, s_eff), 4·(ONE/4 − qmul(d, d))),  d = p − o
+ * with rho from the verifier's level and s_eff its capped influence from the epoch's collusion step.
+ * OPEN and NEEDS_EVIDENCE claims settle nothing. A NON_REVEAL costs a fixed penalty and never earns.
+ * Per epoch pseudonym the total is floor-at-zero, converted to work minor units with a fixed rule,
+ * and fed to the existing WISE emission (SettledWork has no score field; I1).
+ */
 
 import {
   computeEmissionComputation,
@@ -6,165 +15,143 @@ import {
   type SettledVerifierWork,
   type SettledWork,
 } from '@solstice/sunrey-chain/skyrey/emission';
-import {
-  SKYREY_TESTNET_EMISSION_PARAMS_V3,
-  wiseParameterSetForEpoch,
-} from '@solstice/sunrey-chain/native-assets/wise';
-import type { ClaimStatus } from '../status/status.ts';
-import { ONE, qmul } from './fixed.ts';
-import { rhoForLevel, type VerifierLevel } from './levels.ts';
-import { cappedInfluence, stakeFromTrackRecord, type VerifierTrackRecord } from './gate-influence.ts';
-import type { SkyreyVerificationParameterSetV1 } from './params.ts';
-import type { RevealedBallot } from './types.ts';
+import { SKYREY_TESTNET_EMISSION_PARAMS_V3, wiseParameterSetForEpoch } from '@solstice/sunrey-chain/native-assets/wise';
+
+import { civicDomainDigest, civicRecordDigest } from '../codec/hash.ts';
+import { compareCodeUnits, ONE, qmul } from './fixed.ts';
+import { CIP_VERIFIER_LEVELS_TESTNET_V1, rhoForLevel, type VerifierLevel, type VerifierLevelThresholds } from './levels.ts';
+
+/** Fixed rule: one ΔR point (ONE in Q32.32) is 10^6 work minor units, the SkyRey coin's 6-decimal minor unit. */
+export const SETTLEMENT_WORK_MINOR_PER_POINT = 1_000_000n;
+export const DELTA_R_TO_WORK_MINOR_RULE = 'workMinor = floor(deltaRQ32 * 10^6 / 2^32)' as const;
+
+/** Fixed NON_REVEAL penalty in Q32.32 ΔR points (a parameter, never derived from any score). */
+export const CIP_NON_REVEAL_PENALTY_Q32 = ONE / 10n;
+
+export type SettlementBallot = Readonly<{
+  readonly claimId: string;
+  readonly epochPseudonym: string;
+  readonly nullifier: string;
+  /** Stated probability that the claim is CORROBORATED, Q32.32 in [0, ONE]. */
+  readonly p: bigint;
+  readonly revealState: 'REVEALED' | 'NON_REVEAL';
+}>;
+
+export type FinalClaimOutcome = Readonly<{
+  readonly claimId: string;
+  readonly finalStatus: 'CORROBORATED' | 'DISPUTED' | 'OPEN' | 'NEEDS_EVIDENCE';
+  /** Settlement waits until the challenge window has closed with no pending challenge. */
+  readonly challengeWindowClosed: boolean;
+  readonly pendingChallenge: boolean;
+}>;
 
 export type SettlementContribution = Readonly<{
   readonly epochPseudonym: string;
   readonly deltaRMinor: bigint;
 }>;
 
-/** Fixed Q32.32 → minor-units floor (inverse of `workMinorToWQ32`). */
-export const DELTA_R_Q32_TO_MINOR_RULE =
-  'deltaRMinor = floor(deltaRQ32 / 2^32) via arithmetic right-shift by 32 bits' as const;
+export function brierDeltaQ32(input: Readonly<{ rhoQ32: bigint; sEffQ32: bigint; pQ32: bigint; outcome: 0 | 1 }>): bigint {
+  const d = input.pQ32 - (input.outcome === 1 ? ONE : 0n);
+  return qmul(qmul(input.rhoQ32, input.sEffQ32), 4n * (ONE / 4n - qmul(d, d)));
+}
 
-export const CIP_NON_REVEAL_PENALTY_Q32 = ONE / 10n;
+export function deltaRQ32ToWorkMinor(deltaRQ32: bigint): bigint {
+  return deltaRQ32 <= 0n ? 0n : (deltaRQ32 * SETTLEMENT_WORK_MINOR_PER_POINT) >> 32n;
+}
 
-export type SettleClaimInput = Readonly<{
-  readonly claimId: string;
-  readonly finalStatus: ClaimStatus;
-  readonly ballots: readonly RevealedBallot[];
-  readonly trackRecords: Readonly<Record<string, VerifierTrackRecord>>;
-  readonly levels: Readonly<Record<string, VerifierLevel>>;
-  readonly params: SkyreyVerificationParameterSetV1;
-}>;
-
-function gateOutcomeBit(status: ClaimStatus): 0 | 1 | null {
-  if (status === 'CORROBORATED') {
-    return 1;
+function settledOutcomeBit(outcome: FinalClaimOutcome): 0 | 1 | null {
+  if (!outcome.challengeWindowClosed || outcome.pendingChallenge) {
+    return null;
   }
-  if (status === 'DISPUTED') {
-    return 0;
-  }
+  if (outcome.finalStatus === 'CORROBORATED') return 1;
+  if (outcome.finalStatus === 'DISPUTED') return 0;
   return null;
 }
 
-export function deltaRQ32ForBallot(input: {
-  readonly probabilityQ32: bigint;
-  readonly outcomeBit: 0 | 1;
-  readonly rhoQ32: bigint;
-  readonly influenceQ32: bigint;
-}): bigint {
-  const target = input.outcomeBit === 1 ? ONE : 0n;
-  const d = input.probabilityQ32 - target;
-  const quarter = ONE / 4n;
-  const scoring = 4n * (quarter - qmul(d, d));
-  return qmul(qmul(input.rhoQ32, input.influenceQ32), scoring);
-}
+export type EpochSettlementInput = Readonly<{
+  readonly epochId: string;
+  readonly outcomes: readonly FinalClaimOutcome[];
+  readonly ballots: readonly SettlementBallot[];
+  /** Capped influence s_eff per epoch pseudonym, from the gate epoch's collusion step. */
+  readonly cappedWeights: ReadonlyMap<string, bigint>;
+  /** Level per epoch pseudonym (sealed at the epoch boundary). */
+  readonly levels: ReadonlyMap<string, VerifierLevel>;
+  readonly thresholds?: VerifierLevelThresholds;
+}>;
 
-export function deltaRQ32ToMinor(deltaRQ32: bigint): bigint {
-  if (deltaRQ32 <= 0n) {
-    return 0n;
-  }
-  return deltaRQ32 >> 32n;
-}
+export type EpochSettlement = Readonly<{
+  readonly epochId: string;
+  readonly settledClaims: readonly SettledClaimWork[];
+  readonly contributions: readonly SettlementContribution[];
+  readonly settled: SettledWork;
+  readonly settlementDigest: string;
+}>;
 
-export function settleClaimBallots(input: SettleClaimInput): readonly SettledVerifierWork[] {
-  const outcome = gateOutcomeBit(input.finalStatus);
-  if (outcome === null) {
-    return Object.freeze([]);
-  }
-  const byPseudonym = new Map<string, bigint>();
-  for (const ballot of input.ballots) {
-    const record = input.trackRecords[ballot.epochPseudonym];
-    const stake = record ? stakeFromTrackRecord(record) : 0n;
-    const influence = cappedInfluence(stake);
-    const level = input.levels[ballot.epochPseudonym] ?? 'L0';
-    const rho = rhoForLevel(level);
+/** Settle every claim with a final outcome; claims still open or under challenge settle nothing. */
+export function settleEpoch(input: EpochSettlementInput): EpochSettlement {
+  const thresholds = input.thresholds ?? CIP_VERIFIER_LEVELS_TESTNET_V1;
+  const outcomes = new Map(input.outcomes.map((o) => [o.claimId, o] as const));
+  const perClaim = new Map<string, Map<string, bigint>>();
+  for (const ballot of [...input.ballots].sort(
+    (a, b) => compareCodeUnits(a.claimId, b.claimId) || compareCodeUnits(a.nullifier, b.nullifier),
+  )) {
+    const outcome = outcomes.get(ballot.claimId);
+    const bit = outcome ? settledOutcomeBit(outcome) : null;
+    if (bit === null) {
+      continue;
+    }
+    const row = perClaim.get(ballot.claimId) ?? new Map<string, bigint>();
+    const prior = row.get(ballot.epochPseudonym) ?? 0n;
     if (ballot.revealState === 'NON_REVEAL') {
-      const prior = byPseudonym.get(ballot.epochPseudonym) ?? 0n;
-      byPseudonym.set(ballot.epochPseudonym, prior - CIP_NON_REVEAL_PENALTY_Q32);
-      continue;
+      row.set(ballot.epochPseudonym, prior - CIP_NON_REVEAL_PENALTY_Q32);
+    } else {
+      const delta = brierDeltaQ32({
+        rhoQ32: rhoForLevel(input.levels.get(ballot.epochPseudonym) ?? 'L0', thresholds),
+        sEffQ32: input.cappedWeights.get(ballot.epochPseudonym) ?? 0n,
+        pQ32: ballot.p,
+        outcome: bit,
+      });
+      row.set(ballot.epochPseudonym, prior + (delta > 0n ? delta : 0n));
     }
-    const delta = deltaRQ32ForBallot({
-      probabilityQ32: ballot.probabilityQ32,
-      outcomeBit: outcome,
-      rhoQ32: rho,
-      influenceQ32: influence,
-    });
-    const earn = delta > 0n ? delta : 0n;
-    const prior = byPseudonym.get(ballot.epochPseudonym) ?? 0n;
-    byPseudonym.set(ballot.epochPseudonym, prior + earn);
+    perClaim.set(ballot.claimId, row);
   }
-  const rows: SettledVerifierWork[] = [];
-  const keys = [...byPseudonym.keys()].sort((a, b) => a.localeCompare(b));
-  for (const pseudonym of keys) {
-    const totalQ32 = byPseudonym.get(pseudonym) ?? 0n;
-    const workMinor = deltaRQ32ToMinor(totalQ32);
-    if (workMinor <= 0n) {
-      continue;
-    }
-    rows.push(Object.freeze({ verifierPseudonym: pseudonym, workMinor }));
-  }
-  return Object.freeze(rows);
-}
 
-export function settlementContributionsFromClaims(
-  claims: readonly SettledClaimWork[],
-): readonly SettlementContribution[] {
-  const merged = new Map<string, bigint>();
-  for (const claim of claims) {
-    for (const row of claim.verifiers) {
-      if (row.workMinor <= 0n) {
-        continue;
+  // Per claim and pseudonym: positive Brier earnings minus any NON_REVEAL penalty, floored at zero and
+  // converted once. Contributions are the per-pseudonym sums of exactly these rows, so the WISE work
+  // total and the settlement anchor contributions always agree to the minor unit.
+  const settledClaims: SettledClaimWork[] = [];
+  const totals = new Map<string, bigint>();
+  for (const claimId of [...perClaim.keys()].sort(compareCodeUnits)) {
+    const verifiers: SettledVerifierWork[] = [];
+    for (const [psi, q32] of [...perClaim.get(claimId)!.entries()].sort((a, b) => compareCodeUnits(a[0], b[0]))) {
+      const workMinor = deltaRQ32ToWorkMinor(q32);
+      if (workMinor > 0n) {
+        verifiers.push(Object.freeze({ verifierPseudonym: psi, workMinor }));
+        totals.set(psi, (totals.get(psi) ?? 0n) + workMinor);
       }
-      merged.set(row.verifierPseudonym, (merged.get(row.verifierPseudonym) ?? 0n) + row.workMinor);
     }
+    settledClaims.push(Object.freeze({ claimId, verifiers: Object.freeze(verifiers) }));
   }
-  return Object.freeze(
-    [...merged.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
+  const contributions = Object.freeze(
+    [...totals.entries()]
+      .sort((a, b) => compareCodeUnits(a[0], b[0]))
       .map(([epochPseudonym, deltaRMinor]) => Object.freeze({ epochPseudonym, deltaRMinor })),
   );
-}
-
-export function settlementRootDigest(epochId: string, contributions: readonly SettlementContribution[]): Uint8Array {
-  const canonical = contributions.map((row) => ({
-    epochPseudonym: row.epochPseudonym,
-    deltaRMinor: row.deltaRMinor.toString(),
-  }));
-  const bytes = Buffer.from(JSON.stringify({ epochId, contributions: canonical }), 'utf8');
-  return new Uint8Array(createHash('sha256').update(bytes).digest());
-}
-
-export function buildSettledWork(input: {
-  readonly epochId: string;
-  readonly claims: readonly SettledClaimWork[];
-}): SettledWork {
-  const digest = settlementRootDigest(
-    input.epochId,
-    settlementContributionsFromClaims(input.claims),
-  );
-  return Object.freeze({
+  const settlementDigest = civicRecordDigest('sunrey/civic/epoch_settlement/v1', {
     epochId: input.epochId,
-    settlementRootDigest: digest,
-    claims: Object.freeze([...input.claims]),
+    rule: DELTA_R_TO_WORK_MINOR_RULE,
+    contributions: contributions.map((c) => ({ epochPseudonym: c.epochPseudonym, deltaRMinor: c.deltaRMinor.toString() })),
   });
+  const settled: SettledWork = Object.freeze({
+    epochId: input.epochId,
+    settlementRootDigest: new Uint8Array(Buffer.from(civicDomainDigest('sunrey/civic/epoch_settlement_root/v1', Buffer.from(settlementDigest, 'hex')), 'hex')),
+    claims: Object.freeze(settledClaims),
+  });
+  return Object.freeze({ epochId: input.epochId, settledClaims: Object.freeze(settledClaims), contributions, settled, settlementDigest });
 }
 
-export function wiseEpochFromSettledWork(settled: SettledWork, epoch: bigint = 1n) {
-  const contributions = settlementContributionsFromClaims(settled.claims);
-  const wiseParams = wiseParameterSetForEpoch(
-    SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion,
-    epoch,
-  );
-  const computation = computeEmissionComputation({
-    settled,
-    capMinor: wiseParams.capEMinor,
-    phiPpm: wiseParams.phiMinorPpm,
-  });
-  return Object.freeze({
-    settled,
-    contributions,
-    computation,
-    parameterSetVersion: SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion,
-  });
+/** Feed the epoch's SettledWork to the existing WISE emission under skyrey.emission.params.testnet.v3. */
+export function wiseEmissionForEpoch(settlement: EpochSettlement, epoch: bigint) {
+  const params = wiseParameterSetForEpoch(SKYREY_TESTNET_EMISSION_PARAMS_V3.parameterSetVersion, epoch);
+  return computeEmissionComputation({ settled: settlement.settled, capMinor: params.capEMinor, phiPpm: params.phiMinorPpm });
 }
