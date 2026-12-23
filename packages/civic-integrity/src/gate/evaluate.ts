@@ -85,7 +85,8 @@ function evaluateC4(
   if (target === 'DISPUTED') {
     return bridgedSignalQ32 <= ONE - params.thetaQ32;
   }
-  return true;
+  // OPEN / NEEDS_EVIDENCE — C4 is corroboration threshold only (ADR-0053 §C4).
+  return false;
 }
 
 function conditionsFor(

@@ -26,12 +26,26 @@ export {
   type VerifierTrackRecord,
   type BallotInfluenceInput,
 } from './gate-influence.ts';
+export {
+  buildVerificationEpochRoot,
+  digestCoordinationFlags,
+  digestCoreMembership,
+  digestFoldedModelReference,
+  digestVerificationEpochComponent,
+  gateDecisionRecordDigests,
+  replayVerificationEpochRoot,
+  trackRecordUpdateDigests,
+  VERIFICATION_EPOCH_ROOT_ANCHOR_SCHEMA,
+  type VerificationEpochAnchorBundleV1,
+} from './epoch-root.ts';
 export type {
   BallotRevealState,
-  RevealedBallot,
+  CoordinationFlagRecordV1,
   GateChallengeState,
   GateSourceAdmission,
   GateSubjectContext,
+  RevealedBallot,
+  TrackRecordUpdateV1,
 } from './types.ts';
 export {
   VERIFIER_LEVELS,
