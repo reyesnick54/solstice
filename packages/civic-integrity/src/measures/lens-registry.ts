@@ -19,6 +19,9 @@ function findApproval(board: BoardDecisionLog, spec: LensSpec, asOf: UtcInstant)
       continue;
     }
     const payload = decision.payload;
+    if (payload.kind !== 'APPROVE_LENS_VERSION') {
+      continue;
+    }
     if (payload.lensId !== spec.lensId || payload.lensVersion !== spec.lensVersion) {
       continue;
     }
