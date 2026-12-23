@@ -40,7 +40,27 @@ export type {
   SnapshotRecord,
   SourceAdmissionRecord,
 } from './types.ts';
+<<<<<<< HEAD
 export { explainMeasure, type MeasureTrace } from './explain.ts';
+=======
+export {
+  explainMeasure,
+  tracePassesI3,
+  type MeasureTrace,
+  type PublishableVerdict as TracePublishableVerdict,
+  type TraceCommitmentLeaf,
+  type TraceObservationLeaf,
+  type TraceSourceLeaf,
+} from './explain.ts';
+export { buildCounterfactualReport, type CounterfactualReport } from './counterfactual.ts';
+export { buildSensitivityReport, type LeaveOneOutRow, type SensitivityReport } from './sensitivity.ts';
+export {
+  CIP_MEASURE_ANALYSIS_VAULT_KIND,
+  digestMeasureAnalysisPayload,
+  fixtureMeasureAnalysisVault,
+  sealMeasureAnalysis,
+} from './analysis-vault.ts';
+>>>>>>> c209790c2 (P8.7: Wave 8 C2G measures and lens plurality)
 export {
   buildWave8ComparisonContexts,
   buildWave8MeasureContext,
