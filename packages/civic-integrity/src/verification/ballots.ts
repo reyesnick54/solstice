@@ -35,7 +35,7 @@ export type StoredBallotCommitment = Readonly<{
 export type BallotRevealOutcome = Readonly<{
   readonly claimId: string;
   readonly epoch: string;
-  readonly nullifier: CivicNullifier;
+  readonly nullifier: string;
   readonly rating: bigint;
   readonly p: bigint;
   readonly revealedAtUtc: string;
