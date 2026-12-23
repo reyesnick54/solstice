@@ -174,7 +174,7 @@ export async function handleCommitBallot(input: {
   readonly authorization: string | undefined;
   readonly submission: BallotCommitmentSubmission;
   readonly nowUtc: UtcInstant;
-}): Promise<CivicVerificationHandlerResult<{ readonly ballotCommitmentId: string; readonly committedAtUtc: UtcInstant }>> {
+}): Promise<CivicVerificationHandlerResult<{ readonly ballotCommitmentId: string; readonly committedAtUtc: string }>> {
   purgeExpiredSessions(input.runtime, input.nowUtc);
   const bearer = parseVerifierSessionAuthorization(input.authorization);
   if (!bearer) {
@@ -221,7 +221,7 @@ export async function handleRevealBallot(input: {
   readonly authorization: string | undefined;
   readonly ballot: BallotPlaintext;
   readonly nowUtc: UtcInstant;
-}): Promise<CivicVerificationHandlerResult<{ readonly outcome: 'REVEALED' | 'NON_REVEAL'; readonly revealedAtUtc: UtcInstant }>> {
+}): Promise<CivicVerificationHandlerResult<{ readonly outcome: 'REVEALED' | 'NON_REVEAL'; readonly revealedAtUtc: string }>> {
   purgeExpiredSessions(input.runtime, input.nowUtc);
   const bearer = parseVerifierSessionAuthorization(input.authorization);
   if (!bearer) {

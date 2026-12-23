@@ -52,7 +52,15 @@ describe('P9.5 civic verification OpenAPI contract', () => {
         featureFlags: { testRoutes: false, requirePersistenceForReady: false },
         PRODUCTION_READY: false,
       } as never,
-      readiness: async () => ({ ready: true, checks: [] }),
+      readiness: async () =>
+        Object.freeze({
+          ready: true,
+          productionReady: false as const,
+          productionActive: false as const,
+          liveConnectivityEnabled: false as const,
+          environment: 'simulation' as const,
+          checks: Object.freeze([]),
+        }),
     })
       .filter((route) => route.path.startsWith('/v1/verification'))
       .map((route) => `${route.method} ${route.path.replace(':epoch', '{epoch}')}`);
