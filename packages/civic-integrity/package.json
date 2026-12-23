@@ -15,14 +15,16 @@
     "./graph/commitments": "./src/graph/commitments/index.ts",
     "./sources": "./src/sources/index.ts",
     "./policy/facts": "./src/policy/facts.ts",
-    "./privacy": "./src/privacy/index.ts"
+    "./privacy": "./src/privacy/index.ts",
+    "./measures": "./src/measures/index.ts"
   },
   "files": [
     "src",
     "tests"
   ],
   "scripts": {
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'src/**/*.test.ts' 'src/**/**/*.test.ts' tests/**/*.test.ts"
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'src/**/*.test.ts' 'src/**/**/*.test.ts' tests/**/*.test.ts",
+    "lens:method-digests": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-lens-method-digests.mjs"
   },
   "engines": {
     "node": ">=22"
