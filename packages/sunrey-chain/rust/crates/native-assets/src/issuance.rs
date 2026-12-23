@@ -247,15 +247,13 @@ impl SkyReyEmissionAuthorityPort for DevelopmentSkyReyEmissionAuthority {
             EMIT_EPOCH_TX_VERSION_V2 => {
                 verify_emit_epoch_v2_router(payload, ledger, network_id, current_height)
             }
-            EMIT_EPOCH_TX_VERSION_V3 => {
-                verify_emit_epoch_v3(
-                    payload,
-                    ledger,
-                    network_id,
-                    current_height,
-                    production_network_enabled,
-                )
-            }
+            EMIT_EPOCH_TX_VERSION_V3 => verify_emit_epoch_v3(
+                payload,
+                ledger,
+                network_id,
+                current_height,
+                production_network_enabled,
+            ),
             _ => Err(AssetError::SchemaInvalid),
         }
     }
