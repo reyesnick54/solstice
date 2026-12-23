@@ -2321,4 +2321,15 @@ mod tests {
         assert_eq!(ledger_root(&ledger_a), ledger_root(&ledger_b));
         assert_ne!(root_before, ledger_root(&ledger_a));
     }
+
+    #[test]
+    fn i1_native_assets_has_no_civic_measures_dependency() {
+        let manifest = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"));
+        assert!(
+            !manifest.contains("civic-integrity")
+                && !manifest.contains("civic_integrity")
+                && !manifest.contains("measures"),
+            "native-assets must not depend on civic measures (CIP I1)"
+        );
+    }
 }

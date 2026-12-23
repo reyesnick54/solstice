@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import type { Finding } from './linter.ts';
 
@@ -86,9 +86,12 @@ function isTestOrFixture(rel: string): boolean {
     /\.type-test\.ts$/.test(rel) ||
     /\/__tests__\//.test(rel) ||
     rel.startsWith('tools/architectural-linter/fixtures/') ||
-    /fixtures\.ts$/.test(rel)
+    /fixtures\.ts$/.test(rel) ||
+    /packages\/civic-integrity\/src\/measures\/fixtures\//.test(rel)
   );
 }
+
+const MEASURE_FORBIDDEN_FIELD_NAMES = ['rank', 'score', 'index', 'rating', 'grade'] as const;
 
 function isRustScoreBlindEmissionCrate(rel: string): boolean {
   const p = rel.replaceAll('\\', '/');
@@ -130,6 +133,30 @@ function isTypeScriptEmissionSettlementModule(rel: string): boolean {
 
 function isScoreBlindnessPath(rel: string): boolean {
   const p = rel.replaceAll('\\', '/');
+  if (p.startsWith('packages/civic-integrity/src/gate/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/verification/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/privacy/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/claim-engine/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/emission/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/reward/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/evidence/')) {
+    return true;
+  }
+  if (p.startsWith('packages/sunrey-chain/rust/crates/')) {
+    return true;
+  }
   if (p.startsWith('packages/sunrey-exchange/')) {
     return true;
   }
@@ -369,6 +396,22 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
       );
     }
 
+    if (posix.startsWith(`${CIVIC_PKG}/src/measures/`)) {
+      for (const fieldName of MEASURE_FORBIDDEN_FIELD_NAMES) {
+        const fieldPat = new RegExp(`\\b${fieldName}\\s*[?!]?\\s*:`, 'i');
+        if (fieldPat.test(line)) {
+          findings.push(
+            finding(
+              'cip-i4-measure-forbidden-field',
+              posix,
+              lineNo,
+              `CIP I4: measure types must not declare field '${fieldName}' (use gap, interval, coverage)`,
+            ),
+          );
+        }
+      }
+    }
+
     if (posix.startsWith(`${CIVIC_PKG}/src/`) && !posix.endsWith('/denylist.ts')) {
       for (const field of denylist) {
         const fieldPat = new RegExp(`\\b${field}\\s*[?!]?\\s*:`);
@@ -591,6 +634,148 @@ function lintCivicVerificationIdentityField(rel: string, source: string): Findin
   return findings;
 }
 
+const EXPORT_FROM_RE = /export\s+(?:\*|\{[^}]*\})\s+from\s+['"]([^'"]+)['"]/g;
+
+function collectModuleImportSpecs(source: string): string[] {
+  const specs: string[] = [];
+  for (const line of source.split(/\r?\n/)) {
+    if (!line.includes('import ') && !line.includes('require(')) {
+      const exportRe = new RegExp(EXPORT_FROM_RE.source, 'g');
+      let exportMatch: RegExpExecArray | null;
+      while ((exportMatch = exportRe.exec(line)) !== null) {
+        const spec = exportMatch[1];
+        if (spec) {
+          specs.push(spec);
+        }
+      }
+      continue;
+    }
+    specs.push(...parseImportSpecs(line));
+  }
+  return specs;
+}
+
+function resolveTsModulePath(root: string, fromRel: string, spec: string): string | null {
+  const normalized = spec.replaceAll('\\', '/');
+  if (normalized.startsWith('node:') || normalized.startsWith('@solstice/domain')) {
+    return null;
+  }
+  let candidate: string;
+  if (normalized.startsWith('@solstice/civic-integrity/')) {
+    const sub = normalized.slice('@solstice/civic-integrity/'.length);
+    candidate = join(root, CIVIC_PKG, 'src', sub);
+  } else if (normalized.startsWith('@solstice/civic-integrity')) {
+    candidate = join(root, CIVIC_PKG, 'src', 'index.ts');
+  } else if (normalized.startsWith('.')) {
+    candidate = join(root, dirname(fromRel), spec);
+  } else if (normalized.includes('civic-integrity') && normalized.includes('measures')) {
+    return join(root, CIVIC_PKG, 'src/measures/index.ts');
+  } else {
+    return null;
+  }
+  if (!candidate.endsWith('.ts')) {
+    if (existsSync(`${candidate}.ts`)) {
+      candidate = `${candidate}.ts`;
+    } else if (existsSync(join(candidate, 'index.ts'))) {
+      candidate = join(candidate, 'index.ts');
+    } else {
+      return null;
+    }
+  }
+  const rel = relative(root, candidate).replaceAll('\\', '/');
+  return existsSync(candidate) ? rel : null;
+}
+
+function pathReachesMeasures(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  return p.includes(`${CIVIC_PKG}/src/measures/`) || p.endsWith(`${CIVIC_PKG}/src/measures/index.ts`);
+}
+
+function lintScoreBlindTransitiveMeasuresImports(root: string): Finding[] {
+  const findings: Finding[] = [];
+  const filesToScan: string[] = [];
+
+  const collectScoreBlindTs = (dir: string, prefix: string) => {
+    if (!existsSync(dir)) {
+      return;
+    }
+    for (const file of walk(dir)) {
+      const rel = relative(root, file).replaceAll('\\', '/');
+      if (isTestOrFixture(rel)) {
+        continue;
+      }
+      if (isScoreBlindnessPath(rel)) {
+        filesToScan.push(rel);
+      }
+    }
+  };
+
+  collectScoreBlindTs(join(root, CIVIC_PKG, 'src'), CIVIC_PKG);
+  for (const dir of [
+    join(root, 'packages/sunrey-exchange'),
+    join(root, 'packages/custody'),
+    join(root, 'packages/sunrey-chain/src'),
+    join(root, 'packages/sunrey-chain/rust/crates'),
+  ]) {
+    collectScoreBlindTs(dir, '');
+  }
+
+  const sourceCache = new Map<string, string>();
+  const loadSource = (rel: string): string => {
+    const cached = sourceCache.get(rel);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const text = readFileSync(join(root, rel), 'utf8');
+    sourceCache.set(rel, text);
+    return text;
+  };
+
+  for (const entry of filesToScan) {
+    const visited = new Set<string>();
+    const queue = [entry];
+  drain:
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      if (visited.has(current)) {
+        continue;
+      }
+      visited.add(current);
+      if (pathReachesMeasures(current)) {
+        findings.push(
+          finding(
+            'cip-i1-score-blindness-import',
+            entry,
+            1,
+            `CIP I1: score-blind path transitively reaches src/measures via import graph (through '${current}')`,
+          ),
+        );
+        continue drain;
+      }
+      const source = loadSource(current);
+      for (const spec of collectModuleImportSpecs(source)) {
+        if (importViolatesScoreBlindness(spec)) {
+          findings.push(
+            finding(
+              'cip-i1-score-blindness-import',
+              entry,
+              1,
+              `CIP I1: score-blind path must not import civic measures ('${spec}' in '${current}')`,
+            ),
+          );
+          continue drain;
+        }
+        const resolved = resolveTsModulePath(root, current, spec);
+        if (resolved && !visited.has(resolved)) {
+          queue.push(resolved);
+        }
+      }
+    }
+  }
+
+  return findings;
+}
+
 function lintCivicUnlinkability(rel: string, source: string): Finding[] {
   const findings: Finding[] = [];
   const blocks = source.split(/export\s+(?:type|interface)\s+/);
@@ -735,6 +920,8 @@ export function lintSkyReyCipBoundary(root: string): Finding[] {
       }
     }
   }
+
+  findings.push(...lintScoreBlindTransitiveMeasuresImports(root));
 
   return findings;
 }

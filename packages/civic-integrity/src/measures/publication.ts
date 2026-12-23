@@ -1,15 +1,16 @@
-import type { MeasureTrace } from './explain.ts';
+import {
+  tracePublicationVerdict,
+  type MeasureTrace,
+  type PublishableVerdict,
+} from './explain.ts';
 import type { DomainMeasureFigure, MeasureResult } from './types.ts';
 
-export type PublishableVerdict =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly reason: string; readonly missingPath?: string };
+export type { PublishableVerdict };
 
 function figureNeedsTrace(figure: DomainMeasureFigure): boolean {
   return figure.kind === 'MEASURED';
 }
 
-/** MEASURED figures require a complete trace (P8.8). */
 export function publishable(result: MeasureResult, trace?: MeasureTrace | null): PublishableVerdict {
   if (!trace) {
     const measured = result.figures.some(figureNeedsTrace);
@@ -18,14 +19,10 @@ export function publishable(result: MeasureResult, trace?: MeasureTrace | null):
     }
     return Object.freeze({ ok: true });
   }
+  if (trace.result.resultDigest !== result.resultDigest) {
+    return Object.freeze({ ok: false, reason: 'trace_result_mismatch' });
+  }
   return tracePublicationVerdict(trace, result);
 }
 
-export function tracePublicationVerdict(
-  trace: MeasureTrace,
-  result: MeasureResult = trace.result,
-): PublishableVerdict {
-  void trace;
-  void result;
-  return Object.freeze({ ok: true });
-}
+export { tracePublicationVerdict };

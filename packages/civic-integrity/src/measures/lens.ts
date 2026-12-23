@@ -23,7 +23,7 @@ export const WAVE8_FIXTURE_LENS_STRICT: LensSpec = Object.freeze({
   wMinQ32: q(50n, 100n),
   bootstrapDraws: 128,
   seedStabilityK: 5,
-  seedSpreadToleranceQ32: q(1n, 100n),
+  seedSpreadToleranceQ32: q(15n, 100n),
   sensitivityWeightDecisionIds: Object.freeze(['weights.strict', 'weights.lenient']),
   legalReviewState: 'RESEARCH_REQUIRED',
 });

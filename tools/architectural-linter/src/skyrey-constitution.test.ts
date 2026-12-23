@@ -99,6 +99,17 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     assert.match(hit!.message, /I1/);
   });
 
+  it('CIP I1 rejects measures import via civic-integrity package path (reward fixture)', () => {
+    const rel = 'packages/civic-integrity/src/reward/bad-measures.ts';
+    const source = readFileSync(
+      join(REPO_ROOT, 'tools/architectural-linter/fixtures/skyrey-i1/bad-reward-measures-package-import.source.txt'),
+      'utf8',
+    );
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-i1-score-blindness-import');
+    assert.ok(hit);
+    assert.match(hit!.message, /I1/);
+  });
+
   it('CIP I1 rejects measures import in execution Rust (fixture file)', () => {
     const rel = 'packages/sunrey-chain/rust/crates/execution/src/bad-skyrey-import.rs';
     const source = readFileSync(
