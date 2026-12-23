@@ -98,3 +98,13 @@ export {
   LENS_AGGREGATION_RESULT_SCHEMA,
   type LensAggregationResult,
 } from './lens/aggregation.ts';
+export { anchorMeasureResults, evidenceAnchorMetadata, CIVIC_MEASURE_RESULTS_ANCHOR_SCHEMA } from './anchor.ts';
+export type { AnchoredMeasureResultBatch } from './anchor.ts';
+export { replayMeasure } from './replay.ts';
+export { measureDomain } from './measure-domain.ts';
+export {
+  measureResultCanonicalJson,
+  insufficientFiguresHaveNoInterval,
+  deepFigureHasInterval,
+  measureResultCanonicalBodyForTest,
+} from './encode.ts';
