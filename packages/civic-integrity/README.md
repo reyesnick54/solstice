@@ -46,7 +46,7 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 ## Layout
 
 - `src/graph/` — institution subject kinds and political-field denylist
-- `src/measures/` — Wave 0 placeholder (must not be imported by Exchange or native-asset code)
+- `src/measures/` — Wave 8 L4 Commitment–Conduct Gap, lenses, explainability (must not be imported by Exchange or native-asset code)
 - `src/gate/` — sole owner of `GateDecision` construction
 - `src/claim-engine/` — proposals only; does not import `src/gate/`
 - `src/emission/`, `src/reward/` — SkyRey scheduling placeholders (Wave 0)
