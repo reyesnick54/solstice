@@ -5,7 +5,7 @@
 import { redactRecord, type StructuredLog } from '../logging.ts';
 import type { RateLimitKeys, RateLimitPolicy } from '../rate-limit.ts';
 
-export const VERIFIER_ENDPOINT_CLASS = 'verifier' as const;
+export const VERIFIER_ENDPOINT_CLASS = 'civic-verifier' as const;
 
 export function policyForVerifierEndpoint(perMinute: number): RateLimitPolicy {
   return Object.freeze({

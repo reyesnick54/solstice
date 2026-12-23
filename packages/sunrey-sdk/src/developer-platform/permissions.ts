@@ -23,6 +23,9 @@ const OWNER_ADMIN_DEVELOPER_PERMISSIONS = [
   'HUMAN_INFORMATION_READ',
   'HUMAN_INFORMATION_REQUEST',
   'HUMAN_INFORMATION_CLEAN_ROOM',
+  'CIVIC_INTEGRITY_READ',
+  'CIVIC_INTEGRITY_EXPORT',
+  'CIVIC_CHALLENGE',
 ] as const satisfies readonly DeveloperPermission[];
 
 const VIEWER_PERMISSIONS = [
@@ -35,6 +38,7 @@ const VIEWER_PERMISSIONS = [
   'VALIDATOR_PUBLIC_READ',
   'MONETARY_PUBLIC_READ',
   'HUMAN_INFORMATION_READ',
+  'CIVIC_INTEGRITY_READ',
 ] as const satisfies readonly DeveloperPermission[];
 
 export const ROLE_PERMISSIONS: Readonly<Record<DeveloperRole, readonly DeveloperPermission[]>> = Object.freeze({

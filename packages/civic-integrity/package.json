@@ -17,7 +17,8 @@
     "./policy/facts": "./src/policy/facts.ts",
     "./privacy": "./src/privacy/index.ts",
     "./measures": "./src/measures/index.ts",
-    "./api": "./src/api/index.ts"
+    "./api": "./src/api/index.ts",
+    "./civic-platform-fixture": "./src/civic-platform-fixture/runtime.ts"
   },
   "files": [
     "src",
@@ -39,6 +40,7 @@
     "@solstice/sunrey-chain": "0.1.0"
   },
   "devDependencies": {
-    "@solstice/identity": "0.1.0"
+    "@solstice/identity": "0.1.0",
+    "@solstice/sunrey-sdk": "0.1.0"
   }
 }

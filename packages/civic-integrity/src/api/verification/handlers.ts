@@ -14,7 +14,13 @@ import {
 import { requestVoucher, type PendingVoucher } from '../../privacy/vouchers.ts';
 import { goldTaskAssignmentIndistinguishable } from '../../verification/gold-tasks.ts';
 import { SKYREY_VERIFICATION_PARAMS_TEST_FIXTURE } from '../../verification/params.ts';
-import { civicWave9Failure, civicWave9Success, decimalStringFromBigint, type CivicWave9ErrorEnvelope, type CivicWave9Envelope } from '../envelope.ts';
+import {
+  civicWave9Failure,
+  civicWave9Success,
+  decimalStringFromBigint,
+  type CivicWave9ErrorEnvelope,
+  type CivicWave9Envelope,
+} from '../wave9-civic-response-envelope.ts';
 
 import {
   ballotWindowFromSchedule,

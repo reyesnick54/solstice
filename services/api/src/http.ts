@@ -89,6 +89,8 @@ export function matchPath(pattern: string, pathname: string): RouteMatch | null 
 export type HandlerResult = {
   readonly status: number;
   readonly body: JsonBody;
+  readonly rawBody?: string;
+  readonly contentType?: string;
   readonly extraHeaders?: Readonly<Record<string, string>>;
 };
 
@@ -104,7 +106,7 @@ export type RouteHandler = (input: {
 export type RouteDefinition = {
   readonly method: string;
   readonly path: string;
-  readonly endpointClass: 'public' | 'sensitive' | 'test' | 'internal' | 'verifier';
+  readonly endpointClass: 'public' | 'sensitive' | 'test' | 'internal' | 'civic-verifier';
   readonly requiresIdempotency: boolean;
   readonly schema?: import('./validation.ts').RequestSchema;
   readonly handler: RouteHandler;

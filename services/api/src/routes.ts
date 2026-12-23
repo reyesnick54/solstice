@@ -32,7 +32,9 @@ import { createSff3AdministrativeRoutes } from './operations/governance-routes.t
 import { createInternalHeliosPlatformRoutes } from './internal-helios/platform-routes.ts';
 import { createReyBeamExperienceRoutes } from './reybeam-experience-routes.ts';
 import { createCivicVerificationRoutes } from './civic-verification-routes.ts';
-import { createCivicRightOfReplyRoutes } from './civic-right-of-reply-routes.ts';
+import { createCivicIntegrityRoutes } from './civic-integrity-routes.ts';
+import { createSkyreyVerificationRoutes } from './skyrey-verification-routes.ts';
+import { createCivicPlatformRoutes } from './civic-platform-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -58,6 +60,7 @@ export const FUTURE_NAMESPACES = [
   '/api/v1/nexus/economic-payments',
   '/api/v1/helios/nexus-commerce',
   '/api/v1/experience/reybeam',
+  '/v1/integrity',
 ] as const;
 
 export type RouteDependencies = {
@@ -142,11 +145,25 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createInternalPrismCrossRailSettlementRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createInternalAtlasLedgerTwinRoutes({ operatorToken: deps.internalOperatorToken }));
   routes.push(...createCivicVerificationRoutes());
-  routes.push(...createCivicRightOfReplyRoutes());
   routes.push(...createAtlasInstitutionalRoutes());
   routes.push(...createInstitutionalNativeAssetOnrampRoutes());
   routes.push(...createPrismTreasuryRiskRoutes({ environment: deps.config.environment }));
   routes.push(...createReyBeamExperienceRoutes());
+  routes.push(
+    ...createCivicIntegrityRoutes({
+      platformEnvironment: 'SIMULATION',
+      networkState: 'simulation',
+    }),
+  );
+  if (deps.config.featureFlags.testRoutes) {
+    routes.push(...createSkyreyVerificationRoutes());
+  }
+  routes.push(
+    ...createCivicPlatformRoutes({
+      deploymentTier: deps.config.deploymentTier,
+      environment: 'simulation',
+    }),
+  );
   routes.push(...createNexusSovereignInboxRoutes());
   routes.push(...createNexusEconomicPaymentRoutes({ environment: 'simulation' }));
   routes.push(...createHeliosNexusCommerceRoutes({ environment: 'simulation' }));
@@ -159,7 +176,11 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
   routes.push(...createSff3ProductRoutes({ operatorToken: deps.internalOperatorToken, repoRoot: process.cwd() }));
   routes.push(...createPrismEnterpriseRoutes());
   routes.push(...createNexusDeveloperRoutes());
-  routes.push(...createSff3AdministrativeRoutes({ operatorToken: deps.internalOperatorToken }));
+  routes.push(
+    ...createSff3AdministrativeRoutes({
+      ...(deps.internalOperatorToken !== undefined ? { operatorToken: deps.internalOperatorToken } : {}),
+    }),
+  );
   routes.push(
     ...createInternalHeliosPlatformRoutes({
       ...(deps.heliosOperatorDashboard ? { operatorDashboard: deps.heliosOperatorDashboard } : {}),

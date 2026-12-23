@@ -11,9 +11,51 @@ Canonical machine-readable definitions for the developer platform.
 - `sunrey-sdk-vectors-v1.json` — cross-language identifiers
 - `sunrey-consumer-bff-v1.openapi.yaml` — Consumer BFF / Lovable orchestration API (`/api/v1`), including Phase C payments and recipients. Not the chain `/v1` gateway.
 - `sunrey-verification-v1.openapi.yaml` — Civic Proof-of-Bridged-Verification verifier API (`/v1/verification`, VERIFIER class, Wave 9 envelope)
+- `sunrey-integrity-v1.openapi.yaml` — SkyRey Civic Integrity Protocol bootstrap, export, claim reads, and due-process filing (`/v1/integrity`)
+- `sunrey-civic-v1.openapi.yaml` — Wave 9 civic platform API (`/api/v1/civic/*`). See `docs/architecture/SKYREY_WAVE9_API_PLATFORM.md`.
+- `sunrey-civic-verifier-v1.openapi.yaml` — Verifier-plane companion spec.
 
 Public API version: **v1**
 
 Compatibility classes: `BACKWARD_COMPATIBLE`, `DEPRECATED`, `BREAKING_CHANGE`.
 
 A protocol upgrade does not automatically imply an API breaking change.
+
+## SkyRey / CIP Wave 9 conventions (P9.1)
+
+Handlers live in `packages/civic-integrity/src/api`; HTTP routes live in
+`services/api` and chain gateway/RPC only. See
+[ADR-0057](../docs/architecture/adr/ADR-0057-skyrey-civic-api-platform.md).
+
+### Envelope
+
+Successful Wave 9 JSON responses use schema `cip.api_envelope.v1` —
+`api/components/cip-envelope-v1.schema.json`. Implementations:
+`packages/civic-integrity/src/api/envelope.ts`. Platform fixture routes may use
+`sunrey.civic.api_envelope.v1` from `civic-platform-envelope.ts`. Every Wave 9
+OpenAPI file sets `info.x-cip-wave9: true` and references the envelope schema on
+HTTP `200` responses. `envelopeDigest` is the `ETag`.
+
+### Errors
+
+Error bodies (non-2xx) use `{ code, message, retryable, details? }` with a
+closed `code` list: `NOT_FOUND`, `INVALID_REQUEST`, `UNAUTHENTICATED`,
+`FORBIDDEN_SCOPE`, `RATE_LIMITED`, `PUBLICATION_DISABLED`, `LICENSE_REQUIRED`,
+`CONFLICT`, `NOT_ANCHORED_YET`.
+
+### Reads
+
+- Query parameter `asOf` on every read: omitted means **now**; the served canonical
+  UTC instant is echoed in the envelope.
+- Bitemporal `mode`: `asKnown` or `asPublished`.
+
+### Pagination
+
+Opaque **base64url** cursors encode the as-of instant and position with an
+integrity digest so pages stay stable while data grows (`encodeCipPaginationCursor`
+in `packages/civic-integrity/src/api/conventions.ts`).
+
+### Fixed-point wire
+
+`bigint` and Q32 values are **decimal strings** in JSON, never JSON numbers. Q32
+values may also include a `ppm` integer field for display (`CipQ32WireValue`).

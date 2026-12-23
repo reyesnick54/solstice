@@ -1,95 +1,297 @@
+import { randomUUID } from 'node:crypto';
+
+import { commitCanonical } from '@solstice/sunrey-chain';
+import { encodeString } from '@solstice/sunrey-chain/blocks';
+import { ENVIRONMENT } from '@solstice/config';
+import { asUtcInstant, type UtcInstant } from '@solstice/domain';
+
+import { civicDomainDigest } from '../codec/hash.ts';
+import { requireCanonicalCegUtcInstant } from '../graph/canonical-instant.ts';
+import { CIP_LEGAL_REVIEW_STATES, type CipLegalReviewState } from '../legal-review.ts';
+import { compareCodeUnits } from '../verification/fixed.ts';
+import type { SkyreyTradingProfile } from '../policy/facts.ts';
+
+/** @deprecated Use `CIP_API_ENVELOPE_SCHEMA`. */
+export const CIVIC_INTEGRITY_API_ENVELOPE_SCHEMA = 'cip.api_envelope.v1' as const;
+
 /**
- * Wave 9 uniform civic API envelope (P9.1).
- * Money and Q32.32 values are decimal strings in JSON; times are canonical UTC instants.
+ * SkyRey consumer network state matches `ConsumerSkyreyNetworkState` in
+ * `packages/kernel/src/policy/skyrey-consumer-gate.ts` (`SkyreyTradingProfile`).
  */
+export type CipApiSkyreyNetworkState = SkyreyTradingProfile;
 
-import type { UtcInstant } from '@solstice/domain';
+export type CipApiNetworkState = CipApiSkyreyNetworkState | 'NOT_APPLICABLE';
 
-export const CIVIC_WAVE9_ENVELOPE_SCHEMA = 'sunrey.civic.wave9_envelope.v1' as const;
+export type CivicIntegrityNetworkState = SkyreyTradingProfile;
 
-export type CivicWave9DataState = 'SKYREY_TEST_COIN_SIMULATION' | 'SKYREY_TEST_COIN_TESTNET';
+export const CIP_API_ENVELOPE_SCHEMA = 'cip.api_envelope.v1' as const;
+export const CIP_API_ENVELOPE_DOMAIN = 'sunrey/civic/api_envelope/v1' as const;
 
-export type CivicWave9NetworkState = 'simulation' | 'testnet';
+export const CIP_API_DATA_STATES = [
+  'SIMULATION_FIXTURE',
+  'TESTNET',
+  'UNPUBLISHED_MEASURE',
+  'MAINNET',
+] as const;
 
-export type CivicWave9StateSlice = Readonly<{
-  readonly dataState: CivicWave9DataState;
-  readonly networkState: CivicWave9NetworkState;
-  readonly testCoinLabel: 'NON_PRODUCTION_TEST_COINS';
+export type CipApiDataState = (typeof CIP_API_DATA_STATES)[number];
+
+export const CIP_API_AS_OF_MODES = ['asKnown', 'asPublished'] as const;
+export type CipApiAsOfMode = (typeof CIP_API_AS_OF_MODES)[number];
+
+export const CIP_API_ENVELOPE_LABELS = [
+  'NON_PRODUCTION_TEST_COINS',
+  'NOT_A_RANKING',
+  'INSUFFICIENT_EVIDENCE',
+] as const;
+
+export type CipApiEnvelopeLabel = (typeof CIP_API_ENVELOPE_LABELS)[number];
+
+export type CipApiAnchorRef = Readonly<{
+  readonly txId: string;
+  readonly batchRoot?: string;
 }>;
 
-export type CivicWave9ErrorBody = Readonly<{
-  readonly code: string;
-  readonly message: string;
-  readonly category: string;
-  readonly retryable: boolean;
-  readonly metadata: Readonly<Record<string, string>>;
+export type CipApiProvenance = Readonly<{
+  readonly graphSnapshotDigest?: string;
+  readonly anchorRefs: readonly CipApiAnchorRef[];
+  readonly parameterSetVersions: readonly string[];
+  readonly lensVersionDigest?: string;
 }>;
 
-export type CivicWave9Envelope<T> = Readonly<{
-  readonly schema: typeof CIVIC_WAVE9_ENVELOPE_SCHEMA;
-  readonly state: CivicWave9StateSlice;
-  readonly generatedAtUtc: UtcInstant;
-  readonly ok: true;
-  readonly result: T;
-  readonly error: null;
+export type CipApiEnvelopePage = Readonly<{
+  readonly nextCursor: string | null;
 }>;
 
-export type CivicWave9ErrorEnvelope = Readonly<{
-  readonly schema: typeof CIVIC_WAVE9_ENVELOPE_SCHEMA;
-  readonly state: CivicWave9StateSlice;
-  readonly generatedAtUtc: UtcInstant;
-  readonly ok: false;
-  readonly result: null;
-  readonly error: CivicWave9ErrorBody;
+export type CipApiEnvelope<T = unknown> = Readonly<{
+  readonly schema: typeof CIP_API_ENVELOPE_SCHEMA;
+  readonly data: T;
+  readonly dataState: CipApiDataState;
+  readonly networkState: CipApiNetworkState;
+  readonly asOf: UtcInstant;
+  readonly mode: CipApiAsOfMode;
+  readonly provenance: CipApiProvenance;
+  readonly legalReviewState: CipLegalReviewState;
+  readonly labels: readonly CipApiEnvelopeLabel[];
+  readonly page?: CipApiEnvelopePage;
+  readonly envelopeDigest: string;
 }>;
 
-export const CIVIC_WAVE9_SIMULATION_STATE: CivicWave9StateSlice = Object.freeze({
-  dataState: 'SKYREY_TEST_COIN_SIMULATION',
-  networkState: 'simulation',
-  testCoinLabel: 'NON_PRODUCTION_TEST_COINS',
-});
+export type CivicIntegrityPlatformEnvironment = 'SIMULATION' | 'SANDBOX' | 'PRODUCTION';
 
-export function civicWave9Success<T>(input: {
-  readonly result: T;
-  readonly generatedAtUtc: UtcInstant;
-  readonly state?: CivicWave9StateSlice;
-}): CivicWave9Envelope<T> {
+export function civicIntegrityDataState(input: {
+  readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
+  readonly networkState: CivicIntegrityNetworkState;
+}): CipApiDataState {
+  if (input.platformEnvironment === 'SIMULATION') {
+    return 'SIMULATION_FIXTURE';
+  }
+  if (input.platformEnvironment === 'SANDBOX' || input.networkState === 'testnet') {
+    return 'TESTNET';
+  }
+  return 'SIMULATION_FIXTURE';
+}
+
+export function civicIntegrityEnvelopeLabels(input: {
+  readonly networkState: CivicIntegrityNetworkState;
+}): readonly CipApiEnvelopeLabel[] {
+  if (input.networkState === 'live') {
+    return Object.freeze(['NOT_A_RANKING']);
+  }
+  return Object.freeze(['NOT_A_RANKING', 'NON_PRODUCTION_TEST_COINS']);
+}
+
+function encodeStringList(values: readonly string[]): Buffer {
+  const sorted = [...values].sort(compareCodeUnits);
+  return Buffer.concat([encodeString(String(sorted.length)), ...sorted.map((v) => encodeString(v))]);
+}
+
+function encodeAnchorRefs(refs: readonly CipApiAnchorRef[]): Buffer {
+  const sorted = [...refs].sort((a, b) => compareCodeUnits(a.txId, b.txId));
+  const parts: Buffer[] = [encodeString(String(sorted.length))];
+  for (const ref of sorted) {
+    parts.push(encodeString(ref.txId));
+    parts.push(encodeString(ref.batchRoot ?? ''));
+  }
+  return Buffer.concat(parts);
+}
+
+function encodeProvenanceWire(provenance: CipApiProvenance): Buffer {
+  return Buffer.concat([
+    encodeString(provenance.graphSnapshotDigest ?? ''),
+    encodeAnchorRefs(provenance.anchorRefs),
+    encodeStringList(provenance.parameterSetVersions),
+    encodeString(provenance.lensVersionDigest ?? ''),
+  ]);
+}
+
+export function encodeCipApiEnvelopeWire(
+  body: Omit<CipApiEnvelope, 'envelopeDigest' | 'schema'> & { readonly schema?: typeof CIP_API_ENVELOPE_SCHEMA },
+): Buffer {
+  const asOf = requireCanonicalCegUtcInstant(body.asOf);
+  const dataBytes = Buffer.from(commitCanonical(body.data), 'utf8');
+  const labels = [...body.labels].sort(compareCodeUnits);
+  const pageCursor = body.page?.nextCursor ?? '';
+  return Buffer.concat([
+    encodeString(CIP_API_ENVELOPE_SCHEMA),
+    encodeString(String(dataBytes.length)),
+    dataBytes,
+    encodeString(body.dataState),
+    encodeString(body.networkState),
+    encodeString(asOf),
+    encodeString(body.mode),
+    encodeProvenanceWire(body.provenance),
+    encodeString(body.legalReviewState),
+    encodeStringList(labels),
+    encodeString(pageCursor),
+  ]);
+}
+
+export function digestCipApiEnvelope(
+  body: Omit<CipApiEnvelope, 'envelopeDigest' | 'schema'> & { readonly schema?: typeof CIP_API_ENVELOPE_SCHEMA },
+): string {
+  return civicDomainDigest(CIP_API_ENVELOPE_DOMAIN, encodeCipApiEnvelopeWire(body));
+}
+
+export function cipApiEnvironmentIsProduction(): boolean {
+  return (ENVIRONMENT as string) === 'production';
+}
+
+export function assertCipApiDataStateAllowed(dataState: CipApiDataState): void {
+  if (dataState === 'MAINNET' && !cipApiEnvironmentIsProduction()) {
+    throw new RangeError('MAINNET dataState cannot be produced while ENVIRONMENT is not production');
+  }
+}
+
+function assertLabels(labels: readonly string[]): asserts labels is readonly CipApiEnvelopeLabel[] {
+  for (const label of labels) {
+    if (!(CIP_API_ENVELOPE_LABELS as readonly string[]).includes(label)) {
+      throw new TypeError(`unknown CIP API envelope label ${label}`);
+    }
+  }
+}
+
+export type BuildCipApiEnvelopeInput<T> = Readonly<{
+  readonly data: T;
+  readonly dataState: CipApiDataState;
+  readonly networkState: CipApiNetworkState;
+  readonly asOf: UtcInstant;
+  readonly mode: CipApiAsOfMode;
+  readonly provenance: CipApiProvenance;
+  readonly legalReviewState?: CipLegalReviewState;
+  readonly labels: readonly CipApiEnvelopeLabel[];
+  readonly page?: CipApiEnvelopePage;
+  readonly measureResponse?: boolean;
+}>;
+
+export function buildCipApiEnvelope<T>(input: BuildCipApiEnvelopeInput<T>): CipApiEnvelope<T> {
+  assertCipApiDataStateAllowed(input.dataState);
+  assertLabels(input.labels);
+  if (input.measureResponse && !input.labels.includes('NOT_A_RANKING')) {
+    throw new TypeError('measure API envelopes must include NOT_A_RANKING label');
+  }
+  const legalReviewState = input.legalReviewState ?? 'RESEARCH_REQUIRED';
+  if (!(CIP_LEGAL_REVIEW_STATES as readonly string[]).includes(legalReviewState)) {
+    throw new TypeError(`unsupported legalReviewState ${legalReviewState}`);
+  }
+  const asOf = requireCanonicalCegUtcInstant(input.asOf);
+  const provenance = Object.freeze({
+    anchorRefs: Object.freeze([...input.provenance.anchorRefs]),
+    parameterSetVersions: Object.freeze([...input.provenance.parameterSetVersions].sort(compareCodeUnits)),
+    ...(input.provenance.graphSnapshotDigest !== undefined
+      ? { graphSnapshotDigest: input.provenance.graphSnapshotDigest }
+      : {}),
+    ...(input.provenance.lensVersionDigest !== undefined
+      ? { lensVersionDigest: input.provenance.lensVersionDigest }
+      : {}),
+  });
+  const draft = Object.freeze({
+    schema: CIP_API_ENVELOPE_SCHEMA,
+    data: input.data,
+    dataState: input.dataState,
+    networkState: input.networkState,
+    asOf,
+    mode: input.mode,
+    provenance,
+    legalReviewState,
+    labels: Object.freeze([...input.labels].sort(compareCodeUnits)),
+    ...(input.page ? { page: Object.freeze({ nextCursor: input.page.nextCursor }) } : {}),
+    envelopeDigest: '',
+  });
+  const envelopeDigest = digestCipApiEnvelope(draft);
   return Object.freeze({
-    schema: CIVIC_WAVE9_ENVELOPE_SCHEMA,
-    state: input.state ?? CIVIC_WAVE9_SIMULATION_STATE,
-    generatedAtUtc: input.generatedAtUtc,
-    ok: true,
-    result: input.result,
-    error: null,
+    ...draft,
+    envelopeDigest,
   });
 }
 
-export function civicWave9Failure(input: {
-  readonly code: string;
-  readonly message: string;
-  readonly category: string;
-  readonly retryable: boolean;
-  readonly generatedAtUtc: UtcInstant;
-  readonly metadata?: Readonly<Record<string, string>>;
-  readonly state?: CivicWave9StateSlice;
-}): CivicWave9ErrorEnvelope {
-  return Object.freeze({
-    schema: CIVIC_WAVE9_ENVELOPE_SCHEMA,
-    state: input.state ?? CIVIC_WAVE9_SIMULATION_STATE,
-    generatedAtUtc: input.generatedAtUtc,
-    ok: false,
-    result: null,
-    error: Object.freeze({
-      code: input.code,
-      message: input.message,
-      category: input.category,
-      retryable: input.retryable,
-      metadata: Object.freeze(input.metadata ?? {}),
+export function wrapCivicIntegritySuccess<T>(input: {
+  readonly requestId: string;
+  readonly asOf?: UtcInstant;
+  readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
+  readonly networkState: CivicIntegrityNetworkState;
+  readonly mode?: CipApiAsOfMode;
+  readonly data: T;
+}): CipApiEnvelope<T> {
+  const asOf = input.asOf ?? asUtcInstant(new Date().toISOString());
+  return buildCipApiEnvelope({
+    data: input.data,
+    dataState: civicIntegrityDataState(input),
+    networkState: input.networkState,
+    asOf,
+    mode: input.mode ?? 'asPublished',
+    provenance: Object.freeze({
+      anchorRefs: Object.freeze([]),
+      parameterSetVersions: Object.freeze([]),
     }),
+    labels: civicIntegrityEnvelopeLabels(input),
   });
 }
 
-/** Serialize bigint fixed-point values for Wave 9 JSON bodies. */
-export function decimalStringFromBigint(value: bigint): string {
-  return value.toString(10);
+function provenanceForIntegrityReadData(data: unknown): CipApiProvenance {
+  const anchored = (data as { anchoredRecord?: { graphDigest?: string; evidenceBatchRoot?: string | null } })
+    .anchoredRecord;
+  if (anchored === undefined) {
+    return Object.freeze({
+      anchorRefs: Object.freeze([]),
+      parameterSetVersions: Object.freeze([]),
+    });
+  }
+  const anchorRefs: CipApiAnchorRef[] = [];
+  if (anchored.evidenceBatchRoot) {
+    anchorRefs.push(
+      Object.freeze({
+        txId: 'simulation.fixture',
+        batchRoot: anchored.evidenceBatchRoot,
+      }),
+    );
+  }
+  return Object.freeze({
+    ...(anchored.graphDigest ? { graphSnapshotDigest: anchored.graphDigest } : {}),
+    anchorRefs: Object.freeze(anchorRefs),
+    parameterSetVersions: Object.freeze([]),
+  });
+}
+
+/** Claim read handlers use the same envelope as bootstrap/export. */
+export function wrapCivicIntegrityResponse<T>(input: {
+  readonly tradingProfile: SkyreyTradingProfile;
+  readonly asOfUtc: UtcInstant;
+  readonly data: T;
+  readonly requestId?: string;
+  readonly platformEnvironment?: CivicIntegrityPlatformEnvironment;
+  readonly mode?: CipApiAsOfMode;
+}): CipApiEnvelope<T> {
+  const platformEnvironment = input.platformEnvironment ?? 'SIMULATION';
+  const asOf = requireCanonicalCegUtcInstant(input.asOfUtc);
+  void (input.requestId ?? randomUUID());
+  return buildCipApiEnvelope({
+    data: input.data,
+    dataState: civicIntegrityDataState({ platformEnvironment, networkState: input.tradingProfile }),
+    networkState: input.tradingProfile,
+    asOf,
+    mode: input.mode ?? 'asKnown',
+    provenance: provenanceForIntegrityReadData(input.data),
+    labels: civicIntegrityEnvelopeLabels({ networkState: input.tradingProfile }),
+  });
 }

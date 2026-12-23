@@ -1,0 +1,307 @@
+openapi: 3.1.0
+info:
+  title: SunRey Civic Integrity Protocol API
+  version: v1
+  description: Wave 9 fixture-backed civic read APIs. Legal review RESEARCH_REQUIRED. Measures unpublished unless sandbox.
+servers:
+  - url: https://api.sunrey.example
+paths:
+  /api/v1/civic/meta:
+    get:
+      operationId: getCivicMeta
+      responses:
+        '200':
+          description: API metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/subjects:
+    get:
+      operationId: listCivicSubjects
+      parameters:
+        - $ref: '#/components/parameters/asOf'
+      responses:
+        '200':
+          description: Subjects
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/subjects/{subjectId}:
+    get:
+      operationId: getCivicSubject
+      parameters:
+        - $ref: '#/components/parameters/subjectId'
+        - $ref: '#/components/parameters/asOf'
+      responses:
+        '200':
+          description: Subject
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/claims:
+    get:
+      operationId: listCivicClaims
+      parameters:
+        - $ref: '#/components/parameters/asOf'
+      responses:
+        '200':
+          description: Claims index
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/claims/{claimId}:
+    get:
+      operationId: getCivicClaim
+      parameters:
+        - $ref: '#/components/parameters/claimId'
+        - $ref: '#/components/parameters/asOf'
+      responses:
+        '200':
+          description: Claim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/claims/{claimId}/dossier:
+    get:
+      operationId: getCivicClaimDossier
+      parameters:
+        - $ref: '#/components/parameters/claimId'
+        - $ref: '#/components/parameters/asOf'
+      responses:
+        '200':
+          description: Dossier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/graph/snapshot:
+    get:
+      operationId: getCivicGraphSnapshot
+      parameters:
+        - $ref: '#/components/parameters/asOf'
+        - name: mode
+          in: query
+          schema:
+            type: string
+            enum: [asKnown, asPublished, validAt]
+      responses:
+        '200':
+          description: Graph snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/sources:
+    get:
+      operationId: listCivicSources
+      responses:
+        '200':
+          description: Source admissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/sources/{sourceId}/versions:
+    get:
+      operationId: listCivicSourceVersions
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Source version chain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/verification/epochs:
+    get:
+      operationId: listCivicVerificationEpochs
+      responses:
+        '200':
+          description: Epoch summaries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/verification/epochs/{epochId}:
+    get:
+      operationId: getCivicVerificationEpoch
+      parameters:
+        - name: epochId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Epoch detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/subjects/{subjectId}/measures:
+    get:
+      operationId: listCivicMeasuresForSubject
+      parameters:
+        - $ref: '#/components/parameters/subjectId'
+        - $ref: '#/components/parameters/asOf'
+      responses:
+        '200':
+          description: Measure rows (sandbox only)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+        '403':
+          description: PUBLICATION_DISABLED
+  /api/v1/civic/lenses:
+    get:
+      operationId: getCivicLensCatalog
+      parameters:
+        - $ref: '#/components/parameters/asOf'
+      responses:
+        '200':
+          description: Lens catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/board/decisions:
+    get:
+      operationId: getCivicBoardDecisions
+      parameters:
+        - $ref: '#/components/parameters/asOf'
+      responses:
+        '200':
+          description: Board decisions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/rebuttals:
+    post:
+      operationId: postCivicInstitutionalRebuttal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rebuttalId, claimId, subjectId, statementUtf8]
+              properties:
+                rebuttalId:
+                  type: string
+                claimId:
+                  type: string
+                subjectId:
+                  type: string
+                statementUtf8:
+                  type: string
+      responses:
+        '200':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic/events:
+    get:
+      operationId: streamCivicEvents
+      responses:
+        '200':
+          description: Civic SSE stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /api/v1/civic-verifier/participation-tokens/request:
+    post:
+      operationId: requestVerifierParticipationToken
+      responses:
+        '200':
+          description: Token response scoped to submitter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic-verifier/ballots/commit:
+    post:
+      operationId: commitVerifierBallot
+      responses:
+        '200':
+          description: Ballot commitment ack
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+  /api/v1/civic-verifier/ballots/reveal:
+    post:
+      operationId: revealVerifierBallot
+      responses:
+        '200':
+          description: Ballot reveal ack
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicEnvelope'
+components:
+  parameters:
+    asOf:
+      name: asOf
+      in: query
+      schema:
+        type: string
+        format: date-time
+    subjectId:
+      name: subjectId
+      in: path
+      required: true
+      schema:
+        type: string
+    claimId:
+      name: claimId
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    CivicEnvelope:
+      type: object
+      required: [schema, envelopeDigest, asOfUtc, dataState, labels, data]
+      properties:
+        schema:
+          type: string
+          const: sunrey.civic.api_envelope.v1
+        envelopeDigest:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+        asOfUtc:
+          type: string
+          format: date-time
+        dataState:
+          type: string
+          enum: [SIMULATION, SANDBOX, RESEARCH]
+        labels:
+          type: object
+          required: [legalReviewState, publicationEnabled, cipWave, accessClass]
+          properties:
+            legalReviewState:
+              type: string
+            publicationEnabled:
+              type: boolean
+            cipWave:
+              type: string
+            accessClass:
+              type: string
+        data:
+          type: object
+          additionalProperties: true

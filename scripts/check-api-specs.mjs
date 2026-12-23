@@ -70,6 +70,72 @@ function refExists(text, ref) {
   return new RegExp(`^\\s+${escaped}:\\s*$`, 'm').test(text);
 }
 
+const CIP_ENVELOPE_REF_RE =
+  /cip-envelope-v1\.schema\.json|#\/components\/schemas\/CipApiEnvelopeV1|components\/cip-envelope-v1/;
+
+function isCipWave9OpenApi(text) {
+  return /^\s+x-cip-wave9:\s*true\s*$/m.test(text);
+}
+
+function extractOperationBlocks(text) {
+  const blocks = [];
+  const lines = text.split(/\r?\n/);
+  let currentPath = null;
+  let inOp = false;
+  let opStart = 0;
+  let opMeta = null;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    const pathMatch = /^  (\/\S+):\s*$/.exec(line);
+    if (pathMatch) {
+      if (inOp && opMeta) {
+        blocks.push({ ...opMeta, body: lines.slice(opStart, i).join('\n') });
+      }
+      currentPath = pathMatch[1];
+      inOp = false;
+      opMeta = null;
+      continue;
+    }
+    const methodMatch = /^    ([A-Za-z]+):\s*$/.exec(line);
+    if (methodMatch && currentPath && HTTP_METHODS.has(methodMatch[1].toLowerCase())) {
+      if (inOp && opMeta) {
+        blocks.push({ ...opMeta, body: lines.slice(opStart, i).join('\n') });
+      }
+      inOp = true;
+      opStart = i;
+      opMeta = { method: methodMatch[1].toLowerCase(), path: currentPath };
+    }
+  }
+  if (inOp && opMeta) {
+    blocks.push({ ...opMeta, body: lines.slice(opStart).join('\n') });
+  }
+  return blocks;
+}
+
+function checkCipWave9EnvelopeResponses(rel, text) {
+  const findings = [];
+  if (!isCipWave9OpenApi(text)) {
+    return findings;
+  }
+  const envelopePath = join(ROOT, 'api/components/cip-envelope-v1.schema.json');
+  if (!existsSync(envelopePath)) {
+    findings.push('api/components/cip-envelope-v1.schema.json: missing (required for x-cip-wave9 specs)');
+  }
+  for (const block of extractOperationBlocks(text)) {
+    if (!/"200":/.test(block.body)) {
+      continue;
+    }
+    const segments = block.body.split(/"200":/);
+    const after200 = segments.slice(1).join('"200":');
+    if (!CIP_ENVELOPE_REF_RE.test(after200)) {
+      findings.push(
+        `${rel}: Wave 9 ${block.method.toUpperCase()} ${block.path} HTTP 200 must reference CIP envelope (cip-envelope-v1.schema.json)`,
+      );
+    }
+  }
+  return findings;
+}
+
 function scanSecrets(rel, text) {
   const findings = [];
   const lines = text.split(/\r?\n/);
@@ -143,7 +209,25 @@ export function checkApiSpecs(root = ROOT) {
     }
     for (const ref of extractRefs(text)) {
       if (!refExists(text, ref)) {
+        const external = ref.match(/^\.\/(.+)$/);
+        if (external && existsSync(join(root, 'api', external[1]))) {
+          continue;
+        }
         findings.push(`${rel}: unresolved $ref ${ref}`);
+      }
+    }
+    findings.push(...checkCipWave9EnvelopeResponses(rel, text));
+  }
+  const componentsDir = join(apiDir, 'components');
+  if (existsSync(componentsDir)) {
+    for (const name of readdirSync(componentsDir).sort().filter((n) => n.endsWith('.json'))) {
+      const rel = `api/components/${name}`;
+      const text = readFileSync(join(root, rel), 'utf8');
+      findings.push(...scanSecrets(rel, text));
+      try {
+        parseJsonStrict(text, rel);
+      } catch (error) {
+        findings.push(error instanceof Error ? error.message : String(error));
       }
     }
   }

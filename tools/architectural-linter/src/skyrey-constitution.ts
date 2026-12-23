@@ -145,10 +145,19 @@ function isScoreBlindnessPath(rel: string): boolean {
   if (p.startsWith('packages/civic-integrity/src/claim-engine/')) {
     return true;
   }
+  if (p.startsWith('packages/civic-integrity/src/api/skyrey-chain')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/api/canonical-json')) {
+    return true;
+  }
   if (p.startsWith('packages/civic-integrity/src/emission/')) {
     return true;
   }
   if (p.startsWith('packages/civic-integrity/src/reward/')) {
+    return true;
+  }
+  if (p.startsWith('packages/civic-integrity/src/api/')) {
     return true;
   }
   if (p.startsWith('packages/civic-integrity/src/evidence/')) {

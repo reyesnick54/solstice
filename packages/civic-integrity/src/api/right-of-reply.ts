@@ -8,7 +8,12 @@ import { fileInstitutionalRebuttal } from '../claim-engine/rebuttal.ts';
 import type { InstitutionalAuthPort } from '../claim-engine/ports.ts';
 import type { CivicClaimDossier } from '../claim-engine/claim-context.ts';
 import type { CipCanonicalCitationRef } from '../sources/citation.ts';
-import { civicWave9Failure, civicWave9Success, type CivicWave9Envelope, type CivicWave9ErrorEnvelope } from './envelope.ts';
+import {
+  civicWave9Failure,
+  civicWave9Success,
+  type CivicWave9Envelope,
+  type CivicWave9ErrorEnvelope,
+} from './wave9-civic-response-envelope.ts';
 
 export type FileRightOfReplyRequest = Readonly<{
   readonly rebuttalId: string;
