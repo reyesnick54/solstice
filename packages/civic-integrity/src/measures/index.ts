@@ -5,6 +5,8 @@
 
 export const CIVIC_MEASURES_WAVE = 8 as const;
 
+export { ONE, q, qmul, qdiv, qsqrt, floorDiv, compareCodeUnits, type Q32 } from './fixed-public.ts';
+
 export {
   CIP_POLICY_DOMAIN_CATALOG_VERSION,
   policyDomainCatalogDigest,
