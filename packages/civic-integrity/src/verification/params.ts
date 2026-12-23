@@ -68,14 +68,6 @@ export const SKYREY_VERIFICATION_PARAMS_TESTNET_V1: SkyreyVerificationParameterS
   beaconLookbackBlocks: 64,
 });
 
-/** P7.1 shipping set: same windows as v1; C4 uses μ+b_c; β+ stays 0.40 on the absolute scale. */
-export const SKYREY_VERIFICATION_PARAMS_TESTNET_V2: SkyreyVerificationParameterSetV1 = Object.freeze({
-  ...SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
-  parameterSetVersion: SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID,
-  c4InterceptUsesMuPlusClaimIntercept: true,
-  betaPlusQ32: q32Floor(38n, 100n),
-});
-
 /** Reduced quorum and no challenge delay for deterministic gate unit tests. */
 export const SKYREY_VERIFICATION_PARAMS_TEST_FIXTURE: SkyreyVerificationParameterSetV1 = Object.freeze({
   ...SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
