@@ -1,5 +1,6 @@
 import {
   cipApiError,
+  CivicIntegrityApiService,
   civicIntegrityExportAccessDecision,
   handleCivicIntegrityBootstrap,
   type CivicIntegrityPlatformEnvironment,
@@ -12,6 +13,7 @@ import type { RouteDefinition } from './http.ts';
 export type CivicIntegrityRouteDeps = Readonly<{
   readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
   readonly networkState: SkyreyTradingProfile;
+  readonly civicIntegrityService?: CivicIntegrityApiService;
   readonly resolveDeveloperScopes?: (input: {
     readonly credentialId: string | undefined;
     readonly secret: string | undefined;
@@ -34,6 +36,11 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
   const resolveScopes =
     deps.resolveDeveloperScopes ??
     (async () => [] as readonly string[]);
+  const civic =
+    deps.civicIntegrityService ??
+    new CivicIntegrityApiService({
+      tradingProfile: deps.networkState,
+    });
 
   return Object.freeze([
     {
@@ -101,6 +108,39 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
           status: 501,
           body: cipApiError('INVALID_REQUEST', 'export stream not yet available', { retryable: false }),
         };
+      },
+    },
+    {
+      method: 'GET',
+      path: '/v1/integrity/claims/:claimId',
+      endpointClass: 'public',
+      requiresIdempotency: false,
+      handler: async ({ params, query }) => {
+        const asOfUtc = civic.parseAsOf(query.asOf);
+        const result = civic.getClaim(params.claimId ?? '', asOfUtc);
+        return { status: result.status, body: result.ok ? result.body : result.body };
+      },
+    },
+    {
+      method: 'GET',
+      path: '/v1/integrity/claims/:claimId/rebuttals',
+      endpointClass: 'public',
+      requiresIdempotency: false,
+      handler: async ({ params, query }) => {
+        const asOfUtc = civic.parseAsOf(query.asOf);
+        const result = civic.getRebuttals(params.claimId ?? '', asOfUtc);
+        return { status: result.status, body: result.ok ? result.body : result.body };
+      },
+    },
+    {
+      method: 'GET',
+      path: '/v1/integrity/claims/:claimId/challenges',
+      endpointClass: 'public',
+      requiresIdempotency: false,
+      handler: async ({ params, query }) => {
+        const asOfUtc = civic.parseAsOf(query.asOf);
+        const result = civic.getChallenges(params.claimId ?? '', asOfUtc);
+        return { status: result.status, body: result.ok ? result.body : result.body };
       },
     },
   ]);
