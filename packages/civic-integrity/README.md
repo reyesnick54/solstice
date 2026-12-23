@@ -43,6 +43,13 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 `skyrey-constitution.ts` and `civic-integrity-guards.ts` both run under
 `npm run lint:architecture`.
 
+## Wave 9 API platform
+
+- `src/api/` — transport-free Wave 9 handlers, envelope, conformance hooks (`@solstice/civic-integrity/api`)
+- Spec: `api/sunrey-civic-v1.openapi.yaml`
+- Exit report: `docs/architecture/SKYREY_WAVE9_API_PLATFORM.md`, ADR-0057
+- Conformance: `npm run conformance:civic-api`
+
 ## Layout
 
 - `src/graph/` — institution subject kinds and political-field denylist

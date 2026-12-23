@@ -101,9 +101,17 @@ export { wrapCivicIntegrityResponse } from './envelope.ts';
 export * from './verification-context.ts';
 export * from './verification-handlers.ts';
 export * from './verification-fixture.ts';
-
 export * from './routes.ts';
 export * from './service.ts';
 export * from './errors.ts';
 export * from './integrity/index.ts';
 export type { CivicClaimApiView, CivicRebuttalView, CivicChallengeView } from './types.ts';
+export * from './access.ts';
+export * from './contract-routes.ts';
+export * from './civic-platform-envelope.ts';
+export * from './handlers.ts';
+export * from './http-adapter.ts';
+export * from './i3-scan.ts';
+export * from './i4-guard.ts';
+export * from './runtime.ts';
+export * from './verify-claim.ts';

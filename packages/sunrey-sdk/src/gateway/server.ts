@@ -421,6 +421,21 @@ function dispatch(
       legal_review_state: 'RESEARCH_REQUIRED',
     });
   }
+  if (method === 'GET' && path === '/v1/civic/evidence-anchors') {
+    return json(200, {
+      anchors: [],
+      legal_review_state: 'RESEARCH_REQUIRED',
+      data_state: 'CIP_SIMULATION',
+    });
+  }
+  if (method === 'GET' && path === '/v1/civic/skyrey/supply') {
+    return json(200, {
+      asset_id: 'SKYREY_COIN',
+      development_supply_minor: '120',
+      legal_review_state: 'RESEARCH_REQUIRED',
+      test_coin_label: 'NON_PRODUCTION_TEST_COINS',
+    });
+  }
 
   if (method === 'GET' && isSkyreyV1Path(path)) {
     const skyrey = handleSkyreyV1Get(path);
@@ -958,6 +973,8 @@ export const PUBLIC_ROUTES = [
   'GET /v1/skyrey/authorities',
   'GET /v1/skyrey/anchors/{txId}',
   'GET /v1/skyrey/markets',
+  'GET /v1/civic/evidence-anchors',
+  'GET /v1/civic/skyrey/supply',
   'GET /v1/fees/estimate',
   'GET /v1/fees/policy',
   'GET /v1/fees/price',
