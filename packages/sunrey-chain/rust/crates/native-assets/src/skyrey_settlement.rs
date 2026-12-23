@@ -275,7 +275,13 @@ impl SkyReySettlementAnchorPayload {
         )?;
         let share_pairs: Vec<(String, u128)> =
             shares.iter().map(|s| (s.epoch_pseudonym.clone(), s.quantity)).collect();
-        let distribution_root = settlement_distribution_root_digest(&self.mappings, &share_pairs)?;
+        let distribution_root = if self.mappings.is_empty()
+            && self.parameter_set_version == crate::emit_epoch::SKYREY_TESTNET_PARAMETER_SET_VERSION_V3
+        {
+            crate::voucher_pool::blind_voucher_distribution_root_sentinel()
+        } else {
+            settlement_distribution_root_digest(&self.mappings, &share_pairs)?
+        };
         let settlement_root_digest = settlement_root_header_digest(
             &self.settlement_id,
             &self.settlement_epoch.to_string(),

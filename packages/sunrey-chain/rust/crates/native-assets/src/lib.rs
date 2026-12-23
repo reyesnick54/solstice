@@ -29,10 +29,22 @@ pub mod skyrey_settlement;
 pub mod skyrey_supply_report;
 pub mod state;
 pub mod transaction;
+pub mod voucher_pool;
+pub mod redeem_voucher;
+pub mod voucher_signature;
+pub use voucher_pool::SkyReyEpochVoucherPool;
 pub mod wise;
 
 pub use apply::{
     apply_emit_epoch, apply_native_asset, apply_skyrey_settlement_anchor, ApplyContext,
+};
+pub use redeem_voucher::{
+    apply_redeem_voucher, blind_voucher_sentinel_root, mainnet_rejects_redeem_voucher,
+    RedeemVoucherPayload, NATIVE_ASSET_REDEEM_VOUCHER_OP, REDEEM_VOUCHER_PAYLOAD_TAG,
+};
+pub use voucher_signature::{
+    blind_voucher_message_digest_hex, settlement_signer_seed_testnet,
+    verify_testnet_fixture_voucher_signature,
 };
 pub use authority::{AssetAuthority, AuthorityBoundary};
 pub use civic_evidence_anchor::{
@@ -58,10 +70,11 @@ pub use emission::{
 };
 pub use emit_epoch::{
     is_skyrey_development_parameter_set, is_testnet_wise_parameter_set,
-    skyrey_challenge_window_blocks, skyrey_challenge_window_for_parameter_set,
-    skyrey_network_allows_development_parameter_sets, skyrey_network_allows_emission,
-    skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set, EmitEpochPayload,
-    EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_TX_VERSION, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
+    mainnet_rejects_emit_epoch_v3, skyrey_challenge_window_blocks,
+    skyrey_challenge_window_for_parameter_set, skyrey_network_allows_development_parameter_sets,
+    skyrey_network_allows_emission, skyrey_network_allows_v1_arbitrary_emit, wise_parameter_set,
+    EmitEpochPayload, EMIT_EPOCH_PAYLOAD_TAG, EMIT_EPOCH_PAYLOAD_TAG_V3, EMIT_EPOCH_TX_VERSION,
+    EMIT_EPOCH_TX_VERSION_V3, SKYREY_CHALLENGE_WINDOW_BLOCKS_TESTNET,
     SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION, SKYREY_DEVELOPMENT_PARAMETER_SET_VERSION_V2,
     SKYREY_EPOCH_CAP_DEVELOPMENT, SKYREY_TESTNET_BLOCKS_PER_EPOCH_V3,
     SKYREY_TESTNET_EMISSION_DELAY_BLOCKS, SKYREY_TESTNET_EPOCH_CAP, SKYREY_TESTNET_MAX_EPOCHS_V3,
@@ -928,6 +941,7 @@ mod tests {
             asset_id: NativeAssetId::SkyReyCoin,
             epoch,
             settlement_root_digest: None,
+            voucher_issuance_manifest_digest: None,
             emission_record_digest: [0xab; 32],
             total_quantity: total,
             distribution_root: root,
@@ -1400,6 +1414,7 @@ mod tests {
             asset_id: NativeAssetId::SkyReyCoin,
             epoch: 1,
             settlement_root_digest: Some(anchored_template.settlement_root_digest),
+            voucher_issuance_manifest_digest: None,
             emission_record_digest,
             total_quantity: emission_total,
             distribution_root,
@@ -1538,6 +1553,7 @@ mod tests {
             asset_id: NativeAssetId::SkyReyCoin,
             epoch: 1,
             settlement_root_digest: Some(anchored.settlement_root_digest),
+            voucher_issuance_manifest_digest: None,
             emission_record_digest,
             total_quantity: emission_total,
             distribution_root,
@@ -1663,6 +1679,7 @@ mod tests {
             asset_id: NativeAssetId::SkyReyCoin,
             epoch,
             settlement_root_digest: None,
+            voucher_issuance_manifest_digest: None,
             emission_record_digest: [0xcd; 32],
             total_quantity: total,
             distribution_root: root,
@@ -1825,6 +1842,7 @@ mod tests {
             asset_id: NativeAssetId::SkyReyCoin,
             epoch: ledger.skyrey_last_emitted_epoch + 1,
             settlement_root_digest: Some(anchored_template.settlement_root_digest),
+            voucher_issuance_manifest_digest: None,
             emission_record_digest,
             total_quantity: emission_total,
             distribution_root,

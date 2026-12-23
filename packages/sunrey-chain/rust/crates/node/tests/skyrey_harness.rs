@@ -403,6 +403,7 @@ pub fn build_epoch_bundle(
         asset_id: NativeAssetId::SkyReyCoin,
         epoch,
         settlement_root_digest: Some(anchored.settlement_root_digest),
+        voucher_issuance_manifest_digest: None,
         emission_record_digest,
         total_quantity: emission_total,
         distribution_root,

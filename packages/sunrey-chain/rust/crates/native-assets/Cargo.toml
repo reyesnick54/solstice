@@ -11,8 +11,12 @@ hex.workspace = true
 sha2.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+indexmap = { version = "=2.7.1", features = ["serde"] }
 sunrey-protocol.workspace = true
 thiserror.workspace = true
+
+[features]
+zkryptium = []
 
 [dev-dependencies]
 sunrey-crypto = { workspace = true }

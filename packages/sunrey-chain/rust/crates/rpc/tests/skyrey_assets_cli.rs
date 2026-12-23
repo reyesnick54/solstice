@@ -59,6 +59,7 @@ fn sample_emit(epoch: u64, total: u128, entries: Vec<DistributionEntry>) -> Emit
         asset_id: NativeAssetId::SkyReyCoin,
         epoch,
         settlement_root_digest: None,
+        voucher_issuance_manifest_digest: None,
         emission_record_digest: [0xab; 32],
         total_quantity: total,
         distribution_root: root,

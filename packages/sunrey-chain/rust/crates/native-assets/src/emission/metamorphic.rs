@@ -92,6 +92,7 @@ pub fn build_metamorphic_emit_payload(
         asset_id: NativeAssetId::SkyReyCoin,
         epoch: anchor.settlement_epoch,
         settlement_root_digest: Some(anchored.settlement_root_digest),
+        voucher_issuance_manifest_digest: None,
         emission_record_digest: anchor.emission_record_digest,
         total_quantity: emission_total,
         distribution_root,

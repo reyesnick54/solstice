@@ -49,7 +49,7 @@ pub fn apply_native_asset(
         NativeAssetOp::Burn => apply_burn(ledger, payload, ctx),
         NativeAssetOp::Lock => apply_lock(ledger, payload, ctx),
         NativeAssetOp::Unlock => apply_unlock(ledger, payload, ctx),
-        NativeAssetOp::EmitEpoch => Err(AssetError::SchemaInvalid),
+        NativeAssetOp::EmitEpoch | NativeAssetOp::RedeemVoucher => Err(AssetError::SchemaInvalid),
     };
     if result.is_ok() {
         ledger.reconcile_all()?;
@@ -138,30 +138,45 @@ pub fn apply_emit_epoch(
     let qty = AssetQuantity::new(payload.asset_id, payload.total_quantity)?;
     let mut supply = ledger.supply(qty.asset_id);
     supply.issued = supply.issued.checked_add(qty.scaled_units).ok_or(AssetError::Overflow)?;
-    if !payload.is_v2() {
+    if !payload.is_v2() && !payload.is_v3() {
         supply.circulating =
             supply.circulating.checked_add(qty.scaled_units).ok_or(AssetError::Overflow)?;
     }
     ledger.supplies.insert(qty.asset_id, supply);
-    let release_height = if payload.is_v2() {
+    let release_height = if payload.is_v2() || payload.is_v3() {
         let challenge_window =
             emit_epoch::skyrey_challenge_window_for_parameter_set(&payload.parameter_set_version)?;
         ctx.height.checked_add(challenge_window).ok_or(AssetError::Overflow)?
     } else {
         ctx.height
     };
-    for entry in &payload.distribution {
-        if payload.is_v2() {
-            ledger.credit_challenge_hold(
-                payload.epoch,
-                &entry.recipient,
-                qty.asset_id,
-                entry.quantity,
-                ctx.height,
-                release_height,
-            )?;
-        } else {
-            ledger.credit_available(&entry.recipient, qty.asset_id, entry.quantity)?;
+    if payload.is_v3() {
+        let manifest = payload
+            .voucher_issuance_manifest_digest
+            .ok_or(AssetError::SchemaInvalid)?;
+        let settlement_root = payload.settlement_root_digest.ok_or(AssetError::SchemaInvalid)?;
+        ledger.fund_voucher_pool(
+            payload.epoch,
+            settlement_root,
+            manifest,
+            qty.scaled_units,
+            ctx.height,
+            release_height,
+        )?;
+    } else {
+        for entry in &payload.distribution {
+            if payload.is_v2() {
+                ledger.credit_challenge_hold(
+                    payload.epoch,
+                    &entry.recipient,
+                    qty.asset_id,
+                    entry.quantity,
+                    ctx.height,
+                    release_height,
+                )?;
+            } else {
+                ledger.credit_available(&entry.recipient, qty.asset_id, entry.quantity)?;
+            }
         }
     }
     ledger.skyrey_last_emitted_epoch = payload.epoch;
