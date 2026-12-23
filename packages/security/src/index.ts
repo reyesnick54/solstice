@@ -73,6 +73,19 @@ export {
 
 export { sha256Hex } from './hash.ts';
 
+export {
+  CIVIC_BBS_CIPHERSUITE,
+  civicBbsDerivePresentation,
+  civicBbsPublicKeyHex,
+  civicBbsSignMessages,
+  civicBbsVerifyPresentation,
+  civicBbsVerifySignedCredential,
+  generateCivicBbsIssuerKeyPair,
+  type CivicBbsKeyPair,
+  type CivicBbsPresentation,
+  type CivicBbsSignedCredential,
+} from './bbs/civic-bbs.ts';
+
 export { hmacSha256Hex, verifyHmacSha256Hex, type HmacSignature } from './hmac.ts';
 
 export {
