@@ -118,33 +118,36 @@ pub fn dispatch_skyrey_v1(
 
     if let Some(epoch) = path.strip_prefix("/v1/skyrey/epochs/") {
         if epoch.chars().all(|c| c.is_ascii_digit()) && !epoch.is_empty() {
-            let items: Vec<Value> = match node.lock() {
+            return Some(match node.lock() {
                 Ok(guard) => match guard.native_assets() {
-                    Ok(assets) => assets
-                        .skyrey_epoch_supply_reports()
-                        .into_iter()
-                        .filter(|row| row.epoch.to_string() == epoch)
-                        .map(|row| {
-                            json!({
-                                "epoch": row.epoch.to_string(),
-                                "cap_e_minor": row.epoch_cap,
-                                "wise_score_w_e": "0",
-                                "emitted_e_minor": row.emitted,
-                                "settlement_root_hex": "",
-                                "emit_epoch_tx_id": null,
-                                "parameter_set_version": row.parameter_set_version,
-                                "legal_review_state": "RESEARCH_REQUIRED",
+                    Ok(assets) => {
+                        let items: Vec<Value> = assets
+                            .skyrey_epoch_supply_reports()
+                            .into_iter()
+                            .filter(|row| row.epoch.to_string() == epoch)
+                            .map(|row| {
+                                json!({
+                                    "epoch": row.epoch.to_string(),
+                                    "cap_e_minor": row.epoch_cap,
+                                    "wise_score_w_e": "0",
+                                    "emitted_e_minor": row.emitted,
+                                    "settlement_root_hex": "",
+                                    "emit_epoch_tx_id": null,
+                                    "parameter_set_version": row.parameter_set_version,
+                                    "legal_review_state": "RESEARCH_REQUIRED",
+                                })
                             })
-                        })
-                        .collect(),
-                    Err(_) => Vec::new(),
+                            .collect();
+                        if items.is_empty() {
+                            not_found()
+                        } else {
+                            ("200 OK", wrap(items[0].clone()))
+                        }
+                    }
+                    Err(_) => not_found(),
                 },
-                Err(_) => Vec::new(),
-            };
-            if items.is_empty() {
-                return Some(not_found());
-            }
-            return Some(("200 OK", wrap(items[0].clone())));
+                Err(_) => ("500 Internal Server Error", wrap(json!({ "error": "NOT_READY" }))),
+            });
         }
     }
 
