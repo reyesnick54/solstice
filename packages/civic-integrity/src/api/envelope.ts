@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { commitCanonical } from '@solstice/sunrey-chain';
 import { encodeString } from '@solstice/sunrey-chain/blocks';
 import { ENVIRONMENT } from '@solstice/config';
@@ -243,5 +245,53 @@ export function wrapCivicIntegritySuccess<T>(input: {
       parameterSetVersions: Object.freeze([]),
     }),
     labels: civicIntegrityEnvelopeLabels(input),
+  });
+}
+
+function provenanceForIntegrityReadData(data: unknown): CipApiProvenance {
+  const anchored = (data as { anchoredRecord?: { graphDigest?: string; evidenceBatchRoot?: string | null } })
+    .anchoredRecord;
+  if (anchored === undefined) {
+    return Object.freeze({
+      anchorRefs: Object.freeze([]),
+      parameterSetVersions: Object.freeze([]),
+    });
+  }
+  const anchorRefs: CipApiAnchorRef[] = [];
+  if (anchored.evidenceBatchRoot) {
+    anchorRefs.push(
+      Object.freeze({
+        txId: 'simulation.fixture',
+        batchRoot: anchored.evidenceBatchRoot,
+      }),
+    );
+  }
+  return Object.freeze({
+    ...(anchored.graphDigest ? { graphSnapshotDigest: anchored.graphDigest } : {}),
+    anchorRefs: Object.freeze(anchorRefs),
+    parameterSetVersions: Object.freeze([]),
+  });
+}
+
+/** Claim read handlers use the same envelope as bootstrap/export. */
+export function wrapCivicIntegrityResponse<T>(input: {
+  readonly tradingProfile: SkyreyTradingProfile;
+  readonly asOfUtc: UtcInstant;
+  readonly data: T;
+  readonly requestId?: string;
+  readonly platformEnvironment?: CivicIntegrityPlatformEnvironment;
+  readonly mode?: CipApiAsOfMode;
+}): CipApiEnvelope<T> {
+  const platformEnvironment = input.platformEnvironment ?? 'SIMULATION';
+  const asOf = requireCanonicalCegUtcInstant(input.asOfUtc);
+  void (input.requestId ?? randomUUID());
+  return buildCipApiEnvelope({
+    data: input.data,
+    dataState: civicIntegrityDataState({ platformEnvironment, networkState: input.tradingProfile }),
+    networkState: input.tradingProfile,
+    asOf,
+    mode: input.mode ?? 'asKnown',
+    provenance: provenanceForIntegrityReadData(input.data),
+    labels: civicIntegrityEnvelopeLabels({ networkState: input.tradingProfile }),
   });
 }

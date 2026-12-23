@@ -96,6 +96,14 @@ export {
 
 export { canonicalJsonStringify } from './canonical-json.ts';
 
+export { wrapCivicIntegrityResponse } from './envelope.ts';
+
 export * from './verification-context.ts';
 export * from './verification-handlers.ts';
 export * from './verification-fixture.ts';
+
+export * from './routes.ts';
+export * from './service.ts';
+export * from './errors.ts';
+export * from './integrity/index.ts';
+export type { CivicClaimApiView, CivicRebuttalView, CivicChallengeView } from './types.ts';

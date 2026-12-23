@@ -15,6 +15,27 @@ export const CIVIC_INTEGRITY_ROUTE_AUTH_CATALOG = Object.freeze([
     accessClass: 'DEVELOPER',
     requiredPermission: 'CIVIC_INTEGRITY_EXPORT',
   }),
+  Object.freeze({
+    operationId: 'getIntegrityClaim',
+    method: 'GET',
+    path: '/v1/integrity/claims/{claimId}',
+    accessClass: 'PUBLIC_READ',
+    requiredPermission: null,
+  }),
+  Object.freeze({
+    operationId: 'listIntegrityRebuttals',
+    method: 'GET',
+    path: '/v1/integrity/claims/{claimId}/rebuttals',
+    accessClass: 'PUBLIC_READ',
+    requiredPermission: null,
+  }),
+  Object.freeze({
+    operationId: 'listIntegrityChallenges',
+    method: 'GET',
+    path: '/v1/integrity/claims/{claimId}/challenges',
+    accessClass: 'PUBLIC_READ',
+    requiredPermission: null,
+  }),
 ] as const satisfies readonly CivicIntegrityRouteAuthSpec[]);
 
 export function civicIntegrityAuthSpecForPath(

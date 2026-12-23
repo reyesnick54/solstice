@@ -4,9 +4,10 @@ info:
   version: v1
   x-cip-wave9: true
   description: >
-    Read-mostly Civic Integrity Protocol (CIP) anchored record. Simulation and
-    sandbox only; measures stay unpublished unless the deployment environment
-    is SIMULATION or SANDBOX. No subject measure ranking endpoints. Not legal
+    Civic Integrity Protocol (CIP) anchored record: bootstrap, licensed export,
+    and read-only claim dossiers keyed by bitemporal asOf. Simulation and sandbox
+    only; measures stay unpublished unless the deployment environment is
+    SIMULATION or SANDBOX. No subject measure ranking endpoints. Not legal
     advice. Does not activate live connectors or paid export without
     skyrey-integrity-api-paid-access.
 servers:
@@ -57,6 +58,86 @@ paths:
                 $ref: '#/components/schemas/CipApiEnvelopeV1'
         "403":
           description: Missing scope or LICENSE_REQUIRED for export
+  /v1/integrity/claims/{claimId}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityClaim
+      summary: Gate-visible claim dossier with anchored civic record digests (bitemporal asOf)
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: asOf
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Claim dossier in cip.api_envelope.v1
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicIntegrityClaimData'
+        "404":
+          description: Claim not known at asOf
+  /v1/integrity/claims/{claimId}/rebuttals:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegrityRebuttals
+      summary: Institutional rebuttals filed against a claim (asOf)
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: asOf
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Rebuttal list in cip.api_envelope.v1
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicIntegrityRebuttalListData'
+  /v1/integrity/claims/{claimId}/challenges:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegrityChallenges
+      summary: Third-party bonded challenges filed against a claim (asOf)
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: asOf
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Challenge list in cip.api_envelope.v1
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - $ref: '#/components/schemas/CivicIntegrityChallengeListData'
 components:
   securitySchemes:
     DeveloperApiKey:
@@ -88,3 +169,75 @@ components:
             exportLicenseRequired:
               type: boolean
               const: true
+    CivicIntegrityClaimData:
+      type: object
+      properties:
+        data:
+          type: object
+          required:
+            - claimId
+            - subjectId
+            - subjectKind
+            - gateStatus
+            - intakeStatus
+            - anchoredRecord
+            - statusHistory
+          properties:
+            claimId:
+              type: string
+            subjectId:
+              type: string
+            subjectKind:
+              type: string
+            gateStatus:
+              type: string
+            intakeStatus:
+              type: string
+            anchoredRecord:
+              type: object
+              required: [graphDigest, merkleLeafCount]
+              properties:
+                graphDigest:
+                  type: string
+                evidenceBatchRoot:
+                  type: string
+                  nullable: true
+                merkleLeafCount:
+                  type: integer
+                  minimum: 0
+            statusHistory:
+              type: array
+              items:
+                type: object
+                required: [status, recordedAt, gateDecisionRef]
+                properties:
+                  status:
+                    type: string
+                  recordedAt:
+                    type: string
+                    format: date-time
+                  gateDecisionRef:
+                    type: string
+                    nullable: true
+    CivicIntegrityRebuttalListData:
+      type: object
+      properties:
+        data:
+          type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+    CivicIntegrityChallengeListData:
+      type: object
+      properties:
+        data:
+          type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                type: object
