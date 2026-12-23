@@ -15,7 +15,8 @@
     "./graph/commitments": "./src/graph/commitments/index.ts",
     "./sources": "./src/sources/index.ts",
     "./policy/facts": "./src/policy/facts.ts",
-    "./privacy": "./src/privacy/index.ts"
+    "./privacy": "./src/privacy/index.ts",
+    "./measures": "./src/measures/index.ts"
   },
   "files": [
     "src",
