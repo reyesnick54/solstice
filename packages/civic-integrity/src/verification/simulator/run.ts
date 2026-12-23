@@ -14,20 +14,24 @@ import {
 import { createCivicSourceRegistry } from '../../sources/registry.ts';
 import { claimId, createProposedClaim, type Claim } from '../../status/status.ts';
 import { applyTransition } from '../../status/transitions.ts';
-import { DEFAULT_COLLUSION_PARAMS, WAVE7_RELEASE_COLLUSION_PARAMS, type CollusionParams } from '../collusion.ts';
+import { DEFAULT_COLLUSION_PARAMS, type CollusionParams } from '../collusion.ts';
 import { DetRng, ONE } from '../fixed.ts';
 import { claimNullifier } from '../identity.ts';
 import { verifierLevelFor, type VerifierLevel } from '../levels.ts';
 import {
+  isSkyreyVerificationParamsV2,
   SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
   SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID,
+  type SkyreyVerificationParameterSet,
   type SkyreyVerificationParameterSetV1,
 } from '../params.ts';
+import { runScenarioV2 } from './run-v2.ts';
 import { settleEpoch } from '../settlement.ts';
 import { ballotCorrectForOutcome, type TrackRecordCounters } from '../track-record.ts';
 import { selectTrustedCoreMembership, type GenesisCoreList } from '../trusted-core.ts';
 import {
   CI_SCENARIO_MATRIX,
+  CI_SCENARIO_MATRIX_V2,
   POBV_DEFAULT_ADVERSARIAL_FLOORS,
   SIM_BRIDGED_CLAIMS,
   SIM_FOOLED_CAMP_A_PER_MILLE,
@@ -114,7 +118,18 @@ function chance(rng: DetRng, perMille: number): boolean {
 /** Run one scenario end to end; deterministic in (definition, parameter set). */
 export function runScenario(
   def: ScenarioDefinition,
-  params: SkyreyVerificationParameterSetV1 = SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
+  params: SkyreyVerificationParameterSet = SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
+  collusionParams?: CollusionParams,
+): ScenarioRunSummary {
+  if (isSkyreyVerificationParamsV2(params)) {
+    return runScenarioV2(def, params, collusionParams);
+  }
+  return runScenarioLegacy(def, params, collusionParams);
+}
+
+function runScenarioLegacy(
+  def: ScenarioDefinition,
+  params: SkyreyVerificationParameterSetV1,
   collusionParams?: CollusionParams,
 ): ScenarioRunSummary {
   const rng = new DetRng('sunrey/civic/simulator/v1', seedBytes(def.seed, params.parameterSetVersion));
@@ -305,15 +320,16 @@ export function evaluateAdversarialFloors(scenarios: readonly ScenarioRunSummary
 
 /** One release report per parameter-set version; a set that misses any floor is blocked from shipping. */
 export function buildAdversarialReleaseReport(
-  params: SkyreyVerificationParameterSetV1 = SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
-  matrix: readonly ScenarioDefinition[] = CI_SCENARIO_MATRIX,
+  params: SkyreyVerificationParameterSet = SKYREY_VERIFICATION_PARAMS_TESTNET_V1,
+  matrix?: readonly ScenarioDefinition[],
   floors: PobvAdversarialFloors = POBV_DEFAULT_ADVERSARIAL_FLOORS,
 ): PobvAdversarialReportV1 {
+  const scenarioMatrix = matrix ?? (isSkyreyVerificationParamsV2(params) ? CI_SCENARIO_MATRIX_V2 : CI_SCENARIO_MATRIX);
   const collusion =
     params.parameterSetVersion === SKYREY_VERIFICATION_PARAMS_TESTNET_V2_ID
-      ? WAVE7_RELEASE_COLLUSION_PARAMS
+      ? undefined
       : DEFAULT_COLLUSION_PARAMS;
-  const scenarios = Object.freeze(matrix.map((def) => runScenario(def, params, collusion)));
+  const scenarios = Object.freeze(scenarioMatrix.map((def) => runScenario(def, params, collusion)));
   const blockReasons = evaluateAdversarialFloors(scenarios, floors);
   const body = {
     schemaVersion: POBV_ADVERSARIAL_REPORT_KIND,

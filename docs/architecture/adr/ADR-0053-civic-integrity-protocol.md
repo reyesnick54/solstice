@@ -326,6 +326,12 @@ human governance and remain non-authoritative in Wave 0:
 | `challenge_window_days` | 14 | Institutional challenge period |
 | `trusted_core_threshold` | 0.60 | Wilson lower bound on trusted core |
 
+**P7.1 amendment (testnet.v2, `skyrey.verification.params.testnet.v2`):** adds `lambdaPlus` 0.28, `lambdaMinus` 0.38,
+`theta` 0.60, `delta` 0.12, `phiMin` 0.05, `coreWindowEpochs` 4, `collusionZ` 3.0, `collusionMinShared` 10, and
+simulator `ratingNoisePerMille` 15.
+v2 uses absolute bridged level `mu + b_c` for C4 corroboration; v1 `beta_plus` semantics remain for testnet.v1 only.
+Held-out adversarial seeds pass all P6.10 floors at the measured rates in `docs/architecture/SKYREY_WAVE6_POBV.md`.
+
 All arithmetic in gate, emission, settlement, clearing, and reward paths uses
 integer or fixed-point types (`bigint` minor units, `i128`, or Q32.32).
 
