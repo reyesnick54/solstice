@@ -1141,6 +1141,7 @@ fn run_asset(command: AssetCommand) -> Result<(), Box<dyn std::error::Error>> {
                 asset_id: NativeAssetId::SkyReyCoin,
                 epoch: file_json.epoch,
                 settlement_root_digest: None,
+                voucher_issuance_manifest_digest: None,
                 emission_record_digest: digest,
                 total_quantity: total,
                 distribution_root,

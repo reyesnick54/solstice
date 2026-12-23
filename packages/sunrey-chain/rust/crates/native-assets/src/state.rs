@@ -281,6 +281,8 @@ pub struct NativeAssetLedger {
     pub skyrey_epoch_issuances: BTreeMap<u64, SkyReyEpochIssuanceRecord>,
     #[serde(skip)]
     pub skyrey_settlements: BTreeMap<u64, crate::skyrey_settlement::SkyReyAnchoredSettlement>,
+    #[serde(skip)]
+    pub skyrey_voucher_pools: BTreeMap<u64, crate::voucher_pool::SkyReyEpochVoucherPool>,
     pub skyrey_epoch_aggregates: BTreeMap<u64, SkyReyEpochAggregate>,
     pub skyrey_challenge_lock_index: BTreeMap<(u64, String), String>,
     pub skyrey_distribution_reversals: BTreeMap<String, SkyReyDistributionReversalRecord>,
@@ -326,6 +328,7 @@ impl NativeAssetLedger {
             skyrey_last_emitted_epoch: 0,
             skyrey_epoch_issuances: BTreeMap::new(),
             skyrey_settlements: BTreeMap::new(),
+            skyrey_voucher_pools: BTreeMap::new(),
             skyrey_epoch_aggregates: BTreeMap::new(),
             skyrey_challenge_lock_index: BTreeMap::new(),
             skyrey_distribution_reversals: BTreeMap::new(),
@@ -624,6 +627,19 @@ impl NativeAssetLedger {
                 encode_string(&mut out, issuer);
                 sunrey_protocol::encode_bytes(&mut out, key);
             }
+            encode_u32(&mut out, self.skyrey_voucher_pools.len() as u32);
+            for pool in self.skyrey_voucher_pools.values() {
+                encode_u64(&mut out, pool.epoch);
+                sunrey_protocol::encode_bytes(&mut out, &pool.settlement_root_digest);
+                sunrey_protocol::encode_bytes(&mut out, &pool.voucher_issuance_manifest_digest);
+                encode_u128_local(&mut out, pool.total_funded);
+                encode_u128_local(&mut out, pool.remaining);
+                encode_u64(&mut out, pool.expiry_height);
+                encode_u32(&mut out, pool.spent_serial_digests.len() as u32);
+                for digest in &pool.spent_serial_digests {
+                    sunrey_protocol::encode_bytes(&mut out, digest);
+                }
+            }
         }
         out
     }
@@ -852,6 +868,7 @@ impl NativeAssetLedger {
         let mut skyrey_reversal_evidence = BTreeMap::new();
         let mut skyrey_settlement_authorities = BTreeMap::new();
         let mut civic_evidence_anchor_authorities = BTreeMap::new();
+        let mut skyrey_voucher_pools = BTreeMap::new();
         if registry.skyrey_active_in_registry() {
             if input.is_empty() {
                 return Err(AssetError::SchemaInvalid);
@@ -1025,6 +1042,55 @@ impl NativeAssetLedger {
                     civic_evidence_anchor_authorities.insert(issuer, key);
                 }
             }
+            if !input.is_empty() {
+                let pool_count =
+                    decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+                for _ in 0..pool_count {
+                    let epoch = decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let settlement_root = sunrey_protocol::decode_bytes(&mut input)
+                        .map_err(|_| AssetError::DecodeFailed)?;
+                    let manifest = sunrey_protocol::decode_bytes(&mut input)
+                        .map_err(|_| AssetError::DecodeFailed)?;
+                    if settlement_root.len() != 32 || manifest.len() != 32 {
+                        return Err(AssetError::SchemaInvalid);
+                    }
+                    let mut settlement_root_digest = [0u8; 32];
+                    let mut voucher_issuance_manifest_digest = [0u8; 32];
+                    settlement_root_digest.copy_from_slice(&settlement_root);
+                    voucher_issuance_manifest_digest.copy_from_slice(&manifest);
+                    let total_funded =
+                        decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let remaining =
+                        decode_u128(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let expiry_height =
+                        decode_u64(&mut input).map_err(|_| AssetError::DecodeFailed)?;
+                    let spent_count =
+                        decode_u32(&mut input).map_err(|_| AssetError::DecodeFailed)? as usize;
+                    let mut spent_serial_digests = std::collections::BTreeSet::new();
+                    for _ in 0..spent_count {
+                        let digest = sunrey_protocol::decode_bytes(&mut input)
+                            .map_err(|_| AssetError::DecodeFailed)?;
+                        if digest.len() != 32 {
+                            return Err(AssetError::SchemaInvalid);
+                        }
+                        let mut serial = [0u8; 32];
+                        serial.copy_from_slice(&digest);
+                        spent_serial_digests.insert(serial);
+                    }
+                    skyrey_voucher_pools.insert(
+                        epoch,
+                        crate::voucher_pool::SkyReyEpochVoucherPool {
+                            epoch,
+                            settlement_root_digest,
+                            voucher_issuance_manifest_digest,
+                            total_funded,
+                            remaining,
+                            expiry_height,
+                            spent_serial_digests,
+                        },
+                    );
+                }
+            }
         }
         if !input.is_empty() {
             return Err(AssetError::SchemaInvalid);
@@ -1046,6 +1112,7 @@ impl NativeAssetLedger {
             skyrey_last_emitted_epoch,
             skyrey_epoch_issuances,
             skyrey_settlements,
+            skyrey_voucher_pools,
             skyrey_epoch_aggregates,
             skyrey_challenge_lock_index,
             skyrey_distribution_reversals,

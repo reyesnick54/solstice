@@ -20,6 +20,7 @@ pub enum NativeAssetOp {
     Lock,
     Unlock,
     EmitEpoch,
+    RedeemVoucher,
 }
 
 impl NativeAssetOp {
@@ -31,6 +32,7 @@ impl NativeAssetOp {
             Self::Lock => "NATIVE_ASSET_LOCK",
             Self::Unlock => "NATIVE_ASSET_UNLOCK",
             Self::EmitEpoch => "NATIVE_ASSET_EMIT_EPOCH",
+            Self::RedeemVoucher => "NATIVE_ASSET_REDEEM_VOUCHER",
         }
     }
 
@@ -42,6 +44,7 @@ impl NativeAssetOp {
             "NATIVE_ASSET_LOCK" | "LOCK" => Ok(Self::Lock),
             "NATIVE_ASSET_UNLOCK" | "UNLOCK" => Ok(Self::Unlock),
             "NATIVE_ASSET_EMIT_EPOCH" | "EMIT_EPOCH" => Ok(Self::EmitEpoch),
+            "NATIVE_ASSET_REDEEM_VOUCHER" | "REDEEM_VOUCHER" => Ok(Self::RedeemVoucher),
             _ => Err(AssetError::SchemaInvalid),
         }
     }
