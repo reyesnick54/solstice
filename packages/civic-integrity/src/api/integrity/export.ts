@@ -1,0 +1,138 @@
+import { civicRecordDigest } from '../../codec/hash.ts';
+import { queryCegEdges, queryCegNodes } from '../../graph/query.ts';
+import type { UtcInstant } from '@solstice/domain';
+
+import type { IntegrityFixtureCatalog } from './fixture-catalog.ts';
+import { DEFAULT_INTEGRITY_AS_OF, parseGraphMode, parseIntegrityAsOf } from './request.ts';
+
+export const CIVIC_INTEGRITY_EXPORT_MANIFEST_SCHEMA = 'sunrey.civic_integrity.export_manifest.v1' as const;
+export const CIVIC_INTEGRITY_EXPORT_RECORD_SCHEMA = 'sunrey.civic_integrity.export_record.v1' as const;
+const EXPORT_MANIFEST_DOMAIN = 'sunrey/civic/integrity_export_manifest/v1' as const;
+const EXPORT_RECORD_DOMAIN = 'sunrey/civic/integrity_export_record/v1' as const;
+
+export const INTEGRITY_EXPORT_PAGE_SIZE = 64;
+
+function stableExportJson(value: unknown): string {
+  return JSON.stringify(value, (_key, nested) => (typeof nested === 'bigint' ? nested.toString() : nested));
+}
+
+export type IntegrityExportCursor = Readonly<{
+  readonly offset: number;
+}>;
+
+export type IntegrityExportRecordLine = Readonly<{
+  readonly digest: string;
+  readonly kind: string;
+  readonly payload: unknown;
+}>;
+
+export type IntegrityExportChunk = Readonly<{
+  readonly manifestDigest: string;
+  readonly asOf: UtcInstant;
+  readonly ndjson: string;
+  readonly nextCursor: string | null;
+  readonly recordCount: number;
+}>;
+
+function encodeCursor(cursor: IntegrityExportCursor): string {
+  return Buffer.from(JSON.stringify(cursor), 'utf8').toString('base64url');
+}
+
+export function decodeIntegrityExportCursor(raw: string | undefined): IntegrityExportCursor {
+  if (!raw) {
+    return Object.freeze({ offset: 0 });
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as { offset?: number };
+    if (typeof parsed.offset !== 'number' || parsed.offset < 0 || !Number.isInteger(parsed.offset)) {
+      throw new Error('invalid cursor');
+    }
+    return Object.freeze({ offset: parsed.offset });
+  } catch {
+    return Object.freeze({ offset: 0 });
+  }
+}
+
+function collectExportLines(catalog: IntegrityFixtureCatalog, asOf: UtcInstant): readonly IntegrityExportRecordLine[] {
+  const graphMode = parseGraphMode('asKnown');
+  const nodes = Object.freeze([...catalog.claimPipeline.evidence.graph.nodes.nodes.values()]);
+  const edges = Object.freeze([...catalog.claimPipeline.evidence.graph.edges.edges.values()]);
+  const visibleNodes = queryCegNodes(nodes, graphMode, asOf);
+  const visibleEdges = queryCegEdges(edges, graphMode, asOf);
+  const lines: IntegrityExportRecordLine[] = [];
+
+  for (const node of visibleNodes) {
+    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, { kind: 'graph_node', nodeId: node.nodeId, asOf });
+    lines.push(Object.freeze({ digest, kind: 'graph_node', payload: node }));
+  }
+  for (const edge of visibleEdges) {
+    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, { kind: 'graph_edge', edgeId: edge.edgeId, asOf });
+    lines.push(Object.freeze({ digest, kind: 'graph_edge', payload: edge }));
+  }
+  for (const source of catalog.sources) {
+    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, { kind: 'source_admission', sourceId: source.sourceId, asOf });
+    lines.push(Object.freeze({ digest, kind: 'source_admission', payload: source }));
+  }
+  for (const batch of catalog.claimPipeline.evidence.anchoredBatches) {
+    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, { kind: 'evidence_batch', batchId: batch.batchId, asOf });
+    lines.push(Object.freeze({ digest, kind: 'evidence_batch', payload: batch }));
+  }
+  for (const record of catalog.claimPipeline.records) {
+    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, {
+      kind: 'claim_engine_record',
+      recordId: record.recordId,
+      asOf,
+    });
+    lines.push(Object.freeze({ digest, kind: 'claim_engine_record', payload: record }));
+  }
+
+  return Object.freeze(
+    lines.sort((left, right) => left.digest.localeCompare(right.digest)),
+  );
+}
+
+export function buildIntegrityExportChunk(input: {
+  readonly catalog: IntegrityFixtureCatalog;
+  readonly asOf?: string;
+  readonly cursor?: string;
+  readonly pageSize?: number;
+}): IntegrityExportChunk {
+  const asOf = input.asOf ? parseIntegrityAsOf(input.asOf) : parseIntegrityAsOf(DEFAULT_INTEGRITY_AS_OF);
+  const cursor = decodeIntegrityExportCursor(input.cursor);
+  const pageSize = input.pageSize ?? INTEGRITY_EXPORT_PAGE_SIZE;
+  const allLines = collectExportLines(input.catalog, asOf);
+  const manifestDigest = civicRecordDigest(EXPORT_MANIFEST_DOMAIN, {
+    asOf,
+    recordDigests: allLines.map((line) => line.digest),
+  });
+  const slice = allLines.slice(cursor.offset, cursor.offset + pageSize);
+  const ndjsonLines = [
+    stableExportJson(
+      Object.freeze({
+        schema: CIVIC_INTEGRITY_EXPORT_MANIFEST_SCHEMA,
+        manifestDigest,
+        asOf,
+        recordCount: allLines.length,
+      }),
+    ),
+    ...slice.map((line) =>
+      stableExportJson(
+        Object.freeze({
+          schema: CIVIC_INTEGRITY_EXPORT_RECORD_SCHEMA,
+          digest: line.digest,
+          kind: line.kind,
+          payload: line.payload,
+        }),
+      ),
+    ),
+  ];
+  const nextOffset = cursor.offset + slice.length;
+  const nextCursor = nextOffset < allLines.length ? encodeCursor(Object.freeze({ offset: nextOffset })) : null;
+  return Object.freeze({
+    manifestDigest,
+    asOf,
+    ndjson: `${ndjsonLines.join('\n')}\n`,
+    nextCursor,
+    recordCount: allLines.length,
+  });
+}

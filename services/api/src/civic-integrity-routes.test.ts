@@ -9,6 +9,10 @@ import { matchPath } from './http.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 
+function openApiPathToRoutePath(openApiPath: string): string {
+  return openApiPath.replace(/\{([^}]+)\}/g, ':$1');
+}
+
 function openApiOperations(file: string): { method: string; path: string; operationId: string }[] {
   const yaml = readFileSync(join(ROOT, file), 'utf8');
   const ops: { method: string; path: string; operationId: string }[] = [];
@@ -17,7 +21,7 @@ function openApiOperations(file: string): { method: string; path: string; operat
   for (const line of yaml.split(/\r?\n/)) {
     const pathMatch = /^  (\/v1\/integrity\/[^\s:]+):\s*$/.exec(line);
     if (pathMatch) {
-      currentPath = pathMatch[1] ?? null;
+      currentPath = openApiPathToRoutePath(pathMatch[1] ?? '');
       currentMethod = null;
       continue;
     }
@@ -49,6 +53,8 @@ describe('P9.2 civic integrity HTTP routes', () => {
     }
     for (const route of routes) {
       assert.match(route.path, /^\/v1\/integrity\//);
+      const op = specOps.find((row) => row.method === route.method && row.path === route.path);
+      assert.ok(op, `missing OpenAPI operation for ${route.method} ${route.path}`);
     }
   });
 

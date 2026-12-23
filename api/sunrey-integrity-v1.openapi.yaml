@@ -47,13 +47,320 @@ paths:
             type: string
       responses:
         "200":
-          description: Envelope metadata; body may stream NDJSON when license active
+          description: Export page with manifest digest and NDJSON payload
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
         "403":
           description: Missing scope or LICENSE_REQUIRED for export
+  /v1/integrity/subjects:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegritySubjects
+      summary: Institution subject directory (no measure fields)
+      parameters:
+        - $ref: '#/components/parameters/integrityAsOf'
+        - $ref: '#/components/parameters/integrityGraphMode'
+      responses:
+        "200":
+          description: Subject directory
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/subjects/{id}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegritySubject
+      parameters:
+        - $ref: '#/components/parameters/integritySubjectId'
+        - $ref: '#/components/parameters/integrityAsOf'
+      responses:
+        "200":
+          description: Subject node
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/sources:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegritySources
+      parameters:
+        - $ref: '#/components/parameters/integrityAsOf'
+      responses:
+        "200":
+          description: Admitted civic sources
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/sources/{id}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegritySource
+      parameters:
+        - $ref: '#/components/parameters/integritySourceId'
+        - $ref: '#/components/parameters/integrityAsOf'
+      responses:
+        "200":
+          description: Source admission record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/snapshots/{id}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegritySnapshot
+      parameters:
+        - $ref: '#/components/parameters/integritySnapshotId'
+        - $ref: '#/components/parameters/integrityAsOf'
+        - in: query
+          name: includeBytes
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Snapshot metadata (bytes when licence allows)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+        "403":
+          description: LICENSE_REQUIRED for snapshot bytes
+  /v1/integrity/evidence-batches/{root}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityEvidenceBatch
+      parameters:
+        - in: path
+          name: root
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/integrityAsOf'
+        - in: query
+          name: leaf
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Anchored batch with optional Merkle inclusion proof
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/graph/nodes/{id}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityGraphNode
+      parameters:
+        - $ref: '#/components/parameters/integrityGraphNodeId'
+        - $ref: '#/components/parameters/integrityAsOf'
+        - $ref: '#/components/parameters/integrityGraphMode'
+      responses:
+        "200":
+          description: CEG node visible at asOf
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/graph/edges:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegrityGraphEdges
+      parameters:
+        - $ref: '#/components/parameters/integrityAsOf'
+        - $ref: '#/components/parameters/integrityGraphMode'
+      responses:
+        "200":
+          description: CEG edges visible at asOf
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/commitments:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegrityCommitments
+      parameters:
+        - $ref: '#/components/parameters/integrityAsOf'
+        - in: query
+          name: subjectId
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Commitment nodes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/commitments/{id}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityCommitment
+      parameters:
+        - $ref: '#/components/parameters/integrityCommitmentId'
+        - $ref: '#/components/parameters/integrityAsOf'
+      responses:
+        "200":
+          description: Commitment with byte spans
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/claims/{id}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityClaim
+      parameters:
+        - $ref: '#/components/parameters/integrityClaimId'
+        - $ref: '#/components/parameters/integrityAsOf'
+      responses:
+        "200":
+          description: Claim engine records and wire fixtures
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/gate-decisions/{claimId}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityGateDecision
+      parameters:
+        - $ref: '#/components/parameters/integrityGateClaimId'
+        - $ref: '#/components/parameters/integrityAsOf'
+      responses:
+        "200":
+          description: Gate criteria C1–C6 without verifier identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/rebuttals:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegrityRebuttals
+      parameters:
+        - $ref: '#/components/parameters/integrityAsOf'
+        - in: query
+          name: claimId
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Rebuttal records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/challenges:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegrityChallenges
+      parameters:
+        - $ref: '#/components/parameters/integrityAsOf'
+        - in: query
+          name: claimId
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Challenge records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/measures/subjects/{subjectId}/domains/{domainId}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegritySubjectDomainMeasures
+      summary: Unpublished measure lenses for one subject domain (NOT_A_RANKING)
+      parameters:
+        - $ref: '#/components/parameters/integrityMeasureSubjectId'
+        - $ref: '#/components/parameters/integrityMeasureDomainId'
+        - $ref: '#/components/parameters/integrityAsOf'
+        - $ref: '#/components/parameters/integrityMeasureMode'
+      responses:
+        "200":
+          description: UNPUBLISHED_MEASURE in SIMULATION/SANDBOX only
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+        "403":
+          description: PUBLICATION_DISABLED outside sandbox or simulation
+  /v1/integrity/measures/lenses:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegrityMeasureLenses
+      parameters:
+        - $ref: '#/components/parameters/integrityAsOf'
+        - $ref: '#/components/parameters/integrityMeasureMode'
+      responses:
+        "200":
+          description: Lens catalog (NOT_A_RANKING)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/measures/board-decisions:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listIntegrityBoardDecisions
+      parameters:
+        - $ref: '#/components/parameters/integrityAsOf'
+        - $ref: '#/components/parameters/integrityMeasureMode'
+      responses:
+        "200":
+          description: Board decision log
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/measures/coverage/{subjectId}/{domainId}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityMeasureCoverage
+      parameters:
+        - $ref: '#/components/parameters/integrityMeasureSubjectId'
+        - $ref: '#/components/parameters/integrityMeasureDomainId'
+        - $ref: '#/components/parameters/integrityAsOf'
+        - $ref: '#/components/parameters/integrityMeasureMode'
+      responses:
+        "200":
+          description: Coverage view for one subject domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+  /v1/integrity/measures/traces/{resultDigest}:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityMeasureTrace
+      parameters:
+        - in: path
+          name: resultDigest
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/integrityAsOf'
+        - $ref: '#/components/parameters/integrityMeasureMode'
+      responses:
+        "200":
+          description: Measure trace for one result digest
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
 components:
   securitySchemes:
     DeveloperApiKey:
@@ -61,6 +368,82 @@ components:
       in: header
       name: X-SunRey-Developer-Key
       description: Server credential id. Pair with X-SunRey-Developer-Secret for DEVELOPER routes.
+  parameters:
+    integrityAsOf:
+      in: query
+      name: asOf
+      required: false
+      schema:
+        type: string
+        format: date-time
+    integrityGraphMode:
+      in: query
+      name: mode
+      required: false
+      schema:
+        type: string
+        enum: [asKnown, asPublished, validAt]
+    integrityMeasureMode:
+      in: query
+      name: mode
+      required: false
+      schema:
+        type: string
+        enum: [asPublished, asKnown]
+    integritySubjectId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    integritySourceId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    integritySnapshotId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    integrityGraphNodeId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    integrityCommitmentId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    integrityClaimId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    integrityGateClaimId:
+      in: path
+      name: claimId
+      required: true
+      schema:
+        type: string
+    integrityMeasureSubjectId:
+      in: path
+      name: subjectId
+      required: true
+      schema:
+        type: string
+    integrityMeasureDomainId:
+      in: path
+      name: domainId
+      required: true
+      schema:
+        type: string
   schemas:
     CivicIntegrityApiEnvelope:
       type: object

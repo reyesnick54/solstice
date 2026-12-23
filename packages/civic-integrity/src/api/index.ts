@@ -37,3 +37,5 @@ export {
   type CivicIntegrityBootstrapPayload,
   type CivicIntegrityBootstrapRequest,
 } from './bootstrap.ts';
+
+export * from './integrity/index.ts';
