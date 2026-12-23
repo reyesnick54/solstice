@@ -21,13 +21,13 @@ export type DpBudgetScope = Readonly<{
   readonly epochId: string;
 }>;
 
-export type DpBudgetConsumeInput = DpBudgetScope &
-  Readonly<{
-    readonly releaseId: string;
-    readonly epsilonDeltaQ32: bigint;
-    readonly queryClass: string;
-    readonly consumedAtUtc: UtcInstant;
-  }>;
+export type DpBudgetConsumeInput = Readonly<{
+  readonly scope: DpBudgetScope;
+  readonly releaseId: string;
+  readonly epsilonDeltaQ32: bigint;
+  readonly queryClass: string;
+  readonly consumedAtUtc: UtcInstant;
+}>;
 
 export type DpBudgetEventV1 = Readonly<{
   readonly schemaVersion: 'cip.privacy.dp_budget_event.v1';

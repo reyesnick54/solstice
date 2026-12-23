@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createHash } from 'node:crypto';
 
+import { requireCanonicalCegUtcInstant } from '../src/graph/canonical-instant.ts';
 import {
   DP_Q32_SCALE,
   openDpSeed,
@@ -9,7 +10,7 @@ import {
   SkyReyDpBudgetLedger,
 } from '../src/privacy/index.ts';
 
-const NOW = '2026-12-23T00:00:00.000Z';
+const NOW = requireCanonicalCegUtcInstant('2026-12-23T00:00:00.000Z');
 
 describe('P7.8 DP budget ledger', () => {
   it('consumes ε in Q32 and seals deterministic head digest', () => {
