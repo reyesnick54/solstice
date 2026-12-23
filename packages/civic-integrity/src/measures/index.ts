@@ -98,3 +98,16 @@ export {
   LENS_AGGREGATION_RESULT_SCHEMA,
   type LensAggregationResult,
 } from './lens/aggregation.ts';
+<<<<<<< HEAD
+=======
+export { anchorMeasureResults, evidenceAnchorMetadata, CIVIC_MEASURE_RESULTS_ANCHOR_SCHEMA } from './anchor.ts';
+export type { AnchoredMeasureResultBatch } from './anchor.ts';
+export { replayMeasure } from './replay.ts';
+export { measureDomain } from './measure-domain.ts';
+export {
+  measureResultCanonicalJson,
+  insufficientFiguresHaveNoInterval,
+  deepFigureHasInterval,
+  measureResultCanonicalBodyForTest,
+} from './encode.ts';
+>>>>>>> 0afc83116 (P8.5: Domain measure anchoring, replay, and I4 linter on P8.7)
