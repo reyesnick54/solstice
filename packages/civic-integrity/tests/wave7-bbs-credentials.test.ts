@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import * as bbs from '@digitalbazaar/bbs-signatures';
 import {
+  bbsGenerateFixtureKeyPair,
   bbsProofGenWithPseudonym,
   bbsProofVerifyWithPseudonym,
 } from '@solstice/security/bbs';
@@ -20,10 +20,7 @@ const EPOCH = '2026-W33';
 const ISSUER_ID = 'issuer.fixture.bbs';
 
 async function fixtureIssuerKeys(): Promise<{ secretKey: Uint8Array; publicKey: Uint8Array }> {
-  return bbs.generateKeyPair({
-    ciphersuite: 'BLS12-381-SHA-256',
-    seed: fixtureSecret(`bbs-issuer:${ISSUER_ID}`),
-  });
+  return bbsGenerateFixtureKeyPair(fixtureSecret(`bbs-issuer:${ISSUER_ID}`));
 }
 
 describe('Wave 7 blind BBS verifier credentials (P7.2)', () => {

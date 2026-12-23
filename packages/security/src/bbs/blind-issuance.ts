@@ -27,7 +27,9 @@ export async function bbsBlindIssueVerifierCredential(input: {
     prover_nym: input.proverNym,
     committed_messages,
     ciphersuite,
-    mocked_random_scalars_options: input.mocked_random_scalars_options,
+    ...(input.mocked_random_scalars_options !== undefined
+      ? { mocked_random_scalars_options: input.mocked_random_scalars_options }
+      : {}),
   });
   const signature = await BlindSignWithNym({
     SK,

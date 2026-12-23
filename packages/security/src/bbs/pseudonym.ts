@@ -1,3 +1,4 @@
+/// <reference path="./digitalbazaar-bbs-signatures.d.ts" />
 import { bbsSignaturesModuleUrl } from './package-root.ts';
 import { getBbsCivicCiphersuite } from './scalars.ts';
 
@@ -54,7 +55,9 @@ export async function bbsProofGenWithPseudonym(input: {
     disclosed_committed_indexes: input.disclosed_committed_indexes ? [...input.disclosed_committed_indexes] : [],
     secret_prover_blind: input.secret_prover_blind,
     ciphersuite,
-    mocked_random_scalars_options: input.mocked_random_scalars_options,
+    ...(input.mocked_random_scalars_options !== undefined
+      ? { mocked_random_scalars_options: input.mocked_random_scalars_options }
+      : {}),
   });
   return Object.freeze({ proof: result.proof, pseudonym: result.pseudonym });
 }

@@ -11,6 +11,7 @@ export {
 } from './pseudonym.ts';
 export {
   bbsFixtureEntropyScalar,
+  bbsGenerateFixtureKeyPair,
   bbsProverNymScalarFromSecret,
   bbsSecretKeyScalar,
   getBbsCivicCiphersuite,

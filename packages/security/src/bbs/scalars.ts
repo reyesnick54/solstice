@@ -46,6 +46,17 @@ export async function bbsProverNymScalarFromSecret(secret: Uint8Array): Promise<
 }
 
 /** Deterministic fixture entropy for tests (never production issuance). */
+export async function bbsGenerateFixtureKeyPair(seed: Uint8Array): Promise<{
+  readonly secretKey: Uint8Array;
+  readonly publicKey: Uint8Array;
+}> {
+  const { generateKeyPair } = await import(bbsSignaturesModuleUrl('index.js'));
+  return generateKeyPair({
+    ciphersuite: BBS_CIVIC_CIPHERSUITE,
+    seed,
+  });
+}
+
 export async function bbsFixtureEntropyScalar(label: string): Promise<bigint> {
   const ciphersuite = await getBbsCivicCiphersuite();
   const digest = createHash('sha256').update(`sunrey/civic/bbs_fixture_entropy/v1\0${label}`, 'utf8').digest();
