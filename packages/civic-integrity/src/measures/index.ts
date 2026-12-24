@@ -25,6 +25,7 @@ export type { GateDecisionWitness } from './gate-witness.ts';
 export {
   digestLensSpec,
   lensSpecFromApproval,
+  WAVE8_FIXTURE_LENS_BAYES,
   WAVE8_FIXTURE_LENS_LENIENT,
   WAVE8_FIXTURE_LENS_STRICT,
   type LensSpec,

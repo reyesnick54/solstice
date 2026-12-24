@@ -33,8 +33,6 @@ import { createInternalHeliosPlatformRoutes } from './internal-helios/platform-r
 import { createReyBeamExperienceRoutes } from './reybeam-experience-routes.ts';
 import { createCivicVerificationRoutes } from './civic-verification-routes.ts';
 import { createCivicIntegrityRoutes } from './civic-integrity-routes.ts';
-import { createSkyreyVerificationRoutes } from './skyrey-verification-routes.ts';
-import { createCivicPlatformRoutes } from './civic-platform-routes.ts';
 
 export const FUTURE_NAMESPACES = [
   '/api/v1/auth',
@@ -153,15 +151,6 @@ export function createRoutes(deps: RouteDependencies): readonly RouteDefinition[
     ...createCivicIntegrityRoutes({
       platformEnvironment: 'SIMULATION',
       networkState: 'simulation',
-    }),
-  );
-  if (deps.config.featureFlags.testRoutes) {
-    routes.push(...createSkyreyVerificationRoutes());
-  }
-  routes.push(
-    ...createCivicPlatformRoutes({
-      deploymentTier: deps.config.deploymentTier,
-      environment: 'simulation',
     }),
   );
   routes.push(...createNexusSovereignInboxRoutes());

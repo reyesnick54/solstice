@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../verification/fixed.ts';
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
 import { civicEvidenceBatchInclusionProof, verifyCivicEvidenceBatchInclusion } from '../evidence/merkle.ts';
@@ -123,7 +124,7 @@ function subjectEntries(catalog: IntegrityFixtureCatalog): readonly { subjectNod
   }
   return Object.freeze(
     [...subjects.values()]
-      .sort((a, b) => a.nodeId.localeCompare(b.nodeId))
+      .sort((a, b) => compareCodeUnits(a.nodeId, b.nodeId))
       .map((node) => Object.freeze({ subjectNodeId: node.nodeId })),
   );
 }
@@ -198,8 +199,11 @@ function resolveSnapshot(
   });
 }
 
-export async function handleIntegritySubjects(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown>> {
+export async function handleIntegritySubjects(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown> | HandlerFailure> {
   const ctx = parseIntegrityRequestContext(req.query);
+  if (rejectMeasureRankingQuery(req.query)) {
+    return failure(req, ctx, 'INVALID_REQUEST', 'I4: directories are alphabetical; ranking and comparison queries are refused');
+  }
   const catalog = await loadIntegrityFixtureCatalog();
   return success(req, ctx, Object.freeze({ subjects: subjectEntries(catalog) }));
 }
@@ -224,11 +228,14 @@ export async function handleIntegritySubjectById(
   );
 }
 
-export async function handleIntegritySources(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown>> {
+export async function handleIntegritySources(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown> | HandlerFailure> {
   const ctx = parseIntegrityRequestContext(req.query);
+  if (rejectMeasureRankingQuery(req.query)) {
+    return failure(req, ctx, 'INVALID_REQUEST', 'I4: directories are alphabetical; ranking and comparison queries are refused');
+  }
   const catalog = await loadIntegrityFixtureCatalog();
   const sources = Object.freeze(
-    [...catalog.sources].sort((a, b) => a.sourceId.localeCompare(b.sourceId)),
+    [...catalog.sources].sort((a, b) => compareCodeUnits(a.sourceId, b.sourceId)),
   );
   return success(req, ctx, Object.freeze({ sources }));
 }
@@ -300,7 +307,7 @@ export async function handleIntegrityEvidenceBatch(
   if (!leaves) {
     return failure(req, ctx, 'NOT_FOUND', 'batch leaves missing');
   }
-  const sortedLeaves = Object.freeze([...leaves].sort((left, right) => left.localeCompare(right)));
+  const sortedLeaves = Object.freeze([...leaves].sort((left, right) => compareCodeUnits(left, right)));
   const leaf = req.query.leaf;
   let inclusion: ReturnType<typeof civicEvidenceBatchInclusionProof> = null;
   if (leaf) {
@@ -319,6 +326,7 @@ export async function handleIntegrityEvidenceBatch(
       purpose: batch.purpose,
       anchoredAtUtc: batch.anchoredAtUtc,
       leaves: sortedLeaves,
+      leafCount: sortedLeaves.length,
       inclusionProof: inclusion,
     }),
   );
@@ -338,8 +346,11 @@ export async function handleIntegrityGraphNode(
   return success(req, ctx, Object.freeze({ node }));
 }
 
-export async function handleIntegrityGraphEdges(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown>> {
+export async function handleIntegrityGraphEdges(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown> | HandlerFailure> {
   const ctx = parseIntegrityRequestContext(req.query);
+  if (rejectMeasureRankingQuery(req.query)) {
+    return failure(req, ctx, 'INVALID_REQUEST', 'I4: directories are alphabetical; ranking and comparison queries are refused');
+  }
   const catalog = await loadIntegrityFixtureCatalog();
   const edges = Object.freeze([...catalog.claimPipeline.evidence.graph.edges.edges.values()]);
   const visible = queryCegEdges(edges, ctx.graphMode, ctx.asOf);
@@ -348,8 +359,11 @@ export async function handleIntegrityGraphEdges(req: IntegrityHandlerRequest): P
 
 export async function handleIntegrityCommitments(
   req: IntegrityHandlerRequest,
-): Promise<HandlerSuccess<unknown>> {
+): Promise<HandlerSuccess<unknown> | HandlerFailure> {
   const ctx = parseIntegrityRequestContext(req.query);
+  if (rejectMeasureRankingQuery(req.query)) {
+    return failure(req, ctx, 'INVALID_REQUEST', 'I4: directories are alphabetical; ranking and comparison queries are refused');
+  }
   const catalog = await loadIntegrityFixtureCatalog();
   const subjectId = req.query.subjectId;
   const commitments = allNodes(catalog).filter((node): node is CegCommitmentNode => {
@@ -604,7 +618,7 @@ export function verifyFixtureInclusionProof(input: {
   if (!leaves) {
     return false;
   }
-  const sortedLeaves = Object.freeze([...leaves].sort((left, right) => left.localeCompare(right)));
+  const sortedLeaves = Object.freeze([...leaves].sort((left, right) => compareCodeUnits(left, right)));
   const proof = civicEvidenceBatchInclusionProof(sortedLeaves, input.leaf);
   if (!proof) {
     return false;

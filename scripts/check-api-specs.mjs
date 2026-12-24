@@ -7,6 +7,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { parse as parseYaml } from 'yaml';
+
 import { parseJsonStrict } from './check-json-integrity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -122,10 +124,10 @@ function checkCipWave9EnvelopeResponses(rel, text) {
     findings.push('api/components/cip-envelope-v1.schema.json: missing (required for x-cip-wave9 specs)');
   }
   for (const block of extractOperationBlocks(text)) {
-    if (!/"200":/.test(block.body)) {
+    if (!/["']200["']:/.test(block.body)) {
       continue;
     }
-    const segments = block.body.split(/"200":/);
+    const segments = block.body.split(/["']200["']:/);
     const after200 = segments.slice(1).join('"200":');
     if (!CIP_ENVELOPE_REF_RE.test(after200)) {
       findings.push(
@@ -144,6 +146,49 @@ function scanSecrets(rel, text) {
     for (const re of SECRET_RES) {
       if (re.test(line)) {
         findings.push(`${rel}:${i + 1}: example or spec text looks like a real secret`);
+      }
+    }
+  }
+  return findings;
+}
+
+
+/** AsyncAPI 3.x structural check (no dependency): channels, messages, envelope $refs. */
+export function checkAsyncApiSpec(rel, text, root = ROOT) {
+  const findings = [];
+  if (!/^asyncapi:\s*3\./m.test(text)) {
+    findings.push(`${rel}: asyncapi version must be 3.x`);
+  }
+  if (!/^info:/m.test(text) || !/^  title:\s+\S/m.test(text) || !/^  version:\s+\S/m.test(text)) {
+    findings.push(`${rel}: info.title and info.version are required`);
+  }
+  const channelsBlock = /^channels:\n([\s\S]*?)^\S/m.exec(text);
+  if (!channelsBlock) {
+    findings.push(`${rel}: channels object is required`);
+    return findings;
+  }
+  const channels = [...channelsBlock[1].matchAll(/^  ([A-Za-z0-9_]+):\s*$/gm)].map((m) => m[1]);
+  if (channels.length === 0) {
+    findings.push(`${rel}: no channels found`);
+  }
+  for (const ref of extractRefs(text)) {
+    if (ref.startsWith('#/')) {
+      if (!refExists(text, ref)) {
+        findings.push(`${rel}: unresolved $ref ${ref}`);
+      }
+      continue;
+    }
+    const external = ref.match(/^\.\/(.+)$/);
+    if (!external || !existsSync(join(root, 'api', external[1]))) {
+      findings.push(`${rel}: unresolved $ref ${ref}`);
+    }
+  }
+  if (isCipWave9OpenApi(text)) {
+    const messages = /^  messages:\n([\s\S]*)$/m.exec(text)?.[1] ?? '';
+    for (const channel of channels) {
+      const block = new RegExp(`^    ${channel}Message:\\n([\\s\\S]*?)(?=^    \\S|(?![\\s\\S]))`, 'm').exec(messages);
+      if (!block || !CIP_ENVELOPE_REF_RE.test(block[1])) {
+        findings.push(`${rel}: Wave 9 channel ${channel} message payload must reference CIP envelope (cip-envelope-v1.schema.json)`);
       }
     }
   }
@@ -176,6 +221,16 @@ export function checkApiSpecs(root = ROOT) {
       if (version == null) {
         findings.push(`${rel}: versioned API metadata is missing`);
       }
+      continue;
+    }
+    try {
+      parseYaml(text, { strict: true, uniqueKeys: true });
+    } catch (error) {
+      findings.push(`${rel}: invalid YAML: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`);
+      continue;
+    }
+    if (/^asyncapi:/m.test(text)) {
+      findings.push(...checkAsyncApiSpec(rel, text, root));
       continue;
     }
     if (!/^openapi:\s*3\./m.test(text)) {

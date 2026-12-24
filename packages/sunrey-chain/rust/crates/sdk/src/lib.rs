@@ -4,6 +4,8 @@
 //! `sunrey-protocol`. Addresses come from `sunrey-wallet`. This crate is
 //! not a second ledger or chain.
 
+pub mod civic_verify;
+
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::time::Duration;

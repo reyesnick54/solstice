@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../verification/fixed.ts';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
@@ -165,20 +166,20 @@ export function createInMemoryMeasureStore(
 
   const buildSnapshot = (): MeasureStoreSnapshot => {
     const snap = Object.freeze({
-      boardDecisions: Object.freeze([...boardDecisions.values()].sort((a, b) => a.decisionId.localeCompare(b.decisionId))),
+      boardDecisions: Object.freeze([...boardDecisions.values()].sort((a, b) => compareCodeUnits(a.decisionId, b.decisionId))),
       lensVersions: Object.freeze(
         [...lensVersions.values()].sort((a, b) =>
-          `${a.lensId}\0${a.lensVersion}`.localeCompare(`${b.lensId}\0${b.lensVersion}`),
+          compareCodeUnits(`${a.lensId}\0${a.lensVersion}`, `${b.lensId}\0${b.lensVersion}`),
         ),
       ),
       measureResults: Object.freeze(
-        [...measureResults.values()].sort((a, b) => a.resultId.localeCompare(b.resultId)),
+        [...measureResults.values()].sort((a, b) => compareCodeUnits(a.resultId, b.resultId)),
       ),
       lensComparisons: Object.freeze(
-        [...lensComparisons.values()].sort((a, b) => a.comparisonId.localeCompare(b.comparisonId)),
+        [...lensComparisons.values()].sort((a, b) => compareCodeUnits(a.comparisonId, b.comparisonId)),
       ),
       measureTraces: Object.freeze(
-        [...measureTraces.values()].sort((a, b) => a.traceDigest.localeCompare(b.traceDigest)),
+        [...measureTraces.values()].sort((a, b) => compareCodeUnits(a.traceDigest, b.traceDigest)),
       ),
     });
     return Object.freeze({

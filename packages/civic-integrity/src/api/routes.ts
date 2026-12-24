@@ -15,7 +15,7 @@ export const CIVIC_INTEGRITY_WRITE_ROUTES = Object.freeze([
 
 export type CivicIntegrityWriteRoute = (typeof CIVIC_INTEGRITY_WRITE_ROUTES)[number];
 
-/** Claim dossier and due-process routes exposed on the chain `/v1` gateway. */
+/** Claim dossier and due-process routes served by the platform API gateway. */
 export const CIVIC_INTEGRITY_GATEWAY_ROUTES = Object.freeze([
   ...CIVIC_INTEGRITY_READ_ROUTES,
   ...CIVIC_INTEGRITY_WRITE_ROUTES,

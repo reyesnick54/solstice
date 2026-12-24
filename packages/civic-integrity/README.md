@@ -45,8 +45,10 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 
 ## Wave 9 API platform
 
-- `src/api/` — transport-free Wave 9 handlers, envelope, conformance hooks (`@solstice/civic-integrity/api`)
-- Spec: `api/sunrey-civic-v1.openapi.yaml`
+- `src/api/` — transport-free Wave 9 handlers, envelope, event log, representative signing (`@solstice/civic-integrity/api`); score-blind (may not import `src/measures`)
+- `src/integrity-read/` — Integrity API read handlers, as-of export, simulation event-log fixture
+- `src/verifiers/` — independent verifiers (`@solstice/civic-integrity/verifiers`) and the `sunrey-verify` CLI in `bin/`
+- Specs: `api/sunrey-integrity-v1.openapi.yaml`, `api/sunrey-verification-v1.openapi.yaml`, `api/sunrey-civic-events-v1.asyncapi.yaml`
 - Exit report: `docs/architecture/SKYREY_WAVE9_API_PLATFORM.md`, ADR-0057
 - Conformance: `npm run conformance:civic-api`
 

@@ -1,0 +1,374 @@
+asyncapi: 3.0.0
+info:
+  title: SunRey Civic Integrity and SkyRey event streams
+  version: v1
+  x-cip-wave9: true
+  description: >
+    Convenience projections of the anchored civic record and SkyRey chain state. Canonical state
+    remains the anchored record and finalized chain (see api/sunrey-events-v1.md). Every message is a
+    cip.api_envelope.v1 envelope whose data carries eventId, channel, eventVersion v1, sequence and
+    payload. There are no verifier-level events and no measure-result events while
+    PUBLICATION_ENABLED is false. Resume with Last-Event-ID or ?fromSequence=; replay deeper than
+    1000 events behind the head needs the civic:stream developer scope.
+defaultContentType: application/json
+servers:
+  platform:
+    host: 127.0.0.1:18443
+    protocol: http
+    pathname: /v1/integrity/events
+    description: Server-Sent Events (text/event-stream); ?format=json for JSON replay.
+channels:
+  civicEvidenceBatchAnchored:
+    address: civicEvidenceBatchAnchored
+    description: An evidence Merkle batch was anchored through EvidenceAnchor (batchId, batchRoot, schemaId).
+    messages:
+      civicEvidenceBatchAnchoredMessage:
+        $ref: '#/components/messages/civicEvidenceBatchAnchoredMessage'
+  civicClaimProposed:
+    address: civicClaimProposed
+    description: A claim proposal was recorded by the Claim Engine (claimId, subjectId, recordDigest).
+    messages:
+      civicClaimProposedMessage:
+        $ref: '#/components/messages/civicClaimProposedMessage'
+  civicClaimStatusChanged:
+    address: civicClaimStatusChanged
+    description: A claim status transition was recorded; gateDecisionDigest references the gate decision when the gate set it.
+    messages:
+      civicClaimStatusChangedMessage:
+        $ref: '#/components/messages/civicClaimStatusChangedMessage'
+  civicRebuttalFiled:
+    address: civicRebuttalFiled
+    description: An institution filed a structured rebuttal (right of reply, I7).
+    messages:
+      civicRebuttalFiledMessage:
+        $ref: '#/components/messages/civicRebuttalFiledMessage'
+  civicChallengeFiled:
+    address: civicChallengeFiled
+    description: A bonded third-party challenge was filed (bondDigest only).
+    messages:
+      civicChallengeFiledMessage:
+        $ref: '#/components/messages/civicChallengeFiledMessage'
+  verificationEpochOpened:
+    address: verificationEpochOpened
+    description: A verification epoch opened (epochId, parameterSetVersion).
+    messages:
+      verificationEpochOpenedMessage:
+        $ref: '#/components/messages/verificationEpochOpenedMessage'
+  verificationEpochClosed:
+    address: verificationEpochClosed
+    description: A verification epoch closed; verifier activity is a DP-protected count (Wave 7).
+    messages:
+      verificationEpochClosedMessage:
+        $ref: '#/components/messages/verificationEpochClosedMessage'
+  verificationEpochRootAnchored:
+    address: verificationEpochRootAnchored
+    description: The verification epoch root was anchored.
+    messages:
+      verificationEpochRootAnchoredMessage:
+        $ref: '#/components/messages/verificationEpochRootAnchoredMessage'
+  skyreyEpochEmitted:
+    address: skyreyEpochEmitted
+    description: SkyRey WISE emission for an epoch (non-production test coins).
+    messages:
+      skyreyEpochEmittedMessage:
+        $ref: '#/components/messages/skyreyEpochEmittedMessage'
+  skyreySettlementRootAnchored:
+    address: skyreySettlementRootAnchored
+    description: SkyRey settlement root anchored for an epoch.
+    messages:
+      skyreySettlementRootAnchoredMessage:
+        $ref: '#/components/messages/skyreySettlementRootAnchoredMessage'
+  skyreyVoucherRedeemed:
+    address: skyreyVoucherRedeemed
+    description: A blind reward voucher was redeemed (serial digest only, no recipient).
+    messages:
+      skyreyVoucherRedeemedMessage:
+        $ref: '#/components/messages/skyreyVoucherRedeemedMessage'
+  measureBoardDecisionAnchored:
+    address: measureBoardDecisionAnchored
+    description: A methodology board decision was anchored (no measure results while PUBLICATION_ENABLED is false).
+    messages:
+      measureBoardDecisionAnchoredMessage:
+        $ref: '#/components/messages/measureBoardDecisionAnchoredMessage'
+  measureLensVersionAnchored:
+    address: measureLensVersionAnchored
+    description: A lens version was approved and anchored.
+    messages:
+      measureLensVersionAnchoredMessage:
+        $ref: '#/components/messages/measureLensVersionAnchoredMessage'
+operations:
+  receiveCivicEvidenceBatchAnchored:
+    action: receive
+    channel:
+      $ref: '#/channels/civicEvidenceBatchAnchored'
+  receiveCivicClaimProposed:
+    action: receive
+    channel:
+      $ref: '#/channels/civicClaimProposed'
+  receiveCivicClaimStatusChanged:
+    action: receive
+    channel:
+      $ref: '#/channels/civicClaimStatusChanged'
+  receiveCivicRebuttalFiled:
+    action: receive
+    channel:
+      $ref: '#/channels/civicRebuttalFiled'
+  receiveCivicChallengeFiled:
+    action: receive
+    channel:
+      $ref: '#/channels/civicChallengeFiled'
+  receiveVerificationEpochOpened:
+    action: receive
+    channel:
+      $ref: '#/channels/verificationEpochOpened'
+  receiveVerificationEpochClosed:
+    action: receive
+    channel:
+      $ref: '#/channels/verificationEpochClosed'
+  receiveVerificationEpochRootAnchored:
+    action: receive
+    channel:
+      $ref: '#/channels/verificationEpochRootAnchored'
+  receiveSkyreyEpochEmitted:
+    action: receive
+    channel:
+      $ref: '#/channels/skyreyEpochEmitted'
+  receiveSkyreySettlementRootAnchored:
+    action: receive
+    channel:
+      $ref: '#/channels/skyreySettlementRootAnchored'
+  receiveSkyreyVoucherRedeemed:
+    action: receive
+    channel:
+      $ref: '#/channels/skyreyVoucherRedeemed'
+  receiveMeasureBoardDecisionAnchored:
+    action: receive
+    channel:
+      $ref: '#/channels/measureBoardDecisionAnchored'
+  receiveMeasureLensVersionAnchored:
+    action: receive
+    channel:
+      $ref: '#/channels/measureLensVersionAnchored'
+components:
+  messages:
+    civicEvidenceBatchAnchoredMessage:
+      name: civicEvidenceBatchAnchored
+      title: civicEvidenceBatchAnchored
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: civicEvidenceBatchAnchored }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    civicClaimProposedMessage:
+      name: civicClaimProposed
+      title: civicClaimProposed
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: civicClaimProposed }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    civicClaimStatusChangedMessage:
+      name: civicClaimStatusChanged
+      title: civicClaimStatusChanged
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: civicClaimStatusChanged }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    civicRebuttalFiledMessage:
+      name: civicRebuttalFiled
+      title: civicRebuttalFiled
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: civicRebuttalFiled }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    civicChallengeFiledMessage:
+      name: civicChallengeFiled
+      title: civicChallengeFiled
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: civicChallengeFiled }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    verificationEpochOpenedMessage:
+      name: verificationEpochOpened
+      title: verificationEpochOpened
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: verificationEpochOpened }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    verificationEpochClosedMessage:
+      name: verificationEpochClosed
+      title: verificationEpochClosed
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: verificationEpochClosed }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    verificationEpochRootAnchoredMessage:
+      name: verificationEpochRootAnchored
+      title: verificationEpochRootAnchored
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: verificationEpochRootAnchored }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    skyreyEpochEmittedMessage:
+      name: skyreyEpochEmitted
+      title: skyreyEpochEmitted
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: skyreyEpochEmitted }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    skyreySettlementRootAnchoredMessage:
+      name: skyreySettlementRootAnchored
+      title: skyreySettlementRootAnchored
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: skyreySettlementRootAnchored }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    skyreyVoucherRedeemedMessage:
+      name: skyreyVoucherRedeemed
+      title: skyreyVoucherRedeemed
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: skyreyVoucherRedeemed }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    measureBoardDecisionAnchoredMessage:
+      name: measureBoardDecisionAnchored
+      title: measureBoardDecisionAnchored
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: measureBoardDecisionAnchored }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }
+    measureLensVersionAnchoredMessage:
+      name: measureLensVersionAnchored
+      title: measureLensVersionAnchored
+      payload:
+        allOf:
+          - $ref: './components/cip-envelope-v1.schema.json'
+          - type: object
+            properties:
+              data:
+                type: object
+                required: [eventId, channel, eventVersion, sequence, payload]
+                properties:
+                  eventId: { type: string }
+                  channel: { type: string, const: measureLensVersionAnchored }
+                  eventVersion: { type: string, const: v1 }
+                  sequence: { type: string, pattern: '^[0-9]+$' }
+                  payload: { type: object }

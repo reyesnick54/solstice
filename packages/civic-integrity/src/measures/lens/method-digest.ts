@@ -9,8 +9,13 @@ const measuresRoot = join(here, '..');
 
 /** Pinned estimator sources (sorted in digest). */
 export const METHOD_DIGEST_SOURCE_PATHS = Object.freeze([
+  'c2g.ts',
   'compute.ts',
   'math.ts',
+  'math/kernel.ts',
+  'math/q64.ts',
+  'math/samplers.ts',
+  'math/uopen.ts',
   'percentiles.ts',
   'compare.ts',
   'digest.ts',

@@ -1,8 +1,9 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 
 import { handleExplorerRequest } from './api.ts';
+import { handleCivicExplorerRequest, type CivicExplorerReader } from './civic.ts';
 import type { ExplorerIndexer } from './indexer.ts';
 import type { ExplorerQueryService } from './queries.ts';
 
@@ -10,6 +11,20 @@ export type ExplorerServer = {
   readonly listen: string;
   readonly close: () => Promise<void>;
 };
+
+/** Strict CSP for every explorer response: same-origin scripts and styles only, no inline code, no framing. */
+export const EXPLORER_SECURITY_HEADERS: Readonly<Record<string, string>> = Object.freeze({
+  'content-security-policy':
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'cross-origin-opener-policy': 'same-origin',
+});
+
+export type ExplorerCivicSection = Readonly<{
+  readonly reader: CivicExplorerReader;
+  readonly production: boolean;
+}>;
 
 const MIME: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -23,6 +38,7 @@ export function startExplorerServer(
   queries: ExplorerQueryService,
   indexer: ExplorerIndexer,
   webRoot: string,
+  civic?: ExplorerCivicSection,
 ): Promise<ExplorerServer> {
   const [host, portRaw] = listen.split(':');
   const port = Number.parseInt(portRaw ?? '8787', 10);
@@ -38,8 +54,31 @@ export function startExplorerServer(
 
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', `http://${listen}`);
+    if (url.pathname.startsWith('/v1/civic/')) {
+      if (!civic) {
+        res.writeHead(404, { ...EXPLORER_SECURITY_HEADERS, 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'civic section not enabled', retryable: false } }));
+        return;
+      }
+      void handleCivicExplorerRequest(
+        { method: req.method ?? 'GET', path: url.pathname, query: Object.fromEntries(url.searchParams.entries()) },
+        civic.reader,
+        { production: civic.production },
+      ).then(
+        (handled) => {
+          res.writeHead(handled.status, { ...EXPLORER_SECURITY_HEADERS, 'content-type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify(handled.body, (_k, v) => (typeof v === 'bigint' ? v.toString() : v)));
+        },
+        () => {
+          res.writeHead(500, { ...EXPLORER_SECURITY_HEADERS, 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: { code: 'CONFLICT', message: 'civic read failed', retryable: true } }));
+        },
+      );
+      return;
+    }
     if (url.pathname === '/v1/events') {
       res.writeHead(200, {
+        ...EXPLORER_SECURITY_HEADERS,
         'content-type': 'text/event-stream',
         'cache-control': 'no-cache',
         connection: 'keep-alive',
@@ -59,7 +98,7 @@ export function startExplorerServer(
         queries,
         indexer,
       );
-      res.writeHead(handled.status, handled.headers);
+      res.writeHead(handled.status, { ...EXPLORER_SECURITY_HEADERS, ...handled.headers });
       res.end(handled.body);
       return;
     }
@@ -79,14 +118,15 @@ export function startExplorerServer(
 
 function serveStatic(req: IncomingMessage, res: ServerResponse, webRoot: string, pathname: string): void {
   const relative = pathname === '/' ? '/index.html' : pathname;
-  const file = join(webRoot, relative.replace(/^\/+/, ''));
-  if (!file.startsWith(webRoot) || !existsSync(file)) {
-    res.writeHead(404, { 'content-type': 'text/plain' });
+  const rootDir = resolve(webRoot);
+  const file = resolve(join(rootDir, relative.replace(/^\/+/, '')));
+  if (!file.startsWith(rootDir + sep) || !existsSync(file)) {
+    res.writeHead(404, { ...EXPLORER_SECURITY_HEADERS, 'content-type': 'text/plain' });
     res.end('NOT_FOUND');
     return;
   }
   const type = MIME[extname(file)] ?? 'application/octet-stream';
-  res.writeHead(200, { 'content-type': type });
+  res.writeHead(200, { ...EXPLORER_SECURITY_HEADERS, 'content-type': type });
   res.end(readFileSync(file));
   void req;
 }

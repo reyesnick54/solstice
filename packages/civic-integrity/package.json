@@ -19,7 +19,7 @@
     "./measures": "./src/measures/index.ts",
     "./api": "./src/api/index.ts",
     "./integrity-read": "./src/integrity-read/index.ts",
-    "./civic-platform-fixture": "./src/civic-platform-fixture/runtime.ts"
+    "./verifiers": "./src/verifiers/index.ts"
   },
   "files": [
     "src",
@@ -43,5 +43,8 @@
   "devDependencies": {
     "@solstice/identity": "0.1.0",
     "@solstice/sunrey-sdk": "0.1.0"
+  },
+  "bin": {
+    "sunrey-verify": "./bin/sunrey-verify.mjs"
   }
 }

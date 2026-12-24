@@ -5,7 +5,7 @@ import { predicateSemanticsForCommitment } from '../graph/predicates/catalog-v2.
 import type { CegCommitmentNode } from '../graph/nodes.ts';
 import { compareUtcInstant } from '../graph/time.ts';
 import type { CipBoardDecisionV1 } from './board/types.ts';
-import { floorDiv } from './fixed-public.ts';
+import { compareCodeUnits, floorDiv } from './fixed-public.ts';
 import type { EvidenceWeightState } from './board/types.ts';
 import { evidenceState, type LensEvidenceRules, weightForEvidenceState, type SourceRevisionSignal } from './evidence-weight.ts';
 import type { CommitmentObservationV1 } from './observations.ts';
@@ -183,7 +183,7 @@ export function evaluateCommitment(input: EvaluateCommitmentInput): CommitmentEv
   const weightedMeanMinor =
     evaluationKind === 'QUANTITY' && totalWeight > 0n ? floorDiv(weightedSum, totalWeight) : null;
 
-  observationRows.sort((a, b) => a.observationId.localeCompare(b.observationId));
+  observationRows.sort((a, b) => compareCodeUnits(a.observationId, b.observationId));
   return Object.freeze({
     ...base,
     state: 'MEASURED',

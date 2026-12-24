@@ -1,5 +1,5 @@
 const app = document.getElementById('app');
-const buttons = [...document.querySelectorAll('nav button')];
+const buttons = [...document.querySelectorAll('#chain-nav button')];
 
 const pages = {
   home: renderHome,

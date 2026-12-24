@@ -1,7 +1,8 @@
 import { canonicalizeCegUtcInstant } from '../graph/canonical-instant.ts';
+import { isLegacyCivicApiErrorBody, toCipWireError } from './errors.ts';
 import type { CivicIntegrityApiService } from './service.ts';
 
-export type IntegrityGatewayDispatchInput = Readonly<{
+export type CivicIntegrityHttpInput = Readonly<{
   readonly method: string;
   readonly path: string;
   readonly query: Record<string, string>;
@@ -10,14 +11,14 @@ export type IntegrityGatewayDispatchInput = Readonly<{
   readonly headers: Readonly<Record<string, string | string[] | undefined>>;
 }>;
 
-export type IntegrityGatewayDispatchResult = Readonly<{
+export type CivicIntegrityHttpResult = Readonly<{
   readonly kind: 'json';
   readonly status: number;
   readonly body: unknown;
 }>;
 
-function civicJson(status: number, body: unknown): IntegrityGatewayDispatchResult {
-  return Object.freeze({ kind: 'json', status, body });
+function civicJson(status: number, body: unknown): CivicIntegrityHttpResult {
+  return Object.freeze({ kind: 'json', status, body: isLegacyCivicApiErrorBody(body) ? toCipWireError(body) : body });
 }
 
 function headerOne(headers: Readonly<Record<string, string | string[] | undefined>>, name: string): string | undefined {
@@ -56,8 +57,8 @@ function splitIntegrityClaimPath(path: string): { readonly claimId: string; read
 
 export function dispatchCivicIntegrityHttp(
   civic: CivicIntegrityApiService,
-  input: IntegrityGatewayDispatchInput,
-): IntegrityGatewayDispatchResult | null {
+  input: CivicIntegrityHttpInput,
+): CivicIntegrityHttpResult | null {
   const asOfUtc = civic.parseAsOf(input.query.asOf);
   const parsedPath = splitIntegrityClaimPath(input.path);
   if (parsedPath === null) {
@@ -128,14 +129,4 @@ export function dispatchCivicIntegrityHttp(
   }
 
   return civicJson(405, { error: 'VALIDATION_FAILED', message: 'method not allowed' });
-}
-
-export function createIntegrityGatewayDelegate(civic: CivicIntegrityApiService): Readonly<{
-  dispatch(input: IntegrityGatewayDispatchInput): IntegrityGatewayDispatchResult | null;
-}> {
-  return Object.freeze({
-    dispatch(input) {
-      return dispatchCivicIntegrityHttp(civic, input);
-    },
-  });
 }

@@ -21,6 +21,7 @@ Generated from the in-repo OpenAPI definitions and SDK route table.
 - EXCHANGE
 - MONETARY
 - INFORMATION
+- HIN
 
 ## Public routes
 
@@ -44,6 +45,16 @@ Generated from the in-repo OpenAPI definitions and SDK route table.
 - `GET /v1/monetary/genesis`
 - `GET /v1/monetary/issuance/{id}`
 - `GET /v1/monetary/burns`
+- `GET /v1/monetary/supply/skyrey/epochs`
+- `GET /v1/skyrey/asset`
+- `GET /v1/skyrey/epochs`
+- `GET /v1/skyrey/epochs/{epoch}`
+- `GET /v1/skyrey/settlement-roots/{epoch}`
+- `GET /v1/skyrey/vouchers/keys/{epoch}`
+- `GET /v1/skyrey/vouchers/spent/{serialDigest}`
+- `GET /v1/skyrey/authorities`
+- `GET /v1/skyrey/anchors/{txId}`
+- `GET /v1/skyrey/markets`
 - `GET /v1/fees/estimate`
 - `GET /v1/fees/policy`
 - `GET /v1/fees/price`
@@ -98,6 +109,14 @@ Generated from the in-repo OpenAPI definitions and SDK route table.
 - `POST /v1/information/requests`
 - `POST /v1/information/clean-room`
 - `GET /v1/information/clean-room/{id}`
+- `GET /v1/information/marketplace/products`
+- `GET /v1/information/marketplace/licenses`
+- `POST /v1/information/marketplace/licenses`
+- `GET /v1/hin/contributions`
+- `GET /v1/hin/contributions/{id}`
+- `GET /v1/hin/metrics`
+- `GET /v1/hin/me/summary`
+- `GET /v1/hin/valuation-methodologies`
 
 ## Operator routes
 
@@ -131,5 +150,4 @@ Canonical specifications:
 - `api/sunrey-events-v1.md`
 - `api/sunrey-developer-platform-v1.openapi.yaml`
 - `api/sunrey-consumer-platform-v1.openapi.yaml`
-- `api/sunrey-consumer-bff-v1.openapi.yaml`
 - `api/sunrey-webhooks-v1.json`

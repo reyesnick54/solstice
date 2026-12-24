@@ -1,10 +1,19 @@
 import {
+  CivicIntegrityApiService,
   cipApiError,
   civicIntegrityExportAccessDecision,
+  dispatchCivicIntegrityHttp,
+  buildCipApiEnvelope,
+  civicEventReplayNeedsStreamScope,
+  formatCivicEventsSse,
+  parseCivicEventChannels,
+  resolveCivicEventResume,
+  type CivicEventLog,
   handleCivicIntegrityBootstrap,
   type CivicIntegrityPlatformEnvironment,
 } from '@solstice/civic-integrity/api';
 import {
+  simulationCivicEventLog,
   civicIntegrityHttpStatus,
   handleIntegrityChallenges,
   handleIntegrityClaimById,
@@ -36,6 +45,10 @@ export type CivicIntegrityRouteDeps = Readonly<{
   readonly platformEnvironment: CivicIntegrityPlatformEnvironment;
   readonly networkState: SkyreyTradingProfile;
   readonly liveEnv?: Readonly<Record<string, string | undefined>>;
+  /** Event log source; defaults to the simulation projection of fixture records. */
+  readonly eventLog?: () => Promise<CivicEventLog>;
+  /** Right-of-reply service; defaults to a simulation fixture service. */
+  readonly rightOfReplyService?: CivicIntegrityApiService;
   readonly resolveDeveloperScopes?: (input: {
     readonly credentialId: string | undefined;
     readonly secret: string | undefined;
@@ -67,7 +80,7 @@ function integrityPublicRoute(
       params,
     };
     const body = await handler(req);
-    return { status: civicIntegrityHttpStatus(body), body };
+    return { status: civicIntegrityHttpStatus(body as Parameters<typeof civicIntegrityHttpStatus>[0]), body };
   };
 }
 
@@ -115,7 +128,7 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
         const decision = civicIntegrityExportAccessDecision({
           grantedScopes,
           developerAuthenticated,
-          liveEnv: deps.liveEnv,
+          ...(deps.liveEnv !== undefined ? { liveEnv: deps.liveEnv } : {}),
         });
         if (!decision.allowed) {
           const status =
@@ -132,9 +145,11 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
                 : decision.code === 'LICENSE_REQUIRED'
                   ? 'LICENSE_REQUIRED'
                   : 'INVALID_REQUEST';
-          const body = cipApiError(code, decision.code, {
-            retryable: decision.code === 'LICENSE_REQUIRED',
-          });
+          const body = {
+            error: cipApiError(code, decision.code, {
+              retryable: decision.code === 'LICENSE_REQUIRED',
+            }),
+          };
           return { status, body };
         }
         const body = await handleIntegrityExport({
@@ -143,7 +158,7 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
           networkState: deps.networkState,
           query,
           params: {},
-          liveEnv: deps.liveEnv,
+          ...(deps.liveEnv !== undefined ? { liveEnv: deps.liveEnv } : {}),
         });
         return { status: civicIntegrityHttpStatus(body), body };
       },
@@ -243,5 +258,118 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
       path: '/v1/integrity/measures/traces/:resultDigest',
       ...publicRoute(handleIntegrityMeasureTrace),
     },
+    ...rightOfReplyRoutes(deps),
+    civicEventsRoute(deps, resolveScopes),
+  ]);
+}
+
+/**
+ * P9.7 civic and SkyRey event stream (AsyncAPI api/sunrey-civic-events-v1.asyncapi.yaml).
+ * SSE by default; `?format=json` returns the same events in one P9.1 envelope. Resume with
+ * `Last-Event-ID` or `?fromSequence=`. Replay deeper than the public window needs civic:stream.
+ */
+function civicEventsRoute(
+  deps: CivicIntegrityRouteDeps,
+  resolveScopes: NonNullable<CivicIntegrityRouteDeps['resolveDeveloperScopes']>,
+): RouteDefinition {
+  return Object.freeze({
+    method: 'GET',
+    path: '/v1/integrity/events',
+    endpointClass: 'public' as const,
+    requiresIdempotency: false,
+    handler: async ({ headers, query }) => {
+      const log: CivicEventLog = await (deps.eventLog ? deps.eventLog() : simulationCivicEventLog());
+      const channels = parseCivicEventChannels(query.subscribe);
+      const from = resolveCivicEventResume({
+        ...(headers['last-event-id'] !== undefined ? { lastEventId: headers['last-event-id'] } : {}),
+        ...(query.fromSequence !== undefined ? { fromSequence: query.fromSequence } : {}),
+      });
+      if (channels === 'INVALID' || from === 'INVALID') {
+        return { status: 400, body: { error: cipApiError('INVALID_REQUEST', 'unknown channel or invalid resume point') } };
+      }
+      if (civicEventReplayNeedsStreamScope(log, from)) {
+        const dev = developerHeaders(headers);
+        const scopes =
+          dev.credentialId !== undefined && dev.secret !== undefined
+            ? await resolveScopes({ credentialId: dev.credentialId, secret: dev.secret })
+            : [];
+        if (!scopes.includes('civic:stream')) {
+          return { status: 403, body: { error: cipApiError('FORBIDDEN_SCOPE', 'deep replay requires the civic:stream scope') } };
+        }
+      }
+      const events = log.replay({ fromSequence: from, channels });
+      if (query.format === 'json') {
+        const last = events[events.length - 1];
+        const body = buildCipApiEnvelope({
+          data: Object.freeze({ events }),
+          dataState: 'SIMULATION_FIXTURE',
+          networkState: 'NOT_APPLICABLE',
+          asOf: last ? last.asOf : ('1970-01-01T00:00:00.000Z' as never),
+          mode: 'asPublished',
+          provenance: Object.freeze({ anchorRefs: Object.freeze([]), parameterSetVersions: Object.freeze([]) }),
+          labels: Object.freeze([]),
+          ...(last ? { page: Object.freeze({ nextCursor: last.data.sequence }) } : {}),
+        });
+        return { status: 200, body: body as unknown as HandlerResult['body'] };
+      }
+      return {
+        status: 200,
+        body: null,
+        rawBody: formatCivicEventsSse(events),
+        contentType: 'text/event-stream; charset=utf-8',
+        extraHeaders: { 'cache-control': 'no-store' },
+      };
+    },
+  });
+}
+
+let simulationRightOfReplyService: CivicIntegrityApiService | null = null;
+
+function rightOfReplyService(deps: CivicIntegrityRouteDeps): CivicIntegrityApiService {
+  if (deps.rightOfReplyService) {
+    return deps.rightOfReplyService;
+  }
+  simulationRightOfReplyService ??= new CivicIntegrityApiService({ tradingProfile: deps.networkState });
+  return simulationRightOfReplyService;
+}
+
+/**
+ * P9.4 right of reply and challenges. Handlers call fileInstitutionalRebuttal /
+ * fileThirdPartyChallenge through CivicIntegrityApiService; status changes only via the gate (I5).
+ */
+function rightOfReplyRoutes(deps: CivicIntegrityRouteDeps): readonly RouteDefinition[] {
+  const dispatch = async (
+    method: 'GET' | 'POST',
+    kind: 'rebuttals' | 'challenges',
+    { params, query, headers, body, rawBody }: Parameters<RouteHandler>[0],
+  ): Promise<HandlerResult> => {
+    const claimId = encodeURIComponent(params.claimId ?? '');
+    const tail = kind;
+    const result = dispatchCivicIntegrityHttp(rightOfReplyService(deps), {
+      method,
+      path: `/v1/integrity/claims/${claimId}/${tail}`,
+      query,
+      body,
+      ...(rawBody !== undefined && rawBody.length > 0 ? { bodyUtf8: rawBody } : {}),
+      headers,
+    });
+    if (result === null) {
+      return { status: 404, body: { error: cipApiError('NOT_FOUND', 'unknown integrity path') } };
+    }
+    return { status: result.status, body: result.body as HandlerResult['body'] };
+  };
+  const route = (method: 'GET' | 'POST', kind: 'rebuttals' | 'challenges'): RouteDefinition =>
+    Object.freeze({
+      method,
+      path: `/v1/integrity/claims/:claimId/${kind}`,
+      endpointClass: method === 'POST' ? ('sensitive' as const) : ('public' as const),
+      requiresIdempotency: method === 'POST',
+      handler: (input) => dispatch(method, kind, input),
+    });
+  return Object.freeze([
+    route('GET', 'rebuttals'),
+    route('GET', 'challenges'),
+    route('POST', 'rebuttals'),
+    route('POST', 'challenges'),
   ]);
 }

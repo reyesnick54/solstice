@@ -1,7 +1,7 @@
 {
   "name": "@solstice/sunrey-sdk",
   "version": "0.1.0",
-  "description": "SunRey SDK — official developer SDK and versioned public API adapter",
+  "description": "SunRey SDK \u2014 official developer SDK and versioned public API adapter",
   "private": true,
   "type": "module",
   "exports": {
@@ -14,7 +14,8 @@
     "./nexus-sovereign-inbox": "./src/nexus-sovereign-inbox/index.ts",
     "./nexus-developer": "./src/nexus-developer/index.ts",
     "./sff3-product": "./src/sff3-product/index.ts",
-    "./developer-platform": "./src/developer-platform/index.ts"
+    "./developer-platform": "./src/developer-platform/index.ts",
+    "./civic": "./src/civic/index.ts"
   },
   "dependencies": {
     "@solstice/civic-integrity": "0.1.0",

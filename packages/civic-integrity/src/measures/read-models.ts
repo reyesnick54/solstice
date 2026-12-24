@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../verification/fixed.ts';
 import { commitCanonical } from '@solstice/sunrey-chain';
 import type { UtcInstant } from '@solstice/domain';
 
@@ -210,7 +211,7 @@ export function listSubjectDirectory(snapshot: MeasureStoreSnapshot): readonly S
   for (const row of snapshot.measureResults) {
     ids.add(row.subjectNodeId);
   }
-  return Object.freeze([...ids].sort((a, b) => a.localeCompare(b)).map((subjectNodeId) => Object.freeze({ subjectNodeId })));
+  return Object.freeze([...ids].sort((a, b) => compareCodeUnits(a, b)).map((subjectNodeId) => Object.freeze({ subjectNodeId })));
 }
 
 export type ExportCursor = Readonly<{
@@ -248,7 +249,7 @@ export async function exportSubjectMeasures(
     snapshot.measureResults.filter((row) => row.subjectNodeId === subjectNodeId).map((row) => row.policyDomainId),
   );
   const rows: SubjectDomainMeasureRow[] = [];
-  for (const policyDomainId of [...domains].sort((a, b) => a.localeCompare(b))) {
+  for (const policyDomainId of [...domains].sort((a, b) => compareCodeUnits(a, b))) {
     const view = buildSubjectDomainMeasureView(snapshot, { subjectNodeId, policyDomainId, mode, at });
     rows.push(...view.lenses);
   }
@@ -257,11 +258,11 @@ export async function exportSubjectMeasures(
     if (byAsOf !== 0) {
       return byAsOf;
     }
-    const byLens = a.lensId.localeCompare(b.lensId);
+    const byLens = compareCodeUnits(a.lensId, b.lensId);
     if (byLens !== 0) {
       return byLens;
     }
-    return a.lensVersion.localeCompare(b.lensVersion);
+    return compareCodeUnits(a.lensVersion, b.lensVersion);
   });
 
   let startIndex = 0;

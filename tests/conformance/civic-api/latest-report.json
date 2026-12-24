@@ -1,173 +1,216 @@
 {
-  "generatedAt": "2026-12-23T18:32:21.261Z",
-  "results": [
-    {
-      "operationId": "getCivicMeta",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "listCivicSubjects",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "getCivicSubject",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "listCivicClaims",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "getCivicClaim",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "getCivicClaimDossier",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "getCivicGraphSnapshot",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "listCivicSources",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "listCivicSourceVersions",
-      "status": 404,
-      "ok": true
-    },
-    {
-      "operationId": "listCivicVerificationEpochs",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "getCivicVerificationEpoch",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "listCivicMeasuresForSubject",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "getCivicLensCatalog",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "getCivicBoardDecisions",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "postCivicInstitutionalRebuttal",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "streamCivicEvents",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "requestVerifierParticipationToken",
-      "status": 200,
-      "ok": true
-    },
-    {
-      "operationId": "commitVerifierBallot",
-      "status": 400,
-      "ok": true
-    },
-    {
-      "operationId": "revealVerifierBallot",
-      "status": 400,
-      "ok": true
-    },
-    {
-      "check": "paid_measures_without_key",
-      "ok": true
-    },
-    {
-      "check": "publication_disabled_production",
-      "ok": true
-    },
-    {
-      "check": "i4_query_sort",
-      "ok": true
-    },
-    {
-      "check": "i4_query_order",
-      "ok": true
-    },
-    {
-      "check": "i4_query_top",
-      "ok": true
-    },
-    {
-      "check": "i4_query_rank",
-      "ok": true
-    },
-    {
-      "check": "i4_query_filter",
-      "ok": true
-    },
-    {
-      "check": "i4_query_compare",
-      "ok": true
-    },
-    {
-      "check": "i4_query_leaderboard",
-      "ok": true
-    },
-    {
-      "check": "i4_query_score",
-      "ok": true
-    },
-    {
-      "check": "i4_query_rating",
-      "ok": true
-    },
-    {
-      "check": "i4_query_best",
-      "ok": true
-    },
-    {
-      "check": "i4_query_worst",
-      "ok": true
-    },
-    {
-      "check": "i4_query_highest",
-      "ok": true
-    },
-    {
-      "check": "i4_query_lowest",
-      "ok": true
-    },
-    {
-      "check": "as_of_stable_digest",
-      "ok": true
-    },
-    {
-      "check": "i3_meta_clean",
-      "ok": true
-    },
-    {
-      "check": "i4_meta_fields",
-      "ok": true
-    }
+  "schema": "sunrey.civic_api_conformance.v1",
+  "asOf": "2026-06-30T00:00:00.000Z",
+  "specs": [
+    "api/sunrey-integrity-v1.openapi.yaml",
+    "api/sunrey-verification-v1.openapi.yaml",
+    "api/sunrey-civic-events-v1.asyncapi.yaml",
+    "api/sunrey-chain-v1.openapi.yaml#/v1/skyrey"
   ],
-  "reportDigest": "08a89824416b8d57c31a62a2d0da2b9bf90ecd22800978aea3d1cca3184c8506"
+  "operations": 42,
+  "checks": 258,
+  "passed": 258,
+  "failed": 0,
+  "status": "PASS",
+  "failures": [],
+  "operationResults": [
+    {
+      "operationId": "getIntegrityBootstrap",
+      "method": "GET",
+      "path": "/v1/integrity/bootstrap",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegrityExport",
+      "method": "GET",
+      "path": "/v1/integrity/export",
+      "status": 401
+    },
+    {
+      "operationId": "listIntegritySubjects",
+      "method": "GET",
+      "path": "/v1/integrity/subjects",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegritySubject",
+      "method": "GET",
+      "path": "/v1/integrity/subjects/{id}",
+      "status": 200
+    },
+    {
+      "operationId": "listIntegritySources",
+      "method": "GET",
+      "path": "/v1/integrity/sources",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegritySource",
+      "method": "GET",
+      "path": "/v1/integrity/sources/{id}",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegritySnapshot",
+      "method": "GET",
+      "path": "/v1/integrity/snapshots/{id}",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegrityEvidenceBatch",
+      "method": "GET",
+      "path": "/v1/integrity/evidence-batches/{root}",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegrityGraphNode",
+      "method": "GET",
+      "path": "/v1/integrity/graph/nodes/{id}",
+      "status": 200
+    },
+    {
+      "operationId": "listIntegrityGraphEdges",
+      "method": "GET",
+      "path": "/v1/integrity/graph/edges",
+      "status": 200
+    },
+    {
+      "operationId": "listIntegrityCommitments",
+      "method": "GET",
+      "path": "/v1/integrity/commitments",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegrityCommitment",
+      "method": "GET",
+      "path": "/v1/integrity/commitments/{id}",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegrityClaim",
+      "method": "GET",
+      "path": "/v1/integrity/claims/{id}",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegrityGateDecision",
+      "method": "GET",
+      "path": "/v1/integrity/gate-decisions/{claimId}",
+      "status": 200
+    },
+    {
+      "operationId": "listIntegrityRebuttals",
+      "method": "GET",
+      "path": "/v1/integrity/rebuttals",
+      "status": 200
+    },
+    {
+      "operationId": "listIntegrityChallenges",
+      "method": "GET",
+      "path": "/v1/integrity/challenges",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegritySubjectDomainMeasures",
+      "method": "GET",
+      "path": "/v1/integrity/measures/subjects/{subjectId}/domains/{domainId}",
+      "status": 200
+    },
+    {
+      "operationId": "listIntegrityMeasureLenses",
+      "method": "GET",
+      "path": "/v1/integrity/measures/lenses",
+      "status": 200
+    },
+    {
+      "operationId": "listIntegrityBoardDecisions",
+      "method": "GET",
+      "path": "/v1/integrity/measures/board-decisions",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegrityMeasureCoverage",
+      "method": "GET",
+      "path": "/v1/integrity/measures/coverage/{subjectId}/{domainId}",
+      "status": 200
+    },
+    {
+      "operationId": "getIntegrityMeasureTrace",
+      "method": "GET",
+      "path": "/v1/integrity/measures/traces/{resultDigest}",
+      "status": 200
+    },
+    {
+      "operationId": "listClaimRebuttals",
+      "method": "GET",
+      "path": "/v1/integrity/claims/{claimId}/rebuttals",
+      "status": 200
+    },
+    {
+      "operationId": "fileClaimRebuttal",
+      "method": "POST",
+      "path": "/v1/integrity/claims/{claimId}/rebuttals",
+      "status": 400
+    },
+    {
+      "operationId": "listClaimChallenges",
+      "method": "GET",
+      "path": "/v1/integrity/claims/{claimId}/challenges",
+      "status": 200
+    },
+    {
+      "operationId": "fileClaimChallenge",
+      "method": "POST",
+      "path": "/v1/integrity/claims/{claimId}/challenges",
+      "status": 400
+    },
+    {
+      "operationId": "getIntegrityEvents",
+      "method": "GET",
+      "path": "/v1/integrity/events",
+      "status": 200
+    },
+    {
+      "operationId": "post_v1_verification_tokens_redeem",
+      "method": "POST",
+      "path": "/v1/verification/tokens/redeem",
+      "status": 404
+    },
+    {
+      "operationId": "get_v1_verification_assignments",
+      "method": "GET",
+      "path": "/v1/verification/assignments",
+      "status": 401
+    },
+    {
+      "operationId": "post_v1_verification_ballots_commit",
+      "method": "POST",
+      "path": "/v1/verification/ballots/commit",
+      "status": 401
+    },
+    {
+      "operationId": "post_v1_verification_ballots_reveal",
+      "method": "POST",
+      "path": "/v1/verification/ballots/reveal",
+      "status": 401
+    },
+    {
+      "operationId": "get_v1_verification_gold_feedback",
+      "method": "GET",
+      "path": "/v1/verification/gold-feedback",
+      "status": 401
+    },
+    {
+      "operationId": "post_v1_verification_vouchers_request",
+      "method": "POST",
+      "path": "/v1/verification/vouchers/request",
+      "status": 401
+    },
+    {
+      "operationId": "get_v1_verification_epochs_epoch",
+      "method": "GET",
+      "path": "/v1/verification/epochs/{epoch}",
+      "status": 200
+    }
+  ]
 }

@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../verification/fixed.ts';
 import type { AnchoredCivicMeasureRecord } from './records.ts';
 import {
   digestAnchoredMeasureResultRecord,
@@ -8,7 +9,7 @@ import { createInMemoryMeasureStore } from './store.ts';
 
 export async function projectAnchoredRecords(records: readonly AnchoredCivicMeasureRecord[]): Promise<MeasureStoreSnapshot> {
   const store = createInMemoryMeasureStore();
-  const ordered = [...records].sort((a, b) => primaryKey(a).localeCompare(primaryKey(b)));
+  const ordered = [...records].sort((a, b) => compareCodeUnits(primaryKey(a), primaryKey(b)));
   for (const item of ordered) {
     const result = await appendAnchored(store, item);
     if (!result.ok) {
@@ -28,7 +29,7 @@ export async function applyIncrementalAnchored(
   store: MeasureStorePort,
   records: readonly AnchoredCivicMeasureRecord[],
 ): Promise<MeasureStoreSnapshot> {
-  const ordered = [...records].sort((a, b) => primaryKey(a).localeCompare(primaryKey(b)));
+  const ordered = [...records].sort((a, b) => compareCodeUnits(primaryKey(a), primaryKey(b)));
   for (const item of ordered) {
     const result = await appendAnchored(store, item);
     if (!result.ok) {

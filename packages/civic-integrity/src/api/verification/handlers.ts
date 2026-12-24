@@ -14,13 +14,9 @@ import {
 import { requestVoucher, type PendingVoucher } from '../../privacy/vouchers.ts';
 import { goldTaskAssignmentIndistinguishable } from '../../verification/gold-tasks.ts';
 import { SKYREY_VERIFICATION_PARAMS_TEST_FIXTURE } from '../../verification/params.ts';
-import {
-  civicWave9Failure,
-  civicWave9Success,
-  decimalStringFromBigint,
-  type CivicWave9ErrorEnvelope,
-  type CivicWave9Envelope,
-} from '../wave9-civic-response-envelope.ts';
+import { canonicalizeCegUtcInstant } from '../../graph/canonical-instant.ts';
+import { cipApiError, type CipApiErrorBody, type CipApiErrorCode } from '../conventions.ts';
+import { buildCipApiEnvelope, type CipApiEnvelope } from '../envelope.ts';
 
 import {
   ballotWindowFromSchedule,
@@ -35,26 +31,67 @@ import {
 } from './runtime.ts';
 import { parseVerifierSessionAuthorization } from './session.ts';
 
-export type CivicVerificationHandlerResult<T> =
-  | { readonly kind: 'ok'; readonly envelope: CivicWave9Envelope<T>; readonly httpStatus: number }
-  | { readonly kind: 'err'; readonly envelope: CivicWave9ErrorEnvelope; readonly httpStatus: number };
+/** Error body for verifier routes: the P9.1 error shape; the verification reason is in details.reason. */
+export type CivicVerificationErrorBody = Readonly<{ readonly error: CipApiErrorBody }>;
 
-function fail(nowUtc: UtcInstant, code: string, message: string, httpStatus: number, category = 'VALIDATION'): CivicVerificationHandlerResult<never> {
+export type CivicVerificationHandlerResult<T> =
+  | { readonly kind: 'ok'; readonly envelope: CipApiEnvelope<T>; readonly httpStatus: number }
+  | { readonly kind: 'err'; readonly envelope: CivicVerificationErrorBody; readonly httpStatus: number };
+
+function cipCodeForStatus(httpStatus: number): CipApiErrorCode {
+  switch (httpStatus) {
+    case 401:
+      return 'UNAUTHENTICATED';
+    case 403:
+      return 'FORBIDDEN_SCOPE';
+    case 404:
+      return 'NOT_FOUND';
+    case 409:
+      return 'CONFLICT';
+    case 429:
+      return 'RATE_LIMITED';
+    default:
+      return 'INVALID_REQUEST';
+  }
+}
+
+export function decimalStringFromBigint(value: bigint): string {
+  return value.toString(10);
+}
+
+function fail(
+  _nowUtc: UtcInstant,
+  reason: string,
+  message: string,
+  httpStatus: number,
+  category = 'VALIDATION',
+): CivicVerificationHandlerResult<never> {
   return {
     kind: 'err',
     httpStatus,
-    envelope: civicWave9Failure({
-      code,
-      message,
-      category,
-      retryable: false,
-      generatedAtUtc: nowUtc,
+    envelope: Object.freeze({
+      error: cipApiError(cipCodeForStatus(httpStatus), message, { details: { reason, category } }),
     }),
   };
 }
 
 function ok<T>(nowUtc: UtcInstant, result: T, httpStatus = 200): CivicVerificationHandlerResult<T> {
-  return { kind: 'ok', httpStatus, envelope: civicWave9Success({ result, generatedAtUtc: nowUtc }) };
+  return {
+    kind: 'ok',
+    httpStatus,
+    envelope: buildCipApiEnvelope({
+      data: result,
+      dataState: 'SIMULATION_FIXTURE',
+      networkState: 'simulation',
+      asOf: canonicalizeCegUtcInstant(nowUtc),
+      mode: 'asKnown',
+      provenance: Object.freeze({
+        anchorRefs: Object.freeze([]),
+        parameterSetVersions: Object.freeze([SKYREY_VERIFICATION_PARAMS_TEST_FIXTURE.parameterSetVersion]),
+      }),
+      labels: Object.freeze(['NON_PRODUCTION_TEST_COINS'] as const),
+    }),
+  };
 }
 
 export type RedeemParticipationTokenRequest = Readonly<{
