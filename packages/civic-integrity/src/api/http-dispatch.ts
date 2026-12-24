@@ -1,4 +1,5 @@
 import { canonicalizeCegUtcInstant } from '../graph/canonical-instant.ts';
+import { isLegacyCivicApiErrorBody, toCipWireError } from './errors.ts';
 import type { CivicIntegrityApiService } from './service.ts';
 
 export type CivicIntegrityHttpInput = Readonly<{
@@ -17,7 +18,7 @@ export type CivicIntegrityHttpResult = Readonly<{
 }>;
 
 function civicJson(status: number, body: unknown): CivicIntegrityHttpResult {
-  return Object.freeze({ kind: 'json', status, body });
+  return Object.freeze({ kind: 'json', status, body: isLegacyCivicApiErrorBody(body) ? toCipWireError(body) : body });
 }
 
 function headerOne(headers: Readonly<Record<string, string | string[] | undefined>>, name: string): string | undefined {

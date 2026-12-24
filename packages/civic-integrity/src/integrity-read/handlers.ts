@@ -199,8 +199,11 @@ function resolveSnapshot(
   });
 }
 
-export async function handleIntegritySubjects(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown>> {
+export async function handleIntegritySubjects(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown> | HandlerFailure> {
   const ctx = parseIntegrityRequestContext(req.query);
+  if (rejectMeasureRankingQuery(req.query)) {
+    return failure(req, ctx, 'INVALID_REQUEST', 'I4: directories are alphabetical; ranking and comparison queries are refused');
+  }
   const catalog = await loadIntegrityFixtureCatalog();
   return success(req, ctx, Object.freeze({ subjects: subjectEntries(catalog) }));
 }
@@ -225,8 +228,11 @@ export async function handleIntegritySubjectById(
   );
 }
 
-export async function handleIntegritySources(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown>> {
+export async function handleIntegritySources(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown> | HandlerFailure> {
   const ctx = parseIntegrityRequestContext(req.query);
+  if (rejectMeasureRankingQuery(req.query)) {
+    return failure(req, ctx, 'INVALID_REQUEST', 'I4: directories are alphabetical; ranking and comparison queries are refused');
+  }
   const catalog = await loadIntegrityFixtureCatalog();
   const sources = Object.freeze(
     [...catalog.sources].sort((a, b) => compareCodeUnits(a.sourceId, b.sourceId)),
@@ -340,8 +346,11 @@ export async function handleIntegrityGraphNode(
   return success(req, ctx, Object.freeze({ node }));
 }
 
-export async function handleIntegrityGraphEdges(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown>> {
+export async function handleIntegrityGraphEdges(req: IntegrityHandlerRequest): Promise<HandlerSuccess<unknown> | HandlerFailure> {
   const ctx = parseIntegrityRequestContext(req.query);
+  if (rejectMeasureRankingQuery(req.query)) {
+    return failure(req, ctx, 'INVALID_REQUEST', 'I4: directories are alphabetical; ranking and comparison queries are refused');
+  }
   const catalog = await loadIntegrityFixtureCatalog();
   const edges = Object.freeze([...catalog.claimPipeline.evidence.graph.edges.edges.values()]);
   const visible = queryCegEdges(edges, ctx.graphMode, ctx.asOf);
@@ -350,8 +359,11 @@ export async function handleIntegrityGraphEdges(req: IntegrityHandlerRequest): P
 
 export async function handleIntegrityCommitments(
   req: IntegrityHandlerRequest,
-): Promise<HandlerSuccess<unknown>> {
+): Promise<HandlerSuccess<unknown> | HandlerFailure> {
   const ctx = parseIntegrityRequestContext(req.query);
+  if (rejectMeasureRankingQuery(req.query)) {
+    return failure(req, ctx, 'INVALID_REQUEST', 'I4: directories are alphabetical; ranking and comparison queries are refused');
+  }
   const catalog = await loadIntegrityFixtureCatalog();
   const subjectId = req.query.subjectId;
   const commitments = allNodes(catalog).filter((node): node is CegCommitmentNode => {

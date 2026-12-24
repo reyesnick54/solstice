@@ -145,9 +145,11 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
                 : decision.code === 'LICENSE_REQUIRED'
                   ? 'LICENSE_REQUIRED'
                   : 'INVALID_REQUEST';
-          const body = cipApiError(code, decision.code, {
-            retryable: decision.code === 'LICENSE_REQUIRED',
-          });
+          const body = {
+            error: cipApiError(code, decision.code, {
+              retryable: decision.code === 'LICENSE_REQUIRED',
+            }),
+          };
           return { status, body };
         }
         const body = await handleIntegrityExport({
@@ -283,7 +285,7 @@ function civicEventsRoute(
         ...(query.fromSequence !== undefined ? { fromSequence: query.fromSequence } : {}),
       });
       if (channels === 'INVALID' || from === 'INVALID') {
-        return { status: 400, body: cipApiError('INVALID_REQUEST', 'unknown channel or invalid resume point') };
+        return { status: 400, body: { error: cipApiError('INVALID_REQUEST', 'unknown channel or invalid resume point') } };
       }
       if (civicEventReplayNeedsStreamScope(log, from)) {
         const dev = developerHeaders(headers);
@@ -292,7 +294,7 @@ function civicEventsRoute(
             ? await resolveScopes({ credentialId: dev.credentialId, secret: dev.secret })
             : [];
         if (!scopes.includes('civic:stream')) {
-          return { status: 403, body: cipApiError('FORBIDDEN_SCOPE', 'deep replay requires the civic:stream scope') };
+          return { status: 403, body: { error: cipApiError('FORBIDDEN_SCOPE', 'deep replay requires the civic:stream scope') } };
         }
       }
       const events = log.replay({ fromSequence: from, channels });
@@ -352,7 +354,7 @@ function rightOfReplyRoutes(deps: CivicIntegrityRouteDeps): readonly RouteDefini
       headers,
     });
     if (result === null) {
-      return { status: 404, body: cipApiError('NOT_FOUND', 'unknown integrity path') };
+      return { status: 404, body: { error: cipApiError('NOT_FOUND', 'unknown integrity path') } };
     }
     return { status: result.status, body: result.body as HandlerResult['body'] };
   };

@@ -2,7 +2,7 @@
 
 **Engineering status:** ACCEPTED_FOR_ENGINEERING  
 **Legal / regulatory confidence:** RESEARCH_REQUIRED — not a legal opinion  
-**Implementation status:** PARTIAL (P9.1 envelope and conventions only)  
+**Implementation status:** IMPLEMENTED IN SIMULATION (P9.1–P9.10; see `docs/architecture/SKYREY_WAVE9_API_PLATFORM.md`)  
 **`legalReviewState`:** RESEARCH_REQUIRED  
 **Depends on:** ADR-0053, ADR-0055, ADR-0056; `api/README.md`
 
@@ -24,10 +24,19 @@ verification rules, privacy cryptography, measure estimators, or coin emission.
 | **Integrity API** | `services/api` (`RouteDefinition` factories) | Institutional graph, claims, sources, measures (simulation/sandbox only), read models |
 | **Verification API** | `services/api` | Epoch-scoped verifier participation; privacy rules below |
 | **SkyRey chain data** | `packages/sunrey-sdk/src/gateway/server.ts`, `packages/sunrey-chain/rust/crates/rpc` | Supply, emission, anchors, native-asset reads |
-| **Event streams** | SSE `GET /v1/events` per `api/sunrey-events-v1.md` | Versioned civic and SkyRey domain events |
+| **Event streams** | SSE `GET /v1/integrity/events` per `api/sunrey-civic-events-v1.asyncapi.yaml` | Versioned civic and SkyRey domain events; each event is a `cip.api_envelope.v1` envelope |
 
 OpenAPI 3.1 definitions live under `api/` (and AsyncAPI for streams). Every
 operation is listed before implementation; `npm run check:api` validates specs.
+
+There is one surface per row. Duplicate surfaces left by parallel implementation runs
+(`/api/v1/civic/*`, `/api/v1/civic-verifier/*`, stub `/v1/civic/*` gateway routes, a second envelope
+schema) were removed in the Wave 9 rectification and must not be reintroduced.
+
+**SkyRey chain reads keep the chain RPC state envelope.** The Rust consensus RPC serves these reads and
+does not compute civic hash-domain digests; wrapping them in `cip.api_envelope.v1` would require a
+second implementation of the civic codec inside consensus. Clients verify chain data against chain
+state instead.
 
 ## Layering
 
@@ -63,6 +72,13 @@ request.
 **Residual risk:** a network observer can see which client IP talks to the
 Verification API. **Planned mitigation (not Wave 9):** Oblivious HTTP relays (RFC
 9458) in front of verifier routes.
+
+## Subject representatives (right of reply)
+
+Rebuttals are signed with Ed25519 by a registered subject representative. Only public keys are stored.
+A key is added with two distinct approvals and a domain-control proof, can be revoked, and is resolved
+as of the signing time. Signatures cover method, path, subject, key id, timestamp and the body hash,
+must fall within ±300 seconds, and are one-use (replay cache). No shared secrets.
 
 ## Versioning
 

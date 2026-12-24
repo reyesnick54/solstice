@@ -121,7 +121,7 @@ describe('P9.2 civic integrity HTTP routes', () => {
       body: undefined,
     });
     assert.equal(result.status, 401);
-    const body = result.body as { code: string; message: string; retryable: boolean };
+    const body = (result.body as { error: { code: string; message: string; retryable: boolean } }).error;
     assert.equal(body.code, 'UNAUTHENTICATED');
     assert.equal(body.message, 'AUTHENTICATION_REQUIRED');
   });

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { buildCipApiEnvelope } from '@solstice/civic-integrity/api';
 
-import { CivicApiError, createCivicClient, paginateCivic, type CivicFetch } from './index.ts';
+import { CivicApiError, createCivicClient, paginateCivic, type CivicFetch } from './civic/index.ts';
 
 function envelope(data: unknown, nextCursor: string | null = null) {
   const body = buildCipApiEnvelope({
