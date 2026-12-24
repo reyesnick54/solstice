@@ -6,8 +6,10 @@ use serde_json::Value;
 use sunrey_sdk::civic_verify::{verify_envelope, verify_inclusion};
 
 fn vectors() -> Value {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../../api/sunrey-civic-verifier-vectors-v1.json");
-    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../../api/sunrey-civic-verifier-vectors-v1.json");
+    let text =
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
     serde_json::from_str(&text).expect("vectors parse")
 }
 
@@ -50,9 +52,20 @@ fn envelope_vectors_match_typescript() {
 fn anchored_root_set_is_enforced() {
     let all = vectors();
     let case = all["inclusion"].as_array().unwrap().iter().find(|c| c["valid"] == true).unwrap();
-    let siblings: Vec<String> = case["siblings"].as_array().unwrap().iter().map(|s| s.as_str().unwrap().to_owned()).collect();
+    let siblings: Vec<String> = case["siblings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s.as_str().unwrap().to_owned())
+        .collect();
     let root = case["root"].as_str().unwrap();
-    let args = (case["leafDigest"].as_str().unwrap(), case["leafIndex"].as_u64().unwrap(), case["leafCount"].as_u64().unwrap());
-    assert!(verify_inclusion(args.0, args.1, args.2, &siblings, root, Some(&[root.to_owned()])).is_ok());
+    let args = (
+        case["leafDigest"].as_str().unwrap(),
+        case["leafIndex"].as_u64().unwrap(),
+        case["leafCount"].as_u64().unwrap(),
+    );
+    assert!(
+        verify_inclusion(args.0, args.1, args.2, &siblings, root, Some(&[root.to_owned()])).is_ok()
+    );
     assert!(verify_inclusion(args.0, args.1, args.2, &siblings, root, Some(&[])).is_err());
 }

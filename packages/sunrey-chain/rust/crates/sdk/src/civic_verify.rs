@@ -153,7 +153,7 @@ fn js_number(value: f64) -> Result<String, String> {
             s.push_str(&digits[1..]);
         }
         s.push('e');
-        s.push(if n - 1 >= 0 { '+' } else { '-' });
+        s.push(if n > 0 { '+' } else { '-' });
         s.push_str(&(n - 1).abs().to_string());
     }
     Ok(s)
@@ -268,7 +268,8 @@ fn is_canonical_instant(value: &str) -> bool {
         return false;
     }
     let num = |r: std::ops::Range<usize>| value[r].parse::<u32>().unwrap_or(99);
-    let (month, day, hour, minute, second) = (num(5..7), num(8..10), num(11..13), num(14..16), num(17..19));
+    let (month, day, hour, minute, second) =
+        (num(5..7), num(8..10), num(11..13), num(14..16), num(17..19));
     (1..=12).contains(&month) && (1..=31).contains(&day) && hour < 24 && minute < 60 && second < 60
 }
 
@@ -285,7 +286,8 @@ pub fn verify_envelope(envelope: &Value) -> CivicVerifyResult {
     }
     let data = map.get("data").ok_or("missing data")?;
     let data_commit = hex::encode(Sha256::digest(canonical_json(data)?.as_bytes()));
-    let provenance = map.get("provenance").and_then(Value::as_object).ok_or("missing provenance")?;
+    let provenance =
+        map.get("provenance").and_then(Value::as_object).ok_or("missing provenance")?;
     let mut refs: Vec<(String, String)> = provenance
         .get("anchorRefs")
         .and_then(Value::as_array)
@@ -312,15 +314,15 @@ pub fn verify_envelope(envelope: &Value) -> CivicVerifyResult {
         encode_string(&mut wire, tx);
         encode_string(&mut wire, batch_root);
     }
-    encode_string_list(&mut wire, string_array(provenance.get("parameterSetVersions"), "parameterSetVersions")?);
+    encode_string_list(
+        &mut wire,
+        string_array(provenance.get("parameterSetVersions"), "parameterSetVersions")?,
+    );
     encode_string(&mut wire, opt_str(provenance, "lensVersionDigest"));
     encode_string(&mut wire, str_field(map, "legalReviewState")?);
     encode_string_list(&mut wire, string_array(map.get("labels"), "labels")?);
-    let cursor = map
-        .get("page")
-        .and_then(Value::as_object)
-        .map(|p| opt_str(p, "nextCursor"))
-        .unwrap_or("");
+    let cursor =
+        map.get("page").and_then(Value::as_object).map(|p| opt_str(p, "nextCursor")).unwrap_or("");
     encode_string(&mut wire, cursor);
 
     if civic_domain_digest(ENVELOPE_DOMAIN, &wire) == expected {
@@ -351,7 +353,10 @@ mod tests {
 
     #[test]
     fn canonical_json_sorts_keys_by_utf16_and_escapes_like_json_stringify() {
-        let value: Value = serde_json::from_str(r#"{"b":1,"a":[true,null,"x\n\u0001"],"\u00e9":2,"\ud83d\ude00":3,"Z":0}"#).unwrap();
+        let value: Value = serde_json::from_str(
+            r#"{"b":1,"a":[true,null,"x\n\u0001"],"\u00e9":2,"\ud83d\ude00":3,"Z":0}"#,
+        )
+        .unwrap();
         assert_eq!(
             canonical_json(&value).unwrap(),
             "{\"Z\":0,\"a\":[true,null,\"x\\n\\u0001\"],\"b\":1,\"é\":2,\"😀\":3}"

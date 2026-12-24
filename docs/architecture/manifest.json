@@ -1140,12 +1140,13 @@
       "executionAuthorityRequired": false,
       "kernelAuthorizationRequired": false,
       "allowedDependencies": [
-        "packages/config"
+        "packages/config",
+        "packages/civic-integrity"
       ],
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Canonical SunRey explorer projection. Rebuildable index of finalized blocks and public economic views. Not a second ledger, not blockchain authority, and not a custody store. Simulation / DEVELOPMENT network only."
+      "notes": "Canonical SunRey explorer projection. Rebuildable index of finalized blocks and public economic views. Not a second ledger, not blockchain authority, and not a custody store. Simulation / DEVELOPMENT network only. Civic section (P9.9) reads the Integrity API read handlers; no measure pages."
     },
     {
       "id": "packages/sunrey-exchange",

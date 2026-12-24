@@ -148,6 +148,13 @@ function validateProviderCatalogFile(rel, text, findings) {
 }
 
 function validateOpenApiFile(rel, text, findings) {
+  if (/^asyncapi:\s+/m.test(text)) {
+    // AsyncAPI documents (event channels) are checked structurally by scripts/check-api-specs.mjs.
+    if (!/^info:/m.test(text)) {
+      findings.push(`${rel}: AsyncAPI document is missing info:`);
+    }
+    return;
+  }
   if (!/^openapi:\s+/m.test(text)) {
     findings.push(`${rel}: OpenAPI document is missing openapi:`);
   }

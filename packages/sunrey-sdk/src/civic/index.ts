@@ -21,7 +21,7 @@ export {
   type VerificationOutcome,
 } from '@solstice/civic-integrity/verifiers';
 
-export type CivicFetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{
+export type CivicFetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string | undefined }) => Promise<{
   readonly status: number;
   readonly headers?: { get(name: string): string | null };
   text(): Promise<string>;
@@ -67,8 +67,8 @@ export class CivicApiError extends Error {
   }
 }
 
-export type AsOfQuery = Readonly<{ readonly asOf?: string; readonly mode?: 'asKnown' | 'asPublished' }>;
-export type PageQuery = AsOfQuery & Readonly<{ readonly cursor?: string; readonly limit?: number }>;
+export type AsOfQuery = Readonly<{ readonly asOf?: string | undefined; readonly mode?: 'asKnown' | 'asPublished' | undefined }>;
+export type PageQuery = AsOfQuery & Readonly<{ readonly cursor?: string | undefined; readonly limit?: number | undefined }>;
 
 function query(params: Readonly<Record<string, string | number | undefined>>): string {
   const entries = Object.entries(params).filter((e): e is [string, string | number] => e[1] !== undefined);

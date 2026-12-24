@@ -80,7 +80,7 @@ function integrityPublicRoute(
       params,
     };
     const body = await handler(req);
-    return { status: civicIntegrityHttpStatus(body), body };
+    return { status: civicIntegrityHttpStatus(body as Parameters<typeof civicIntegrityHttpStatus>[0]), body };
   };
 }
 
@@ -128,7 +128,7 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
         const decision = civicIntegrityExportAccessDecision({
           grantedScopes,
           developerAuthenticated,
-          liveEnv: deps.liveEnv,
+          ...(deps.liveEnv !== undefined ? { liveEnv: deps.liveEnv } : {}),
         });
         if (!decision.allowed) {
           const status =
@@ -158,7 +158,7 @@ export function createCivicIntegrityRoutes(deps: CivicIntegrityRouteDeps): reado
           networkState: deps.networkState,
           query,
           params: {},
-          liveEnv: deps.liveEnv,
+          ...(deps.liveEnv !== undefined ? { liveEnv: deps.liveEnv } : {}),
         });
         return { status: civicIntegrityHttpStatus(body), body };
       },

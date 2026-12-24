@@ -87,7 +87,7 @@ describe('P9.8 rebuildAsOf from the integrity export', () => {
     const pages: string[] = [];
     let cursor: string | undefined;
     do {
-      const chunk = buildIntegrityExportChunk({ catalog, asOf: '2026-06-30T00:00:00Z', cursor, pageSize: 7 });
+      const chunk = buildIntegrityExportChunk({ catalog, asOf: '2026-06-30T00:00:00Z', ...(cursor ? { cursor } : {}), pageSize: 7 });
       pages.push(chunk.ndjson);
       cursor = chunk.nextCursor ?? undefined;
     } while (cursor);

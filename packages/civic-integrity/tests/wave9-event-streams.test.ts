@@ -59,7 +59,7 @@ describe('P9.7 AsyncAPI civic event streams', async () => {
   it('envelope digests recompute from the canonical event body', () => {
     for (const event of all) {
       const { envelopeDigest, ...rest } = event;
-      assert.equal(digestCipApiEnvelope({ ...rest, envelopeDigest: '' }), envelopeDigest);
+      assert.equal(digestCipApiEnvelope(rest), envelopeDigest);
       assert.equal(event.schema, 'cip.api_envelope.v1');
     }
   });
