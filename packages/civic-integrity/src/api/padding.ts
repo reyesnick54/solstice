@@ -11,7 +11,8 @@ export function padCivicWave9JsonBody(serializedJson: string, buckets: readonly 
     return serializedJson;
   }
   const parsed = JSON.parse(serializedJson) as Record<string, unknown>;
-  const padField = '_wave9Pad';
+  // Excluded from envelopeDigest; declared as the optional `padding` property in cip-envelope-v1.schema.json.
+  const padField = 'padding';
   let pad = '';
   while (Buffer.byteLength(JSON.stringify({ ...parsed, [padField]: pad }), 'utf8') < target) {
     pad += '0';

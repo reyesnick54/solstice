@@ -14,7 +14,6 @@ import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../pagination.ts';
 import type { EventType } from '../types.ts';
 import { parseApiVersion } from '../versioning.ts';
 import { DevelopmentPlatform, errorStatus } from './platform.ts';
-import { type IntegrityGatewayDelegate } from './integrity-delegate.ts';
 import { objectHasPrivateKeyField } from './privacy.ts';
 import { handleSkyreyV1Get, isSkyreyV1Path } from './skyrey-v1.ts';
 
@@ -23,7 +22,6 @@ export type GatewayOptions = {
   readonly port?: number;
   readonly platform?: DevelopmentPlatform;
   readonly autoFinalize?: boolean;
-  readonly integrityDelegate?: IntegrityGatewayDelegate;
 };
 
 export type RunningGateway = {
@@ -93,11 +91,7 @@ function pageSizeOf(raw: string | undefined): number {
 export async function startPublicGateway(options: GatewayOptions = {}): Promise<RunningGateway> {
   const platform =
     options.platform ??
-    new DevelopmentPlatform(
-      options.integrityDelegate === undefined
-        ? {}
-        : { integrityDelegate: options.integrityDelegate },
-    );
+    new DevelopmentPlatform();
   const host = options.host ?? '127.0.0.1';
   const autoFinalize = options.autoFinalize ?? true;
 
@@ -317,20 +311,6 @@ function dispatch(
     return json(403, err);
   }
 
-  if (path.startsWith('/v1/integrity/')) {
-    const civic = platform.integrityDelegate.dispatch({
-      method,
-      path,
-      query: q,
-      body,
-      ...(bodyUtf8 === undefined ? {} : { bodyUtf8 }),
-      headers,
-    });
-    if (civic !== null) {
-      return civic;
-    }
-  }
-
   if (method === 'GET' && path === '/v1/chain/status') {
     return json(200, platform.chainStatus());
   }
@@ -462,22 +442,6 @@ function dispatch(
       legal_review_state: 'RESEARCH_REQUIRED',
     });
   }
-  if (method === 'GET' && path === '/v1/civic/evidence-anchors') {
-    return json(200, {
-      anchors: [],
-      legal_review_state: 'RESEARCH_REQUIRED',
-      data_state: 'CIP_SIMULATION',
-    });
-  }
-  if (method === 'GET' && path === '/v1/civic/skyrey/supply') {
-    return json(200, {
-      asset_id: 'SKYREY_COIN',
-      development_supply_minor: '120',
-      legal_review_state: 'RESEARCH_REQUIRED',
-      test_coin_label: 'NON_PRODUCTION_TEST_COINS',
-    });
-  }
-
   if (method === 'GET' && isSkyreyV1Path(path)) {
     const skyrey = handleSkyreyV1Get(path);
     return json(skyrey.status, skyrey.body);
@@ -1014,8 +978,6 @@ export const PUBLIC_ROUTES = [
   'GET /v1/skyrey/authorities',
   'GET /v1/skyrey/anchors/{txId}',
   'GET /v1/skyrey/markets',
-  'GET /v1/civic/evidence-anchors',
-  'GET /v1/civic/skyrey/supply',
   'GET /v1/fees/estimate',
   'GET /v1/fees/policy',
   'GET /v1/fees/price',
@@ -1078,11 +1040,6 @@ export const PUBLIC_ROUTES = [
   'GET /v1/hin/metrics',
   'GET /v1/hin/me/summary',
   'GET /v1/hin/valuation-methodologies',
-  'GET /v1/integrity/claims/{claimId}',
-  'GET /v1/integrity/claims/{claimId}/rebuttals',
-  'GET /v1/integrity/claims/{claimId}/challenges',
-  'POST /v1/integrity/claims/{claimId}/rebuttals',
-  'POST /v1/integrity/claims/{claimId}/challenges',
 ] as const;
 
 export const OPERATOR_ROUTES = ['POST /operator/v1/produce-block', 'GET /operator/v1/status'] as const;

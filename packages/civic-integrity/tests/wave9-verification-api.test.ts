@@ -89,14 +89,14 @@ describe('P9.5 wave9 verification API', () => {
     });
     assert.equal(redeemed.kind, 'ok');
     if (redeemed.kind !== 'ok') return;
-    const sessionBearer = redeemed.envelope.result.sessionBearer;
+    const sessionBearer = redeemed.envelope.data.sessionBearer;
     const auth = `VerifierSession ${sessionBearer}`;
     const assignments = await handleGetAssignments({ runtime, authorization: auth, nowUtc: COMMIT_AT });
     assert.equal(assignments.kind, 'ok');
     if (assignments.kind !== 'ok') return;
-    assert.ok(assignments.envelope.result.assignments.length >= 1);
+    assert.ok(assignments.envelope.data.assignments.length >= 1);
 
-    const row = assignments.envelope.result.assignments[0]!;
+    const row = assignments.envelope.data.assignments[0]!;
     const registration = runtime.participation.entries().find((e) => e.epochId === EPOCH);
     assert.ok(registration);
     const epochPseudonym = registration!.epochPseudonym;
@@ -124,7 +124,7 @@ describe('P9.5 wave9 verification API', () => {
       nowUtc: REVEAL_AT,
     });
     assert.equal(revealed.kind, 'ok');
-    assert.equal(revealed.envelope.result.outcome, 'REVEALED');
+    assert.equal(revealed.envelope.data.outcome, 'REVEALED');
   });
 
   it('refuses a participation token used twice', async () => {
@@ -143,7 +143,7 @@ describe('P9.5 wave9 verification API', () => {
     assert.equal(first.kind, 'ok');
     const second = await handleRedeemParticipationToken({ runtime, body, nowUtc: REGISTRATION_AT });
     assert.equal(second.kind, 'err');
-    assert.equal(second.envelope.error?.code, 'TOKEN_ALREADY_USED');
+    assert.equal(second.envelope.error?.details?.reason, 'TOKEN_ALREADY_USED');
   });
 
   it('refuses a verifier session from epoch e in epoch e+1 config', async () => {
@@ -179,7 +179,7 @@ describe('P9.5 wave9 verification API', () => {
     });
     assert.equal(redeemed.kind, 'ok');
     if (redeemed.kind !== 'ok') return;
-    const auth = `VerifierSession ${redeemed.envelope.result.sessionBearer}`;
+    const auth = `VerifierSession ${redeemed.envelope.data.sessionBearer}`;
     const assignments = await handleGetAssignments({
       runtime,
       authorization: auth,
@@ -187,8 +187,8 @@ describe('P9.5 wave9 verification API', () => {
     });
     assert.equal(assignments.kind, 'err');
     assert.ok(
-      assignments.envelope.error?.code === 'VERIFIER_SESSION_EXPIRED' ||
-        assignments.envelope.error?.code === 'VERIFIER_SESSION_INVALID',
+      assignments.envelope.error?.details?.reason === 'VERIFIER_SESSION_EXPIRED' ||
+        assignments.envelope.error?.details?.reason === 'VERIFIER_SESSION_INVALID',
     );
   });
 
@@ -222,7 +222,7 @@ describe('P9.5 wave9 verification API', () => {
     });
     assert.equal(redeemed.kind, 'ok');
     if (redeemed.kind !== 'ok') return;
-    const auth = `VerifierSession ${redeemed.envelope.result.sessionBearer}`;
+    const auth = `VerifierSession ${redeemed.envelope.data.sessionBearer}`;
     const decomposed = decomposeShare(shareMinor);
     const denom = decomposed.denominations[0]!;
     const pk = await runtime.voucherAuthority.publicKey(EPOCH, denom);
@@ -240,7 +240,7 @@ describe('P9.5 wave9 verification API', () => {
       nowUtc: COMMIT_AT,
     });
     assert.equal(refused.kind, 'err');
-    assert.match(refused.envelope.error?.code ?? '', /DENOMINATIONS_DO_NOT_MATCH_SHARE/);
+    assert.match(refused.envelope.error?.details?.reason ?? '', /DENOMINATIONS_DO_NOT_MATCH_SHARE/);
   });
 
   it('I3 scan passes on handler success envelopes', async () => {

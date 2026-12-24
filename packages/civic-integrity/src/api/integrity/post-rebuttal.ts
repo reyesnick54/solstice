@@ -14,7 +14,11 @@ import {
   type CivicRebuttalReasonCode,
 } from '../rebuttal-codes.ts';
 import type { SubjectRepresentativeAuthHeaders } from '../subject-representative-signing.ts';
-import { verifySubjectRepresentativeRequest, type SubjectRepresentativeKeyRegistry } from '../subject-representative-signing.ts';
+import {
+  verifySubjectRepresentativeRequest,
+  type SubjectRepresentativeKeyRegistry,
+  type SubjectRepresentativeReplayCache,
+} from '../subject-representative-signing.ts';
 import type { CivicDueProcessReceipt, FileRebuttalRequest } from '../types.ts';
 import type { CivicIntegrityApiStore } from '../store.ts';
 
@@ -52,6 +56,7 @@ export function postIntegrityRebuttalHandler(input: {
   readonly idempotencyKey: string;
   readonly representative: SubjectRepresentativeAuthHeaders;
   readonly keyRegistry: SubjectRepresentativeKeyRegistry;
+  readonly replayCache?: SubjectRepresentativeReplayCache;
   readonly auth: InstitutionalAuthPort;
   readonly nowUtc: UtcInstant;
 }): CivicApiResult<ReturnType<typeof wrapCivicIntegrityResponse<CivicDueProcessReceipt>>> {
@@ -90,6 +95,14 @@ export function postIntegrityRebuttalHandler(input: {
       ok: true,
       status: 200,
       body: JSON.parse(idempotency.responseJson) as ReturnType<typeof wrapCivicIntegrityResponse<CivicDueProcessReceipt>>,
+    });
+  }
+  // A signature is accepted for one new filing only; an identical idempotent retry was answered above.
+  if (input.replayCache && !input.replayCache.admit(input.representative.signatureHex, Date.parse(input.nowUtc))) {
+    return Object.freeze({
+      ok: false,
+      status: 401,
+      body: Object.freeze({ error: 'UNAUTHENTICATED', message: 'subject representative signature already used' }),
     });
   }
   const dossier = input.store.dossierAsOf(input.claimId, input.nowUtc);

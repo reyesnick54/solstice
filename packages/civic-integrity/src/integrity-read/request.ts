@@ -1,3 +1,4 @@
+import { I4_FORBIDDEN_QUERY_PARAMS } from '../api/i4-guard.ts';
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
 import type { CegGraphQueryMode } from '../graph/query.ts';
@@ -57,8 +58,8 @@ export function measureRouteAccess(platformEnvironment: CivicIntegrityPlatformEn
 }
 
 export function rejectMeasureRankingQuery(query: Readonly<Record<string, string>>): string | null {
-  for (const key of ['sort', 'order', 'rank', 'compare']) {
-    if (query[key] !== undefined) {
+  for (const key of Object.keys(query)) {
+    if ((I4_FORBIDDEN_QUERY_PARAMS as readonly string[]).includes(key.toLowerCase())) {
       return 'INVALID_REQUEST';
     }
   }

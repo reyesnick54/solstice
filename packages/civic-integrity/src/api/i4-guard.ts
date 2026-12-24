@@ -1,4 +1,4 @@
-import { CivicPlatformApiError } from './access.ts';
+import { CivicApiGuardError } from './guard-error.ts';
 
 /** Query parameters that imply ranking, sorting, or cross-subject comparison (I4). */
 export const I4_FORBIDDEN_QUERY_PARAMS = Object.freeze([
@@ -38,7 +38,7 @@ export function assertNoI4QueryParams(searchParams: URLSearchParams | Readonly<R
   for (const key of keys) {
     const normalized = key.toLowerCase();
     if ((I4_FORBIDDEN_QUERY_PARAMS as readonly string[]).includes(normalized)) {
-      throw new CivicPlatformApiError({
+      throw new CivicApiGuardError({
         code: 'I4_FORBIDDEN_QUERY',
         message: `query parameter ${key} is not permitted on civic read APIs`,
         httpStatus: 400,
@@ -59,7 +59,7 @@ export function assertNoI4ResponseFields(value: unknown, path = 'response'): voi
   }
   for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
     if ((I4_FORBIDDEN_RESPONSE_FIELD_NAMES as readonly string[]).includes(key)) {
-      throw new CivicPlatformApiError({
+      throw new CivicApiGuardError({
         code: 'I4_FORBIDDEN_QUERY',
         message: `forbidden response field ${key} at ${path}`,
         httpStatus: 500,

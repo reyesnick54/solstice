@@ -1,5 +1,6 @@
 openapi: 3.1.0
 info:
+  x-cip-wave9: true
   title: SunRey Civic Integrity public API
   version: v1
   description: >
@@ -21,11 +22,14 @@ paths:
       summary: Capability, scope, and envelope metadata for the integrity API
       responses:
         "200":
-          description: Bootstrap payload in CivicIntegrityApiEnvelope
+          description: Bootstrap payload in the cip.api_envelope.v1 envelope
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityBootstrapResponse'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: data is the bootstrap payload (permissions, scope aliases, exportLicenseRequired)
   /v1/integrity/export:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -51,7 +55,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
         "403":
           description: Missing scope or LICENSE_REQUIRED for export
   /v1/integrity/subjects:
@@ -68,7 +75,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/subjects/{id}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -82,7 +92,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/sources:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -95,7 +108,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/sources/{id}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -109,7 +125,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/snapshots/{id}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -128,7 +147,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
         "403":
           description: LICENSE_REQUIRED for snapshot bytes
   /v1/integrity/evidence-batches/{root}:
@@ -153,7 +175,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/graph/nodes/{id}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -168,7 +193,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/graph/edges:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -182,7 +210,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/commitments:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -200,7 +231,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/commitments/{id}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -214,7 +248,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/claims/{id}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -228,7 +265,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/gate-decisions/{claimId}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -242,7 +282,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/rebuttals:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -260,7 +303,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/challenges:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -278,7 +324,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/measures/subjects/{subjectId}/domains/{domainId}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -295,7 +344,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
         "403":
           description: PUBLICATION_DISABLED outside sandbox or simulation
   /v1/integrity/measures/lenses:
@@ -311,7 +363,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/measures/board-decisions:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -325,7 +380,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/measures/coverage/{subjectId}/{domainId}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -341,7 +399,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
   /v1/integrity/measures/traces/{resultDigest}:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -360,7 +421,183 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: Operation payload in data (cip.api_envelope.v1)
+  /v1/integrity/claims/{claimId}/rebuttals:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listClaimRebuttals
+      summary: Rebuttals on one claim as of a date
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: asOf
+          required: false
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Rebuttals on one claim as of a date
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: data: rebuttals
+    post:
+      tags: [CIVIC_INTEGRITY]
+      operationId: fileClaimRebuttal
+      summary: File a free, signed institutional rebuttal (right of reply, I7)
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Civic-Subject-Id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Civic-Representative-Key-Id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Civic-Signature-Timestamp
+          required: true
+          schema: { type: string, format: date-time }
+        - in: header
+          name: X-Civic-Signature
+          required: true
+          description: Ed25519 signature (SUITE_SUNREY_ED25519_V1) over method, path, subject, key id, timestamp and SHA-256 of the body.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reasonCode, statement]
+              properties:
+                reasonCode: { type: string, enum: [FACTUALLY_INCORRECT, MISSING_CONTEXT, SUPERSEDED_BY_LATER_SOURCE, OUT_OF_SCOPE, OTHER] }
+                statement: { type: string, maxLength: 20000 }
+                sources: { type: array, items: { type: string } }
+      responses:
+        "200":
+          description: File a free, signed institutional rebuttal (right of reply, I7)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: data: due-process receipt (rebuttal id, anchor reference or NOT_ANCHORED_YET, epoch)
+  /v1/integrity/claims/{claimId}/challenges:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: listClaimChallenges
+      summary: Challenges on one claim as of a date
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: asOf
+          required: false
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Challenges on one claim as of a date
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: data: challenges
+    post:
+      tags: [CIVIC_INTEGRITY]
+      operationId: fileClaimChallenge
+      summary: File a bonded third-party challenge
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-SunRey-Developer-Key
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statement, bond]
+              properties:
+                statement: { type: string }
+                bond: { type: object, description: SkyRey testnet bond reference verified by fileThirdPartyChallenge }
+      responses:
+        "200":
+          description: File a bonded third-party challenge
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: data: due-process receipt
+  /v1/integrity/events:
+    get:
+      tags: [CIVIC_INTEGRITY]
+      operationId: getIntegrityEvents
+      summary: Civic and SkyRey event stream (SSE; ?format=json for replay). Channels in api/sunrey-civic-events-v1.asyncapi.yaml
+      parameters:
+        - in: query
+          name: subscribe
+          required: false
+          schema: { type: string }
+        - in: query
+          name: fromSequence
+          required: false
+          schema: { type: string, pattern: '^[0-9]+$' }
+        - in: query
+          name: format
+          required: false
+          schema: { type: string, enum: [json] }
+        - in: header
+          name: Last-Event-ID
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Events since the resume point
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './components/cip-envelope-v1.schema.json'
+                  - type: object
+                    description: data: { events: cip.api_envelope.v1[] }
+            text/event-stream:
+              schema:
+                type: string
+        "403":
+          description: Deep replay without the civic:stream scope
 components:
   securitySchemes:
     DeveloperApiKey:
@@ -444,67 +681,3 @@ components:
       required: true
       schema:
         type: string
-  schemas:
-    CivicIntegrityApiEnvelope:
-      type: object
-      required: [schema, apiVersion, requestId, asOf, state, data]
-      properties:
-        schema:
-          type: string
-          const: sunrey.civic_integrity.api_envelope.v1
-        apiVersion:
-          type: string
-          const: v1
-        requestId:
-          type: string
-        asOf:
-          type: string
-          format: date-time
-        state:
-          $ref: '#/components/schemas/CivicIntegrityApiState'
-        data:
-          type: object
-    CivicIntegrityApiState:
-      type: object
-      required:
-        - dataState
-        - networkState
-        - anchoredRecordLabel
-        - notARanking
-        - measurePublication
-      properties:
-        dataState:
-          type: string
-        networkState:
-          type: string
-        anchoredRecordLabel:
-          type: string
-          const: PUBLIC_INSTITUTIONAL_RECORD
-        notARanking:
-          type: boolean
-          const: true
-        measurePublication:
-          type: string
-    CivicIntegrityBootstrapResponse:
-      allOf:
-        - $ref: '#/components/schemas/CivicIntegrityApiEnvelope'
-        - type: object
-          properties:
-            data:
-              type: object
-              required: [schema, permissions, scopeAliases, exportLicenseRequired]
-              properties:
-                schema:
-                  type: string
-                  const: sunrey.civic_integrity.bootstrap.v1
-                permissions:
-                  type: array
-                  items:
-                    type: string
-                scopeAliases:
-                  type: object
-                  additionalProperties:
-                    type: string
-                exportLicenseRequired:
-                  type: boolean
-                  const: true

@@ -19,8 +19,9 @@ import { postIntegrityChallengeHandler } from './integrity/post-challenge.ts';
 import { postIntegrityRebuttalHandler } from './integrity/post-rebuttal.ts';
 import { claimId, createProposedClaim } from '../status/status.ts';
 import {
+  SubjectRepresentativeReplayCache,
   fixtureSubjectRepresentativeKeyRegistry,
-  signSubjectRepresentativeRequest,
+  signSubjectRepresentativeRequestAsFixture,
   type SubjectRepresentativeAuthHeaders,
   type SubjectRepresentativeKeyRegistry,
 } from './subject-representative-signing.ts';
@@ -38,6 +39,7 @@ export type CivicIntegrityApiServiceOptions = Readonly<{
 export class CivicIntegrityApiService {
   readonly store: CivicIntegrityApiStore;
   readonly subjectKeyRegistry: SubjectRepresentativeKeyRegistry;
+  readonly representativeReplayCache = new SubjectRepresentativeReplayCache();
   readonly developerRegistry: CivicDeveloperKeyRegistry;
   escrowLocks: EscrowLockRegistry;
   readonly auth: InstitutionalAuthPort;
@@ -176,6 +178,7 @@ export class CivicIntegrityApiService {
       idempotencyKey: input.idempotencyKey,
       representative: input.representative,
       keyRegistry: this.subjectKeyRegistry,
+      replayCache: this.representativeReplayCache,
       auth: this.auth,
       nowUtc: this.defaultNow,
     });
@@ -214,23 +217,7 @@ export function fixtureRepresentativeHeaders(input: {
   readonly bodyUtf8: string;
   readonly signedAtUtc: UtcInstant;
 }): SubjectRepresentativeAuthHeaders {
-  const registry = fixtureSubjectRepresentativeKeyRegistry();
-  const secret = registry.resolveSharedSecretHex({
-    subjectId: input.subjectId,
-    representativeKeyId: input.representativeKeyId,
-  });
-  if (secret === null) {
-    throw new Error('fixture representative key missing');
-  }
-  const signatureHex = signSubjectRepresentativeRequest({
-    method: input.method,
-    path: input.path,
-    bodyUtf8: input.bodyUtf8,
-    signedAtUtc: input.signedAtUtc,
-    subjectId: input.subjectId,
-    representativeKeyId: input.representativeKeyId,
-    sharedSecretHex: secret,
-  });
+  const signatureHex = signSubjectRepresentativeRequestAsFixture(input);
   return Object.freeze({
     subjectId: input.subjectId,
     representativeKeyId: input.representativeKeyId,

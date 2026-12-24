@@ -27,11 +27,21 @@
     },
     "dataState": {
       "type": "string",
-      "enum": ["SIMULATION_FIXTURE", "TESTNET", "UNPUBLISHED_MEASURE", "MAINNET"]
+      "enum": [
+        "SIMULATION_FIXTURE",
+        "TESTNET",
+        "UNPUBLISHED_MEASURE",
+        "MAINNET"
+      ]
     },
     "networkState": {
       "type": "string",
-      "enum": ["simulation", "testnet", "live", "NOT_APPLICABLE"]
+      "enum": [
+        "simulation",
+        "testnet",
+        "live",
+        "NOT_APPLICABLE"
+      ]
     },
     "asOf": {
       "type": "string",
@@ -40,31 +50,49 @@
     },
     "mode": {
       "type": "string",
-      "enum": ["asKnown", "asPublished"]
+      "enum": [
+        "asKnown",
+        "asPublished"
+      ]
     },
     "provenance": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["anchorRefs", "parameterSetVersions"],
+      "required": [
+        "anchorRefs",
+        "parameterSetVersions"
+      ],
       "properties": {
-        "graphSnapshotDigest": { "type": "string" },
+        "graphSnapshotDigest": {
+          "type": "string"
+        },
         "anchorRefs": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["txId"],
+            "required": [
+              "txId"
+            ],
             "properties": {
-              "txId": { "type": "string" },
-              "batchRoot": { "type": "string" }
+              "txId": {
+                "type": "string"
+              },
+              "batchRoot": {
+                "type": "string"
+              }
             }
           }
         },
         "parameterSetVersions": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
-        "lensVersionDigest": { "type": "string" }
+        "lensVersionDigest": {
+          "type": "string"
+        }
       }
     },
     "legalReviewState": {
@@ -75,17 +103,26 @@
       "type": "array",
       "items": {
         "type": "string",
-        "enum": ["NON_PRODUCTION_TEST_COINS", "NOT_A_RANKING", "INSUFFICIENT_EVIDENCE"]
+        "enum": [
+          "NON_PRODUCTION_TEST_COINS",
+          "NOT_A_RANKING",
+          "INSUFFICIENT_EVIDENCE"
+        ]
       },
       "uniqueItems": true
     },
     "page": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["nextCursor"],
+      "required": [
+        "nextCursor"
+      ],
       "properties": {
         "nextCursor": {
-          "type": ["string", "null"]
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },
@@ -93,6 +130,11 @@
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
       "description": "SHA-256 hex over domain sunrey/civic/api_envelope/v1 canonical encoding; use as ETag."
+    },
+    "padding": {
+      "type": "string",
+      "pattern": "^0*$",
+      "description": "Verifier routes only: fixed-size response padding (P9.5). Not covered by envelopeDigest."
     }
   }
 }
