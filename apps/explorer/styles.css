@@ -54,3 +54,9 @@ table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); }
 pre { overflow: auto; background: var(--panel); padding: 0.8rem; border-radius: 8px; }
 .live { color: var(--accent); font-size: 0.85rem; }
+
+#civic-nav { border-top: 1px solid #333; }
+#civic-nav .nav-label { font-weight: 600; margin-right: 0.5rem; }
+.notice { font-style: italic; }
+li.ok { color: #1b7f3b; }
+li.fail { color: #b3261e; }

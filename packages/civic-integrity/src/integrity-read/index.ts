@@ -46,4 +46,6 @@ export {
   civicIntegrityHttpStatus,
   isCivicIntegrityErrorEnvelope,
   type CivicIntegrityHandlerBody,
-} from './response.ts';export { buildSimulationCivicEventLog, simulationCivicEventLog } from './event-log-fixture.ts';
+} from './response.ts';
+
+export { buildSimulationCivicEventLog, simulationCivicEventLog } from './event-log-fixture.ts';

@@ -1,11 +1,12 @@
 {
   "name": "@solstice/sunrey-explorer",
   "version": "0.1.0",
-  "description": "SunRey Explorer — rebuildable projection of finalized SunRey Blockchain state",
+  "description": "SunRey Explorer \u2014 rebuildable projection of finalized SunRey Blockchain state",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./civic": "./src/civic.ts"
   },
   "files": [
     "src"
@@ -20,5 +21,8 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@solstice/civic-integrity": "0.1.0"
   }
 }

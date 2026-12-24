@@ -19,7 +19,7 @@
         <button type="submit">Search</button>
       </form>
     </header>
-    <nav>
+    <nav id="chain-nav">
       <button data-page="home">Home</button>
       <button data-page="blocks">Blocks</button>
       <button data-page="transactions">Transactions</button>
@@ -35,10 +35,19 @@
       <button data-page="machines">Machine Economy</button>
       <button data-page="interop">Interoperability</button>
     </nav>
+    <nav id="civic-nav" aria-label="Civic integrity">
+      <span class="nav-label">Civic Integrity:</span>
+      <button data-civic-page="subjects">Institutions</button>
+      <button data-civic-page="claim">Claims</button>
+      <button data-civic-page="inclusion">Inclusion checker</button>
+      <button data-civic-page="epochs">Verification epochs</button>
+      <button data-civic-page="board" hidden>Board &amp; lenses</button>
+    </nav>
     <main id="app">Loading…</main>
     <footer>
       Canonical authority remains finalized chain state. Explorer index is derived and rebuildable.
     </footer>
     <script src="/app.js"></script>
+    <script type="module" src="/civic.js"></script>
   </body>
 </html>

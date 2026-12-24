@@ -11,6 +11,7 @@ import { developmentChainFixture } from './fixtures.ts';
 import { ExplorerIndexer } from './indexer.ts';
 import { ExplorerQueryService } from './queries.ts';
 import { startExplorerServer } from './server.ts';
+import { createFixtureCivicReader } from './civic.ts';
 import { verifyIndex } from './verify.ts';
 import { canonicalProjectionHash } from './canonical.ts';
 
@@ -76,7 +77,11 @@ export async function runExplorerCommand(argv: readonly string[]): Promise<CliRe
   indexer.indexFromGenesis();
   const listen = flags['listen'] ?? '127.0.0.1:8787';
   const webRoot = join(import.meta.dirname, '..', '..', '..', 'apps', 'explorer');
-  const server = await startExplorerServer(listen, queries, indexer, webRoot);
+  const server = await startExplorerServer(listen, queries, indexer, webRoot, {
+    reader: createFixtureCivicReader(),
+    // Production builds hide board/lens pages; the explorer has no measure pages in any build.
+    production: process.env.SUNREY_EXPLORER_BUILD === 'production',
+  });
   return { ok: true, command, payload: { listen: server.listen, status: indexer.status() } };
 }
 
