@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../verification/fixed.ts';
 import type { UtcInstant } from '@solstice/domain';
 
 import { compareUtcInstant } from '../graph/time.ts';
@@ -31,9 +32,9 @@ export function selectLatestMeasureResults<T extends MeasureBitemporal & { reado
       if (recorded !== 0) {
         return recorded > 0 ? next : best;
       }
-      return keyOf(next).localeCompare(keyOf(best)) >= 0 ? next : best;
+      return compareCodeUnits(keyOf(next), keyOf(best)) >= 0 ? next : best;
     });
     picked.push(latest);
   }
-  return Object.freeze(picked.sort((a, b) => keyOf(a).localeCompare(keyOf(b))));
+  return Object.freeze(picked.sort((a, b) => compareCodeUnits(keyOf(a), keyOf(b))));
 }

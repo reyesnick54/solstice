@@ -137,6 +137,7 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/verification_epoch_erasure/v1',
   'sunrey/civic/sealed_blob_digest/v1',
   'sunrey/civic/lens_spec/v1',
+  'sunrey/civic/c2g_seed/v1',
   'sunrey/civic/measure_result/v1',
   'sunrey/civic/measure_trace/v1',
   'sunrey/civic/measure_analysis/v1',

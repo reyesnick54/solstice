@@ -10,14 +10,15 @@ import {
   type EvidenceWeightsDecision,
 } from '../board-decisions.ts';
 import type { MeasureComputationContext } from '../context.ts';
-import { WAVE8_FIXTURE_LENS_STRICT } from '../lens.ts';
+import { WAVE8_FIXTURE_LENS_BAYES, WAVE8_FIXTURE_LENS_STRICT } from '../lens.ts';
 import type { MeasureObservation } from '../types.ts';
 import { corroboratedFixtureClaim, wave8FixtureRecordedAt } from './wave8-claims.ts';
 
 const AS_OF = asUtcInstant('2026-04-16T00:00:00.000Z');
 const T0 = asUtcInstant('2026-01-01T00:00:00Z');
 const T1 = asUtcInstant('2026-01-02T00:00:00Z');
-const T2 = asUtcInstant('2026-06-30T23:59:59Z');
+// Deadline before AS_OF: only due commitments are measured (P8.5).
+const T2 = asUtcInstant('2026-03-31T23:59:59Z');
 
 function subject(): CegSubjectNode {
   return Object.freeze({
@@ -248,18 +249,36 @@ export function buildWave8MeasureContext(seed = 'wave8-fixture-seed'): MeasureCo
 }
 
 export function buildWave8ComparisonContexts(): readonly MeasureComputationContext[] {
-  return Object.freeze([
-    buildWave8MeasureContext('wave8-lens-strict'),
-    Object.freeze({
-      ...buildWave8MeasureContext('wave8-lens-lenient'),
-      lens: Object.freeze({
-        ...WAVE8_FIXTURE_LENS_STRICT,
-        lensVersion: 'wave8-fixture-lenient-1',
-        kappaMinQ32: q(50n, 100n),
-        methodDigest: '0000000000000000000000000000000000000000000000000000000000000002',
-      }),
-    }),
-  ]);
+  const strict = buildWave8MeasureContext('wave8-lens-strict');
+  const bayesBase = buildWave8MeasureContext('wave8-lens-bayes');
+  const lenientWeights = bayesBase.boardDecisions.find(
+    (d): d is EvidenceWeightsDecision => d.decisionKind === 'EVIDENCE_WEIGHTS' && d.decisionId === 'bd.weights.lenient',
+  );
+  if (!lenientWeights) {
+    throw new Error('wave8 fixture: lenient weights decision missing');
+  }
+  const approveBayes: ApproveLensVersionDecision = Object.freeze({
+    schemaVersion: 'cip.board_decision.v1',
+    decisionKind: 'APPROVE_LENS_VERSION',
+    decisionId: 'bd.approve.wave8.lens.bayes',
+    recordedAtUtc: '2026-03-01T00:00:00.000Z',
+    legalReviewState: 'RESEARCH_REQUIRED',
+    lensId: WAVE8_FIXTURE_LENS_BAYES.lensId,
+    lensVersion: WAVE8_FIXTURE_LENS_BAYES.lensVersion,
+    methodDigest: WAVE8_FIXTURE_LENS_BAYES.methodDigest,
+  });
+  // Independent second lens: different estimator and a different evidence-weights decision.
+  const bayes: MeasureComputationContext = Object.freeze({
+    ...bayesBase,
+    lens: WAVE8_FIXTURE_LENS_BAYES,
+    weightsDecision: lenientWeights,
+    boardDecisions: Object.freeze([
+      approveBayes,
+      ...bayesBase.boardDecisions.filter((d) => d.decisionKind !== 'APPROVE_LENS_VERSION'),
+    ]),
+    approveLensDigest: digestBoardDecision(approveBayes),
+  });
+  return Object.freeze([strict, bayes]);
 }
 
 export { AS_OF as WAVE8_FIXTURE_AS_OF, wave8FixtureRecordedAt };

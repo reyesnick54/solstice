@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../verification/fixed.ts';
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
 import { civicEvidenceBatchInclusionProof, verifyCivicEvidenceBatchInclusion } from '../evidence/merkle.ts';
@@ -123,7 +124,7 @@ function subjectEntries(catalog: IntegrityFixtureCatalog): readonly { subjectNod
   }
   return Object.freeze(
     [...subjects.values()]
-      .sort((a, b) => a.nodeId.localeCompare(b.nodeId))
+      .sort((a, b) => compareCodeUnits(a.nodeId, b.nodeId))
       .map((node) => Object.freeze({ subjectNodeId: node.nodeId })),
   );
 }
@@ -228,7 +229,7 @@ export async function handleIntegritySources(req: IntegrityHandlerRequest): Prom
   const ctx = parseIntegrityRequestContext(req.query);
   const catalog = await loadIntegrityFixtureCatalog();
   const sources = Object.freeze(
-    [...catalog.sources].sort((a, b) => a.sourceId.localeCompare(b.sourceId)),
+    [...catalog.sources].sort((a, b) => compareCodeUnits(a.sourceId, b.sourceId)),
   );
   return success(req, ctx, Object.freeze({ sources }));
 }
@@ -300,7 +301,7 @@ export async function handleIntegrityEvidenceBatch(
   if (!leaves) {
     return failure(req, ctx, 'NOT_FOUND', 'batch leaves missing');
   }
-  const sortedLeaves = Object.freeze([...leaves].sort((left, right) => left.localeCompare(right)));
+  const sortedLeaves = Object.freeze([...leaves].sort((left, right) => compareCodeUnits(left, right)));
   const leaf = req.query.leaf;
   let inclusion: ReturnType<typeof civicEvidenceBatchInclusionProof> = null;
   if (leaf) {
@@ -604,7 +605,7 @@ export function verifyFixtureInclusionProof(input: {
   if (!leaves) {
     return false;
   }
-  const sortedLeaves = Object.freeze([...leaves].sort((left, right) => left.localeCompare(right)));
+  const sortedLeaves = Object.freeze([...leaves].sort((left, right) => compareCodeUnits(left, right)));
   const proof = civicEvidenceBatchInclusionProof(sortedLeaves, input.leaf);
   if (!proof) {
     return false;

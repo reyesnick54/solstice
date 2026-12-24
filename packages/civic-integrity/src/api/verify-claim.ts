@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../verification/fixed.ts';
 import { civicEvidenceBatchInclusionProof } from '../evidence/merkle.ts';
 import { claimProposalBatchLeafDigest } from '../codec/hash.ts';
 import { verifyClaimEngineRecordInclusion } from '../claim-engine/verify.ts';
@@ -18,7 +19,7 @@ export function verifyClaimOffline(claimId: string, runtime: CivicApiRuntime): V
   }
   const anchored = runtime.claimPipeline.anchoredBatch;
   const stableIndex = [...runtime.claimPipeline.records]
-    .sort((a, b) => a.recordDigest.localeCompare(b.recordDigest))
+    .sort((a, b) => compareCodeUnits(a.recordDigest, b.recordDigest))
     .findIndex((row) => row.recordId === record.recordId);
   if (stableIndex < 0) {
     return Object.freeze({

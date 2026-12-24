@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../../verification/fixed.ts';
 import type { UtcInstant } from '@solstice/domain';
 
 import type { CegGraphSnapshot } from '../../graph/query.ts';
@@ -34,7 +35,7 @@ export function assignmentForCommitment(
     if (byEffective !== 0) {
       return byEffective;
     }
-    return b.domainId.localeCompare(a.domainId);
+    return compareCodeUnits(b.domainId, a.domainId);
   });
   return rows[0]!.domainId;
 }
@@ -58,6 +59,6 @@ export function commitmentsInDomain(input: {
     const mapped = assignmentForCommitment(assignPayload, commitment.nodeId, input.asOf);
     return mapped === input.domainId;
   });
-  inDomain.sort((a, b) => a.nodeId.localeCompare(b.nodeId));
+  inDomain.sort((a, b) => compareCodeUnits(a.nodeId, b.nodeId));
   return Object.freeze(inDomain);
 }

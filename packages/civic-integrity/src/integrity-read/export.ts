@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../verification/fixed.ts';
 import { civicRecordDigest } from '../codec/hash.ts';
 import { queryCegEdges, queryCegNodes } from '../graph/query.ts';
 import type { UtcInstant } from '@solstice/domain';
@@ -87,7 +88,7 @@ function collectExportLines(catalog: IntegrityFixtureCatalog, asOf: UtcInstant):
   }
 
   return Object.freeze(
-    lines.sort((left, right) => left.digest.localeCompare(right.digest)),
+    lines.sort((left, right) => compareCodeUnits(left.digest, right.digest)),
   );
 }
 
