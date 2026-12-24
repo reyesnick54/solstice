@@ -8,12 +8,12 @@ import { createHash } from 'node:crypto';
 
 import { asUtcInstant } from '@solstice/domain';
 
-import { compareCodeUnits } from '../../verification/fixed.ts';
-import { loadIntegrityFixtureCatalog } from '../../integrity-read/fixture-catalog.ts';
-import { releaseCount } from '../../privacy/dp.ts';
-import { SkyReyDpBudgetLedger } from '../../privacy/dp-budget.ts';
-import { SKYREY_VERIFICATION_PARAMS_TESTNET_V1 } from '../../verification/params.ts';
-import { CivicEventLog, type CivicCanonicalRecordEvent } from './civic-event-stream.ts';
+import { compareCodeUnits } from '../verification/fixed.ts';
+import { loadIntegrityFixtureCatalog } from './fixture-catalog.ts';
+import { releaseCount } from '../privacy/dp.ts';
+import { SkyReyDpBudgetLedger } from '../privacy/dp-budget.ts';
+import { SKYREY_VERIFICATION_PARAMS_TESTNET_V1 } from '../verification/params.ts';
+import { CivicEventLog, type CivicCanonicalRecordEvent } from '../api/events/civic-event-stream.ts';
 
 function digest(label: string): string {
   return createHash('sha256').update(label).digest('hex');

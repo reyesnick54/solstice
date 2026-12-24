@@ -37,7 +37,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: SessionData
+                    description: "data: SessionData"
   /v1/verification/assignments:
     get:
       tags: [VERIFIER]
@@ -54,7 +54,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: the assignment bundle (no measure fields)
+                    description: "data: the assignment bundle (no measure fields)"
   /v1/verification/ballots/commit:
     post:
       tags: [VERIFIER]
@@ -77,7 +77,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: the commit receipt
+                    description: "data: the commit receipt"
   /v1/verification/ballots/reveal:
     post:
       tags: [VERIFIER]
@@ -100,7 +100,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: the reveal receipt
+                    description: "data: the reveal receipt"
   /v1/verification/gold-feedback:
     get:
       tags: [VERIFIER]
@@ -117,7 +117,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: delayed gold-task counts
+                    description: "data: delayed gold-task counts"
   /v1/verification/vouchers/request:
     post:
       tags: [VERIFIER]
@@ -140,7 +140,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: blind-signed vouchers and remainder
+                    description: "data: blind-signed vouchers and remainder"
   /v1/verification/epochs/{epoch}:
     get:
       tags: [VERIFIER]
@@ -161,7 +161,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: public epoch status
+                    description: "data: public epoch status"
 components:
   securitySchemes:
     VerifierSession:

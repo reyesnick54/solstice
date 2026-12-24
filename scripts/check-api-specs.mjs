@@ -7,6 +7,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { parse as parseYaml } from 'yaml';
+
 import { parseJsonStrict } from './check-json-integrity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -219,6 +221,12 @@ export function checkApiSpecs(root = ROOT) {
       if (version == null) {
         findings.push(`${rel}: versioned API metadata is missing`);
       }
+      continue;
+    }
+    try {
+      parseYaml(text, { strict: true, uniqueKeys: true });
+    } catch (error) {
+      findings.push(`${rel}: invalid YAML: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`);
       continue;
     }
     if (/^asyncapi:/m.test(text)) {

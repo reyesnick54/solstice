@@ -448,7 +448,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: rebuttals
+                    description: "data: rebuttals"
     post:
       tags: [CIVIC_INTEGRITY]
       operationId: fileClaimRebuttal
@@ -499,7 +499,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: due-process receipt (rebuttal id, anchor reference or NOT_ANCHORED_YET, epoch)
+                    description: "data: due-process receipt (rebuttal id, anchor reference or NOT_ANCHORED_YET, epoch)"
   /v1/integrity/claims/{claimId}/challenges:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -523,7 +523,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: challenges
+                    description: "data: challenges"
     post:
       tags: [CIVIC_INTEGRITY]
       operationId: fileClaimChallenge
@@ -560,7 +560,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: due-process receipt
+                    description: "data: due-process receipt"
   /v1/integrity/events:
     get:
       tags: [CIVIC_INTEGRITY]
@@ -592,7 +592,7 @@ paths:
                 allOf:
                   - $ref: './components/cip-envelope-v1.schema.json'
                   - type: object
-                    description: data: { events: cip.api_envelope.v1[] }
+                    description: "data: { events: cip.api_envelope.v1[] }"
             text/event-stream:
               schema:
                 type: string

@@ -7,12 +7,12 @@ import { describe, it } from 'node:test';
 import {
   CIVIC_EVENT_CHANNELS,
   CivicEventLog,
-  buildSimulationCivicEventLog,
   civicEventReplayNeedsStreamScope,
   formatCivicEventsSse,
   parseCivicEventChannels,
   resolveCivicEventResume,
 } from '../src/api/events/index.ts';
+import { buildSimulationCivicEventLog } from '../src/integrity-read/index.ts';
 import { digestCipApiEnvelope } from '../src/api/envelope.ts';
 import { assertI3Clean } from '../src/api/i3-scan.ts';
 
@@ -62,6 +62,12 @@ describe('P9.7 AsyncAPI civic event streams', async () => {
       assert.equal(digestCipApiEnvelope({ ...rest, envelopeDigest: '' }), envelopeDigest);
       assert.equal(event.schema, 'cip.api_envelope.v1');
     }
+  });
+
+  it('the score-blind channel flag mirrors the measures publication flag', async () => {
+    const { PUBLICATION_ENABLED } = await import('../src/measures/board/types.ts');
+    const { CIVIC_EVENT_MEASURE_CHANNELS_ENABLED } = await import('../src/api/events/civic-event-stream.ts');
+    assert.equal(CIVIC_EVENT_MEASURE_CHANNELS_ENABLED, PUBLICATION_ENABLED);
   });
 
   it('no measure-result event exists while PUBLICATION_ENABLED is false', () => {

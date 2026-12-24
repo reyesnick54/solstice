@@ -320,6 +320,7 @@ export async function handleIntegrityEvidenceBatch(
       purpose: batch.purpose,
       anchoredAtUtc: batch.anchoredAtUtc,
       leaves: sortedLeaves,
+      leafCount: sortedLeaves.length,
       inclusionProof: inclusion,
     }),
   );

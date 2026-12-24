@@ -14,7 +14,6 @@ import { encodeString, encodeU64 } from '@solstice/sunrey-chain/blocks';
 
 import { civicDomainDigest } from '../../codec/hash.ts';
 import { canonicalizeCegUtcInstant } from '../../graph/canonical-instant.ts';
-import { PUBLICATION_ENABLED } from '../../measures/board/types.ts';
 import type { SkyreyTradingProfile } from '../../policy/facts.ts';
 import { buildCipApiEnvelope, type CipApiDataState, type CipApiEnvelope, type CipApiEnvelopeLabel } from '../envelope.ts';
 import { assertI3Clean, scanPublicCivicJson } from '../i3-scan.ts';
@@ -39,6 +38,12 @@ export const CIVIC_EVENT_CHANNELS = Object.freeze([
 ] as const);
 
 export type CivicEventChannel = (typeof CIVIC_EVENT_CHANNELS)[number];
+
+/**
+ * Local mirror of measures/board PUBLICATION_ENABLED. src/api is score-blind (CIP I1) and may not import
+ * src/measures, so the flag is restated here; tests/wave9-event-streams.test.ts asserts the two agree.
+ */
+export const CIVIC_EVENT_MEASURE_CHANNELS_ENABLED = false as const;
 
 /** Channels that only exist once measures are published (never emitted while PUBLICATION_ENABLED is false). */
 export const CIVIC_MEASURE_RESULT_CHANNELS = Object.freeze(['measureResultPublished'] as const);
@@ -108,7 +113,7 @@ export class CivicEventLog {
     if (!(CIVIC_EVENT_CHANNELS as readonly string[]).includes(record.channel)) {
       throw new TypeError(`unknown civic event channel ${record.channel}`);
     }
-    if ((CIVIC_MEASURE_RESULT_CHANNELS as readonly string[]).includes(record.channel) && !PUBLICATION_ENABLED) {
+    if ((CIVIC_MEASURE_RESULT_CHANNELS as readonly string[]).includes(record.channel) && !CIVIC_EVENT_MEASURE_CHANNELS_ENABLED) {
       throw new TypeError('measure-result events do not exist while PUBLICATION_ENABLED is false');
     }
     scanPublicCivicJson(record.payload, 'payload.data');

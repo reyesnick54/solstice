@@ -8,12 +8,12 @@ import {
   formatCivicEventsSse,
   parseCivicEventChannels,
   resolveCivicEventResume,
-  simulationCivicEventLog,
   type CivicEventLog,
   handleCivicIntegrityBootstrap,
   type CivicIntegrityPlatformEnvironment,
 } from '@solstice/civic-integrity/api';
 import {
+  simulationCivicEventLog,
   civicIntegrityHttpStatus,
   handleIntegrityChallenges,
   handleIntegrityClaimById,

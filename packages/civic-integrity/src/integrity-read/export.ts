@@ -17,6 +17,20 @@ function stableExportJson(value: unknown): string {
   return JSON.stringify(value, (_key, nested) => (typeof nested === 'bigint' ? nested.toString() : nested));
 }
 
+
+/**
+ * Record digest binds the kind, the as-of instant and the full payload, so a verifier holding the
+ * export can detect any change to any record (P9.8 rebuildAsOf). Canonical JSON renders bigints as
+ * decimal strings, so the digest recomputes identically from the parsed NDJSON.
+ */
+export function exportRecordDigest(kind: string, payload: unknown, asOf: string): string {
+  return civicRecordDigest(EXPORT_RECORD_DOMAIN, { kind, asOf, payload: payload as Record<string, unknown> });
+}
+
+export function exportManifestDigest(asOf: string, recordDigests: readonly string[]): string {
+  return civicRecordDigest(EXPORT_MANIFEST_DOMAIN, { asOf, recordDigests: [...recordDigests] });
+}
+
 export type IntegrityExportCursor = Readonly<{
   readonly offset: number;
 }>;
@@ -63,27 +77,23 @@ function collectExportLines(catalog: IntegrityFixtureCatalog, asOf: UtcInstant):
   const lines: IntegrityExportRecordLine[] = [];
 
   for (const node of visibleNodes) {
-    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, { kind: 'graph_node', nodeId: node.nodeId, asOf });
+    const digest = exportRecordDigest('graph_node', node, asOf);
     lines.push(Object.freeze({ digest, kind: 'graph_node', payload: node }));
   }
   for (const edge of visibleEdges) {
-    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, { kind: 'graph_edge', edgeId: edge.edgeId, asOf });
+    const digest = exportRecordDigest('graph_edge', edge, asOf);
     lines.push(Object.freeze({ digest, kind: 'graph_edge', payload: edge }));
   }
   for (const source of catalog.sources) {
-    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, { kind: 'source_admission', sourceId: source.sourceId, asOf });
+    const digest = exportRecordDigest('source_admission', source, asOf);
     lines.push(Object.freeze({ digest, kind: 'source_admission', payload: source }));
   }
   for (const batch of catalog.claimPipeline.evidence.anchoredBatches) {
-    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, { kind: 'evidence_batch', batchId: batch.batchId, asOf });
+    const digest = exportRecordDigest('evidence_batch', batch, asOf);
     lines.push(Object.freeze({ digest, kind: 'evidence_batch', payload: batch }));
   }
   for (const record of catalog.claimPipeline.records) {
-    const digest = civicRecordDigest(EXPORT_RECORD_DOMAIN, {
-      kind: 'claim_engine_record',
-      recordId: record.recordId,
-      asOf,
-    });
+    const digest = exportRecordDigest('claim_engine_record', record, asOf);
     lines.push(Object.freeze({ digest, kind: 'claim_engine_record', payload: record }));
   }
 
@@ -102,10 +112,7 @@ export function buildIntegrityExportChunk(input: {
   const cursor = decodeIntegrityExportCursor(input.cursor);
   const pageSize = input.pageSize ?? INTEGRITY_EXPORT_PAGE_SIZE;
   const allLines = collectExportLines(input.catalog, asOf);
-  const manifestDigest = civicRecordDigest(EXPORT_MANIFEST_DOMAIN, {
-    asOf,
-    recordDigests: allLines.map((line) => line.digest),
-  });
+  const manifestDigest = exportManifestDigest(asOf, allLines.map((line) => line.digest));
   const slice = allLines.slice(cursor.offset, cursor.offset + pageSize);
   const ndjsonLines = [
     stableExportJson(
