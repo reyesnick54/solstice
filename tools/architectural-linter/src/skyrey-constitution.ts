@@ -323,6 +323,38 @@ function importIsTestimonyPlaintext(spec: string): boolean {
   return normalized.includes('testimony/plaintext') || normalized.includes('testimony\\plaintext');
 }
 
+function mayImportTestimonyPlaintext(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (p.endsWith(`${CIVIC_PKG}/src/testimony/plaintext.ts`)) {
+    return true;
+  }
+  if (p.endsWith(`${CIVIC_PKG}/src/testimony/envelope.ts`)) {
+    return true;
+  }
+  return p.startsWith(`${CIVIC_PKG}/src/testimony/aggregation/`);
+}
+
+function isCivicTestimonyFixturePath(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  return p.startsWith('packages/civic-integrity/tests/') || p.startsWith('tools/architectural-linter/fixtures/skyrey-p10/');
+}
+
+function lineImportsSimulationReconstruct(line: string): boolean {
+  return line.includes('import ') && /simulation-reconstruct/.test(line);
+}
+
+function mayImportSimulationReconstruct(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (p.endsWith(`${CIVIC_PKG}/src/testimony/simulation-reconstruct.ts`)) {
+    return true;
+  }
+  return isCivicTestimonyFixturePath(p) || isTestOrFixture(p);
+}
+
+function lineImportsTestimonyPlaintext(line: string): boolean {
+  return /plaintext\.ts|TestimonyPlaintext/.test(line) && (line.includes('import ') || line.includes('from '));
+}
+
 function importViolatesScoreBlindness(spec: string): boolean {
   const normalized = spec.replaceAll('\\', '/');
   if (normalized.includes('civic-integrity') && normalized.includes('/measures')) {
@@ -441,6 +473,33 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           );
         }
       }
+    }
+
+    if (
+      isTestimonyModulePath(posix) &&
+      !mayImportTestimonyPlaintext(posix) &&
+      (line.includes('import ') || line.includes('from ')) &&
+      lineImportsTestimonyPlaintext(line)
+    ) {
+      findings.push(
+        finding(
+          'p10-testimony-plaintext-import',
+          posix,
+          lineNo,
+          'P10: TestimonyPlaintext may be imported only under aggregation/, envelope.ts, or plaintext.ts',
+        ),
+      );
+    }
+
+    if (lineImportsSimulationReconstruct(line) && !mayImportSimulationReconstruct(posix)) {
+      findings.push(
+        finding(
+          'p10-testimony-simulation-reconstruct-import',
+          posix,
+          lineNo,
+          'P10.5: simulation-reconstruct is only importable from tests, fixtures, or simulation-reconstruct.ts',
+        ),
+      );
     }
 
     if (

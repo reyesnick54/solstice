@@ -47,3 +47,25 @@ export {
   testimonyIntakeEvidenceAnchorPayload,
 } from './intake-anchor.ts';
 export { isWave10SimulationPartnerId, WAVE10_SIMULATION_PARTNER_IDS } from './partners.ts';
+export {
+  activateTestimonyCustodianSet,
+  computeTestimonyCustodianSetDigest,
+  custodianSetMemberFromSimulation,
+  maxSharesCompulsibleInJurisdiction,
+  testimonyCustodianSetRotationDue,
+  type ActivateCustodianSetOutcome,
+  type CustodianSetMemberPublicV1,
+} from './custodian-set-ceremony.ts';
+export {
+  renewedTestimonyCustodianShares,
+  verifyRenewedSharesPreserveDataKey,
+} from './share-rotation.ts';
+export {
+  testimonyShareCommitmentDigest,
+  testimonySubShareCommitmentDigest,
+} from './share-commitment.ts';
+export {
+  combineTestimonySharesForVerification,
+  splitTestimonyDataKey,
+  type TestimonyCustodianShare,
+} from './shares.ts';
