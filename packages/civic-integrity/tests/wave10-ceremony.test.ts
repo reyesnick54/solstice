@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test, beforeEach } from 'node:test';
 
 import { FrozenClock } from '@solstice/config';
+import { asUtcInstant } from '@solstice/domain';
 import { EvidenceVault } from '@solstice/evidence';
 
 import {
@@ -399,7 +400,7 @@ describe('P10.5 testimony custodian ceremony', () => {
   });
 
   test('destruction attestations recorded for every old share', () => {
-    const vault = new EvidenceVault(new FrozenClock('2026-06-01T00:00:00.000Z'));
+    const vault = new EvidenceVault(new FrozenClock(asUtcInstant('2026-06-01T00:00:00.000Z')));
     const shares = CUSTODIANS.map((id) => id);
     const material = generateSimulatedCustodianMaterial({
       custodianId: 'cust-a',

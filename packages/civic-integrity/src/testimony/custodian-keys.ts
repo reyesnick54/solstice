@@ -7,6 +7,7 @@ import {
   createEd25519SignatureProvider,
   generateHybridKemKeyPair,
   hmacSha256Hex,
+  SUITE_SUNREY_ED25519_V1,
   type HybridKemKeyPair,
 } from '@solstice/security';
 
@@ -47,7 +48,7 @@ export function buildCustodianKeyPackage(input: {
   const keys = ed.fromSeed(
     input.material.ed25519SeedHex,
     'ATTESTATION_SIGNING',
-    'sunrey-ed25519-v1',
+    SUITE_SUNREY_ED25519_V1,
     `custodian-ed25519-${input.material.custodianId}`,
   );
   if (!keys.ok) {

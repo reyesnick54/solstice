@@ -42,7 +42,7 @@ export function splitTestimonyDataKey(input: {
     secret: input.dataKey,
     threshold: TESTIMONY_SHARE_THRESHOLD,
     shareIndexes: [...TESTIMONY_CUSTODIAN_SHARE_INDEXES],
-    randomBytes: input.randomBytes,
+    ...(input.randomBytes !== undefined ? { randomBytes: input.randomBytes } : {}),
   });
   if (!split.ok) {
     throw new Error(split.error.message);

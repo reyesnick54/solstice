@@ -91,7 +91,7 @@ export function oldCustodianCreateSubShare(input: {
     const poly = shamirRandomPolynomialWithConstant({
       constantByte: constant,
       threshold: TESTIMONY_SHARE_THRESHOLD,
-      randomBytes: input.randomBytes,
+      ...(input.randomBytes !== undefined ? { randomBytes: input.randomBytes } : {}),
     });
     subShare[i] = shamirEvalPolynomialAt(poly, input.toShareIndex);
   }
@@ -353,8 +353,10 @@ export function runProactiveShareRenewal(input: {
           recipientKemPublicKey: Buffer.from(newPkg.kemPublicKeyBase64, 'base64'),
           toShareIndex:
             input.newPackages.findIndex((p) => p.custodianId === newPkg.custodianId) + 1,
-          randomBytes: input.randomBytes,
-          cheatWrongConstant: input.cheatFromCustodianId === oldShare.custodianId,
+          ...(input.randomBytes !== undefined ? { randomBytes: input.randomBytes } : {}),
+          ...(input.cheatFromCustodianId === oldShare.custodianId
+            ? { cheatWrongConstant: true }
+            : {}),
         }),
       );
     }
