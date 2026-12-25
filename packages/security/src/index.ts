@@ -447,13 +447,6 @@ export {
 } from './random.ts';
 
 export {
-  aesGcmDecryptWithAssociatedData,
-  aesGcmEncryptWithAssociatedData,
-  testimonyDataKeyCommitment,
-  type AesGcmAdCiphertext,
-} from './aead-gcm-ad.ts';
-
-export {
   GF256_IRREDUCIBLE,
   gf256Add,
   gf256Div,
