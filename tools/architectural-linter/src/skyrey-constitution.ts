@@ -99,9 +99,12 @@ const TESTIMONY_SCORE_MONEY_BLIND_FORBIDDEN = [
   '/reward',
   '/emission',
   '/api/',
+  'ai-runtime',
   'sunrey-exchange',
   '/skyrey/',
   '/native-assets/',
+  'voucher',
+  '/fees/',
 ] as const;
 
 function importViolatesTestimonyIsolation(spec: string): boolean {
@@ -374,20 +377,6 @@ function mayImportTestimonyPlaintext(rel: string): boolean {
 function isCivicTestimonyFixturePath(rel: string): boolean {
   const p = rel.replaceAll('\\', '/');
   return p.startsWith('packages/civic-integrity/tests/') || p.startsWith('tools/architectural-linter/fixtures/skyrey-p10/');
-}
-
-function importViolatesTestimonyIsolation(spec: string): boolean {
-  const n = spec.replaceAll('\\', '/');
-  if (n.includes('measures') || n.includes('/reward') || n.includes('/emission')) {
-    return true;
-  }
-  if (n.includes('/api/') || n.endsWith('/api') || n.includes('ai-runtime') || n.includes('sunrey-exchange')) {
-    return true;
-  }
-  if (n.includes('voucher') || n.includes('/fees/') || n.endsWith('/fees')) {
-    return true;
-  }
-  return false;
 }
 
 function lineImportsTestimonyPlaintext(line: string): boolean {
