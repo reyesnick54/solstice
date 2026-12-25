@@ -524,13 +524,17 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
 
     if (isTestimonyPath(posix) && (line.includes('import ') || line.includes('from '))) {
       for (const spec of parseImportSpecs(line)) {
-        if (TESTIMONY_FORBIDDEN_IMPORT_RE.test(spec)) {
+        const normalized = spec.replace(/\\/g, '/');
+        if (
+          TESTIMONY_FORBIDDEN_IMPORT_RE.test(normalized) ||
+          /skyrey-coin|voucher|exchange/i.test(normalized)
+        ) {
           findings.push(
             finding(
               'cip-p10-testimony-score-money-blind-import',
               posix,
               lineNo,
-              `P10.1: testimony plane must not import measures, reward, emission, or civic API modules ('${spec}')`,
+              `P10.1: testimony plane must not import measures, reward, emission, civic API, coin, voucher, or Exchange modules ('${spec}')`,
             ),
           );
         }
@@ -552,6 +556,21 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
       }
     }
 
+    if (
+      !isTestOrFixture(posix) &&
+      !isTestimonyPath(posix) &&
+      (line.includes('markTestimonyDeterministicRandomPort') ||
+        line.includes('TESTIMONY_DETERMINISTIC_RANDOM_BRAND'))
+    ) {
+      findings.push(
+        finding(
+          'cip-p10-1-testimony-deterministic-random',
+          posix,
+          lineNo,
+          'P10.1: deterministic testimony randomness port is fixture-only',
+        ),
+      );
+    }
     if (posix.startsWith(`${CIVIC_PKG}/src/measures/`)) {
       for (const fieldName of MEASURE_FORBIDDEN_FIELD_NAMES) {
         const fieldPat = new RegExp(`\\b${fieldName}\\s*[?!]?\\s*:`, 'i');

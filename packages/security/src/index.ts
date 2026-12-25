@@ -75,6 +75,12 @@ export {
 export { sha256Hex } from './hash.ts';
 
 export {
+  aesGcmDecryptWithAadCommit,
+  aesGcmEncryptWithAadCommit,
+  type AesGcmAadCiphertext,
+} from './aes-gcm-aad-commit.ts';
+
+export {
   CIVIC_BBS_CIPHERSUITE,
   civicBbsDerivePresentation,
   civicBbsPublicKeyHex,

@@ -5,22 +5,34 @@ import { describe, it } from 'node:test';
 import { EvidenceVault } from '@solstice/evidence';
 import { systemClock } from '@solstice/config';
 
+import { secureRandomBytes } from '@solstice/security';
+
 import {
+  activateTestimonyCustodianSet,
   assertNoTestimonyProhibitedFields,
   auditCustodianDecryptRequest,
   buildPartnerAuditExport,
+  createInMemoryTestimonyPorts,
+  intakeSealedTestimony,
+  listTestimonyAuditTrail,
+  markTestimonyDeterministicRandomPort,
+  markTestimonySimulationFixtureCaller,
+  registerTestimonyPartner,
   signPartnerAuditExport,
   TestimonyTransparencyLog,
   testimonyHeadHmacVerifier,
   testimonyLogMerkleRoot,
   verifyPartnerAuditExportOffline,
+  verifyTestimonyAuditChain,
   verifyTestimonyLogConsistencyProof,
   verifyTestimonyLogCosignedHead,
   verifyTestimonyLogInclusionProof,
   type TestimonyLogEntry,
   testimonyLogHeadSigningPayload,
   type TestimonyLogCosignedHead,
+  type TestimonyVaultContext,
 } from '../src/testimony/index.ts';
+import { testimonyPlaintext } from '../src/testimony/plaintext.ts';
 
 function hmacSign(secret: string, payload: string): string {
   return createHmac('sha256', secret).update(payload).digest('hex');
@@ -318,5 +330,56 @@ describe('wave10 testimony audit trail', () => {
         freeText: 'secret',
       }),
     );
+  });
+});
+
+describe('P10.10 simulation operations audit trail', () => {
+  it('seals append-only audit events for simulation pipeline steps', async () => {
+    const ports = createInMemoryTestimonyPorts();
+    let n = 1;
+    const ctx: TestimonyVaultContext = Object.freeze({
+      deploymentEnvironment: 'SIMULATION',
+      caller: markTestimonySimulationFixtureCaller(),
+      ports,
+      liveCapabilityEnv: {},
+      randomBytesPort: markTestimonyDeterministicRandomPort({
+        randomBytes: (len) => Uint8Array.from({ length: len }, () => (n++ & 0xff)),
+      }),
+    });
+    const at = '2026-01-15T12:00:00.000Z';
+
+    const partner = await registerTestimonyPartner(ctx, {
+      partnerId: 'partner:hr-doc:sim-1',
+      agreementDigest: 'ab'.repeat(32),
+      registeredAtUtc: at,
+    });
+    assert.equal(partner.ok, true);
+
+    await activateTestimonyCustodianSet(ctx, {
+      custodianSetId: 'custodian-set:sim-1',
+      version: 1,
+      custodianOrgIds: ['c1', 'c2', 'c3', 'c4', 'c5'],
+      jurisdictionCodes: ['US-CA', 'DE-BE', 'GB-ENG'],
+      activatedAtUtc: at,
+    });
+
+    const intake = await intakeSealedTestimony(ctx, {
+      testimonyId: 'tst_audit_trail_001',
+      partnerId: 'partner:hr-doc:sim-1',
+      custodianSetId: 'custodian-set:sim-1',
+      custodianSetVersion: 1,
+      intakeAtUtc: at,
+      monthBucket: '2026-01',
+      plaintext: testimonyPlaintext(Buffer.from('synthetic fixture narrative', 'utf8')),
+      commitmentKey: secureRandomBytes(32),
+      contentSalt: secureRandomBytes(32),
+    });
+    assert.equal(intake.ok, true);
+
+    const trail = await listTestimonyAuditTrail(ctx);
+    assert.equal(trail.ok, true);
+    assert.ok(trail.value.length >= 3);
+    const chain = verifyTestimonyAuditChain(trail.value);
+    assert.equal(chain.ok, true);
   });
 });

@@ -21,7 +21,7 @@ export function isTestimonyPlaintext(value: unknown): value is TestimonyPlaintex
   return (
     typeof value === 'object' &&
     value !== null &&
-  'brand' in value &&
+    'brand' in value &&
     (value as TestimonyPlaintext).brand === TESTIMONY_PLAINTEXT_BRAND &&
     (value as TestimonyPlaintext).bytes instanceof Uint8Array
   );
