@@ -311,6 +311,13 @@ function parseImportSpecs(line: string): string[] {
   return specs;
 }
 
+function isTestimonyPath(rel: string): boolean {
+  return rel.replaceAll('\\', '/').startsWith(`${CIVIC_PKG}/src/testimony/`);
+}
+
+const TESTIMONY_FORBIDDEN_IMPORT_RE =
+  /\/src\/(measures|reward|emission|api)\/|@solstice\/civic-integrity\/(measures|api)/;
+
 function gateDecisionConstructorLine(line: string): boolean {
   const trimmed = stripComments(line).trim();
   return (
@@ -403,6 +410,36 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           'CIP I1: Exchange listing/instrument/market types must not reference civic measures or scores',
         ),
       );
+    }
+
+    if (isTestimonyPath(posix) && (line.includes('import ') || line.includes('from '))) {
+      for (const spec of parseImportSpecs(line)) {
+        if (TESTIMONY_FORBIDDEN_IMPORT_RE.test(spec)) {
+          findings.push(
+            finding(
+              'cip-p10-testimony-score-money-blind-import',
+              posix,
+              lineNo,
+              `P10.1: testimony plane must not import measures, reward, emission, or civic API modules ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+
+    if (!isTestimonyPath(posix) && !isTestOrFixture(posix) && (line.includes('import ') || line.includes('from '))) {
+      for (const spec of parseImportSpecs(line)) {
+        if (/\/testimony\/plaintext(?:\.ts)?$/.test(spec) || spec.endsWith('/testimony/plaintext.ts')) {
+          findings.push(
+            finding(
+              'cip-p10-testimony-plaintext-import',
+              posix,
+              lineNo,
+              'P10.1: testimony plaintext types must not be imported outside src/testimony',
+            ),
+          );
+        }
+      }
     }
 
     if (posix.startsWith(`${CIVIC_PKG}/src/measures/`)) {

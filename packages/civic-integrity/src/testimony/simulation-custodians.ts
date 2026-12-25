@@ -14,6 +14,7 @@ export type SimulationCustodianV1 = Readonly<{
   readonly operatorKind: 'SUNREY' | 'INDEPENDENT';
   readonly kemPublicKey: Uint8Array;
   readonly kemSecretKey: Uint8Array;
+  readonly signingPublicKey: Uint8Array;
   readonly x: number;
 }>;
 
@@ -27,11 +28,21 @@ const SIM_SEEDS = [
 
 export const SIMULATION_CUSTODIAN_SET_ID = 'cip.testimony.custodian_set.simulation.v1' as const;
 
+import {
+  CUSTODIAN_SET_SCHEMA,
+  type CustodianRecordV1,
+  type CustodianSetV1,
+  validateCustodianSet,
+} from './custodian-sets.ts';
+
 export function buildSimulationCustodianDirectory(): readonly SimulationCustodianV1[] {
   return Object.freeze(
     SIM_SEEDS.map((row) => {
       const seed = createHash('sha256').update(`sunrey/civic/testimony/custodian_sim/${row.purpose}/v1`, 'utf8').digest();
       const kem = generateHybridKemKeyPair(seed);
+      const signingPublicKey = createHash('sha256')
+        .update(`sunrey/civic/testimony/custodian_signing/${row.custodianId}/v1`)
+        .digest();
       return Object.freeze({
         custodianId: row.custodianId,
         organisation: row.organisation,
@@ -39,8 +50,35 @@ export function buildSimulationCustodianDirectory(): readonly SimulationCustodia
         operatorKind: row.operatorKind,
         kemPublicKey: kem.publicKey,
         kemSecretKey: kem.secretKey,
+        signingPublicKey,
         x: row.x,
       });
     }),
   );
+}
+
+export function buildSimulationCustodianSetV1(version = 1): CustodianSetV1 {
+  const rows = buildSimulationCustodianDirectory();
+  const custodians = rows.map(
+    (row): CustodianRecordV1 =>
+      Object.freeze({
+        custodianId: row.custodianId,
+        organisation: row.organisation,
+        jurisdiction: row.jurisdiction,
+        operatorKind: row.operatorKind,
+        kemPublicKey: row.kemPublicKey,
+        signingPublicKey: row.signingPublicKey,
+        x: row.x,
+      }),
+  ) as CustodianSetV1['custodians'];
+  const set: CustodianSetV1 = Object.freeze({
+    schema: CUSTODIAN_SET_SCHEMA,
+    custodianSetId: SIMULATION_CUSTODIAN_SET_ID,
+    version,
+    threshold: 3,
+    custodians,
+    activatedAt: '2025-01-01T00:00:00Z',
+  });
+  validateCustodianSet(set);
+  return set;
 }

@@ -249,6 +249,16 @@ export {
 } from './testimony-key-commitment.ts';
 
 export {
+  gf256Add,
+  gf256Inv,
+  gf256Mul,
+  shamirCombine,
+  shamirSplit,
+  type ShamirShare,
+  type ShamirRandomBytes,
+} from './threshold/shamir-gf256.ts';
+
+export {
   CRYPTO_POLICY_ENGINE_ID,
   CRYPTO_POLICY_MUTATION_API,
   CRYPTO_POLICY_OUTCOMES,
