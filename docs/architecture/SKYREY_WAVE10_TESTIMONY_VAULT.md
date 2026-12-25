@@ -28,4 +28,7 @@ ciphertext and salted commitments; plaintext never transits operator systems.
 
 Foundation tests: `packages/civic-integrity/tests/wave10-foundation.test.ts`.
 
+Engineering decision record: [ADR-0058](./adr/ADR-0058-skyrey-threshold-testimony-vault.md).  
+Threat model: [SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md](./threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md).
+
 Regulatory: `legalReviewState: RESEARCH_REQUIRED` throughout Wave 10.
