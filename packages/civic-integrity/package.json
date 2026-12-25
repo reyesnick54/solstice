@@ -19,7 +19,8 @@
     "./measures": "./src/measures/index.ts",
     "./api": "./src/api/index.ts",
     "./integrity-read": "./src/integrity-read/index.ts",
-    "./verifiers": "./src/verifiers/index.ts"
+    "./verifiers": "./src/verifiers/index.ts",
+    "./testimony": "./src/testimony/index.ts"
   },
   "files": [
     "src",
