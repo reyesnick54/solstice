@@ -568,6 +568,47 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
       }
     }
 
+    if (posix.startsWith(`${CIVIC_PKG}/src/testimony/`)) {
+      for (const spec of parseImportSpecs(line)) {
+        if (
+          /\/measures\b|\/reward\b|\/emission\b|\/api\b|src\/measures|src\/reward|src\/emission|src\/api/i.test(
+            spec,
+          )
+        ) {
+          findings.push(
+            finding(
+              'p10-1-testimony-score-money-blind',
+              posix,
+              lineNo,
+              'P10.1: testimony vault must not import measures, reward, emission, or API modules',
+            ),
+          );
+        }
+      }
+    }
+
+    if (
+      posix.startsWith(`${CIVIC_PKG}/`) &&
+      !posix.startsWith(`${CIVIC_PKG}/src/testimony/`) &&
+      !isTestOrFixture(posix)
+    ) {
+      for (const spec of parseImportSpecs(line)) {
+        if (
+          spec.includes('testimony/plaintext-types') ||
+          spec.includes('src/testimony/plaintext-types')
+        ) {
+          findings.push(
+            finding(
+              'p10-1-testimony-plaintext-import',
+              posix,
+              lineNo,
+              'P10.1: testimony plaintext types must not be imported outside src/testimony',
+            ),
+          );
+        }
+      }
+    }
+
     if (posix.startsWith(`${CIVIC_PKG}/src/`) && !posix.endsWith('/denylist.ts')) {
       for (const field of denylist) {
         const fieldPat = new RegExp(`\\b${field}\\s*[?!]?\\s*:`);
