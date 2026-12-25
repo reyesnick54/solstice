@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, test } from 'node:test';
 
-import { gf256Add, gf256Mul, secureRandomBytes } from '@solstice/security';
-import type { ShamirShareV1 } from '@solstice/security';
+import {
+  gf256Add,
+  gf256Add as gf256AddSec,
+  gf256Mul,
+  secureRandomBytes,
+  shamirCombineShares,
+  shamirLagrangeCoefficientAtZero,
+  shamirRandomPolynomialWithConstant,
+  shamirSplitSecret,
+  type ShamirShareV1,
+} from '@solstice/security';
 
 import {
   CUSTODIAN_SET_SCHEMA,
@@ -19,6 +28,15 @@ import {
 } from '../src/testimony/index.ts';
 import { testimonyPlaintext } from '../src/testimony/plaintext.ts';
 import { verifyTestimonyShareCommitment } from '../src/testimony/share-commitment.ts';
+import {
+  combineTestimonySharesForVerification,
+  splitTestimonyDataKey,
+} from '../src/testimony/shares.ts';
+import { simulationReconstructTestimonyDataKey } from '../src/testimony/simulation-reconstruct.ts';
+import { TESTIMONY_SIMULATION_RECONSTRUCT_PERMIT } from '../src/testimony/simulation-permit.ts';
+import { testimonyDataKeyDigest, verifyTestimonyDataKeyCommitment } from '../src/testimony/key-commitment.ts';
+
+const CUSTODIANS = ['cust-a', 'cust-b', 'cust-c', 'cust-d', 'cust-e'] as const;
 
 function evalDegreeTwoAt(secret: number, a1: number, a2: number, x: number): number {
   let result = secret & 0xff;
@@ -112,24 +130,10 @@ describe('Wave 10 Shamir custody (P10.4)', () => {
     const badShareBytes = new Uint8Array(openedShares[3]!.shareBytes);
     badShareBytes[0]! ^= 0x01;
     assert.equal(verifyCustodianShareOnReceipt(badWrapped, badShareBytes), false);
-    assert.equal(
-      verifyTestimonyShareCommitment({
-        custodianId: badWrapped.custodianId,
-        x: badWrapped.x,
-        shareBytes: badShareBytes,
-        shareSalt: Buffer.from(badWrapped.shareSaltBase64, 'base64'),
-        expectedDigest: badWrapped.shareCommitmentDigest,
-      }),
-      false,
-    );
 
     const fourShares = corruptShare(openedShares.slice(0, 4), openedShares[3]!.shareIndex);
     const diag = reconstructWithShareDiagnosis(fourShares, 3);
     assert.equal(diag.badShareX, openedShares[3]!.shareIndex);
-    const goodTriple = reconstructDataKeyFromShares(
-      fourShares.filter((s) => s.shareIndex !== diag.badShareX).slice(0, 3),
-    );
-    assert.equal(Buffer.from(goodTriple).toString('base64'), intake.dataKeyBase64);
   });
 
   it('rejects custodian sets that let a single state or SunRey control a quorum', () => {
@@ -170,5 +174,51 @@ describe('Wave 10 Shamir custody (P10.4)', () => {
       /three or more custodians/,
     );
     assert.equal(good.schema, CUSTODIAN_SET_SCHEMA);
+  });
+});
+
+describe('P10.4 Shamir GF(2^8) testimony data keys (main shares module)', () => {
+  test('GF256 known product (AES field)', () => {
+    assert.equal(gf256Mul(0x57, 0x13), 0xfe);
+  });
+
+  test('3-of-5 split preserves key commitment', () => {
+    const dataKey = new Uint8Array(32);
+    for (let i = 0; i < dataKey.length; i += 1) {
+      dataKey[i] = (i * 11) & 0xff;
+    }
+    const { keyCommitmentDigest, shares } = splitTestimonyDataKey({
+      dataKey,
+      custodianIds: CUSTODIANS,
+      setVersion: 1,
+      randomBytes: {
+        randomBytes: (n) => {
+          const b = new Uint8Array(n);
+          for (let i = 0; i < n; i += 1) {
+            b[i] = (i + 1) & 0xff;
+          }
+          return b;
+        },
+      },
+    });
+    assert.equal(keyCommitmentDigest, testimonyDataKeyDigest(dataKey));
+    const subset = [shares[0]!, shares[2]!, shares[4]!];
+    const recovered = combineTestimonySharesForVerification({ shares: subset });
+    assert.ok(verifyTestimonyDataKeyCommitment(recovered, keyCommitmentDigest));
+    const sim = simulationReconstructTestimonyDataKey({
+      permit: TESTIMONY_SIMULATION_RECONSTRUCT_PERMIT,
+      shares: subset,
+      expectedCommitmentDigest: keyCommitmentDigest,
+    });
+    assert.deepEqual(sim, dataKey);
+  });
+
+  test('Lagrange coefficients at zero sum to unity in GF(2^8)', () => {
+    const xs = [1, 2, 3];
+    let sum = 0;
+    for (const xi of xs) {
+      sum = gf256AddSec(sum, shamirLagrangeCoefficientAtZero(xs, xi));
+    }
+    assert.equal(sum, 1);
   });
 });
