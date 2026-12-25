@@ -196,6 +196,7 @@ describe('P10.8 testimony retention and deletion', () => {
       tombstones: [],
       attestations: [],
       custodianIdsByTestimony: new Map(),
+      registry,
     });
     assert.equal(dayBefore.due.length, 0);
     const onExpiry = scheduleTestimonyDeletions({
@@ -206,6 +207,7 @@ describe('P10.8 testimony retention and deletion', () => {
       tombstones: [],
       attestations: [],
       custodianIdsByTestimony: new Map(),
+      registry,
     });
     assert.equal(onExpiry.due.length, 1);
     assert.equal(onExpiry.due[0]!.reason, 'RETENTION_EXPIRED');
@@ -287,6 +289,7 @@ describe('P10.8 testimony retention and deletion', () => {
       tombstones: [],
       attestations: [],
       custodianIdsByTestimony: new Map(),
+      registry,
     });
     assert.equal(stillNotDue.due.length, 0);
 
@@ -304,6 +307,7 @@ describe('P10.8 testimony retention and deletion', () => {
       tombstones: [],
       attestations: [],
       custodianIdsByTestimony: new Map([[testimonyId, ['c1', 'c2']]]),
+      registry,
     });
     assert.ok(withdrawalDue.due.some((d) => d.reason === 'WITNESS_WITHDRAWAL'));
   });
@@ -325,6 +329,7 @@ describe('P10.8 testimony retention and deletion', () => {
       tombstones: [],
       attestations: [],
       custodianIdsByTestimony: new Map(),
+      registry,
     });
     const replayFuture = scheduleTestimonyDeletions({
       asOfUtc: anchor,
@@ -334,6 +339,7 @@ describe('P10.8 testimony retention and deletion', () => {
       tombstones: [],
       attestations: [],
       custodianIdsByTestimony: new Map(),
+      registry,
     });
     const replayFuture2 = scheduleTestimonyDeletions({
       asOfUtc: anchor,
@@ -343,6 +349,7 @@ describe('P10.8 testimony retention and deletion', () => {
       tombstones: [],
       attestations: [],
       custodianIdsByTestimony: new Map(),
+      registry,
     });
     assert.equal(replayPast.due.length, 0);
     assert.deepEqual(

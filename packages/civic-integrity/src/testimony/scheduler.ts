@@ -11,7 +11,7 @@ import { effectiveRetentionDeadlineUtc } from './holds.ts';
 import type { TestimonyRetentionParameterSet } from './params.ts';
 import { baseRetentionExpiresUtc, testimonyRetentionExpiredAsOf } from './retention.ts';
 import type { TestimonyTombstoneV1 } from './types.ts';
-import type { WithdrawalRequestV1 } from './withdrawal.ts';
+import { verifyWithdrawalRequest, type PartnerHmacRegistry, type WithdrawalRequestV1 } from './withdrawal.ts';
 
 export type ScheduledTestimonyRecordV1 = Readonly<{
   readonly testimonyId: string;
@@ -60,6 +60,7 @@ export function scheduleTestimonyDeletions(input: {
   readonly tombstones: readonly TestimonyTombstoneV1[];
   readonly attestations: readonly ShareDestructionAttestationV1[];
   readonly custodianIdsByTestimony: ReadonlyMap<string, readonly string[]>;
+  readonly registry: PartnerHmacRegistry;
 }): TestimonyDeletionSchedule {
   const asOfUtc = requireCanonicalCegUtcInstant(input.asOfUtc);
   const done = tombstonedIds(input.tombstones);
@@ -80,7 +81,15 @@ export function scheduleTestimonyDeletions(input: {
     }
     const withdrawal = withdrawalsByTestimony.get(rec.testimonyId);
     if (withdrawal) {
-      const deadline = withdrawalDeadlineUtc(withdrawal.requestedAtUtc, input.params);
+      const verified = verifyWithdrawalRequest({
+        request: withdrawal,
+        expectedPartnerId: rec.partnerId,
+        registry: input.registry,
+      });
+      if (!verified.ok) {
+        continue;
+      }
+      const deadline = withdrawalDeadlineUtc(verified.request.requestedAtUtc, input.params);
       if (Date.parse(asOfUtc) >= Date.parse(deadline)) {
         due.push({
           testimonyId: rec.testimonyId,
@@ -88,7 +97,7 @@ export function scheduleTestimonyDeletions(input: {
           reason: 'WITNESS_WITHDRAWAL',
           dueAtUtc: deadline,
         });
-      } else if (Date.parse(asOfUtc) > Date.parse(withdrawal.requestedAtUtc)) {
+      } else if (Date.parse(asOfUtc) > Date.parse(verified.request.requestedAtUtc)) {
         const custodians = input.custodianIdsByTestimony.get(rec.testimonyId) ?? [];
         const destroyed = new Set(
           input.attestations.filter((a) => a.testimonyId === rec.testimonyId).map((a) => a.custodianId),
@@ -98,7 +107,7 @@ export function scheduleTestimonyDeletions(input: {
             late.push({
               testimonyId: rec.testimonyId,
               custodianId,
-              withdrawalRequestedAtUtc: withdrawal.requestedAtUtc,
+              withdrawalRequestedAtUtc: verified.request.requestedAtUtc,
               deadlineUtc: deadline,
             });
           }
