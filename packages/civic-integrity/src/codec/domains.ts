@@ -147,8 +147,8 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/api_envelope/v1',
   'sunrey/civic/api_pagination_cursor/v1',
   'sunrey/civic/testimony_content_commit/v1',
-  'sunrey/civic/testimony_share_commit/v1',
   'sunrey/civic/testimony_custodian_set/v1',
+  'sunrey/civic/testimony_data_key_commitment/v1',
   'sunrey/civic/testimony_intake_anchor/v1',
   'sunrey/civic/testimony_audit/v1',
   'sunrey/civic/testimony_anchor/v1',
@@ -158,6 +158,13 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/testimony_aggregate/v1',
   'sunrey/civic/testimony_release/v1',
   'sunrey/civic/testimony_partner_export/v1',
+  'sunrey/civic/testimony_log_empty/v1',
+  'sunrey/civic/testimony_log_head/v1',
+  'sunrey/civic/testimony_log_leaf/v1',
+  'sunrey/civic/testimony_log_node/v1',
+  'sunrey/civic/testimony_partner_audit/v1',
+  'sunrey/civic/testimony_share_commit/v1',
+  'sunrey/civic/testimony_sub_share_commitment/v1',
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];

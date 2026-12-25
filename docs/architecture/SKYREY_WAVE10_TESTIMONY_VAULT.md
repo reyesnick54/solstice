@@ -63,6 +63,11 @@ Human-rights documentation partner (simulation fixture)
 5. Counsel review → `CONFIRMED_BY_COUNSEL`; data-protection impact assessment.
 6. Set runtime `TESTIMONY_VAULT_ENABLED` only after the above.
 
+Engineering decision record: [ADR-0058](./adr/ADR-0058-skyrey-threshold-testimony-vault.md).  
+Threat model: [SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md](./threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md).
+
+Regulatory: `legalReviewState: RESEARCH_REQUIRED` throughout Wave 10.
+
 ## Re-run Wave 10 tests
 
 ```bash

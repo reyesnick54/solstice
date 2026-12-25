@@ -449,7 +449,20 @@ export {
   secureRandomBytes,
   secureRandomHex,
   type IdentifierKind,
+  type RandomBytesPort,
 } from './random.ts';
+
+export { GF256_IRREDUCIBLE, gf256Inv, gf256Pow, gf256Sub } from './shamir/gf256.ts';
+
+export {
+  shamirCombineShares,
+  shamirEvalPolynomialAt,
+  shamirLagrangeCoefficientAtZero,
+  shamirRandomPolynomialWithConstant,
+  shamirSplitSecret,
+  type ShamirShare,
+  type ShamirSplitResult,
+} from './shamir/shamir.ts';
 
 export {
   AccessToken,

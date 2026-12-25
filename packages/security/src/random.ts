@@ -17,6 +17,11 @@ export type IdentifierKind =
   | 'SECURITY_TOKEN'
   | 'NONCE';
 
+/** Injectable CSPRNG port (production uses secureRandomBytes). */
+export type RandomBytesPort = Readonly<{
+  readonly randomBytes: (length: number) => Uint8Array;
+}>;
+
 export function secureRandomBytes(length: number): Buffer {
   if (!Number.isInteger(length) || length <= 0) {
     throw new Error('secureRandomBytes length must be a positive integer');
