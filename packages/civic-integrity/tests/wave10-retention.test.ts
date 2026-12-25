@@ -50,6 +50,39 @@ describe('P10.8 testimony retention and deletion', () => {
     });
   }
 
+  it('ignores duplicate destruction attestations for the same share index', () => {
+    const store = new InMemorySealedPackageStore();
+    store.put({
+      testimonyId,
+      commitmentDigest,
+      partnerId: PARTNER_A,
+      monthBucket,
+      sealed: {
+        algorithm: 'AES-256-GCM',
+        ivB64: '',
+        authTagB64: '',
+        ciphertextB64: '',
+        aadB64: '',
+        keyCommitmentHex: '00',
+      },
+    });
+    const duplicateTriple = [1, 1, 1].map((shareIndex) =>
+      attestation(`custodian-${shareIndex}`, shareIndex, '2025-01-01T00:00:00.000Z'),
+    );
+    const outcome = tryCompleteTestimonyDeletion({
+      testimonyId,
+      commitmentDigest,
+      reason: 'RETENTION_EXPIRED',
+      completedAtUtc: t('2025-01-02T00:00:00.000Z'),
+      attestations: duplicateTriple,
+      params: PARAMS,
+      store,
+      existingTombstones: [],
+    });
+    assert.equal(outcome.completed, false);
+    assert.ok(store.getByTestimonyId(testimonyId));
+  });
+
   it('requires three destruction attestations before deletion completes and key is unrecoverable', () => {
     const secret = Uint8Array.from({ length: 32 }, (_, i) => i + 1);
     const split = shamirSplitSecret({
