@@ -36,6 +36,7 @@ export const AES_GCM_KEY_BYTES = 32;
 export const HMAC_KEY_BYTES = 32;
 export const ENVELOPE_SCHEMA_VERSION = 1;
 export const ENVELOPE_SCHEMA_VERSION_HYBRID_KEM = 2;
+export const ENVELOPE_SCHEMA_VERSION_HYBRID_KEM_AAD = 3;
 export const HYBRID_KEM_ML_KEM768_X25519 = 'ML-KEM-768+X25519' as const;
 
 export const ED25519 = 'Ed25519' as const;
