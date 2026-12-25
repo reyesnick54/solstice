@@ -6,8 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./bbs/civic-bbs": "./src/bbs/civic-bbs.ts",
-    "./blind-rsa": "./src/blind-rsa/blind-rsa.ts",
-    "./threshold/shamir-gf256": "./src/threshold/shamir-gf256.ts"
+    "./blind-rsa": "./src/blind-rsa/blind-rsa.ts"
   },
   "files": [
     "src"

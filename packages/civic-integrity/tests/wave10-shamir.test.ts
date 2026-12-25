@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { gf256Add, gf256Mul, secureRandomBytes } from '@solstice/security';
-import { shamirCombine, shamirSplit, type ShamirShare } from '@solstice/security/threshold/shamir-gf256';
+import type { ShamirShareV1 } from '@solstice/security';
 
 import {
   CUSTODIAN_SET_SCHEMA,
@@ -30,13 +30,21 @@ function evalDegreeTwoAt(secret: number, a1: number, a2: number, x: number): num
   return result & 0xff;
 }
 
-function corruptShare(shares: ShamirShare[], x: number): ShamirShare[] {
+function corruptShare(shares: ShamirShareV1[], x: number): ShamirShareV1[] {
   return shares.map((share) => {
-    if (share.x !== x) return share;
-    const y = new Uint8Array(share.y);
-    y[0]! ^= 0x01;
-    return { x: share.x, y };
+    if (share.shareIndex !== x) return share;
+    const shareBytes = new Uint8Array(share.shareBytes);
+    shareBytes[0]! ^= 0x01;
+    return { ...share, shareBytes };
   });
+}
+
+function toSharesV1(rows: { x: number; y: Uint8Array }[]): ShamirShareV1[] {
+  return rows.map((row) => ({
+    schemaVersion: 'security.shamir.share.v1' as const,
+    shareIndex: row.x,
+    shareBytes: row.y,
+  }));
 }
 
 describe('Wave 10 Shamir custody (P10.4)', () => {
@@ -84,22 +92,24 @@ describe('Wave 10 Shamir custody (P10.4)', () => {
       custodianSet: set,
       shareSalts: salts,
     });
-    const openedShares: ShamirShare[] = custodied.wrappedShares.map((wrapped) => {
-      const sim = directory.find((c) => c.custodianId === wrapped.custodianId)!;
-      const y = openCustodianShare({
-        wrapped,
-        custodianSecretKey: sim.kemSecretKey,
-        testimonyId: intake.partnerEnvelope.testimonyId,
-        custodianSetId: set.custodianSetId,
-        version: set.version,
-      });
-      return { x: wrapped.x, y };
-    });
+    const openedShares = toSharesV1(
+      custodied.wrappedShares.map((wrapped) => {
+        const sim = directory.find((c) => c.custodianId === wrapped.custodianId)!;
+        const y = openCustodianShare({
+          wrapped,
+          custodianSecretKey: sim.kemSecretKey,
+          testimonyId: intake.partnerEnvelope.testimonyId,
+          custodianSetId: set.custodianSetId,
+          version: set.version,
+        });
+        return { x: wrapped.x, y };
+      }),
+    );
     const rebuilt = reconstructDataKeyFromShares(openedShares.slice(0, 3));
     assert.equal(Buffer.from(rebuilt).toString('base64'), intake.dataKeyBase64);
 
     const badWrapped = custodied.wrappedShares[3]!;
-    const badShareBytes = new Uint8Array(openedShares[3]!.y);
+    const badShareBytes = new Uint8Array(openedShares[3]!.shareBytes);
     badShareBytes[0]! ^= 0x01;
     assert.equal(verifyCustodianShareOnReceipt(badWrapped, badShareBytes), false);
     assert.equal(
@@ -113,10 +123,12 @@ describe('Wave 10 Shamir custody (P10.4)', () => {
       false,
     );
 
-    const fourShares = corruptShare(openedShares.slice(0, 4), openedShares[3]!.x);
+    const fourShares = corruptShare(openedShares.slice(0, 4), openedShares[3]!.shareIndex);
     const diag = reconstructWithShareDiagnosis(fourShares, 3);
-    assert.equal(diag.badShareX, openedShares[3]!.x);
-    const goodTriple = shamirCombine(fourShares.filter((s) => s.x !== diag.badShareX).slice(0, 3));
+    assert.equal(diag.badShareX, openedShares[3]!.shareIndex);
+    const goodTriple = reconstructDataKeyFromShares(
+      fourShares.filter((s) => s.shareIndex !== diag.badShareX).slice(0, 3),
+    );
     assert.equal(Buffer.from(goodTriple).toString('base64'), intake.dataKeyBase64);
   });
 

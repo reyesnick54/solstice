@@ -1,8 +1,16 @@
 export {
+  TESTIMONY_VAULT_ENABLED,
   TESTIMONY_VAULT_PUBLICATION_ENABLED,
   TESTIMONY_VAULT_SIMULATION_ONLY,
   assertTestimonyVaultDisabledForWave10,
 } from './flags.ts';
+export { gateTestimonyVaultSimulationPath, type TestimonyOperationGate } from './posture.ts';
+export {
+  TESTIMONY_PROHIBITED_FIELDS,
+  isTestimonyProhibitedField,
+  type TestimonyProhibitedField,
+} from './prohibited-fields.ts';
+export { productionRandomBytesPort, type RandomBytesPort } from './random-bytes.ts';
 export {
   TESTIMONY_PARTNER_ENVELOPE_SCHEMA,
   sealTestimonyAtPartner,

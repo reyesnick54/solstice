@@ -3,10 +3,14 @@
  */
 
 import {
+  secureRandomBytes,
+  shamirCombineGf256,
+  shamirSplitGf256,
   verifyTestimonyDataKeyCommitment,
   type SecurityResult,
+  type ShamirShareV1,
 } from '@solstice/security';
-import { shamirCombine, shamirSplit, type ShamirShare } from '@solstice/security/threshold/shamir-gf256';
+import type { HybridKemAadEncryptedEnvelope } from '@solstice/security';
 
 import type { TestimonyIntakeBundleV1, TestimonyPartnerEnvelopeV1 } from './envelope.ts';
 import { encodeTestimonyKeyBindingContext, encodeTestimonyShareHybridAad } from './wire.ts';
@@ -14,7 +18,6 @@ import { sealTestimonyHybridShare, openTestimonyHybridShare } from './hybrid-sea
 import type { CustodianSetV1 } from './custodian-sets.ts';
 import { validateCustodianSet } from './custodian-sets.ts';
 import { testimonyShareCommitmentDigest, verifyTestimonyShareCommitment } from './share-commitment.ts';
-import type { HybridKemAadEncryptedEnvelope } from '@solstice/security';
 
 export const KEY_CUSTODY_SCHEME_SHAMIR_3_OF_5 = 'SHAMIR_3_OF_5' as const;
 
@@ -35,6 +38,29 @@ export type TestimonyCustodiedEnvelopeV1 = Readonly<{
   readonly wrappedShares: readonly WrappedTestimonyShareV1[];
 }>;
 
+const THRESHOLD = 3;
+
+function splitDataKey(dataKey: Uint8Array): readonly ShamirShareV1[] {
+  const split = shamirSplitGf256({
+    threshold: THRESHOLD,
+    shareCount: 5,
+    secret: dataKey,
+    randomCoefficient: (n) => secureRandomBytes(n),
+  });
+  if (!split.ok) {
+    throw new Error(split.error.message);
+  }
+  return split.value;
+}
+
+function combineShares(shares: readonly ShamirShareV1[]): Uint8Array {
+  const combined = shamirCombineGf256(THRESHOLD, shares);
+  if (!combined.ok) {
+    throw new Error(combined.error.message);
+  }
+  return combined.value;
+}
+
 export function applyShamirCustodyToIntake(input: Readonly<{
   readonly intake: TestimonyIntakeBundleV1;
   readonly custodianSet: CustodianSetV1;
@@ -48,13 +74,14 @@ export function applyShamirCustodyToIntake(input: Readonly<{
     throw new Error('custodian set version mismatch');
   }
   const dataKey = Buffer.from(input.intake.dataKeyBase64, 'base64');
-  const shares = shamirSplit(dataKey, 3, 5);
+  const shares = splitDataKey(dataKey);
   const xToCustodian = new Map(input.custodianSet.custodians.map((c) => [c.x, c]));
   const wrappedShares: WrappedTestimonyShareV1[] = [];
   for (const share of shares) {
-    const custodian = xToCustodian.get(share.x);
+    const x = share.shareIndex;
+    const custodian = xToCustodian.get(x);
     if (!custodian) {
-      throw new Error(`no custodian for share x=${share.x}`);
+      throw new Error(`no custodian for share x=${x}`);
     }
     const shareSalt = input.shareSalts[custodian.custodianId];
     if (!shareSalt || shareSalt.length !== 32) {
@@ -62,14 +89,14 @@ export function applyShamirCustodyToIntake(input: Readonly<{
     }
     const shareCommitmentDigest = testimonyShareCommitmentDigest({
       custodianId: custodian.custodianId,
-      x: share.x,
-      shareBytes: share.y,
+      x,
+      shareBytes: share.shareBytes,
       shareSalt,
     });
     const aad = encodeTestimonyShareHybridAad({
       testimonyId: input.intake.partnerEnvelope.testimonyId,
       custodianId: custodian.custodianId,
-      x: share.x,
+      x,
       custodianSetId: input.custodianSet.custodianSetId,
       version: input.custodianSet.version,
     });
@@ -78,13 +105,13 @@ export function applyShamirCustodyToIntake(input: Readonly<{
       keyVersion: input.custodianSet.version,
       purpose: 'DATA_ENCRYPTION',
       recipientPublicKey: custodian.kemPublicKey,
-      shareBytes: share.y,
+      shareBytes: share.shareBytes,
       associatedData: aad,
     });
     wrappedShares.push(
       Object.freeze({
         custodianId: custodian.custodianId,
-        x: share.x,
+        x,
         shareCommitmentDigest,
         shareSaltBase64: Buffer.from(shareSalt).toString('base64'),
         wrappedShare,
@@ -136,8 +163,8 @@ export function openCustodianShare(input: Readonly<{
   return shareBytes;
 }
 
-export function reconstructDataKeyFromShares(shares: readonly ShamirShare[]): Uint8Array {
-  return shamirCombine(shares);
+export function reconstructDataKeyFromShares(shares: readonly ShamirShareV1[]): Uint8Array {
+  return combineShares(shares);
 }
 
 export function verifyReconstructedDataKeyAgainstEnvelope(input: Readonly<{
@@ -166,46 +193,30 @@ export type ShareIdentificationResult = Readonly<{
   readonly badShareX?: number;
 }>;
 
-/** With four or five verified shares and threshold three, find a disagreeing share if present. */
 export function reconstructWithShareDiagnosis(
-  shares: readonly ShamirShare[],
+  shares: readonly ShamirShareV1[],
   threshold: number,
 ): ShareIdentificationResult {
   if (shares.length < threshold) {
     throw new RangeError('insufficient shares');
   }
   const combos =
-    threshold === 3 ? combinations3(shares) : [shares.slice(0, threshold) as ShamirShare[]];
+    threshold === 3 ? combinations3(shares) : [shares.slice(0, threshold) as ShamirShareV1[]];
   const results = combos.map((combo) => ({
     combo,
-    secret: shamirCombine(combo),
+    secret: combineShares(combo),
   }));
-  const tally = new Map<string, { secret: Uint8Array; count: number }>();
+  const tally = new Map<string, Uint8Array>();
+  const counts = new Map<string, number>();
   for (const row of results) {
     const key = Buffer.from(row.secret).toString('hex');
-    const current = tally.get(key);
-    if (current) {
-      current.count += 1;
-    } else {
-      tally.set(key, { secret: row.secret, count: 1 });
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (!tally.has(key)) {
+      tally.set(key, row.secret);
     }
   }
-  let majority = results[0]!;
-  for (const row of tally.values()) {
-    if (row.count > majority.combo.length) {
-      majority = { combo: majority.combo, secret: row.secret };
-    }
-    if (row.count >= results.length - 1) {
-      majority = { combo: majority.combo, secret: row.secret };
-    }
-  }
-  for (const row of tally.values()) {
-    if (row.count >= Math.max(1, results.length - 1)) {
-      majority = { combo: majority.combo, secret: row.secret };
-    }
-  }
-  const majorityEntry = [...tally.entries()].sort((a, b) => b[1].count - a[1].count)[0]!;
-  const quorumSecret = majorityEntry[1].secret;
+  const majorityEntry = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]!;
+  const quorumSecret = tally.get(majorityEntry[0])!;
   const minority = results.filter((row) => !buffersEqual(row.secret, quorumSecret));
   if (minority.length === 0) {
     return { quorumSecret };
@@ -213,7 +224,7 @@ export function reconstructWithShareDiagnosis(
   const countByX = new Map<number, number>();
   for (const row of minority) {
     for (const share of row.combo) {
-      countByX.set(share.x, (countByX.get(share.x) ?? 0) + 1);
+      countByX.set(share.shareIndex, (countByX.get(share.shareIndex) ?? 0) + 1);
     }
   }
   let badShareX: number | undefined;
@@ -225,8 +236,8 @@ export function reconstructWithShareDiagnosis(
   return Object.freeze({ quorumSecret, badShareX });
 }
 
-function combinations3(shares: readonly ShamirShare[]): ShamirShare[][] {
-  const out: ShamirShare[][] = [];
+function combinations3(shares: readonly ShamirShareV1[]): ShamirShareV1[][] {
+  const out: ShamirShareV1[][] = [];
   for (let a = 0; a < shares.length; a += 1) {
     for (let b = a + 1; b < shares.length; b += 1) {
       for (let c = b + 1; c < shares.length; c += 1) {
