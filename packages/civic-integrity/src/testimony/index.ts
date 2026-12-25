@@ -50,13 +50,6 @@ export {
   testimonyIntakeEvidenceAnchorPayload,
 } from './intake-anchor.ts';
 export { isWave10SimulationPartnerId, WAVE10_SIMULATION_PARTNER_IDS } from './partners.ts';
-<<<<<<< HEAD
-=======
-export {
-  TESTIMONY_PROHIBITED_FIELD_NAMES,
-  assertNoTestimonyProhibitedFields,
-} from './prohibited-fields.ts';
->>>>>>> 7361dd7ad (fix(civic-integrity): resolve P10.9 merge conflicts in testimony exports and hash domains)
 export {
   TESTIMONY_LOG_ENTRY_KINDS,
   digestTestimonyLogEntry,
@@ -105,8 +98,4 @@ export {
   testimonyDestructionAttested,
   testimonyPackageHeld,
   testimonyPackageWithdrawn,
-<<<<<<< HEAD
 } from './retention.ts';
-=======
-} from './retention.ts';
->>>>>>> 7361dd7ad (fix(civic-integrity): resolve P10.9 merge conflicts in testimony exports and hash domains)
