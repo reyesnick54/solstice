@@ -233,6 +233,9 @@ export function reconstructWithShareDiagnosis(
       badShareX = x;
     }
   }
+  if (badShareX === undefined) {
+    return Object.freeze({ quorumSecret });
+  }
   return Object.freeze({ quorumSecret, badShareX });
 }
 

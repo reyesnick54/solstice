@@ -70,7 +70,7 @@ export function buildSimulationCustodianSetV1(version = 1): CustodianSetV1 {
         signingPublicKey: row.signingPublicKey,
         x: row.x,
       }),
-  ) as CustodianSetV1['custodians'];
+  ) as unknown as CustodianSetV1['custodians'];
   const set: CustodianSetV1 = Object.freeze({
     schema: CUSTODIAN_SET_SCHEMA,
     custodianSetId: SIMULATION_CUSTODIAN_SET_ID,

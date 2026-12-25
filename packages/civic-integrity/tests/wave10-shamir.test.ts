@@ -135,45 +135,37 @@ describe('Wave 10 Shamir custody (P10.4)', () => {
   it('rejects custodian sets that let a single state or SunRey control a quorum', () => {
     const good = buildSimulationCustodianSetV1();
     validateCustodianSet(good);
+    const clone = (base: CustodianSetV1, custodianSetId: string, map: (c: CustodianSetV1['custodians'][number], i: number) => CustodianSetV1['custodians'][number]) =>
+      ({
+        ...base,
+        custodianSetId,
+        custodians: base.custodians.map(map) as unknown as CustodianSetV1['custodians'],
+      }) satisfies CustodianSetV1;
+
     assert.throws(
       () =>
         validateCustodianSet(
-          (() => {
-            const base = buildSimulationCustodianSetV1(3);
-            const custodians = [...base.custodians] as CustodianSetV1['custodians'];
-            custodians[1] = { ...custodians[1]!, jurisdiction: 'CH' };
-            custodians[2] = { ...custodians[2]!, jurisdiction: 'CH' };
-            custodians[3] = { ...custodians[3]!, jurisdiction: 'CH' };
-            custodians[4] = { ...custodians[4]!, jurisdiction: 'CA' };
-            return { ...base, custodianSetId: 'two.jurisdictions', custodians };
-          })(),
+          clone(buildSimulationCustodianSetV1(3), 'two.jurisdictions', (c, i) =>
+            i >= 0 && i <= 3 ? { ...c, jurisdiction: 'CH' } : { ...c, jurisdiction: 'CA' },
+          ),
         ),
       /at least three distinct jurisdictions/,
     );
     assert.throws(
       () =>
         validateCustodianSet(
-          (() => {
-            const base = buildSimulationCustodianSetV1(4);
-            const custodians = [...base.custodians] as CustodianSetV1['custodians'];
-            custodians[4] = { ...custodians[4]!, operatorKind: 'SUNREY' };
-            custodians[3] = { ...custodians[3]!, operatorKind: 'SUNREY' };
-            return { ...base, custodianSetId: 'two.sunrey', custodians };
-          })(),
+          clone(buildSimulationCustodianSetV1(4), 'two.sunrey', (c, i) =>
+            i >= 3 ? { ...c, operatorKind: 'SUNREY' } : c,
+          ),
         ),
       /at most one SUNREY custodian/,
     );
     assert.throws(
       () =>
         validateCustodianSet(
-          (() => {
-            const base = buildSimulationCustodianSetV1(5);
-            const custodians = [...base.custodians] as CustodianSetV1['custodians'];
-            custodians[4] = { ...custodians[4]!, jurisdiction: 'US' };
-            custodians[3] = { ...custodians[3]!, jurisdiction: 'US' };
-            custodians[2] = { ...custodians[2]!, jurisdiction: 'US' };
-            return { ...base, custodianSetId: 'three.us', custodians };
-          })(),
+          clone(buildSimulationCustodianSetV1(5), 'three.us', (c, i) =>
+            i >= 2 ? { ...c, jurisdiction: 'US' } : c,
+          ),
         ),
       /three or more custodians/,
     );
