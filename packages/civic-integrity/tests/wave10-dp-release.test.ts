@@ -216,10 +216,10 @@ describe('P10.7 testimony DP release', () => {
     const withNotes = { ...built.release, narrative: 'forbidden' };
     assert.equal(validateTestimonyAggregateRelease(withNotes).ok, false);
 
+    const { releaseDigest: _omitDigest, ...releaseBody } = built.release;
     const fineRegion = sealTestimonyAggregateRelease({
-      ...built.release,
+      ...releaseBody,
       regionIso3166_2: Object.freeze(['US-CA-SF']),
-      releaseDigest: '',
     });
     assert.equal(validateTestimonyAggregateRelease(fineRegion).ok, false);
   });
@@ -248,14 +248,14 @@ describe('P10.7 testimony DP release', () => {
     });
     assert.equal(intake.ok, true);
 
-    let proposed = proposeTestimonyReleaseClaim({
+    const proposedRejected = proposeTestimonyReleaseClaim({
       claimId: 'cip.claim.testimony.release.rejected',
       subjectId: 'inst.alpina.finance',
       proposedAt: NOW,
     });
-    proposed = submitTestimonyReleaseForVerification(proposed, NOW);
+    const verifyingRejected = submitTestimonyReleaseForVerification(proposedRejected, NOW);
     finalizeTestimonyReleasePublication({
-      claim: proposed,
+      claim: verifyingRejected,
       release: built.release,
       gateAccepted: false,
       recordedAt: NOW,
@@ -266,14 +266,14 @@ describe('P10.7 testimony DP release', () => {
     assert.ok(store.rejectedReleaseDigests.includes(built.release.releaseDigest));
 
     const store2 = emptyTestimonyPublicationStore(clock);
-    let proposed2 = proposeTestimonyReleaseClaim({
+    const proposedAccepted = proposeTestimonyReleaseClaim({
       claimId: 'cip.claim.testimony.release.accepted',
       subjectId: 'inst.alpina.finance',
       proposedAt: NOW,
     });
-    proposed2 = submitTestimonyReleaseForVerification(proposed2, NOW);
+    const verifyingAccepted = submitTestimonyReleaseForVerification(proposedAccepted, NOW);
     const final = finalizeTestimonyReleasePublication({
-      claim: proposed2,
+      claim: verifyingAccepted,
       release: built.release,
       gateAccepted: true,
       recordedAt: NOW,
