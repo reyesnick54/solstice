@@ -14,6 +14,7 @@ import type { Claim } from '../../status/status.ts';
 import { claimId, createProposedClaim } from '../../status/status.ts';
 import { issueGateDecision } from '../../gate/decision.ts';
 import { applyGateDecision } from '../../gate/apply.ts';
+import { assertTestimonyVaultDisabledForWave10 } from '../flags.ts';
 import { testimonyIntakeEvidenceAnchorPayload } from '../intake-anchor.ts';
 
 import type { TestimonyAggregateReleaseV1 } from './schema.ts';
@@ -35,6 +36,7 @@ export function intakeTestimonyAggregateRelease(input: {
   readonly release: TestimonyAggregateReleaseV1;
   readonly proposedAt: UtcInstant;
 }) {
+  assertTestimonyVaultDisabledForWave10();
   return intakeProposedClaim(
     Object.freeze({
       claimId: input.claimId,
@@ -55,6 +57,7 @@ export function finalizeTestimonyReleasePublication(input: {
   readonly recordedAt: UtcInstant;
   readonly store: TestimonyReleasePublicationStore;
 }): Claim {
+  assertTestimonyVaultDisabledForWave10();
   if (!input.gateAccepted) {
     input.store.rejectedReleaseDigests.push(input.release.releaseDigest);
     const decision = issueGateDecision({
