@@ -7,8 +7,11 @@ export {
 export { gateTestimonyVaultSimulationPath, type TestimonyOperationGate } from './posture.ts';
 export {
   TESTIMONY_PROHIBITED_FIELDS,
+  TESTIMONY_PROHIBITED_FIELD_NAMES,
+  assertNoTestimonyProhibitedFields,
   isTestimonyProhibitedField,
   type TestimonyProhibitedField,
+  type TestimonyProhibitedFieldName,
 } from './prohibited-fields.ts';
 export { productionRandomBytesPort, type RandomBytesPort } from './random-bytes.ts';
 export {
@@ -79,3 +82,52 @@ export {
   validateTestimonyAggregateRelease,
   type TestimonyAggregateReleaseV1,
 } from './release/index.ts';
+export {
+  TESTIMONY_LOG_ENTRY_KINDS,
+  digestTestimonyLogEntry,
+  encodeTestimonyLogEntry,
+  entryReferencesPartner,
+  testimonyLogEntryForEvidenceVault,
+  type TestimonyLogEntry,
+  type TestimonyLogEntryKind,
+} from './log-entry.ts';
+export {
+  TestimonyTransparencyLog,
+  testimonyLogConsistencyPath,
+  testimonyLogInclusionPath,
+  testimonyLogLeafHash,
+  testimonyLogMerkleRoot,
+  testimonyLogNodeHash,
+  verifyTestimonyLogConsistencyProof,
+  verifyTestimonyLogInclusionProof,
+  verifyTestimonyLogProofBundle,
+  type TestimonyLogInclusionProof,
+} from './transparency-log.ts';
+export {
+  TESTIMONY_LOG_MIN_CUSTODIAN_COSIGNATURES,
+  testimonyLogHeadAnchorPurpose,
+  testimonyLogHeadDigest,
+  testimonyLogHeadSigningPayload,
+  testimonyHeadHmacVerifier,
+  verifyTestimonyLogCosignedHead,
+  type TestimonyCustodianCosignature,
+  type TestimonyLogCosignedHead,
+  type TestimonyLogTreeHead,
+} from './tree-head.ts';
+export {
+  auditCustodianDecryptRequest,
+  type CustodianAuditDecision,
+  type CustodianDecryptAuditRequest,
+} from './custodian-policy.ts';
+export {
+  buildPartnerAuditExport,
+  signPartnerAuditExport,
+  verifyPartnerAuditExportOffline,
+  type PartnerAuditExport,
+} from './partner-audit.ts';
+export {
+  recordRetentionAction,
+  testimonyDestructionAttested,
+  testimonyPackageHeld,
+  testimonyPackageWithdrawn,
+} from './retention.ts';
