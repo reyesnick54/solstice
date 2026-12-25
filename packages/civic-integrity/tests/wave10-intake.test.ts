@@ -66,6 +66,26 @@ describe('Wave 10 P10.2 testimony intake', () => {
     assert.equal(dup.code, 'DUPLICATE_COMMITMENT');
   });
 
+  it('rejects public anchor that disagrees with partner envelope', () => {
+    const tampered = {
+      ...bundle,
+      publicAnchor: {
+        ...bundle.publicAnchor,
+        testimonyCommitmentDigest: 'f'.repeat(64),
+      },
+    };
+    const outcome = submitTestimonyIntake({
+      bundle: tampered,
+      receivedAtUtc: '2026-01-10T00:00:00.000Z',
+      log: createInMemoryTestimonyIntakeLog(),
+    });
+    assert.equal(outcome.ok, false);
+    if (outcome.ok) {
+      return;
+    }
+    assert.equal(outcome.code, 'INVALID_PUBLIC_ANCHOR');
+  });
+
   it('rejects unknown partner id on public anchor', () => {
     const tampered = {
       ...bundle,

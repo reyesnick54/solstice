@@ -82,6 +82,17 @@ export function submitTestimonyIntake(input: {
     return reject('INVALID_PUBLIC_ANCHOR', message);
   }
 
+  const envelope = input.bundle.partnerEnvelope;
+  if (
+    envelope.testimonyCommitmentDigest !== anchor.testimonyCommitmentDigest
+    || envelope.partnerId !== anchor.partnerId
+    || envelope.custodianSetId !== anchor.custodianSetId
+    || envelope.custodianSetVersion !== anchor.custodianSetVersion
+    || envelope.monthBucket !== anchor.monthBucket
+  ) {
+    return reject('INVALID_PUBLIC_ANCHOR', 'public anchor does not match partner envelope metadata');
+  }
+
   if (input.log.hasCommitment(anchor.testimonyCommitmentDigest)) {
     return reject('DUPLICATE_COMMITMENT', 'testimony commitment already intake');
   }
