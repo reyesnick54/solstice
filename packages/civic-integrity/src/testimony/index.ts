@@ -87,9 +87,27 @@ export {
 export { sealTestimonyHybridShare, openTestimonyHybridShare } from './hybrid-seal.ts';
 export {
   buildSimulationCustodianDirectory,
+  buildSimulationCustodianSetV1,
   SIMULATION_CUSTODIAN_SET_ID,
   type SimulationCustodianV1,
 } from './simulation-custodians.ts';
+export {
+  CUSTODIAN_SET_SCHEMA,
+  custodianSetAnchorPurpose,
+  custodianSetDigest,
+  custodianSetEvidenceAnchorMetadata,
+  validateCustodianSet,
+  type CustodianSetV1,
+} from './custodian-sets.ts';
+export {
+  KEY_CUSTODY_SCHEME_SHAMIR_3_OF_5,
+  applyShamirCustodyToIntake,
+  openCustodianShare,
+  reconstructDataKeyFromShares,
+  reconstructWithShareDiagnosis,
+  verifyCustodianShareOnReceipt,
+  type TestimonyCustodiedEnvelopeV1,
+} from './custody.ts';
 export {
   encodeTestimonyEncryptionAad,
   encodeTestimonyKeyBindingContext,
@@ -156,3 +174,19 @@ export {
   testimonyPackageHeld,
   testimonyPackageWithdrawn,
 } from './retention.ts';
+export {
+  combineTestimonySharesForVerification,
+  splitTestimonyDataKey,
+  type TestimonyCustodianShare,
+} from './shares.ts';
+export { testimonyShareCommitmentDigest } from './share-commitment.ts';
+export {
+  compelledReconstructionPossible,
+  jurisdictionCompulsionBelowThreshold,
+  operatorCompulsionCannotReconstructDataKey,
+  quorumDecryptTestimonyEnvelope,
+  recoverTestimonyDataKeyFromShares,
+  verifyTestimonyShareCommitments,
+  isTestimonyPlaintext,
+  type TestimonyPlaintext,
+} from './aggregation/index.ts';

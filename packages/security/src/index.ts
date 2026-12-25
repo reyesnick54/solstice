@@ -272,18 +272,6 @@ export {
 } from './rfc9162-merkle.ts';
 
 export {
-  gf256Add,
-  gf256Div,
-  gf256Mul,
-  shamirCombineGf256,
-  shamirSplitGf256,
-  type ShamirShareV1,
-  type ShamirSplitInput,
-} from './shamir-gf256.ts';
-
-export { shamirProactiveRenewGf256, type ShamirRenewInput } from './shamir-share-renewal.ts';
-
-export {
   CRYPTO_POLICY_ENGINE_ID,
   CRYPTO_POLICY_MUTATION_API,
   CRYPTO_POLICY_OUTCOMES,
@@ -452,7 +440,23 @@ export {
   type RandomBytesPort,
 } from './random.ts';
 
-export { GF256_IRREDUCIBLE, gf256Inv, gf256Pow, gf256Sub } from './shamir/gf256.ts';
+export {
+  GF256_IRREDUCIBLE,
+  gf256Add,
+  gf256Inv,
+  gf256Mul,
+  gf256Pow,
+  gf256Sub,
+} from './shamir/gf256.ts';
+
+export {
+  shamirCombineGf256,
+  shamirSplitGf256,
+  type ShamirShareV1,
+  type ShamirSplitInput,
+} from './shamir-gf256.ts';
+
+export { shamirProactiveRenewGf256, type ShamirRenewInput } from './shamir-share-renewal.ts';
 
 export {
   shamirCombineShares,
