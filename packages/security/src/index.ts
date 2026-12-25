@@ -444,6 +444,15 @@ export {
 } from './shamir/gf256.ts';
 
 export {
+  shamirCombineGf256,
+  shamirSplitGf256,
+  type ShamirShareV1,
+  type ShamirSplitInput,
+} from './shamir-gf256.ts';
+
+export { shamirProactiveRenewGf256, type ShamirRenewInput } from './shamir-share-renewal.ts';
+
+export {
   shamirCombineShares,
   shamirEvalPolynomialAt,
   shamirLagrangeCoefficientAtZero,

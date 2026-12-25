@@ -38,12 +38,20 @@ export function splitTestimonyDataKey(input: {
   if (input.custodianIds.length !== TESTIMONY_CUSTODIAN_SHARE_INDEXES.length) {
     throw new Error('testimony custodian count must be five');
   }
-  const split = shamirSplitSecret({
-    secret: input.dataKey,
-    threshold: TESTIMONY_SHARE_THRESHOLD,
-    shareIndexes: [...TESTIMONY_CUSTODIAN_SHARE_INDEXES],
-    randomBytes: input.randomBytes,
-  });
+  const split = shamirSplitSecret(
+    input.randomBytes
+      ? {
+          secret: input.dataKey,
+          threshold: TESTIMONY_SHARE_THRESHOLD,
+          shareIndexes: [...TESTIMONY_CUSTODIAN_SHARE_INDEXES],
+          randomBytes: input.randomBytes,
+        }
+      : {
+          secret: input.dataKey,
+          threshold: TESTIMONY_SHARE_THRESHOLD,
+          shareIndexes: [...TESTIMONY_CUSTODIAN_SHARE_INDEXES],
+        },
+  );
   if (!split.ok) {
     throw new Error(split.error.message);
   }
