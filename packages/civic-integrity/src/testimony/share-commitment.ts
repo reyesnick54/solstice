@@ -1,7 +1,8 @@
 import { encodeBytes, encodeString, encodeU32 } from '@solstice/sunrey-chain/blocks';
 
-import { civicRecordDigest } from '../codec/hash.ts';
+import { civicDomainDigest, civicRecordDigest } from '../codec/hash.ts';
 
+/** Commitment over cleartext share bytes for quorum decrypt (P10.5+). */
 export function testimonyShareCommitmentDigest(input: Readonly<{
   readonly testimonyId: string;
   readonly custodianSetId: string;
@@ -44,4 +45,30 @@ export function testimonySubShareCommitmentDigest(input: Readonly<{
     toShareIndex: input.toShareIndex,
     deltaBase64: Buffer.from(input.deltaBytes).toString('base64'),
   });
+}
+
+/** Salted commitment on hybrid-wrapped shares at intake (P10.4 custody). */
+export function testimonyWrappedShareCommitmentDigest(input: Readonly<{
+  readonly custodianId: string;
+  readonly x: number;
+  readonly shareBytes: Uint8Array;
+  readonly shareSalt: Uint8Array;
+}>): string {
+  const payload = Buffer.concat([
+    encodeString(input.custodianId),
+    encodeBytes(Uint8Array.of(input.x & 0xff)),
+    encodeBytes(input.shareBytes),
+    encodeBytes(input.shareSalt),
+  ]);
+  return civicDomainDigest('sunrey/civic/testimony_share_commit/v1', payload);
+}
+
+export function verifyTestimonyWrappedShareCommitment(input: Readonly<{
+  readonly custodianId: string;
+  readonly x: number;
+  readonly shareBytes: Uint8Array;
+  readonly shareSalt: Uint8Array;
+  readonly expectedDigest: string;
+}>): boolean {
+  return testimonyWrappedShareCommitmentDigest(input) === input.expectedDigest;
 }
