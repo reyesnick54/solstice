@@ -51,6 +51,12 @@ describe('Wave 10 testimony envelope (P10.3)', () => {
     const wrongKey = secureRandomBytes(32);
     const bad = openTestimonyPlaintextAtPartner(bundle.partnerEnvelope, wrongKey, commitmentKey);
     assert.equal(bad.ok, false);
+    const tamperedEnvelope = {
+      ...bundle.partnerEnvelope,
+      testimonyCommitmentDigest: '0'.repeat(64),
+    };
+    const badCommitment = openTestimonyPlaintextAtPartner(tamperedEnvelope, dataKey, commitmentKey);
+    assert.equal(badCommitment.ok, false);
   });
 
   it('wraps custodian shares with hybrid KEM + AAD', () => {

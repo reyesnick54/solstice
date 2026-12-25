@@ -12,6 +12,7 @@ import {
   testimonyDataKeyCommitment,
   verifyTestimonyDataKeyCommitment,
   type SecurityResult,
+  securityErr,
   securityOk,
 } from '@solstice/security';
 import { encodeBytes, encodeString } from '@solstice/sunrey-chain/blocks';
@@ -194,6 +195,20 @@ export function openTestimonyPlaintextAtPartner(
   );
   if (!opened.ok) {
     return opened;
+  }
+  const contentSalt = Buffer.from(envelope.contentSaltBase64, 'base64');
+  if (contentSalt.length !== 32) {
+    return securityErr('CIPHERTEXT_MALFORMED', 'contentSalt must be 32 bytes');
+  }
+  const plaintextSha256 = createHash('sha256').update(opened.value).digest();
+  const expectedCommitment = testimonyContentCommitmentDigest({
+    partnerId: envelope.partnerId,
+    monthBucket: envelope.monthBucket,
+    contentSalt,
+    plaintextSha256,
+  });
+  if (expectedCommitment !== envelope.testimonyCommitmentDigest) {
+    return securityErr('AUTHENTICATION_FAILED', 'testimony content commitment mismatch');
   }
   return securityOk(testimonyPlaintext(opened.value));
 }
