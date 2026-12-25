@@ -551,16 +551,3 @@ export {
   createDevelopmentKmsSimulator,
 } from './hsm-simulator.ts';
 export { deriveSimulationKeySecrets, MIN_SIMULATION_KEY_SEED_LENGTH } from './simulation-key-seed.ts';
-
-export {
-  SHAMIR_GF256_AES_POLY,
-  gf256Add,
-  gf256Div,
-  gf256Mul,
-  gf256Pow,
-  gf256Sub,
-  shamirGf256Combine,
-  shamirGf256Split,
-  type ShamirGf256Share,
-  type ShamirGf256SplitOptions,
-} from './shamir-gf256.ts';
