@@ -131,3 +131,19 @@ export {
   testimonyPackageHeld,
   testimonyPackageWithdrawn,
 } from './retention.ts';
+export {
+  combineTestimonySharesForVerification,
+  splitTestimonyDataKey,
+  type TestimonyCustodianShare,
+} from './shares.ts';
+export { testimonyShareCommitmentDigest } from './share-commitment.ts';
+export {
+  compelledReconstructionPossible,
+  jurisdictionCompulsionBelowThreshold,
+  operatorCompulsionCannotReconstructDataKey,
+  quorumDecryptTestimonyEnvelope,
+  recoverTestimonyDataKeyFromShares,
+  verifyTestimonyShareCommitments,
+  isTestimonyPlaintext,
+  type TestimonyPlaintext,
+} from './aggregation/index.ts';
