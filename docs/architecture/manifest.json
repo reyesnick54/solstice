@@ -653,7 +653,7 @@
       "codeowners": [
         "@reyesnick54"
       ],
-      "notes": "Civic Integrity Protocol (CIP) — Wave 0+ institutional verification contracts (L0–L4, I1–I7), L0/L1 civic evidence graph rebuild (Wave 4), versioned events, Evidence Vault integration, provider-sdk untrusted/SSRF guards for simulated connectors, pinned civic wire formats, and policy facts. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
+      "notes": "Civic Integrity Protocol (CIP) — Wave 0+ institutional verification contracts (L0–L4, I1–I7), L0/L1 civic evidence graph rebuild (Wave 4), versioned events, Evidence Vault integration, provider-sdk untrusted/SSRF guards for simulated connectors, pinned civic wire formats, and policy facts. Wave 10 threshold testimony vault (simulation-only, switched off) lives at src/testimony/ with capability skyrey-testimony-vault LICENSE_REQUIRED. SkyRey rewards are score-blind. Not a mint, ledger, Kernel, Exchange, or oracle. legalReviewState RESEARCH_REQUIRED. ADR-0053."
     },
     {
       "id": "packages/sff-shared-foundations",

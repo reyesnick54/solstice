@@ -74,6 +74,28 @@ export {
 export { sha256Hex } from './hash.ts';
 
 export {
+  aesGcmDecryptWithAadCommit,
+  aesGcmEncryptWithAadCommit,
+  type AesGcmAadCiphertext,
+} from './aes-gcm-aad-commit.ts';
+
+export {
+  rfc9162ConsistencyProof,
+  rfc9162InclusionProof,
+  rfc9162Root,
+  verifyRfc9162Inclusion,
+  type Rfc9162InclusionProof,
+} from './merkle-rfc9162.ts';
+
+export {
+  shamirCombineGf256,
+  shamirSplitGf256,
+  type ShamirShareGf256,
+} from './shamir-gf256.ts';
+
+export { proactiveRenewCustodianShare } from './shamir-proactive.ts';
+
+export {
   CIVIC_BBS_CIPHERSUITE,
   civicBbsDerivePresentation,
   civicBbsPublicKeyHex,

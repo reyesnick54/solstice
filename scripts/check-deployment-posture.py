@@ -64,6 +64,32 @@ LIVE_REGISTRY = ROOT / "docs/architecture/live-capability-registry.json"
 LIVE_CAPS_RE = re.compile(r"""SUNREY_LIVE_CAPABILITIES['"]?\s*[:=]\s*['"]?([A-Za-z0-9_.,\- ]*)""")
 
 
+def check_testimony_vault_license_required() -> list[str]:
+    """Wave 10: skyrey-testimony-vault must stay LICENSE_REQUIRED until counsel + licence."""
+    problems: list[str] = []
+    registry_path = ROOT / "docs/architecture/live-capability-registry.json"
+    ts_caps = ROOT / "packages/config/src/live-capabilities.ts"
+    cap_id = "skyrey-testimony-vault"
+    if registry_path.exists():
+        registry = {c["id"]: c for c in json.loads(registry_path.read_text(encoding="utf-8"))["capabilities"]}
+        row = registry.get(cap_id)
+        if row is None:
+            problems.append(f"live capability registry: missing {cap_id}")
+        elif row.get("status") != "LICENSE_REQUIRED":
+            problems.append(f"live capability {cap_id}: status must be LICENSE_REQUIRED (got {row.get('status')})")
+    if ts_caps.exists():
+        text = ts_caps.read_text(encoding="utf-8")
+        if f"id: '{cap_id}'" not in text and f'id: "{cap_id}"' not in text:
+            problems.append(f"{ts_caps.relative_to(ROOT).as_posix()}: missing {cap_id} declaration")
+        if f"id: '{cap_id}'" in text:
+            block = text.split(f"id: '{cap_id}'", 1)[1][:400]
+            if "status: 'LICENSE_REQUIRED'" not in block and 'status: "LICENSE_REQUIRED"' not in block:
+                problems.append(
+                    f"{ts_caps.relative_to(ROOT).as_posix()}: {cap_id} must declare status LICENSE_REQUIRED"
+                )
+    return problems
+
+
 def check_live_capabilities() -> list[str]:
     """ADR-0048: live connectivity only through declared, activatable capabilities."""
     problems: list[str] = []
@@ -136,6 +162,7 @@ def main() -> int:
         )
 
     failures.extend(check_live_capabilities())
+    failures.extend(check_testimony_vault_license_required())
 
     if failures:
         print("Deployment posture check failed:", file=sys.stderr)

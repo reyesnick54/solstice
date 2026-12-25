@@ -20,6 +20,7 @@
   "dependencies": {
     "@cloudflare/blindrsa-ts": "0.4.6",
     "@digitalbazaar/bbs-signatures": "3.1.0",
-    "@noble/post-quantum": "0.5.4"
+    "@noble/post-quantum": "0.5.4",
+    "shamir": "^0.7.1"
   }
 }

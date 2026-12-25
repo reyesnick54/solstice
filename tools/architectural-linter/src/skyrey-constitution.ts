@@ -163,6 +163,9 @@ function isScoreBlindnessPath(rel: string): boolean {
   if (p.startsWith('packages/civic-integrity/src/evidence/')) {
     return true;
   }
+  if (p.startsWith('packages/civic-integrity/src/testimony/')) {
+    return true;
+  }
   if (p.startsWith('packages/sunrey-chain/rust/crates/')) {
     return true;
   }
@@ -401,6 +404,54 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           posix,
           lineNo,
           'CIP I1: Exchange listing/instrument/market types must not reference civic measures or scores',
+        ),
+      );
+    }
+
+    if (posix.startsWith(`${CIVIC_PKG}/src/testimony/`)) {
+      const testimonyForbiddenImport =
+        /src\/(measures|reward|emission|api)\b|skyrey-coin|voucher|exchange/i;
+      if (line.includes('import ') || line.includes('from ')) {
+        for (const spec of parseImportSpecs(line)) {
+          if (testimonyForbiddenImport.test(spec.replace(/\\/g, '/'))) {
+            findings.push(
+              finding(
+                'cip-p10-1-testimony-score-blind',
+                posix,
+                lineNo,
+                `P10.1: testimony vault must not import measures, reward, emission, API, coin, voucher, or Exchange modules ('${spec}')`,
+              ),
+            );
+          }
+        }
+      }
+    }
+
+    if (!isTestOrFixture(posix) && !posix.startsWith(`${CIVIC_PKG}/src/testimony/`)) {
+      if ((line.includes('import ') || line.includes('from ')) && /testimony\/plaintext/.test(line)) {
+        findings.push(
+          finding(
+            'cip-p10-1-testimony-plaintext-boundary',
+            posix,
+            lineNo,
+            'P10.1: testimony plaintext types must not be imported outside src/testimony',
+          ),
+        );
+      }
+    }
+
+    if (
+      !isTestOrFixture(posix) &&
+      posix.includes('/testimony/') === false &&
+      (line.includes('markTestimonyDeterministicRandomPort') ||
+        line.includes('TESTIMONY_DETERMINISTIC_RANDOM_BRAND'))
+    ) {
+      findings.push(
+        finding(
+          'cip-p10-1-testimony-deterministic-random',
+          posix,
+          lineNo,
+          'P10.1: deterministic testimony randomness port is fixture-only',
         ),
       );
     }
