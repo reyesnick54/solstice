@@ -118,7 +118,7 @@ export {
 export { scheduleTestimonyDeletions, type ScheduledTestimonyRecordV1, type TestimonyDeletionSchedule } from './scheduler.ts';
 export { InMemorySealedPackageStore, type SealedPackageStore, type SealedTestimonyPackageV1 } from './store.ts';
 export { civicTestimonyTombstoneAnchorPurpose, sealTestimonyTombstone } from './tombstone.ts';
-export type { TestimonyCommitmentPublicV1, TestimonyMonthBucket, TestimonyTombstoneReason, TestimonyTombstoneV1 } from './types.ts';
+export type { TestimonyCommitmentPublicV1, TestimonyTombstoneReason, TestimonyTombstoneV1 } from './types.ts';
 export {
   signWithdrawalRequest,
   verifyWithdrawalRequest,

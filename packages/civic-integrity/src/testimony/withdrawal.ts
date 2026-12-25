@@ -10,7 +10,7 @@ export type WithdrawalRequestV1 = Readonly<{
   readonly schemaVersion: 'cip.testimony.withdrawal.v1';
   readonly testimonyId: string;
   readonly partnerId: string;
-  readonly requestedAtUtc: string;
+  readonly requestedAtUtc: UtcInstant;
   readonly signatureHex: string;
   readonly recordDigest: string;
 }>;
