@@ -65,7 +65,7 @@ function exportedFunctions(filePath: string): { name: string; bodyStarts: number
       }
     }
     if (ts.isVariableStatement(stmt)) {
-      const mods = ts.getCombinedModifierFlags(stmt);
+      const mods = ts.getCombinedModifierFlags(stmt as ts.HasModifiers);
       if (!(mods & ts.ModifierFlags.Export)) {
         continue;
       }

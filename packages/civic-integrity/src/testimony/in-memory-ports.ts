@@ -35,30 +35,30 @@ export function createInMemoryTestimonyPorts(input?: {
   return Object.freeze({
     spy,
     partners: Object.freeze({
-      register: async (row) => {
+      register: async (row: TestimonyPartnerRegistration) => {
         spy.partnerWrites += 1;
         partners.set(row.partnerId, row);
       },
-      get: async (partnerId) => partners.get(partnerId) ?? null,
+      get: async (partnerId: string) => partners.get(partnerId) ?? null,
     }),
     intake: Object.freeze({
-      saveSealed: async (row) => {
+      saveSealed: async (row: TestimonyPublicCommitment) => {
         spy.intakeWrites += 1;
         intakeRows.push(row);
       },
     }),
     anchors: Object.freeze({
-      anchor: async (commitment, anchorDigest) => {
+      anchor: async (commitment: TestimonyPublicCommitment, anchorDigest: string) => {
         spy.anchorWrites += 1;
         anchors.push({ commitment, digest: anchorDigest });
       },
     }),
     custodianSets: Object.freeze({
-      save: async (row) => {
+      save: async (row: TestimonyCustodianSetRecord) => {
         spy.custodianWrites += 1;
         custodianSets.set(`${row.custodianSetId}:v${row.version}`, row);
       },
-      getActive: async (custodianSetId) => {
+      getActive: async (custodianSetId: string) => {
         for (const row of custodianSets.values()) {
           if (row.custodianSetId === custodianSetId && row.active) {
             return row;
@@ -68,7 +68,7 @@ export function createInMemoryTestimonyPorts(input?: {
       },
     }),
     audit: Object.freeze({
-      append: async (event) => {
+      append: async (event: TestimonyAuditEventV1) => {
         spy.auditWrites += 1;
         auditEvents.push(event);
       },
