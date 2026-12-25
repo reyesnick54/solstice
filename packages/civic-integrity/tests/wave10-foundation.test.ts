@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
@@ -18,11 +20,37 @@ import {
 import { gateTestimonyVaultSimulationPath, TESTIMONY_PROHIBITED_FIELDS, TESTIMONY_VAULT_ENABLED } from '../src/testimony/index.ts';
 import { createDeterministicRandomBytesPort } from '../src/testimony/fixtures/deterministic-random-bytes.ts';
 
+const REPO_ROOT = join(import.meta.dirname, '../../..');
+const THREAT_MODEL = join(
+  REPO_ROOT,
+  'docs/architecture/threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md',
+);
+
 describe('Wave 10 testimony foundation', () => {
   it('keeps the testimony vault disabled and gates simulation-only paths', () => {
     assert.equal(TESTIMONY_VAULT_ENABLED, false);
     const gate = gateTestimonyVaultSimulationPath();
     assert.equal(gate.allowed, true);
+    const liveCapabilities = readFileSync(
+      join(REPO_ROOT, 'packages/config/src/live-capabilities.ts'),
+      'utf8',
+    );
+    const block = liveCapabilities.slice(
+      liveCapabilities.indexOf("'skyrey-testimony-vault'"),
+      liveCapabilities.indexOf("'skyrey-testimony-vault'") + 800,
+    );
+    assert.match(block, /status:\s*'LICENSE_REQUIRED'/);
+    assert.match(block, /Threshold testimony vault/);
+  });
+
+  it('registers ADR-0058 and threat model T1–T10', () => {
+    const registry = readFileSync(join(REPO_ROOT, 'packages/config/src/adr-governance.ts'), 'utf8');
+    assert.match(registry, /number:\s*'0058'/);
+    const md = readFileSync(THREAT_MODEL, 'utf8');
+    for (let i = 1; i <= 10; i += 1) {
+      assert.match(md, new RegExp(`\\*\\*T${i}\\*\\*`));
+      assert.match(md, new RegExp(`wave10-threat-t${i}-`));
+    }
   });
 
   it('denylist blocks person-identifying public fields', () => {
