@@ -27,7 +27,17 @@ import {
   assertTestimonySimulationPermit,
   TESTIMONY_SIMULATION_RECONSTRUCT_PERMIT,
 } from './simulation-permit.ts';
+import { assertTestimonyVaultDisabledForWave10 } from './flags.ts';
+import { gateTestimonyVaultSimulationPath } from './posture.ts';
 import { encodeTestimonySubShareAad } from './wire.ts';
+
+function assertTestimonyRenewalSimulationPosture(): void {
+  assertTestimonyVaultDisabledForWave10();
+  const gate = gateTestimonyVaultSimulationPath();
+  if (!gate.allowed) {
+    throw new Error('testimony share renewal requires simulation posture');
+  }
+}
 
 export type TestimonySubShareDeliveryV1 = Readonly<{
   readonly schemaVersion: 'cip.testimony.sub_share.v1';
@@ -70,6 +80,7 @@ export function oldCustodianCreateSubShare(input: {
   readonly randomBytes?: RandomBytesPort;
   readonly cheatWrongConstant?: boolean;
 }): TestimonySubShareDeliveryV1 {
+  assertTestimonyRenewalSimulationPosture();
   const bytes = input.oldShare.shareBytes;
   const subShare = new Uint8Array(bytes.length);
   for (let i = 0; i < bytes.length; i += 1) {
@@ -324,6 +335,7 @@ export function runProactiveShareRenewal(input: {
   readonly renewedShares: readonly TestimonyCustodianShare[];
   readonly deliveries: readonly TestimonySubShareDeliveryV1[];
 }> {
+  assertTestimonyRenewalSimulationPosture();
   if (input.participatingOldShares.length < TESTIMONY_SHARE_THRESHOLD) {
     throw new Error('quorum of old custodians required');
   }

@@ -24,6 +24,8 @@ import {
   type SimulatedCustodianPrivateMaterial,
 } from './custodian-keys.ts';
 import { TESTIMONY_CUSTODIAN_COUNT } from './constants.ts';
+import { assertTestimonyVaultDisabledForWave10 } from './flags.ts';
+import { gateTestimonyVaultSimulationPath } from './posture.ts';
 import { encodeCustodianSetActivationSigningPayload } from './wire.ts';
 
 export type TestimonyCeremonyResult<T> =
@@ -55,6 +57,11 @@ export class TestimonyCustodianCeremonySession {
     readonly version: number;
     readonly clock?: () => string;
   }) {
+    assertTestimonyVaultDisabledForWave10();
+    const gate = gateTestimonyVaultSimulationPath();
+    if (!gate.allowed) {
+      throw new Error('testimony custodian ceremony requires simulation posture');
+    }
     this.ceremonyId = input.ceremonyId;
     this.custodianSetId = input.custodianSetId;
     this.version = input.version;
