@@ -202,6 +202,36 @@ describe('wave10 testimony audit trail', () => {
     assert.equal(split.outcome, 'HALT_SPLIT_VIEW');
   });
 
+  it('refuses decrypt audit when the log grew since lastSeenHead but no consistency proof is supplied', () => {
+    const log = new TestimonyTransparencyLog();
+    const request = Object.freeze({
+      kind: 'DECRYPTION_REQUEST' as const,
+      entryId: 'req-grow',
+      recordedAtUtc: '2026-05-02T00:00:00.000Z',
+      requestDigest: 'a'.repeat(64),
+      decisionCode: 'PENDING',
+    });
+    log.append(sampleEntry(0));
+    const firstHead = cosignedHead(log, secrets).head;
+    log.append(request);
+    const reqProof = log.inclusionProof(1);
+    assert.ok(reqProof);
+    const signed = cosignedHead(log, secrets);
+    const missingConsistency = auditCustodianDecryptRequest({
+      requestEntry: request,
+      inclusionProof: reqProof,
+      cosignedHead: signed,
+      lastSeenHead: firstHead,
+      consistencyPath: [],
+      headsBySize: new Map([[signed.head.treeSize, signed.head.rootHash]]),
+      verifier,
+    });
+    assert.equal(missingConsistency.outcome, 'REFUSE');
+    if (missingConsistency.outcome === 'REFUSE') {
+      assert.equal(missingConsistency.reason, 'consistency proof required when log grows');
+    }
+  });
+
   it('deleting or reordering a past entry breaks consistency with the anchored head', () => {
     const log = new TestimonyTransparencyLog();
     for (let i = 0; i < 8; i += 1) {
