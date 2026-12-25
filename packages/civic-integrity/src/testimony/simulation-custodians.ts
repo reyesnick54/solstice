@@ -7,6 +7,13 @@ import { createHash } from 'node:crypto';
 
 import { generateHybridKemKeyPair } from '@solstice/security';
 
+import {
+  CUSTODIAN_SET_SCHEMA,
+  type CustodianRecordV1,
+  type CustodianSetV1,
+  validateCustodianSet,
+} from './custodian-sets.ts';
+
 export type SimulationCustodianV1 = Readonly<{
   readonly custodianId: string;
   readonly organisation: string;
@@ -27,13 +34,6 @@ const SIM_SEEDS = [
 ] as const;
 
 export const SIMULATION_CUSTODIAN_SET_ID = 'cip.testimony.custodian_set.simulation.v1' as const;
-
-import {
-  CUSTODIAN_SET_SCHEMA,
-  type CustodianRecordV1,
-  type CustodianSetV1,
-  validateCustodianSet,
-} from './custodian-sets.ts';
 
 export function buildSimulationCustodianDirectory(): readonly SimulationCustodianV1[] {
   return Object.freeze(
