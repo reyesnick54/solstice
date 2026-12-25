@@ -172,7 +172,7 @@ describe('P10.8 testimony retention and deletion', () => {
     const key = combineRemainingShares({
       thresholdShares: PARAMS.thresholdShares,
       totalShares: PARAMS.totalShares,
-      sharesByIndex: split.shares,
+      sharesByIndex,
       destroyedShareIndexes: destroyed,
     });
     assert.equal(key, null);
