@@ -5,6 +5,7 @@ import type { TestimonyVaultContext } from './context.ts';
 import { testimonyErr } from './errors.ts';
 import type { TestimonyVaultError } from './errors.ts';
 import { isTestimonySimulationFixtureCaller } from './fixture-caller.ts';
+import { gateTestimonyVaultSimulationPath } from './posture.ts';
 
 export type TestimonyVaultUsable = Readonly<{ readonly usable: true }>;
 
@@ -25,6 +26,13 @@ export const TESTIMONY_VAULT_ACTIVATION_REQUIREMENTS = Object.freeze([
  * item in TESTIMONY_VAULT_ACTIVATION_REQUIREMENTS — nothing in Wave 10 sets any of them.
  */
 export function assertTestimonyVaultUsable(ctx: TestimonyVaultContext): Result<TestimonyVaultUsable, TestimonyVaultError> {
+  const compileTimePosture = gateTestimonyVaultSimulationPath();
+  if (!compileTimePosture.allowed) {
+    return testimonyErr(
+      'CAPABILITY_DISABLED',
+      'testimony vault is blocked by compile-time simulation posture (ENVIRONMENT / TESTIMONY_VAULT_ENABLED)',
+    );
+  }
   if (ctx.deploymentEnvironment !== 'SIMULATION') {
     return testimonyErr(
       'CAPABILITY_DISABLED',
