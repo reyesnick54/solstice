@@ -10,7 +10,7 @@ import {
   shamirLagrangeCoefficientAtZero,
   shamirRandomPolynomialWithConstant,
   shamirSplitSecret,
-  type ShamirShareV1,
+  type ShamirShare,
 } from '@solstice/security';
 
 import {
@@ -48,21 +48,17 @@ function evalDegreeTwoAt(secret: number, a1: number, a2: number, x: number): num
   return result & 0xff;
 }
 
-function corruptShare(shares: ShamirShareV1[], x: number): ShamirShareV1[] {
+function corruptShare(shares: ShamirShare[], x: number): ShamirShare[] {
   return shares.map((share) => {
-    if (share.shareIndex !== x) return share;
-    const shareBytes = new Uint8Array(share.shareBytes);
-    shareBytes[0]! ^= 0x01;
-    return { ...share, shareBytes };
+    if (share.x !== x) return share;
+    const y = new Uint8Array(share.y);
+    y[0]! ^= 0x01;
+    return { x: share.x, y };
   });
 }
 
-function toSharesV1(rows: { x: number; y: Uint8Array }[]): ShamirShareV1[] {
-  return rows.map((row) => ({
-    schemaVersion: 'security.shamir.share.v1' as const,
-    shareIndex: row.x,
-    shareBytes: row.y,
-  }));
+function toShares(rows: { x: number; y: Uint8Array }[]): ShamirShare[] {
+  return rows.map((row) => ({ x: row.x, y: row.y }));
 }
 
 describe('Wave 10 Shamir custody (P10.4)', () => {
@@ -110,7 +106,7 @@ describe('Wave 10 Shamir custody (P10.4)', () => {
       custodianSet: set,
       shareSalts: salts,
     });
-    const openedShares = toSharesV1(
+    const openedShares = toShares(
       custodied.wrappedShares.map((wrapped) => {
         const sim = directory.find((c) => c.custodianId === wrapped.custodianId)!;
         const y = openCustodianShare({
@@ -127,13 +123,13 @@ describe('Wave 10 Shamir custody (P10.4)', () => {
     assert.equal(Buffer.from(rebuilt).toString('base64'), intake.dataKeyBase64);
 
     const badWrapped = custodied.wrappedShares[3]!;
-    const badShareBytes = new Uint8Array(openedShares[3]!.shareBytes);
+    const badShareBytes = new Uint8Array(openedShares[3]!.y);
     badShareBytes[0]! ^= 0x01;
     assert.equal(verifyCustodianShareOnReceipt(badWrapped, badShareBytes), false);
 
-    const fourShares = corruptShare(openedShares.slice(0, 4), openedShares[3]!.shareIndex);
+    const fourShares = corruptShare(openedShares.slice(0, 4), openedShares[3]!.x);
     const diag = reconstructWithShareDiagnosis(fourShares, 3);
-    assert.equal(diag.badShareX, openedShares[3]!.shareIndex);
+    assert.equal(diag.badShareX, openedShares[3]!.x);
   });
 
   it('rejects custodian sets that let a single state or SunRey control a quorum', () => {
