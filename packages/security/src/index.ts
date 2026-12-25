@@ -434,7 +434,14 @@ export {
   type RandomBytesPort,
 } from './random.ts';
 
-export { GF256_IRREDUCIBLE, gf256Inv, gf256Pow, gf256Sub } from './shamir/gf256.ts';
+export {
+  GF256_IRREDUCIBLE,
+  gf256Add,
+  gf256Inv,
+  gf256Mul,
+  gf256Pow,
+  gf256Sub,
+} from './shamir/gf256.ts';
 
 export {
   shamirCombineShares,
