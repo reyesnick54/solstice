@@ -158,6 +158,7 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/testimony_aggregate/v1',
   'sunrey/civic/testimony_release/v1',
   'sunrey/civic/testimony_partner_export/v1',
+  'sunrey/civic/testimony_aggregate_release/v1',
   'sunrey/civic/testimony_log_empty/v1',
   'sunrey/civic/testimony_log_head/v1',
   'sunrey/civic/testimony_log_leaf/v1',
