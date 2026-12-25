@@ -443,7 +443,35 @@ export {
   secureRandomBytes,
   secureRandomHex,
   type IdentifierKind,
+  type RandomBytesPort,
 } from './random.ts';
+
+export {
+  aesGcmDecryptWithAssociatedData,
+  aesGcmEncryptWithAssociatedData,
+  testimonyDataKeyCommitment,
+  type AesGcmAdCiphertext,
+} from './aead-gcm-ad.ts';
+
+export {
+  GF256_IRREDUCIBLE,
+  gf256Add,
+  gf256Div,
+  gf256Inv,
+  gf256Mul,
+  gf256Pow,
+  gf256Sub,
+} from './shamir/gf256.ts';
+
+export {
+  shamirCombineShares,
+  shamirEvalPolynomialAt,
+  shamirLagrangeCoefficientAtZero,
+  shamirRandomPolynomialWithConstant,
+  shamirSplitSecret,
+  type ShamirShare,
+  type ShamirSplitResult,
+} from './shamir/shamir.ts';
 
 export {
   AccessToken,
