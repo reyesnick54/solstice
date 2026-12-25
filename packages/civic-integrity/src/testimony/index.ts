@@ -103,6 +103,38 @@ export {
 } from './intake-anchor.ts';
 export { isWave10SimulationPartnerId, WAVE10_SIMULATION_PARTNER_IDS } from './partners.ts';
 export {
+  TESTIMONY_AGGREGATION_QUERY_SCHEMA,
+  type TestimonyAggregationQueryV1,
+} from './aggregation/queries.ts';
+export {
+  TESTIMONY_BOARD_METHOD_DIGEST_PREFIX,
+  buildTestimonyAggregationRequest,
+  type TestimonyAggregationRequest,
+} from './aggregation/request.ts';
+export {
+  evaluateTestimonyCustodianPolicy,
+  type TestimonyCustodianPolicyEvaluation,
+} from './aggregation/custodian-policy.ts';
+export {
+  runTestimonyAggregation,
+  type AggregateCountVector,
+  type TestimonyAggregationResult,
+} from './aggregation/runtime.ts';
+export {
+  TESTIMONY_CUSTODIAN_SET_SCHEMA,
+  defineTestimonyCustodianSet,
+  type TestimonyCustodianMember,
+  type TestimonyCustodianSet,
+} from './custody/custodian-set.ts';
+export { encodeTestimonyCellPayload, parseTestimonyCellPayload } from './plaintext/cell-payload.ts';
+export { simulationSealTestimonyRecord, type SimulationTestimonyOpenRecord } from './simulation/records.ts';
+export {
+  TESTIMONY_AGGREGATE_RELEASE_SCHEMA,
+  buildTestimonyDpRelease,
+  validateTestimonyAggregateRelease,
+  type TestimonyAggregateReleaseV1,
+} from './release/index.ts';
+export {
   TESTIMONY_LOG_ENTRY_KINDS,
   digestTestimonyLogEntry,
   encodeTestimonyLogEntry,
