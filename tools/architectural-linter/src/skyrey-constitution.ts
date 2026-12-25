@@ -5,6 +5,7 @@ import type { Finding } from './linter.ts';
 
 const SKIP_DIR = new Set(['node_modules', '.git', 'dist', 'coverage', 'vendor']);
 const CIVIC_PKG = 'packages/civic-integrity';
+const TESTIMONY_PKG = `${CIVIC_PKG}/src/testimony`;
 const DENYLIST_REL = `${CIVIC_PKG}/src/graph/denylist.ts`;
 const ADR_0053_REL = 'docs/architecture/ADR-0053-skyrey-civic-integrity-protocol.md';
 
@@ -700,6 +701,174 @@ function pathReachesMeasures(rel: string): boolean {
   return p.includes(`${CIVIC_PKG}/src/measures/`) || p.endsWith(`${CIVIC_PKG}/src/measures/index.ts`);
 }
 
+const TESTIMONY_FORBIDDEN_IMPORT_RE =
+  /(?:@solstice\/sunrey-chain|packages\/sunrey-exchange|packages\/ledger|packages\/kernel|\/src\/emission\/)/;
+const TESTIMONY_FORBIDDEN_MEASURES_IMPORT_RE = /\/src\/measures\/(?!store-types)/;
+
+const TESTIMONY_PLAINTEXT_IMPORT_RE =
+  /(?:\/testimony\/plaintext|\/testimony\/partner\/|openTestimony|sealTestimonyPlaintext)/;
+
+const TESTIMONY_NON_FIXTURE_RANDOM_RE = /\b(secureRandomBytes|RandomBytesPort)\b/;
+
+function isTestimonyPlaintextAllowedImporter(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (p === `${TESTIMONY_PKG}/plaintext.ts`) {
+    return true;
+  }
+  if (p.startsWith(`${TESTIMONY_PKG}/aggregation/`)) {
+    return true;
+  }
+  if (p.startsWith(`${TESTIMONY_PKG}/crypto/`)) {
+    return true;
+  }
+  if (p.startsWith(`${TESTIMONY_PKG}/partner/`)) {
+    return true;
+  }
+  if (p === `${TESTIMONY_PKG}/index.ts`) {
+    return true;
+  }
+  return false;
+}
+
+function pathReachesTestimonyPlaintext(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  return (
+    p.includes(`${TESTIMONY_PKG}/plaintext.ts`) ||
+    p.includes(`${TESTIMONY_PKG}/partner/`) ||
+    p.includes(`${TESTIMONY_PKG}/crypto/envelope.ts`)
+  );
+}
+
+function lintTestimonyScoreMoneyBlindImports(root: string): Finding[] {
+  const findings: Finding[] = [];
+  const testimonyDir = join(root, TESTIMONY_PKG);
+  if (!existsSync(testimonyDir)) {
+    return findings;
+  }
+  for (const file of walk(testimonyDir)) {
+    const rel = relative(root, file).replaceAll('\\', '/');
+    if (isTestOrFixture(rel)) {
+      continue;
+    }
+    const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i] ?? '';
+      const match = IMPORT_SPEC_RE.exec(line);
+      if (!match) {
+        continue;
+      }
+      const spec = match[1] ?? match[2] ?? match[3] ?? '';
+      if (TESTIMONY_FORBIDDEN_IMPORT_RE.test(spec) || TESTIMONY_FORBIDDEN_MEASURES_IMPORT_RE.test(spec)) {
+        findings.push(
+          finding(
+            'cip-testimony-score-blind-import',
+            rel,
+            i + 1,
+            `testimony vault must not import measure, money, or exchange modules ('${spec}')`,
+          ),
+        );
+      }
+    }
+    for (let i = 0; i < lines.length; i += 1) {
+      if (TESTIMONY_NON_FIXTURE_RANDOM_RE.test(lines[i] ?? '')) {
+        findings.push(
+          finding(
+            'cip-testimony-deterministic-random',
+            rel,
+            i + 1,
+            'testimony code must not use secureRandomBytes or RandomBytesPort outside fixtures',
+          ),
+        );
+      }
+    }
+    if (!isTestimonyPlaintextAllowedImporter(rel)) {
+      for (let i = 0; i < lines.length; i += 1) {
+        if (TESTIMONY_PLAINTEXT_IMPORT_RE.test(lines[i] ?? '')) {
+          findings.push(
+            finding(
+              'cip-testimony-plaintext-surface',
+              rel,
+              i + 1,
+              'testimony plaintext may only be opened under src/testimony/aggregation (and seal/crypto helpers)',
+            ),
+          );
+        }
+      }
+    }
+  }
+  return findings;
+}
+
+function lintScoreBlindTestimonyPlaintextImports(root: string): Finding[] {
+  const findings: Finding[] = [];
+  const filesToScan: string[] = [];
+  const collect = (dir: string) => {
+    if (!existsSync(dir)) {
+      return;
+    }
+    for (const file of walk(dir)) {
+      const rel = relative(root, file).replaceAll('\\', '/');
+      if (isTestOrFixture(rel)) {
+        continue;
+      }
+      if (isScoreBlindnessPath(rel)) {
+        filesToScan.push(rel);
+      }
+    }
+  };
+  collect(join(root, CIVIC_PKG, 'src'));
+  for (const dir of [
+    join(root, 'packages/sunrey-exchange'),
+    join(root, 'packages/custody'),
+    join(root, 'packages/sunrey-chain/src'),
+    join(root, 'packages/sunrey-chain/rust/crates'),
+  ]) {
+    collect(dir);
+  }
+
+  const sourceCache = new Map<string, string>();
+  const loadSource = (rel: string): string => {
+    const cached = sourceCache.get(rel);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const text = readFileSync(join(root, rel), 'utf8');
+    sourceCache.set(rel, text);
+    return text;
+  };
+
+  for (const entry of filesToScan) {
+    const visited = new Set<string>();
+    const queue = [entry];
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      if (visited.has(current)) {
+        continue;
+      }
+      visited.add(current);
+      if (pathReachesTestimonyPlaintext(current)) {
+        findings.push(
+          finding(
+            'cip-testimony-score-blind-import',
+            entry,
+            1,
+            `CIP I1: score-blind path must not reach testimony plaintext via import graph (through '${current}')`,
+          ),
+        );
+        break;
+      }
+      const source = loadSource(current);
+      for (const spec of collectModuleImportSpecs(source)) {
+        const resolved = resolveTsModulePath(root, current, spec);
+        if (resolved && !visited.has(resolved)) {
+          queue.push(resolved);
+        }
+      }
+    }
+  }
+  return findings;
+}
+
 function lintScoreBlindTransitiveMeasuresImports(root: string): Finding[] {
   const findings: Finding[] = [];
   const filesToScan: string[] = [];
@@ -931,6 +1100,8 @@ export function lintSkyReyCipBoundary(root: string): Finding[] {
   }
 
   findings.push(...lintScoreBlindTransitiveMeasuresImports(root));
+  findings.push(...lintTestimonyScoreMoneyBlindImports(root));
+  findings.push(...lintScoreBlindTestimonyPlaintextImports(root));
 
   return findings;
 }

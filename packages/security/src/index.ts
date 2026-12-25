@@ -60,6 +60,8 @@ export {
   type EncryptedEnvelope,
 } from './envelope.ts';
 
+export * from './shamir/index.ts';
+
 export {
   SECURITY_FAILURE_CODES,
   SecurityError,

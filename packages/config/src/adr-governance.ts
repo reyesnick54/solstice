@@ -843,6 +843,21 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     externalApprovalState: 'RESEARCH_REQUIRED',
     notes: 'P9.1 envelope and OpenAPI conventions; endpoints land in later Wave 9 prompts.',
   },
+  {
+    number: '0058',
+    title: 'SkyRey threshold testimony vault (Wave 10)',
+    file: 'ADR-0058-skyrey-threshold-testimony-vault.md',
+    engineeringStatus: 'ACCEPTED_FOR_ENGINEERING',
+    legalConfidence: 'RESEARCH_REQUIRED',
+    implementationStatus: 'PARTIAL',
+    referencedByProductionCode: true,
+    legalApprovalRequired: true,
+    externalProviderApprovalRequired: false,
+    regulatoryApprovalRequired: true,
+    productionActivation: 'NOT_ALLOWED',
+    externalApprovalState: 'RESEARCH_REQUIRED',
+    notes: 'P10.1–P10.6 simulation; TESTIMONY_VAULT_ENABLED=false; DP release is P10.7.',
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {

@@ -98,6 +98,7 @@ not reused or silently changed.
 | 0055 | SkyRey Wave 7 privacy plane | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory | no | [ADR-0055](./ADR-0055-skyrey-wave7-privacy-plane.md) |
 | 0056 | SkyRey Wave 8 measures and Lens Plurality Protocol | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory | no | [ADR-0056](./ADR-0056-skyrey-measures-and-lens-plurality.md) |
 | 0057 | SkyRey Civic API platform (Wave 9) | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory | no | [ADR-0057](./ADR-0057-skyrey-civic-api-platform.md) |
+| 0058 | SkyRey threshold testimony vault (Wave 10) | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory | no | [ADR-0058](./ADR-0058-skyrey-threshold-testimony-vault.md) |
 
 ## Notes on ADR-0007
 
