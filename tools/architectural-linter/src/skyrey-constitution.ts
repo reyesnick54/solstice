@@ -87,8 +87,47 @@ function isTestOrFixture(rel: string): boolean {
     /\/__tests__\//.test(rel) ||
     rel.startsWith('tools/architectural-linter/fixtures/') ||
     /fixtures\.ts$/.test(rel) ||
-    /packages\/civic-integrity\/src\/measures\/fixtures\//.test(rel)
+    /packages\/civic-integrity\/src\/measures\/fixtures\//.test(rel) ||
+    /packages\/civic-integrity\/src\/testimony\/fixtures\//.test(rel) ||
+    /packages\/civic-integrity\/tests\//.test(rel)
   );
+}
+
+const TESTIMONY_PKG_PREFIX = `${CIVIC_PKG}/src/testimony/`;
+
+const TESTIMONY_SCORE_MONEY_BLIND_FORBIDDEN = [
+  '/measures',
+  '/reward',
+  '/emission',
+  '/api/',
+  'sunrey-exchange',
+  '/skyrey/',
+  '/native-assets/',
+] as const;
+
+const TESTIMONY_PLAINTEXT_IMPORT_MARKERS = [
+  '/testimony/plaintext',
+  '/testimony/envelope',
+  'testimony/plaintext.ts',
+  'testimony/envelope.ts',
+] as const;
+
+function importViolatesTestimonyIsolation(spec: string): boolean {
+  const normalized = spec.replace(/\\/g, '/');
+  for (const marker of TESTIMONY_SCORE_MONEY_BLIND_FORBIDDEN) {
+    if (normalized.includes(marker)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function importViolatesTestimonyPlaintextBoundary(rel: string, spec: string): boolean {
+  if (rel.startsWith(TESTIMONY_PKG_PREFIX)) {
+    return false;
+  }
+  const normalized = spec.replace(/\\/g, '/');
+  return TESTIMONY_PLAINTEXT_IMPORT_MARKERS.some((m) => normalized.includes(m));
 }
 
 const MEASURE_FORBIDDEN_FIELD_NAMES = ['rank', 'score', 'index', 'rating', 'grade'] as const;
@@ -524,6 +563,65 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           posix,
           lineNo,
           'WISE paths must compare ASCII epoch labels with < and >, not localeCompare',
+        ),
+      );
+    }
+
+    if (posix.startsWith(TESTIMONY_PKG_PREFIX) && line.includes('import ')) {
+      for (const spec of parseImportSpecs(line)) {
+        if (importViolatesTestimonyIsolation(spec)) {
+          findings.push(
+            finding(
+              'cip-p10-testimony-score-money-blind',
+              posix,
+              lineNo,
+              `P10.1: testimony plane must not import score, coin, emission, reward, API, or Exchange modules ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+
+    if (line.includes('import ')) {
+      for (const spec of parseImportSpecs(line)) {
+        if (importViolatesTestimonyPlaintextBoundary(posix, spec)) {
+          findings.push(
+            finding(
+              'cip-p10-testimony-plaintext-boundary',
+              posix,
+              lineNo,
+              `P10.1: testimony plaintext/envelope types must not be imported outside src/testimony/ ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+
+    if (
+      /\bcreateDeterministicRandomBytesForTest\s*\(/.test(line) &&
+      !isTestOrFixture(posix) &&
+      posix !== `${TESTIMONY_PKG_PREFIX}fixtures/deterministic-random.ts`
+    ) {
+      findings.push(
+        finding(
+          'cip-p10-testimony-deterministic-random',
+          posix,
+          lineNo,
+          'P10.1: createDeterministicRandomBytesForTest is only allowed in testimony fixtures and tests',
+        ),
+      );
+    }
+
+    if (
+      /\bopenTestimony\s*\(/.test(line) &&
+      !posix.startsWith(`${TESTIMONY_PKG_PREFIX}aggregation/`)
+    ) {
+      findings.push(
+        finding(
+          'cip-p10-testimony-open-call-site',
+          posix,
+          lineNo,
+          'P10.1: openTestimony may only be invoked from packages/civic-integrity/src/testimony/aggregation/',
         ),
       );
     }

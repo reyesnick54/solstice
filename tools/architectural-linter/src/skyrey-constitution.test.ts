@@ -203,6 +203,30 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     assert.ok(hit);
   });
 
+  it('P10.1 rejects measures import inside testimony plane (fixture)', () => {
+    const rel = 'packages/civic-integrity/src/testimony/bad-measures-import.ts';
+    const source = readFileSync(
+      join(REPO_ROOT, 'tools/architectural-linter/fixtures/skyrey-p10/bad-testimony-measures-import.source.txt'),
+      'utf8',
+    );
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'cip-p10-testimony-score-money-blind',
+    );
+    assert.ok(hit);
+  });
+
+  it('P10.1 rejects testimony plaintext import outside testimony (fixture)', () => {
+    const rel = 'packages/civic-integrity/src/graph/bad-plaintext-import.ts';
+    const source = readFileSync(
+      join(REPO_ROOT, 'tools/architectural-linter/fixtures/skyrey-p10/bad-plaintext-import-outside.source.txt'),
+      'utf8',
+    );
+    const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find(
+      (r) => r.rule === 'cip-p10-testimony-plaintext-boundary',
+    );
+    assert.ok(hit);
+  });
+
   it('registers SkyRey guards in lint:architecture', () => {
     const cliSource = readFileSync(join(REPO_ROOT, 'tools/architectural-linter/src/cli.ts'), 'utf8');
     assert.match(cliSource, /lintSkyReyCipBoundary/);
