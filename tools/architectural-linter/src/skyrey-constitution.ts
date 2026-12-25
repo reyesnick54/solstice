@@ -87,8 +87,34 @@ function isTestOrFixture(rel: string): boolean {
     /\/__tests__\//.test(rel) ||
     rel.startsWith('tools/architectural-linter/fixtures/') ||
     /fixtures\.ts$/.test(rel) ||
-    /packages\/civic-integrity\/src\/measures\/fixtures\//.test(rel)
+    /packages\/civic-integrity\/src\/measures\/fixtures\//.test(rel) ||
+    /packages\/civic-integrity\/tests\//.test(rel)
   );
+}
+
+const TESTIMONY_PKG_PREFIX = `${CIVIC_PKG}/src/testimony/`;
+
+const TESTIMONY_SCORE_MONEY_BLIND_FORBIDDEN = [
+  '/measures',
+  '/reward',
+  '/emission',
+  '/api/',
+  'sunrey-exchange',
+  '/skyrey/',
+  '/native-assets/',
+] as const;
+
+function importViolatesTestimonyIsolation(spec: string): boolean {
+  const normalized = spec.replace(/\\/g, '/');
+  return TESTIMONY_SCORE_MONEY_BLIND_FORBIDDEN.some((marker) => normalized.includes(marker));
+}
+
+function importViolatesTestimonyPlaintextBoundary(rel: string, spec: string): boolean {
+  if (rel.startsWith(TESTIMONY_PKG_PREFIX)) {
+    return false;
+  }
+  const normalized = spec.replace(/\\/g, '/');
+  return normalized.includes('/testimony/plaintext') || normalized.includes('testimony/plaintext.ts');
 }
 
 const MEASURE_FORBIDDEN_FIELD_NAMES = ['rank', 'score', 'index', 'rating', 'grade'] as const;
@@ -573,6 +599,36 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           'WISE paths must not use Intl.Collator (use byte-order ASCII comparisons)',
         ),
       );
+    }
+
+    if (posix.startsWith(TESTIMONY_PKG_PREFIX) && line.includes('import ')) {
+      for (const spec of parseImportSpecs(line)) {
+        if (importViolatesTestimonyIsolation(spec)) {
+          findings.push(
+            finding(
+              'cip-p10-testimony-score-money-blind',
+              posix,
+              lineNo,
+              `P10.1: testimony plane must not import score, coin, emission, reward, API, or Exchange modules ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+
+    if (line.includes('import ')) {
+      for (const spec of parseImportSpecs(line)) {
+        if (importViolatesTestimonyPlaintextBoundary(posix, spec)) {
+          findings.push(
+            finding(
+              'cip-p10-testimony-plaintext-boundary',
+              posix,
+              lineNo,
+              `P10.1: testimony plaintext types must not be imported outside src/testimony/ ('${spec}')`,
+            ),
+          );
+        }
+      }
     }
 
     if (isCipQuantitySensitivePath(posix)) {

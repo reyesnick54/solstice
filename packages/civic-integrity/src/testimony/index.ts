@@ -45,3 +45,15 @@ export {
   encodeTestimonyKeyBindingContext,
   encodeTestimonyShareHybridAad,
 } from './wire.ts';
+export {
+  createInMemoryTestimonyIntakeLog,
+  submitTestimonyIntake,
+  type TestimonyIntakeLog,
+  type TestimonyIntakeOutcome,
+  type TestimonyIntakeRecordV1,
+} from './intake.ts';
+export {
+  TESTIMONY_INTAKE_ANCHOR_SCHEMA,
+  testimonyIntakeEvidenceAnchorPayload,
+} from './intake-anchor.ts';
+export { isWave10SimulationPartnerId, WAVE10_SIMULATION_PARTNER_IDS } from './partners.ts';
