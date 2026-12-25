@@ -1,6 +1,4 @@
-import { encodeString, encodeU32, encodeBytes } from '@solstice/sunrey-chain/blocks';
-
-import { civicDomainDigest, civicRecordDigest } from '../codec/hash.ts';
+import { civicRecordDigest } from '../codec/hash.ts';
 
 export const CUSTODIAN_SET_SCHEMA = 'cip.testimony.custodian_set.v1' as const;
 
