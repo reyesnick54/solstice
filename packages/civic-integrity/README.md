@@ -46,7 +46,7 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 ## Wave 10 testimony vault (simulation, switched off)
 
 - `src/testimony/` — retention, crypto-shredding, withdrawals, DP aggregate releases (ADR-0058)
-- Capability `skyrey-testimony-vault` remains `LICENSE_REQUIRED`; `TESTIMONY_VAULT_SIMULATION_ENABLED = false`
+- Capability `skyrey-testimony-vault` remains `LICENSE_REQUIRED`; `TESTIMONY_VAULT_ENABLED = false`, `TESTIMONY_VAULT_SIMULATION_ONLY = true`
 - Published aggregate releases cannot be recalled after witness withdrawal
 
 ## Wave 9 API platform
