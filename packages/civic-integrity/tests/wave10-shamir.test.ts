@@ -26,7 +26,6 @@ import {
   type CustodianSetV1,
 } from '../src/testimony/index.ts';
 import { testimonyPlaintext } from '../src/testimony/plaintext.ts';
-import { verifyTestimonyShareCommitment } from '../src/testimony/share-commitment.ts';
 import {
   combineTestimonySharesForVerification,
   splitTestimonyDataKey,

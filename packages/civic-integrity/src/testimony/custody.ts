@@ -17,7 +17,10 @@ import { encodeTestimonyKeyBindingContext, encodeTestimonyShareHybridAad } from 
 import { sealTestimonyHybridShare, openTestimonyHybridShare } from './hybrid-seal.ts';
 import type { CustodianSetV1 } from './custodian-sets.ts';
 import { validateCustodianSet } from './custodian-sets.ts';
-import { testimonyShareCommitmentDigest, verifyTestimonyShareCommitment } from './share-commitment.ts';
+import {
+  testimonyWrappedShareCommitmentDigest,
+  verifyTestimonyWrappedShareCommitment,
+} from './share-commitment.ts';
 
 export const KEY_CUSTODY_SCHEME_SHAMIR_3_OF_5 = 'SHAMIR_3_OF_5' as const;
 
@@ -89,7 +92,7 @@ export function applyShamirCustodyToIntake(input: Readonly<{
     if (!shareSalt || shareSalt.length !== 32) {
       throw new Error(`missing share salt for ${custodian.custodianId}`);
     }
-    const shareCommitmentDigest = testimonyShareCommitmentDigest({
+    const shareCommitmentDigest = testimonyWrappedShareCommitmentDigest({
       custodianId: custodian.custodianId,
       x,
       shareBytes: share.y,
@@ -132,7 +135,7 @@ export function verifyCustodianShareOnReceipt(
   wrapped: WrappedTestimonyShareV1,
   shareBytes: Uint8Array,
 ): boolean {
-  return verifyTestimonyShareCommitment({
+  return verifyTestimonyWrappedShareCommitment({
     custodianId: wrapped.custodianId,
     x: wrapped.x,
     shareBytes,
