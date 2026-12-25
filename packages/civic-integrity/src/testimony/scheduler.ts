@@ -9,7 +9,7 @@ import type { ShareDestructionAttestationV1 } from './destruction.ts';
 import type { RetentionHoldV1 } from './holds.ts';
 import { effectiveRetentionDeadlineUtc } from './holds.ts';
 import type { TestimonyRetentionParameterSet } from './params.ts';
-import { baseRetentionExpiresUtc, testimonyRetentionExpiredAsOf } from './retention.ts';
+import { baseRetentionExpiresUtc, testimonyRetentionExpiredAsOf } from './retention-policy.ts';
 import type { TestimonyTombstoneV1 } from './types.ts';
 import { verifyWithdrawalRequest, type PartnerHmacRegistry, type WithdrawalRequestV1 } from './withdrawal.ts';
 

@@ -42,7 +42,7 @@ export function splitTestimonyDataKey(input: {
     secret: input.dataKey,
     threshold: TESTIMONY_SHARE_THRESHOLD,
     shareIndexes: [...TESTIMONY_CUSTODIAN_SHARE_INDEXES],
-    randomBytes: input.randomBytes,
+    ...(input.randomBytes !== undefined ? { randomBytes: input.randomBytes } : {}),
   });
   if (!split.ok) {
     throw new Error(split.error.message);
@@ -69,9 +69,20 @@ export function testimonySharesToShamir(shares: readonly TestimonyCustodianShare
   return shares.map((s) => Object.freeze({ x: s.shareIndex, y: s.shareBytes }));
 }
 
+let testimonyCombineInvocationCount = 0;
+
+export function __testResetTestimonyCombineSpy(): void {
+  testimonyCombineInvocationCount = 0;
+}
+
+export function __testTestimonyCombineInvocationCount(): number {
+  return testimonyCombineInvocationCount;
+}
+
 export function combineTestimonySharesForVerification(input: {
   readonly shares: readonly TestimonyCustodianShare[];
 }): Uint8Array {
+  testimonyCombineInvocationCount += 1;
   if (input.shares.length < TESTIMONY_SHARE_THRESHOLD) {
     throw new Error('insufficient shares');
   }
