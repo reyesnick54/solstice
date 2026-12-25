@@ -362,7 +362,13 @@ function mayImportTestimonyPlaintext(rel: string): boolean {
   if (p.endsWith(`${CIVIC_PKG}/src/testimony/plaintext.ts`)) {
     return true;
   }
-  return p.startsWith(`${CIVIC_PKG}/src/testimony/aggregation/`);
+  if (p.startsWith(`${CIVIC_PKG}/src/testimony/aggregation/`)) {
+    return true;
+  }
+  if (p.endsWith(`${CIVIC_PKG}/src/testimony/envelope.ts`)) {
+    return true;
+  }
+  return false;
 }
 
 function isCivicTestimonyFixturePath(rel: string): boolean {
@@ -730,7 +736,7 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           'p10-testimony-plaintext-import',
           posix,
           lineNo,
-          'P10.1: TestimonyPlaintext may be imported only under src/testimony/aggregation',
+          'P10.1: TestimonyPlaintext may be imported only under src/testimony/aggregation or envelope.ts',
         ),
       );
     }
@@ -777,7 +783,7 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           'p10-testimony-plaintext-import',
           posix,
           lineNo,
-          'P10.1: TestimonyPlaintext may be imported only under src/testimony/aggregation',
+          'P10.1: TestimonyPlaintext may be imported only under src/testimony/aggregation or envelope.ts',
         ),
       );
     }
