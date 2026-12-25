@@ -27,6 +27,7 @@ const GATE_ALLOWLIST = new Map<string, string>([
   ['productionRandomBytesPort', 'randomness port factory; no testimony persistence'],
   ['gateTestimonyVaultSimulationPath', 'compile-time posture gate definition'],
   ['generateSimulatedCustodianMaterial', 'simulation custodian key fixture factory'],
+  ['simulationSealTestimonyRecord', 'simulation fixture record helper; delegates to sealTestimonyAtPartner'],
 ]);
 
 const SENSITIVE_CALLEES = new Set([

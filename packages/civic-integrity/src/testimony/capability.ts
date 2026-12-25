@@ -1,10 +1,12 @@
 import type { Result } from '@solstice/domain';
 import { ok } from '@solstice/domain';
+import { isLiveCapabilityActive } from '@solstice/config';
 
 import type { TestimonyVaultContext } from './context.ts';
 import { testimonyErr } from './errors.ts';
 import type { TestimonyVaultError } from './errors.ts';
 import { isTestimonySimulationFixtureCaller } from './fixture-caller.ts';
+import { TESTIMONY_VAULT_CAPABILITY_ID } from './params.ts';
 import { gateTestimonyVaultSimulationPath } from './posture.ts';
 
 export type TestimonyVaultUsable = Readonly<{ readonly usable: true }>;
@@ -41,6 +43,9 @@ export function assertTestimonyVaultUsable(ctx: TestimonyVaultContext): Result<T
   }
   if (!isTestimonySimulationFixtureCaller(ctx.caller)) {
     return testimonyErr('CAPABILITY_DISABLED', 'caller is not an authorized simulation fixture');
+  }
+  if (isLiveCapabilityActive(TESTIMONY_VAULT_CAPABILITY_ID, ctx.liveCapabilityEnv)) {
+    return testimonyErr('CAPABILITY_DISABLED', 'skyrey-testimony-vault must not be active in Wave 10');
   }
   return ok(Object.freeze({ usable: true as const }));
 }
