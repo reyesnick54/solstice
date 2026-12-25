@@ -78,7 +78,10 @@ export function auditCustodianDecryptRequest(input: CustodianDecryptAuditRequest
           roots: Object.freeze([input.lastSeenHead.rootHash, head.rootHash]),
         };
       }
-    } else if (input.consistencyPath.length > 0) {
+    } else {
+      if (input.consistencyPath.length === 0) {
+        return { outcome: 'REFUSE', reason: 'consistency proof required when log grows' };
+      }
       const ok = verifyTestimonyLogConsistencyProof({
         firstSize: input.lastSeenHead.treeSize,
         secondSize: head.treeSize,
