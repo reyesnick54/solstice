@@ -19,7 +19,11 @@ const GATE_ALLOWLIST = new Map<string, string>([
   ['isTestimonyDeterministicRandomPort', 'pure predicate'],
   ['readTestimonyVaultEnabled', 'pure predicate'],
   ['createInMemoryTestimonyPorts', 'test double factory'],
-  ['sealTestimonyAtPartner', 'invoked only from gated intakeSealedTestimony'],
+  ['sealTestimonyAtPartner', 'partner envelope; Wave10 disabled flag or gated intake'],
+  ['openTestimonyPlaintextAtPartner', 'partner envelope helper'],
+  ['sealTestimonyHybridShare', 'custodian hybrid seal helper'],
+  ['openTestimonyHybridShare', 'custodian hybrid open helper'],
+  ['buildSimulationCustodianDirectory', 'pure simulation fixture directory'],
 ]);
 
 const SENSITIVE_CALLEES = new Set([

@@ -5,11 +5,12 @@ import { assertTestimonyVaultUsable } from './capability.ts';
 import type { TestimonyVaultContext } from './context.ts';
 import { testimonyErr, testimonyOk, type Result } from './errors.ts';
 import type { TestimonyVaultError } from './errors.ts';
-import type { TestimonyPlaintextPayload } from './plaintext.ts';
+import { sealTestimonyAtPartner } from './envelope.ts';
+import type { TestimonyPlaintext } from './plaintext.ts';
 import { TESTIMONY_MIN_CUSTODIAN_JURISDICTIONS, TESTIMONY_SHAMIR_SHARE_COUNT } from './params.ts';
-import { sealTestimonyAtPartner } from './crypto/seal.ts';
 import type {
   TestimonyCustodianSetRecord,
+  TestimonyMonthBucket,
   TestimonyPartnerRegistration,
   TestimonyPublicCommitment,
 } from './types-public.ts';
@@ -47,28 +48,45 @@ export async function registerTestimonyPartner(
 export async function intakeSealedTestimony(
   ctx: TestimonyVaultContext,
   input: {
+    readonly testimonyId: string;
     readonly partnerId: string;
     readonly custodianSetId: string;
     readonly custodianSetVersion: number;
     readonly intakeAtUtc: string;
-    readonly plaintext: TestimonyPlaintextPayload;
-    readonly recipientPublicKey: Uint8Array;
-    readonly keyId: string;
-    readonly keyVersion: number;
+    readonly monthBucket: string;
+    readonly plaintext: TestimonyPlaintext;
+    readonly commitmentKey: Uint8Array;
+    readonly contentSalt: Uint8Array;
   },
 ): Promise<Result<TestimonyPublicCommitment, TestimonyVaultError>> {
   return withGate(ctx, async () => {
-    const sealed = sealTestimonyAtPartner({ ...input, random: ctx.randomBytesPort });
-    await ctx.ports.intake.saveSealed(sealed.publicCommitment);
+    const bundle = sealTestimonyAtPartner({
+      testimonyId: input.testimonyId,
+      partnerId: input.partnerId,
+      custodianSetId: input.custodianSetId,
+      custodianSetVersion: input.custodianSetVersion,
+      monthBucket: input.monthBucket,
+      commitmentKey: input.commitmentKey,
+      contentSalt: input.contentSalt,
+      plaintext: input.plaintext,
+    });
+    const publicCommitment: TestimonyPublicCommitment = Object.freeze({
+      commitmentDigest: bundle.publicAnchor.testimonyCommitmentDigest,
+      partnerId: bundle.publicAnchor.partnerId,
+      custodianSetId: bundle.publicAnchor.custodianSetId,
+      custodianSetVersion: bundle.publicAnchor.custodianSetVersion,
+      monthBucket: bundle.publicAnchor.monthBucket as TestimonyMonthBucket,
+    });
+    await ctx.ports.intake.saveSealed(publicCommitment);
     await appendTestimonyAuditEvent(ctx, {
-      eventId: `intake:${sealed.publicCommitment.commitmentDigest}`,
+      eventId: `intake:${publicCommitment.commitmentDigest}`,
       kind: 'INTAKE_SEALED',
       atUtc: input.intakeAtUtc,
-      commitmentDigest: sealed.publicCommitment.commitmentDigest,
+      commitmentDigest: publicCommitment.commitmentDigest,
       partnerId: input.partnerId,
       custodianSetId: input.custodianSetId,
     });
-    return testimonyOk(sealed.publicCommitment);
+    return testimonyOk(publicCommitment);
   });
 }
 

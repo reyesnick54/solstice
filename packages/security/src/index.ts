@@ -5,6 +5,7 @@ export {
   ALGORITHM_NOTES,
   ED25519,
   ENVELOPE_SCHEMA_VERSION,
+  ENVELOPE_SCHEMA_VERSION_HYBRID_KEM_AAD,
   ENCRYPTION_ALGORITHMS,
   HASH_ALGORITHMS,
   HMAC_KEY_BYTES,
@@ -252,6 +253,22 @@ export {
   type HybridKemEncryptedEnvelope,
   type HybridKemKeyPair,
 } from './envelope-hybrid-kem.ts';
+
+export {
+  aesGcmDecryptWithAssociatedData,
+  aesGcmEncryptWithAssociatedData,
+} from './aes-gcm-aad.ts';
+
+export {
+  openHybridKemRecipientEnvelope,
+  sealToHybridKemRecipient,
+  type HybridKemAadEncryptedEnvelope,
+} from './envelope-hybrid-kem-aad.ts';
+
+export {
+  testimonyDataKeyCommitment,
+  verifyTestimonyDataKeyCommitment,
+} from './testimony-key-commitment.ts';
 
 export {
   CRYPTO_POLICY_ENGINE_ID,

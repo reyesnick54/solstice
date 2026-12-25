@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { generateHybridKemKeyPair } from '@solstice/security';
+import { secureRandomBytes } from '@solstice/security';
 
 import {
   activateTestimonyCustodianSet,
@@ -14,6 +14,7 @@ import {
   verifyTestimonyAuditChain,
   type TestimonyVaultContext,
 } from '../src/testimony/index.ts';
+import { testimonyPlaintext } from '../src/testimony/plaintext.ts';
 
 function simulationCtx(ports: ReturnType<typeof createInMemoryTestimonyPorts>): TestimonyVaultContext {
   let n = 1;
@@ -49,19 +50,16 @@ describe('P10.9 testimony audit trail', () => {
       activatedAtUtc: at,
     });
 
-    const kem = generateHybridKemKeyPair();
     const intake = await intakeSealedTestimony(ctx, {
+      testimonyId: 'tst_audit_trail_001',
       partnerId: 'partner:hr-doc:sim-1',
       custodianSetId: 'custodian-set:sim-1',
       custodianSetVersion: 1,
       intakeAtUtc: at,
-      plaintext: {
-        narrativeUtf8: Uint8Array.from(Buffer.from('synthetic fixture narrative', 'utf8')),
-        firstLevelAdminRegionIso3166_2: 'US-CA',
-      },
-      recipientPublicKey: kem.publicKey,
-      keyId: 'sim-kem',
-      keyVersion: 1,
+      monthBucket: '2026-01',
+      plaintext: testimonyPlaintext(Buffer.from('synthetic fixture narrative', 'utf8')),
+      commitmentKey: secureRandomBytes(32),
+      contentSalt: secureRandomBytes(32),
     });
     assert.equal(intake.ok, true);
 

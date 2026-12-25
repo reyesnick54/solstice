@@ -25,6 +25,7 @@ import {
   type TestimonyDeploymentEnvironment,
   type TestimonyVaultContext,
 } from '../src/testimony/index.ts';
+import { testimonyPlaintext } from '../src/testimony/plaintext.ts';
 import { PRODUCTION_RANDOM_BYTES_PORT } from '../src/testimony/random-port.ts';
 
 const REPO = join(import.meta.dirname, '..', '..', '..');
@@ -103,14 +104,15 @@ describe('P10.10 testimony disabled paths', () => {
         () => registerTestimonyPartner(ctx, inputs.partner),
         () =>
           intakeSealedTestimony(ctx, {
+            testimonyId: 'tst_disabled',
             partnerId: inputs.partner.partnerId,
             custodianSetId: inputs.custodian.custodianSetId,
             custodianSetVersion: 1,
             intakeAtUtc: at,
-            plaintext: { narrativeUtf8: Uint8Array.from([1]), firstLevelAdminRegionIso3166_2: 'US-CA' },
-            recipientPublicKey: Uint8Array.from({ length: 1184 }, () => 1),
-            keyId: 'k',
-            keyVersion: 1,
+            monthBucket: '2026-06',
+            plaintext: testimonyPlaintext(Uint8Array.from([1, 2])),
+            commitmentKey: Uint8Array.from({ length: 32 }, () => 3),
+            contentSalt: Uint8Array.from({ length: 32 }, () => 4),
           }),
         () => anchorTestimonyCommitment(ctx, { commitment: inputs.commitment, anchoredAtUtc: at }),
         () => activateTestimonyCustodianSet(ctx, inputs.custodian),
