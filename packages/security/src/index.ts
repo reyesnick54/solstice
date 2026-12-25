@@ -62,6 +62,29 @@ export {
 } from './envelope.ts';
 
 export {
+  aesGcmDecryptWithAadCommit,
+  aesGcmEncryptWithAadCommit,
+  type AeadCommitCiphertext,
+} from './envelope-aead-commit.ts';
+
+export {
+  GF256_PRIMITIVE_POLY,
+  gf256Add,
+  gf256Div,
+  gf256EvalPoly,
+  gf256Inv,
+  gf256Mul,
+  gf256Pow,
+} from './gf256.ts';
+
+export {
+  shamirCombineShares,
+  shamirSplitSecret,
+  type RandomBytePort,
+  type ShamirShareSet,
+} from './shamir.ts';
+
+export {
   SECURITY_FAILURE_CODES,
   SecurityError,
   securityErr,

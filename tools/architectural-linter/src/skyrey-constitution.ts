@@ -840,6 +840,68 @@ function pathReachesMeasures(rel: string): boolean {
   return p.includes(`${CIVIC_PKG}/src/measures/`) || p.endsWith(`${CIVIC_PKG}/src/measures/index.ts`);
 }
 
+const TESTIMONY_PLANE_PREFIX = `${CIVIC_PKG}/src/testimony/`;
+
+function importViolatesTestimonyMoneyBlind(spec: string): boolean {
+  const s = spec.replaceAll('\\', '/');
+  return (
+    s.includes('/measures') ||
+    s.includes('/reward') ||
+    s.includes('/emission') ||
+    s.includes('/api/') ||
+    s.endsWith('/api') ||
+    /skyrey.*coin|native-assets|sunrey-exchange/i.test(s)
+  );
+}
+
+function lintP10TestimonyIsolation(root: string): Finding[] {
+  const findings: Finding[] = [];
+  const civicRoot = join(root, CIVIC_PKG, 'src');
+  if (!existsSync(civicRoot)) {
+    return findings;
+  }
+  for (const file of walk(civicRoot)) {
+    const rel = relative(root, file).replaceAll('\\', '/');
+    if (isTestOrFixture(rel)) {
+      continue;
+    }
+    const source = readFileSync(file, 'utf8');
+    const lines = source.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = stripComments(lines[i] ?? '');
+      if (!line.includes('import ') && !line.includes('from ')) {
+        continue;
+      }
+      for (const spec of parseImportSpecs(line)) {
+        if (rel.startsWith(TESTIMONY_PLANE_PREFIX) && importViolatesTestimonyMoneyBlind(spec)) {
+          findings.push(
+            finding(
+              'cip-p10-1-testimony-score-blind',
+              rel,
+              i + 1,
+              `P10.1: testimony plane must not import measures, reward, emission, API, or coin paths ('${spec}')`,
+            ),
+          );
+        }
+        if (
+          !rel.startsWith(TESTIMONY_PLANE_PREFIX) &&
+          (spec.includes('/testimony/plaintext') || spec.endsWith('/testimony/plaintext.ts'))
+        ) {
+          findings.push(
+            finding(
+              'cip-p10-1-testimony-plaintext',
+              rel,
+              i + 1,
+              `P10.1: testimony plaintext types must not be imported outside src/testimony ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+  }
+  return findings;
+}
+
 function lintScoreBlindTransitiveMeasuresImports(root: string): Finding[] {
   const findings: Finding[] = [];
   const filesToScan: string[] = [];
@@ -1071,6 +1133,7 @@ export function lintSkyReyCipBoundary(root: string): Finding[] {
   }
 
   findings.push(...lintScoreBlindTransitiveMeasuresImports(root));
+  findings.push(...lintP10TestimonyIsolation(root));
 
   return findings;
 }
