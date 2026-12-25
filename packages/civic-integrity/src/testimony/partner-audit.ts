@@ -2,7 +2,7 @@ import { commitCanonical } from '@solstice/sunrey-chain';
 
 import { civicDomainDigest } from '../codec/hash.ts';
 
-import { entryReferencesPartner, type TestimonyLogEntry } from './log-entry.ts';
+import { digestTestimonyLogEntry, entryReferencesPartner, type TestimonyLogEntry } from './log-entry.ts';
 import {
   type TestimonyHeadSignatureVerifier,
   type TestimonyLogCosignedHead,
@@ -109,6 +109,9 @@ export function verifyPartnerAuditExportOffline(
   }
   for (const item of doc.items) {
     if (item.entry.partnerId !== undefined && item.entry.partnerId !== doc.partnerId) {
+      return false;
+    }
+    if (digestTestimonyLogEntry(item.entry) !== item.inclusionProof.leafHash) {
       return false;
     }
     if (
