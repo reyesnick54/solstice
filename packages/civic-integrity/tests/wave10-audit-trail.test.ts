@@ -282,6 +282,23 @@ describe('wave10 testimony audit trail', () => {
     assert.equal(verifyPartnerAuditExportOffline(doc, verifier), true);
   });
 
+  it('rejects partner export when entry content does not match inclusion leaf hash', () => {
+    const log = new TestimonyTransparencyLog();
+    log.append({ ...sampleEntry(1), partnerId: 'partner-a', entryId: 'a-1' });
+    const signed = cosignedHead(log, secrets);
+    const proof = log.inclusionProof(0)!;
+    const docBase = buildPartnerAuditExport({
+      partnerId: 'partner-a',
+      exportedAtUtc: '2026-07-01T00:00:00.000Z',
+      cosignedHead: signed,
+      entries: [{ entry: { ...sampleEntry(99), partnerId: 'partner-a', entryId: 'a-1' }, proof }],
+    });
+    const doc = signPartnerAuditExport(docBase, 'operator-1', (payload) =>
+      hmacSign(secrets['operator-1']!, payload),
+    );
+    assert.equal(verifyPartnerAuditExportOffline(doc, verifier), false);
+  });
+
   it('rejects log entries that carry prohibited fields', () => {
     assert.throws(() =>
       assertNoTestimonyProhibitedFields({
