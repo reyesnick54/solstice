@@ -43,6 +43,12 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 `skyrey-constitution.ts` and `civic-integrity-guards.ts` both run under
 `npm run lint:architecture`.
 
+## Wave 10 testimony vault (simulation, switched off)
+
+- `src/testimony/` — retention, crypto-shredding, withdrawals, DP aggregate releases (ADR-0058)
+- Capability `skyrey-testimony-vault` remains `LICENSE_REQUIRED`; `TESTIMONY_VAULT_ENABLED = false`, `TESTIMONY_VAULT_SIMULATION_ONLY = true`
+- Published aggregate releases cannot be recalled after witness withdrawal
+
 ## Wave 9 API platform
 
 - `src/api/` — transport-free Wave 9 handlers, envelope, event log, representative signing (`@solstice/civic-integrity/api`); score-blind (may not import `src/measures`)

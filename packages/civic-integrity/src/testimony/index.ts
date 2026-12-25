@@ -15,6 +15,18 @@ export {
 } from './prohibited-fields.ts';
 export { productionRandomBytesPort, type RandomBytesPort } from './random-bytes.ts';
 export {
+  countEligibleTestimoniesForCell,
+  isTestimonyExcludedFromAggregationRun,
+} from './aggregation-eligibility.ts';
+export { tryCompleteTestimonyDeletion } from './deletion.ts';
+export {
+  countDestructionAttestationsFor,
+  sealShareDestructionAttestation,
+  testimonyDeletionThresholdMet,
+  type ShareDestructionAttestationV1,
+} from './destruction.ts';
+export { releaseTestimonyAggregateCount, type TestimonyDpAggregateReleaseV1 } from './dp-aggregate-release.ts';
+export {
   TESTIMONY_PARTNER_ENVELOPE_SCHEMA,
   sealTestimonyAtPartner,
   openTestimonyPlaintextAtPartner,
@@ -22,6 +34,7 @@ export {
   type TestimonyIntakeBundleV1,
   type TestimonyPartnerEnvelopeV1,
 } from './envelope.ts';
+export { assertHoldWithinMax, effectiveRetentionDeadlineUtc, sealRetentionHold, type RetentionHoldV1 } from './holds.ts';
 export {
   TESTIMONY_PUBLIC_ARTIFACT_SCHEMA,
   validateTestimonyPublicAnchor,
@@ -29,11 +42,32 @@ export {
 } from './public-artifact.ts';
 export { sealTestimonyHybridShare, openTestimonyHybridShare } from './hybrid-seal.ts';
 export {
+  SKYREY_TESTIMONY_PARAMS_SIMULATION_V1,
+  type TestimonyRetentionParameterSet,
+} from './params.ts';
+export { combineRemainingShares, testimonyKeyRecoverable } from './recovery.ts';
+export {
+  baseRetentionExpiresUtc,
+  testimonyRetentionExpiredAsOf,
+  testimonyRetentionPolicyFromParams,
+  type TestimonyRetentionPolicyV1,
+} from './retention-policy.ts';
+export {
   buildSimulationCustodianDirectory,
   buildSimulationCustodianSetV1,
   SIMULATION_CUSTODIAN_SET_ID,
   type SimulationCustodianV1,
 } from './simulation-custodians.ts';
+export { scheduleTestimonyDeletions, type ScheduledTestimonyRecordV1, type TestimonyDeletionSchedule } from './scheduler.ts';
+export { InMemorySealedPackageStore, type SealedPackageStore, type SealedTestimonyPackageV1 } from './store.ts';
+export { civicTestimonyTombstoneAnchorPurpose, sealTestimonyTombstone } from './tombstone.ts';
+export type { TestimonyCommitmentPublicV1, TestimonyMonthBucket, TestimonyTombstoneReason, TestimonyTombstoneV1 } from './types.ts';
+export {
+  signWithdrawalRequest,
+  verifyWithdrawalRequest,
+  type PartnerHmacRegistry,
+  type WithdrawalRequestV1,
+} from './withdrawal.ts';
 export {
   CUSTODIAN_SET_SCHEMA,
   custodianSetAnchorPurpose,
