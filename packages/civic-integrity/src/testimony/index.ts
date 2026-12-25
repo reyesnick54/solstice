@@ -19,17 +19,23 @@ export {
   isTestimonySimulationFixtureCaller,
 } from './fixture-caller.ts';
 export {
-  TESTIMONY_VAULT_ENABLED,
   TESTIMONY_VAULT_CAPABILITY_ID,
   TESTIMONY_SHAMIR_THRESHOLD,
   TESTIMONY_SHAMIR_SHARE_COUNT,
   TESTIMONY_LEGAL_REVIEW_STATE,
 } from './params.ts';
 export {
+  TESTIMONY_VAULT_ENABLED,
   TESTIMONY_VAULT_PUBLICATION_ENABLED,
   TESTIMONY_VAULT_SIMULATION_ONLY,
   assertTestimonyVaultDisabledForWave10,
 } from './flags.ts';
+export { gateTestimonyVaultSimulationPath, type TestimonyOperationGate } from './posture.ts';
+export {
+  TESTIMONY_PROHIBITED_FIELDS,
+  isTestimonyProhibitedField,
+  type TestimonyProhibitedField,
+} from './prohibited-fields.ts';
 export type { TestimonyVaultPorts } from './ports.ts';
 export { createInMemoryTestimonyPorts, type InMemoryTestimonyPorts } from './in-memory-ports.ts';
 export {
@@ -60,6 +66,7 @@ export {
   PRODUCTION_RANDOM_BYTES_PORT,
   type RandomBytesPort,
 } from './random-port.ts';
+export { productionRandomBytesPort } from './random-bytes.ts';
 export type { TestimonyVaultError, TestimonyVaultErrorCode } from './errors.ts';
 export {
   TESTIMONY_PARTNER_ENVELOPE_SCHEMA,

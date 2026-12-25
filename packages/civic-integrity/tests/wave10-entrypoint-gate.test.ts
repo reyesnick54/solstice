@@ -24,6 +24,8 @@ const GATE_ALLOWLIST = new Map<string, string>([
   ['sealTestimonyHybridShare', 'custodian hybrid seal helper'],
   ['openTestimonyHybridShare', 'custodian hybrid open helper'],
   ['buildSimulationCustodianDirectory', 'pure simulation fixture directory'],
+  ['productionRandomBytesPort', 'randomness port factory; no testimony persistence'],
+  ['gateTestimonyVaultSimulationPath', 'compile-time posture gate definition'],
 ]);
 
 const SENSITIVE_CALLEES = new Set([

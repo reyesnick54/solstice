@@ -2,7 +2,7 @@ import type { LiveCapabilityEnv } from '@solstice/config';
 
 import type { TestimonyDeploymentEnvironment } from './environment.ts';
 import type { TestimonySimulationFixtureCaller } from './fixture-caller.ts';
-import { TESTIMONY_VAULT_ENABLED } from './params.ts';
+import { TESTIMONY_VAULT_ENABLED } from './flags.ts';
 import type { RandomBytesPort } from './random-port.ts';
 import type { TestimonyVaultPorts } from './ports.ts';
 

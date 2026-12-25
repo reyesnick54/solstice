@@ -291,6 +291,38 @@ function isExchangeInstrumentPath(rel: string): boolean {
   return /listing|instrument|market/i.test(p);
 }
 
+function isTestimonyModulePath(rel: string): boolean {
+  return rel.replaceAll('\\', '/').startsWith(`${CIVIC_PKG}/src/testimony/`);
+}
+
+function importViolatesTestimonyMoneyBlind(spec: string): boolean {
+  const normalized = spec.replaceAll('\\', '/');
+  if (normalized.includes('/measures') || /@solstice\/civic-integrity\/measures/.test(normalized)) {
+    return true;
+  }
+  if (/\/(reward|emission)\b/.test(normalized)) {
+    return true;
+  }
+  if (normalized.includes('/testimony') && normalized.includes('/api')) {
+    return true;
+  }
+  if (/@solstice\/civic-integrity\/api/.test(normalized)) {
+    return true;
+  }
+  if (
+    normalized.includes('sunrey-exchange') ||
+    (normalized.includes('sunrey-chain') && /skyrey|voucher|native-asset/i.test(normalized))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function importIsTestimonyPlaintext(spec: string): boolean {
+  const normalized = spec.replaceAll('\\', '/');
+  return normalized.includes('testimony/plaintext') || normalized.includes('testimony\\plaintext');
+}
+
 function importViolatesScoreBlindness(spec: string): boolean {
   const normalized = spec.replaceAll('\\', '/');
   if (normalized.includes('civic-integrity') && normalized.includes('/measures')) {
@@ -376,6 +408,55 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
     const line = stripComments(raw);
 
     const i1ImportScope = isScoreBlindnessPath(posix);
+
+    if (isTestimonyModulePath(posix) && (line.includes('import ') || line.includes('require('))) {
+      for (const spec of parseImportSpecs(line)) {
+        if (importViolatesTestimonyMoneyBlind(spec)) {
+          findings.push(
+            finding(
+              'cip-p10-testimony-money-blind-import',
+              posix,
+              lineNo,
+              `P10 testimony plane must not import measures, rewards, emission, API, or SkyRey coin paths ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+
+    if (
+      !isTestimonyModulePath(posix) &&
+      !isTestOrFixture(posix) &&
+      (line.includes('import ') || line.includes('require('))
+    ) {
+      for (const spec of parseImportSpecs(line)) {
+        if (importIsTestimonyPlaintext(spec)) {
+          findings.push(
+            finding(
+              'cip-p10-testimony-plaintext-import',
+              posix,
+              lineNo,
+              `Testimony plaintext types are only importable inside src/testimony ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+
+    if (
+      !posix.includes('/testimony/fixtures/') &&
+      !isTestOrFixture(posix) &&
+      line.includes('createDeterministicRandomBytesPort')
+    ) {
+      findings.push(
+        finding(
+          'cip-p10-deterministic-random-bytes',
+          posix,
+          lineNo,
+          'createDeterministicRandomBytesPort is only allowed under src/testimony/fixtures/ or tests',
+        ),
+      );
+    }
 
     if (i1ImportScope && (line.includes('import ') || line.includes('require(') || line.includes('use '))) {
       for (const spec of parseImportSpecs(line)) {
