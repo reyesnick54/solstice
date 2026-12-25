@@ -23,6 +23,7 @@ import {
   TESTIMONY_RELEASE_EPSILON_CELL,
   TESTIMONY_RELEASE_EPSILON_YEAR_Q32,
   TESTIMONY_RELEASE_K_THRESHOLD,
+  TESTIMONY_RELEASE_MAX_CELLS_PER_WITNESS,
   TESTIMONY_RELEASE_PINNED_NOISE_THRESHOLD_T,
   TESTIMONY_RELEASE_QUERY_VERSION,
 } from './params.ts';
@@ -171,7 +172,7 @@ export function recomputeTestimonyReleaseNoise(input: {
   });
   const epsilonCell: RationalEpsilon = Object.freeze({
     num: BigInt(input.release.epsilonNum),
-    den: BigInt(input.release.epsilonDen) * 3n,
+    den: BigInt(input.release.epsilonDen) * BigInt(TESTIMONY_RELEASE_MAX_CELLS_PER_WITNESS),
   });
   const rng = new DetRng(`sunrey/civic/testimony_dp/${input.release.queryId}/${cellKeyId(cell)}`, seed);
   return input.trueCount + sampleDiscreteLaplace(rng, epsilonCell);
