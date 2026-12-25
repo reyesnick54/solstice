@@ -37,11 +37,18 @@ export function sealShareDestructionAttestation(input: {
   });
 }
 
+/** Distinct Shamir share indexes destroyed for a commitment (replay-safe). */
 export function countDestructionAttestationsFor(
   commitmentDigest: string,
   attestations: readonly ShareDestructionAttestationV1[],
 ): number {
-  return attestations.filter((a) => a.commitmentDigest === commitmentDigest).length;
+  const destroyedShareIndexes = new Set<number>();
+  for (const a of attestations) {
+    if (a.commitmentDigest === commitmentDigest) {
+      destroyedShareIndexes.add(a.shareIndex);
+    }
+  }
+  return destroyedShareIndexes.size;
 }
 
 export function testimonyDeletionThresholdMet(input: {

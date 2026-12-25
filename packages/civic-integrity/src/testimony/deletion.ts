@@ -34,12 +34,15 @@ export function tryCompleteTestimonyDeletion(input: {
   ) {
     return { completed: false };
   }
+  const uniqueAttestations = Object.freeze(
+    [...new Map(relevant.map((a) => [a.shareIndex, a] as const)).values()],
+  );
   const tombstone = sealTestimonyTombstone({
     commitmentDigest: input.commitmentDigest,
     testimonyId: input.testimonyId,
     reason: input.reason,
     completedAtUtc: input.completedAtUtc,
-    attestations: relevant,
+    attestations: uniqueAttestations,
   });
   const packageDeleted = input.store.deleteByTestimonyId(input.testimonyId);
   return { completed: true, tombstone, packageDeleted };
