@@ -337,6 +337,70 @@ function parseImportSpecs(line: string): string[] {
   return specs;
 }
 
+const TESTIMONY_PROHIBITED_FIELD_NAMES = [
+  'name',
+  'contact',
+  'phone',
+  'email',
+  'address',
+  'coordinates',
+  'preciseLocation',
+  'deviceId',
+  'ip',
+  'freeText',
+  'victim',
+  'perpetrator',
+  'witnessIdentity',
+] as const;
+
+function isTestimonyModulePath(rel: string): boolean {
+  return rel.replaceAll('\\', '/').startsWith(`${CIVIC_PKG}/src/testimony/`);
+}
+
+function mayImportTestimonyPlaintext(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  if (p.endsWith(`${CIVIC_PKG}/src/testimony/plaintext.ts`)) {
+    return true;
+  }
+  return p.startsWith(`${CIVIC_PKG}/src/testimony/aggregation/`);
+}
+
+function isCivicTestimonyFixturePath(rel: string): boolean {
+  const p = rel.replaceAll('\\', '/');
+  return p.startsWith('packages/civic-integrity/tests/') || p.startsWith('tools/architectural-linter/fixtures/skyrey-p10/');
+}
+
+function importViolatesTestimonyIsolation(spec: string): boolean {
+  const n = spec.replaceAll('\\', '/');
+  if (n.includes('measures') || n.includes('/reward') || n.includes('/emission')) {
+    return true;
+  }
+  if (n.includes('/api/') || n.endsWith('/api') || n.includes('ai-runtime') || n.includes('sunrey-exchange')) {
+    return true;
+  }
+  if (n.includes('voucher') || n.includes('/fees/') || n.endsWith('/fees')) {
+    return true;
+  }
+  return false;
+}
+
+function lineImportsTestimonyPlaintext(line: string): boolean {
+  return /plaintext\.ts|TestimonyPlaintext/.test(line) && (line.includes('import ') || line.includes('from '));
+}
+
+function testimonyProhibitedFieldObjectLiteral(line: string): string | null {
+  const stripped = stripQuotedStrings(stripComments(line));
+  if (!/\{/.test(stripped) && !/\w+\s*:/.test(stripped)) {
+    return null;
+  }
+  for (const field of TESTIMONY_PROHIBITED_FIELD_NAMES) {
+    if (new RegExp(`\\b${field}\\s*:`).test(stripped)) {
+      return field;
+    }
+  }
+  return null;
+}
+
 function gateDecisionConstructorLine(line: string): boolean {
   const trimmed = stripComments(line).trim();
   return (
@@ -654,6 +718,83 @@ export function lintSkyReyCipSource(rel: string, source: string, root: string): 
           ),
         );
       }
+    }
+
+    if (
+      isTestimonyModulePath(posix) &&
+      !mayImportTestimonyPlaintext(posix) &&
+      lineImportsTestimonyPlaintext(line)
+    ) {
+      findings.push(
+        finding(
+          'p10-testimony-plaintext-import',
+          posix,
+          lineNo,
+          'P10.1: TestimonyPlaintext may be imported only under src/testimony/aggregation',
+        ),
+      );
+    }
+
+    if (isTestimonyModulePath(posix) && (line.includes('import ') || line.includes('from '))) {
+      for (const spec of parseImportSpecs(line)) {
+        if (importViolatesTestimonyIsolation(spec)) {
+          findings.push(
+            finding(
+              'p10-testimony-score-money-blind-import',
+              posix,
+              lineNo,
+              `P10.1: src/testimony must not import measures, reward, emission, api, models, vouchers, fees, or Exchange ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+
+    if (
+      isTestimonyModulePath(posix) &&
+      !isTestOrFixture(posix) &&
+      testimonyProhibitedFieldObjectLiteral(line)
+    ) {
+      const field = testimonyProhibitedFieldObjectLiteral(line)!;
+      findings.push(
+        finding(
+          'p10-testimony-prohibited-field',
+          posix,
+          lineNo,
+          `P10.1: testimony object literals must not declare prohibited field '${field}'`,
+        ),
+      );
+    }
+
+    if (
+      !isTestimonyModulePath(posix) &&
+      !isTestOrFixture(posix) &&
+      !posix.startsWith('tools/architectural-linter/') &&
+      lineImportsTestimonyPlaintext(line)
+    ) {
+      findings.push(
+        finding(
+          'p10-testimony-plaintext-import',
+          posix,
+          lineNo,
+          'P10.1: TestimonyPlaintext may be imported only under src/testimony/aggregation',
+        ),
+      );
+    }
+
+    if (
+      !isCivicTestimonyFixturePath(posix) &&
+      !isTestOrFixture(posix) &&
+      /\bcreateDeterministicRandomBytesPort\s*\(/.test(line)
+    ) {
+      findings.push(
+        finding(
+          'p10-deterministic-random-fixture-only',
+          posix,
+          lineNo,
+          'P10.1: createDeterministicRandomBytesPort may be constructed only under tests/ or fixtures/',
+        ),
+      );
     }
   }
 

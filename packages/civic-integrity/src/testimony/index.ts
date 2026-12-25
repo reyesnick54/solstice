@@ -1,3 +1,29 @@
+/**
+ * Threshold Testimony Vault (Wave 10) — public surface excludes raw plaintext bytes
+ * except through partner simulation helpers; aggregation imports plaintext types directly.
+ */
+
+export {
+  TESTIMONY_VAULT_ENABLED,
+  TESTIMONY_COMMITMENT_SCHEMA,
+  TESTIMONY_PROHIBITED_FIELDS,
+  brandCustodianId,
+  brandCustodianSetId,
+  brandPartnerId,
+  brandTestimonyId,
+  parseMonthBucket,
+} from './types.ts';
+
+export type {
+  CustodianId,
+  CustodianSetId,
+  MonthBucket,
+  PartnerId,
+  TestimonyCommitmentV1,
+  TestimonyId,
+  TestimonyProhibitedField,
+} from './types.ts';
+
 export {
   TESTIMONY_VAULT_PUBLICATION_ENABLED,
   TESTIMONY_VAULT_SIMULATION_ONLY,

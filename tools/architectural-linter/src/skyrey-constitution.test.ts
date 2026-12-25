@@ -203,6 +203,34 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     assert.ok(hit);
   });
 
+  it('P10 testimony rules reject negative fixtures', () => {
+    const p10 = join(REPO_ROOT, 'tools/architectural-linter/fixtures/skyrey-p10');
+    const measuresBad = readFileSync(join(p10, 'bad-measures-import.source.txt'), 'utf8');
+    assert.ok(
+      lintSkyReyCipSource('packages/civic-integrity/src/testimony/bad-measures.ts', measuresBad, REPO_ROOT).some(
+        (r) => r.rule === 'p10-testimony-score-money-blind-import',
+      ),
+    );
+    const plaintextBad = readFileSync(join(p10, 'bad-plaintext-import.source.txt'), 'utf8');
+    assert.ok(
+      lintSkyReyCipSource('packages/civic-integrity/src/claim-engine/bad-plaintext.ts', plaintextBad, REPO_ROOT).some(
+        (r) => r.rule === 'p10-testimony-plaintext-import',
+      ),
+    );
+    const fieldBad = readFileSync(join(p10, 'bad-prohibited-field.source.txt'), 'utf8');
+    assert.ok(
+      lintSkyReyCipSource('packages/civic-integrity/src/testimony/bad-field.ts', fieldBad, REPO_ROOT).some(
+        (r) => r.rule === 'p10-testimony-prohibited-field',
+      ),
+    );
+    const randomBad = readFileSync(join(p10, 'bad-deterministic-random.source.txt'), 'utf8');
+    assert.ok(
+      lintSkyReyCipSource('packages/civic-integrity/src/testimony/bad-random.ts', randomBad, REPO_ROOT).some(
+        (r) => r.rule === 'p10-deterministic-random-fixture-only',
+      ),
+    );
+  });
+
   it('registers SkyRey guards in lint:architecture', () => {
     const cliSource = readFileSync(join(REPO_ROOT, 'tools/architectural-linter/src/cli.ts'), 'utf8');
     assert.match(cliSource, /lintSkyReyCipBoundary/);

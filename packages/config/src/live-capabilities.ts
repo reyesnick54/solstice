@@ -301,7 +301,7 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
     id: 'skyrey-testimony-vault',
     owner: 'packages/civic-integrity',
     description:
-      'Long-retention testimony vault for institutional right-of-reply material (Wave 0: LICENSE_REQUIRED; not activatable without licence).',
+      'Threshold testimony vault for partner-encrypted firsthand testimony (Wave 10: LICENSE_REQUIRED; not activatable without licence).',
     fundsClass: 'CUSTOMER_FUNDS',
     status: 'LICENSE_REQUIRED',
     licenseReference: null,

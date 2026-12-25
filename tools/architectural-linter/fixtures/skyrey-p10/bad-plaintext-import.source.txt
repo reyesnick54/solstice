@@ -1,0 +1,3 @@
+import type { TestimonyPlaintext } from '../plaintext.ts';
+
+export type Bad = TestimonyPlaintext;

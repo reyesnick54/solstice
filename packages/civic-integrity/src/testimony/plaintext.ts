@@ -1,4 +1,4 @@
-/** Partner-held testimony bytes — must not be imported outside src/testimony. */
+/** Partner-held testimony bytes — must not be imported outside src/testimony (aggregation consumes after open). */
 
 const TESTIMONY_PLAINTEXT_BRAND = Symbol.for('solstice.cip.testimony.plaintext.v1');
 
@@ -21,7 +21,7 @@ export function isTestimonyPlaintext(value: unknown): value is TestimonyPlaintex
   return (
     typeof value === 'object' &&
     value !== null &&
-  'brand' in value &&
+    'brand' in value &&
     (value as TestimonyPlaintext).brand === TESTIMONY_PLAINTEXT_BRAND &&
     (value as TestimonyPlaintext).bytes instanceof Uint8Array
   );
