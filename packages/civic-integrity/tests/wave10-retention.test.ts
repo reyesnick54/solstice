@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { asUtcInstant } from '@solstice/domain';
-import { shamirSplitSecret } from '@solstice/security';
+import { shamirSplitGf256, unwrapSecurity } from '@solstice/security';
 
 import {
   countEligibleTestimoniesForCell,
@@ -58,12 +58,11 @@ describe('P10.8 testimony retention and deletion', () => {
       partnerId: PARTNER_A,
       monthBucket,
       sealed: {
-        algorithm: 'AES-256-GCM',
-        ivB64: '',
-        authTagB64: '',
-        ciphertextB64: '',
-        aadB64: '',
-        keyCommitmentHex: '00',
+        schemaVersion: 'security.aead_hmac_commitment.v1',
+        iv: '',
+        authTag: '',
+        ciphertext: '',
+        keyCommitmentHex: '00'.repeat(64),
       },
     });
     const duplicateTriple = [1, 1, 1].map((shareIndex) =>
@@ -85,12 +84,20 @@ describe('P10.8 testimony retention and deletion', () => {
 
   it('requires three destruction attestations before deletion completes and key is unrecoverable', () => {
     const secret = Uint8Array.from({ length: 32 }, (_, i) => i + 1);
-    const split = shamirSplitSecret({
-      secret,
-      threshold: PARAMS.thresholdShares,
-      shareCount: PARAMS.totalShares,
-      randomByte: () => 3,
-    });
+    let counter = 0;
+    const split = unwrapSecurity(
+      shamirSplitGf256({
+        secret,
+        threshold: PARAMS.thresholdShares,
+        shareCount: PARAMS.totalShares,
+        randomCoefficient: (n) =>
+          Uint8Array.from({ length: n }, () => {
+            counter += 1;
+            return (counter * 31 + 17) & 0xff;
+          }),
+      }),
+    );
+    const sharesByIndex = new Map(split.map((s) => [s.shareIndex, s.shareBytes]));
     const destroyed = new Set<number>();
     let attestations = [] as ReturnType<typeof attestation>[];
     const store = new InMemorySealedPackageStore();
@@ -100,12 +107,11 @@ describe('P10.8 testimony retention and deletion', () => {
       partnerId: PARTNER_A,
       monthBucket,
       sealed: {
-        algorithm: 'AES-256-GCM',
-        ivB64: '',
-        authTagB64: '',
-        ciphertextB64: '',
-        aadB64: '',
-        keyCommitmentHex: '00',
+        schemaVersion: 'security.aead_hmac_commitment.v1',
+        iv: '',
+        authTag: '',
+        ciphertext: '',
+        keyCommitmentHex: '00'.repeat(64),
       },
     });
 
@@ -134,7 +140,7 @@ describe('P10.8 testimony retention and deletion', () => {
       const key = combineRemainingShares({
         thresholdShares: PARAMS.thresholdShares,
         totalShares: PARAMS.totalShares,
-        sharesByIndex: split.shares,
+        sharesByIndex,
         destroyedShareIndexes: destroyed,
       });
       assert.ok(key);

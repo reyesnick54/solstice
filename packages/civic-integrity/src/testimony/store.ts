@@ -1,13 +1,13 @@
 /** In-memory sealed package store (SIMULATION). Plaintext never indexed by public digests. */
 
-import type { AeadCommitCiphertext } from '@solstice/security';
+import type { AeadHmacCommitmentV1 } from '@solstice/security';
 
 export type SealedTestimonyPackageV1 = Readonly<{
   readonly testimonyId: string;
   readonly commitmentDigest: string;
   readonly partnerId: string;
   readonly monthBucket: string;
-  readonly sealed: AeadCommitCiphertext;
+  readonly sealed: AeadHmacCommitmentV1;
 }>;
 
 export interface SealedPackageStore {

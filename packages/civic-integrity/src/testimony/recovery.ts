@@ -1,4 +1,4 @@
-import { shamirCombineShares } from '@solstice/security';
+import { shamirCombineGf256, type ShamirShareV1 } from '@solstice/security';
 
 /** Whether enough shares remain to recover the data key after custodian destruction. */
 export function testimonyKeyRecoverable(input: {
@@ -23,15 +23,16 @@ export function combineRemainingShares(input: {
   })) {
     return null;
   }
-  const remaining = new Map<number, Uint8Array>();
-  for (const [idx, bytes] of input.sharesByIndex) {
-    if (!input.destroyedShareIndexes.has(idx)) {
-      remaining.set(idx, bytes);
+  const shares: ShamirShareV1[] = [];
+  for (const [shareIndex, shareBytes] of input.sharesByIndex) {
+    if (!input.destroyedShareIndexes.has(shareIndex)) {
+      shares.push({
+        schemaVersion: 'security.shamir.share.v1',
+        shareIndex,
+        shareBytes,
+      });
     }
   }
-  try {
-    return shamirCombineShares({ threshold: input.thresholdShares, shares: remaining });
-  } catch {
-    return null;
-  }
+  const combined = shamirCombineGf256(input.thresholdShares, shares);
+  return combined.ok ? combined.value : null;
 }

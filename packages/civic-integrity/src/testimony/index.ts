@@ -1,20 +1,6 @@
 /** Threshold Testimony Vault (Wave 10) — public surface; no plaintext testimony types. */
 
 export {
-<<<<<<< HEAD
-  TESTIMONY_VAULT_ENABLED,
-  TESTIMONY_VAULT_PUBLICATION_ENABLED,
-  TESTIMONY_VAULT_SIMULATION_ONLY,
-  assertTestimonyVaultDisabledForWave10,
-} from './flags.ts';
-export { gateTestimonyVaultSimulationPath, type TestimonyOperationGate } from './posture.ts';
-export {
-  TESTIMONY_PROHIBITED_FIELDS,
-  isTestimonyProhibitedField,
-  type TestimonyProhibitedField,
-} from './prohibited-fields.ts';
-export { productionRandomBytesPort, type RandomBytesPort } from './random-bytes.ts';
-=======
   countEligibleTestimoniesForCell,
   isTestimonyExcludedFromAggregationRun,
 } from './aggregation-eligibility.ts';
@@ -26,7 +12,6 @@ export {
   type ShareDestructionAttestationV1,
 } from './destruction.ts';
 export { releaseTestimonyAggregateCount, type TestimonyDpAggregateReleaseV1 } from './dp-aggregate-release.ts';
->>>>>>> 13334fe49 (P10.8: testimony retention, withdrawal, and crypto-shredding deletion)
 export {
   TESTIMONY_PARTNER_ENVELOPE_SCHEMA,
   sealTestimonyAtPartner,
@@ -36,6 +21,7 @@ export {
   type TestimonyPartnerEnvelopeV1,
 } from './envelope.ts';
 export {
+  TESTIMONY_VAULT_ENABLED,
   TESTIMONY_VAULT_PUBLICATION_ENABLED,
   TESTIMONY_VAULT_SIMULATION_ONLY,
   assertTestimonyVaultDisabledForWave10,
@@ -58,11 +44,18 @@ export {
   SKYREY_TESTIMONY_PARAMS_SIMULATION_V1,
   type TestimonyRetentionParameterSet,
 } from './params.ts';
+export { gateTestimonyVaultSimulationPath, type TestimonyOperationGate } from './posture.ts';
+export {
+  TESTIMONY_PROHIBITED_FIELDS,
+  isTestimonyProhibitedField,
+  type TestimonyProhibitedField,
+} from './prohibited-fields.ts';
 export {
   TESTIMONY_PUBLIC_ARTIFACT_SCHEMA,
   validateTestimonyPublicAnchor,
   type TestimonyPublicAnchorV1,
 } from './public-artifact.ts';
+export { productionRandomBytesPort, type RandomBytesPort } from './random-bytes.ts';
 export { combineRemainingShares, testimonyKeyRecoverable } from './recovery.ts';
 export {
   baseRetentionExpiresUtc,
