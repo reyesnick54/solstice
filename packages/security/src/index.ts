@@ -249,6 +249,35 @@ export {
 } from './testimony-key-commitment.ts';
 
 export {
+  AEAD_HMAC_COMMITMENT_ALGORITHM,
+  openAeadHmacCommitment,
+  sealAeadHmacCommitment,
+  type AeadHmacCommitmentV1,
+} from './aead-hmac-commitment.ts';
+
+export {
+  rfc9162ConsistencyProof,
+  rfc9162InclusionProof,
+  rfc9162LeafDigestHex,
+  rfc9162MerkleRoot,
+  rfc9162VerifyInclusion,
+  type Rfc9162ConsistencyProof,
+  type Rfc9162InclusionProof,
+} from './rfc9162-merkle.ts';
+
+export {
+  gf256Add,
+  gf256Div,
+  gf256Mul,
+  shamirCombineGf256,
+  shamirSplitGf256,
+  type ShamirShareV1,
+  type ShamirSplitInput,
+} from './shamir-gf256.ts';
+
+export { shamirProactiveRenewGf256, type ShamirRenewInput } from './shamir-share-renewal.ts';
+
+export {
   CRYPTO_POLICY_ENGINE_ID,
   CRYPTO_POLICY_MUTATION_API,
   CRYPTO_POLICY_OUTCOMES,
