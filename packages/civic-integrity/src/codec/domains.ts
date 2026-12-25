@@ -149,6 +149,7 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/testimony_content_commit/v1',
   'sunrey/civic/testimony_share_commit/v1',
   'sunrey/civic/testimony_custodian_set/v1',
+  'sunrey/civic/testimony_intake_anchor/v1',
   'sunrey/civic/testimony_audit/v1',
   'sunrey/civic/testimony_anchor/v1',
   'sunrey/civic/testimony_ceremony/v1',
