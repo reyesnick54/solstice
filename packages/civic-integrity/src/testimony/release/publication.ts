@@ -109,10 +109,14 @@ export function proposeTestimonyReleaseClaim(input: {
   readonly subjectId: string;
   readonly proposedAt: UtcInstant;
 }): Claim & { readonly status: 'PROPOSED' } {
-  return createProposedClaim({
+  const proposed = createProposedClaim({
     claimId: claimId(input.claimId),
     recordedAt: input.proposedAt,
   });
+  if (proposed.status !== 'PROPOSED') {
+    throw new Error('createProposedClaim invariant');
+  }
+  return proposed as Claim & { readonly status: 'PROPOSED' };
 }
 
 export function submitTestimonyReleaseForVerification(
