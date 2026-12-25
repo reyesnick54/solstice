@@ -8,7 +8,6 @@ import {
   secureRandomBytes,
   shamirCombineShares,
   shamirLagrangeCoefficientAtZero,
-  shamirRandomPolynomialWithConstant,
   shamirSplitSecret,
   type ShamirShare,
 } from '@solstice/security';
