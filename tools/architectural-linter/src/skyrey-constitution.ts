@@ -984,6 +984,71 @@ function lintScoreBlindTransitiveMeasuresImports(root: string): Finding[] {
   return findings;
 }
 
+const TESTIMONY_SRC = `${CIVIC_PKG}/src/testimony`;
+
+function importSpecTargetsTestimony(spec: string): boolean {
+  return (
+    spec.includes('/testimony') ||
+    spec === '@solstice/civic-integrity/testimony' ||
+    spec.endsWith('/testimony/index.ts')
+  );
+}
+
+function testimonyImportViolatesScoreBlind(spec: string): boolean {
+  const n = spec.replaceAll('\\', '/');
+  return (
+    /\/measures\b|\/reward\b|\/emission\b|\/src\/api\b|@solstice\/civic-integrity\/api/.test(n) ||
+    /sunrey-exchange|skyrey.*coin|blind.?voucher/i.test(n)
+  );
+}
+
+/** Wave 10 P10.1: testimony vault is score-blind and money-blind. */
+function lintTestimonyVaultP101(rel: string, source: string): Finding[] {
+  const posix = rel.replaceAll('\\', '/');
+  if (isTestOrFixture(posix)) {
+    return [];
+  }
+  const findings: Finding[] = [];
+  const lines = source.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const lineNo = i + 1;
+    const line = stripComments(lines[i] ?? '');
+    if (!line.includes('import ') && !line.includes('require(')) {
+      continue;
+    }
+    for (const spec of parseImportSpecs(line)) {
+      if (posix.startsWith(`${TESTIMONY_SRC}/`) || posix === `${TESTIMONY_SRC}/index.ts`) {
+        if (testimonyImportViolatesScoreBlind(spec)) {
+          findings.push(
+            finding(
+              'cip-p10-1-testimony-score-blind-import',
+              posix,
+              lineNo,
+              `P10.1: testimony vault must not import measures, reward, emission, API, or SkyRey coin paths ('${spec}')`,
+            ),
+          );
+        }
+      } else if (
+        posix.startsWith(`${CIVIC_PKG}/src/`) &&
+        !posix.startsWith(`${TESTIMONY_SRC}/`) &&
+        posix !== `${TESTIMONY_SRC}/index.ts`
+      ) {
+        if (importSpecTargetsTestimony(spec)) {
+          findings.push(
+            finding(
+              'cip-p10-1-testimony-plaintext-boundary',
+              posix,
+              lineNo,
+              `P10.1: only src/testimony may import testimony plaintext modules ('${spec}')`,
+            ),
+          );
+        }
+      }
+    }
+  }
+  return findings;
+}
+
 function lintCivicUnlinkability(rel: string, source: string): Finding[] {
   const findings: Finding[] = [];
   const blocks = source.split(/export\s+(?:type|interface)\s+/);
@@ -1043,6 +1108,7 @@ export function lintSkyReyCipBoundary(root: string): Finding[] {
       const rel = relative(root, file).replaceAll('\\', '/');
       const source = readFileSync(file, 'utf8');
       findings.push(...lintSkyReyCipSource(rel, source, root));
+      findings.push(...lintTestimonyVaultP101(rel, source));
     }
   }
 
