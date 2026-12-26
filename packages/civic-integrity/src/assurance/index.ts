@@ -1,4 +1,9 @@
+export * from './audit-package.ts';
+export * from './canonical-report.ts';
 export { stableAssuranceJson } from './canonical-json.ts';
+export * from './capability-state-proof.ts';
+export * from './counsel-packs.ts';
+export * from './go-no-go.ts';
 export {
   measureSkyreyCivicPerformance,
   SKYREY_CIVIC_GO_NO_GO_THRESHOLDS_MS,
@@ -7,6 +12,11 @@ export {
   type SkyreyCivicLatencySample,
   type SkyreyCivicPerformanceReportV1,
 } from './performance.ts';
+export * from './perf-qualify.ts';
+export * from './qualification-report.ts';
+export * from './qualify-steps.ts';
+export * from './remediation-tracker.ts';
+export * from './threat-coverage.ts';
 export {
   SKYREY_FORMAL_CLAIM_LANGUAGE,
   SKYREY_FORMAL_NOT_WHOLE_SYSTEM,
@@ -41,7 +51,6 @@ export const SKYREY_FORMAL_ASSURANCE_CAPABILITY = Object.freeze({
 /**
  * P11.5 SkyRey civic disaster-recovery assurance (simulation only).
  */
-
 export {
   buildIntegrityExportNdjson,
   civicEventEnvelopeBytes,

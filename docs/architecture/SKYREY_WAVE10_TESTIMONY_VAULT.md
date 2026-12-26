@@ -103,3 +103,5 @@ node --experimental-strip-types --disable-warning=ExperimentalWarning --test \
   packages/civic-integrity/tests/wave10-threat-t9-bad-share.test.ts \
   packages/civic-integrity/tests/wave10-threat-t10-coercion.test.ts
 ```
+
+Wave 11 closure: [SKYREY_COMPLETION_REPORT.md](./SKYREY_COMPLETION_REPORT.md).

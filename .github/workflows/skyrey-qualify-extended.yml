@@ -1,0 +1,34 @@
+name: SkyRey qualification extended
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 5 * * 0"
+
+permissions:
+  contents: read
+
+jobs:
+  skyrey-qualify-extended:
+    name: skyrey-qualify --extended
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install from lockfile
+        run: npm ci --ignore-scripts
+
+      - name: Setup Rust (repository-pinned toolchain)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.83.0
+
+      - name: SkyRey extended qualification
+        run: npm run skyrey:qualify:extended
