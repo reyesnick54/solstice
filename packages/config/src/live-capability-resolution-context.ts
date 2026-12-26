@@ -6,8 +6,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 import {
-  createCapabilityActivationStore,
-  type CapabilityActivationRecord,
+  createActivationStoreWithActiveCapabilities,
   type CapabilityActivationStore,
 } from './capability-activation-state-machine.ts';
 import type { ResolveLiveCapabilitiesOptions } from './live-capabilities.ts';
@@ -19,20 +18,7 @@ export function liveCapabilityResolutionContextStore(): CapabilityActivationStor
 }
 
 export function capabilityActivationStoreWithActive(ids: readonly string[]): CapabilityActivationStore {
-  const initial: Record<string, CapabilityActivationRecord> = {};
-  for (const capabilityId of ids) {
-    initial[capabilityId] = Object.freeze({
-      capabilityId,
-      state: 'ACTIVE',
-      evidenceDigests: null,
-      proposerId: null,
-      approvals: Object.freeze([]),
-      scheduledAtUtc: null,
-      vetoApproverId: null,
-      transitionCount: 0,
-    });
-  }
-  return createCapabilityActivationStore(initial);
+  return createActivationStoreWithActiveCapabilities(ids);
 }
 
 export function runWithLiveCapabilityResolutionOptions<T>(
