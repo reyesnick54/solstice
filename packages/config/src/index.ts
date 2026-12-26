@@ -93,6 +93,11 @@ export {
 } from './live-capabilities.ts';
 
 export {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from './live-capability-resolution-context.ts';
+
+export {
   CAPABILITY_ACTIVATION_LIFECYCLE_STATES,
   CAPABILITY_ACTIVATION_SCHEMA,
   CAPABILITY_ACTIVATION_TIME_LOCK_MS,

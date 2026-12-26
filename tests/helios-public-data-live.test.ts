@@ -8,6 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
+import {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '../packages/config/src/live-capability-resolution-context.ts';
 import { assertLiveCapabilityActive } from '../packages/config/src/live-capabilities.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
@@ -44,10 +48,15 @@ describe('HELIOS public data (helios.data.public)', () => {
   });
 
   it('live transports construct when capability and credentials are present', () => {
-    assert.doesNotThrow(() => new HeliosFredLiveTransport({ env: LIVE_ENV }));
-    assert.doesNotThrow(() => new HeliosSecEdgarLiveTransport({ env: LIVE_ENV }));
-    assert.doesNotThrow(() => new HeliosEiaLiveTransport({ env: LIVE_ENV }));
-    assert.doesNotThrow(() => assertLiveCapabilityActive('helios.data.public', LIVE_ENV));
+    runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['helios.data.public']) },
+      () => {
+        assert.doesNotThrow(() => new HeliosFredLiveTransport({ env: LIVE_ENV }));
+        assert.doesNotThrow(() => new HeliosSecEdgarLiveTransport({ env: LIVE_ENV }));
+        assert.doesNotThrow(() => new HeliosEiaLiveTransport({ env: LIVE_ENV }));
+        assert.doesNotThrow(() => assertLiveCapabilityActive('helios.data.public', LIVE_ENV));
+      },
+    );
   });
 
   it('parses FRED vintages into separate revision sequences with release-time knowableAt', () => {

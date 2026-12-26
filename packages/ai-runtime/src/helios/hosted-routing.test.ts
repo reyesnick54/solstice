@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '../../../config/src/live-capability-resolution-context.ts';
 import { FrozenClock } from '../../../config/src/clock.ts';
 import { asCustomerId } from '../../../domain/src/customer.ts';
 import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
@@ -81,6 +85,9 @@ describe('HELIOS hosted AI routing', () => {
   });
 
   it('routes to hosted provider when S3M is down and capability is active', () => {
+    runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['ai.provider.internal_testing']) },
+      () => {
     const env = {
       S3M_BASE_URL: 'https://s3m.internal',
       SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
@@ -129,6 +136,8 @@ describe('HELIOS hosted AI routing', () => {
     if (decision.ok) {
       assert.equal(decision.value.primary, 'ANTHROPIC');
     }
+      },
+    );
   });
 
   it('fails closed when capability is inactive', () => {

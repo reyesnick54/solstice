@@ -26,6 +26,7 @@ import {
   isCapabilityActivationStateActive,
   productionCapabilityActivationStore,
 } from './capability-activation-state-machine.ts';
+import { liveCapabilityResolutionContextStore } from './live-capability-resolution-context.ts';
 
 export type LiveFundsClass = 'COMPANY_TREASURY' | 'CUSTOMER_FUNDS' | 'NO_FUNDS';
 
@@ -352,7 +353,10 @@ export function resolveLiveCapabilities(
   env: LiveCapabilityEnv = process.env,
   options?: ResolveLiveCapabilitiesOptions,
 ): LiveCapabilityResolution {
-  const activationStore = options?.activationStore ?? productionCapabilityActivationStore;
+  const activationStore =
+    options?.activationStore ??
+    liveCapabilityResolutionContextStore() ??
+    productionCapabilityActivationStore;
   const requested = (env[LIVE_CAPABILITIES_ENV] ?? '')
     .split(',')
     .map((s) => s.trim())
