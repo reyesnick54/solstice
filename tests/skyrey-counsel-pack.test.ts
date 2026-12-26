@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -44,6 +45,10 @@ describe('P11.8 SkyRey counsel evidence pack', () => {
       const manifest = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
       assert.equal(manifest.packDigest, expected.packDigest);
       assert.equal(canonicalJson(pack), `${canonicalJson(expected)}\n`.trimEnd());
+      const packBytes = readFileSync(join(out, 'counsel-pack.json'));
+      const fileSha256 = createHash('sha256').update(packBytes).digest('hex');
+      assert.equal(manifest.artifacts[0].sha256, fileSha256);
+      assert.notEqual(manifest.artifacts[0].sha256, expected.packDigest);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }

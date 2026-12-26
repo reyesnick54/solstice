@@ -4,6 +4,7 @@ import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { canonicalJson } from '../packages/evidence/src/vault.ts';
+import { sha256FileHex } from '../packages/civic-integrity/src/assurance/canonical.ts';
 import {
   buildCounselEvidencePack,
   defaultCounselPackRepoRoot,
@@ -21,6 +22,7 @@ mkdirSync(outDir, { recursive: true });
 const pack = buildCounselEvidencePack({ repoRoot });
 const packPath = join(outDir, 'counsel-pack.json');
 writeFileSync(packPath, `${canonicalJson(pack)}\n`);
+const counselPackFileSha256 = sha256FileHex(packPath);
 
 const manifest = {
   schema: 'sunrey.skyrey.counsel_pack_manifest.v1',
@@ -29,7 +31,7 @@ const manifest = {
   artifacts: [
     {
       name: 'counsel-pack.json',
-      sha256: pack.packDigest,
+      sha256: counselPackFileSha256,
     },
   ],
 };
