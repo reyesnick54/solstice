@@ -21,7 +21,7 @@ import { loadIntegrityFixtureCatalog } from '../integrity-read/fixture-catalog.t
 import { BRIGADING_CAMPAIGN_MIN_ATTACKS, runBrigadingResistanceCampaign } from './brigading-campaign.ts';
 import { runReidentificationSuite, type ReidentificationSuiteInput } from './reidentification.ts';
 
-export type DataProvenance = 'SIMULATION' | 'TESTNET' | 'PRODUCTION';
+export type DataProvenance = 'SIMULATION' | 'TESTNET' | 'PRODUCTION' | 'NO_DATA';
 export type GoNoGoMetricStatus = 'MET' | 'NOT_MET' | 'NO_DATA';
 export type GoNoGoDecision = 'GO' | 'NO_GO';
 
@@ -124,14 +124,11 @@ function extractionPrecisionPpm(): number {
   const predictions = new Map<string, EngineModelPredictionV1>();
   for (const item of items) {
     predictions.set(item.itemId, {
-      schemaVersion: 'cip.engine_model_prediction.v1',
       itemId: item.itemId,
-      modelId: 'fixture-model',
-      modelVersion: 'wave5-fixture',
       predictedClaimType: item.curatorALabel.claimType,
       matchedGoldClaimType: true,
       abstained: false,
-      confidencePpm: 900_000n,
+      confidencePpm: '900000',
       citationsValid: true,
     });
   }
@@ -293,7 +290,7 @@ export function metricEligibleForGo(metric: GoNoGoMetricV1): boolean {
   if (metric.metricId === 'brigading_resistance') {
     return true;
   }
-  if (metric.provenance === 'SIMULATION' || metric.provenance === 'TESTNET' || metric.provenance === 'NO_DATA') {
+  if (metric.provenance !== 'PRODUCTION') {
     return false;
   }
   return true;
