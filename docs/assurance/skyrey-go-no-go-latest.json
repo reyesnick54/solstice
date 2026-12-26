@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "skyrey.assurance.go_no_go_report.v1",
+  "metrics": [
+    {
+      "metricId": "de_anonymisation_incidents",
+      "definition": "Contributors identified through CIP systems (incident register plus automated re-identification suite).",
+      "dataSource": "docs/assurance/skyrey-incidents.json + reidentification suite",
+      "provenance": "SIMULATION",
+      "targetDescription": "target=0 incidents",
+      "status": "MET",
+      "observed": "incidents=0 (register=0, reid=0)"
+    },
+    {
+      "metricId": "status_reversal_rate",
+      "definition": "Share of corroborated claims later reversed by new evidence.",
+      "dataSource": "claim status history (no production feed on main)",
+      "provenance": "NO_DATA",
+      "targetDescription": "target<3%",
+      "status": "NO_DATA",
+      "observed": "NO_PRODUCTION_HISTORY"
+    },
+    {
+      "metricId": "verifier_calibration",
+      "definition": "Mean Brier score of settled verifier ballots.",
+      "dataSource": "settled ballot sample (fixture-derived)",
+      "provenance": "SIMULATION",
+      "targetDescription": "target mean Brier Q32<0.15 (≈64424509/2^32)",
+      "status": "NOT_MET",
+      "observed": "meanBrierQ32=5349555782062964736"
+    },
+    {
+      "metricId": "bridging_health",
+      "definition": "Share of corroborations meeting dispersion δ with margin.",
+      "dataSource": "PoBV simulator no_attack scenario",
+      "provenance": "SIMULATION",
+      "targetDescription": "target>80% corroborations meet δ",
+      "status": "NOT_MET",
+      "observed": "sharePercent=8.25"
+    },
+    {
+      "metricId": "brigading_resistance",
+      "definition": "Coordinated-stake campaigns that change a claim status (simulation).",
+      "dataSource": "Wave 6 gate simulator (wave6_gate_brigade_fixture, fixtures wave6-collusion / scenarios-v2)",
+      "provenance": "SIMULATION",
+      "targetDescription": "target=0 coordinated status changes (≥200 attacks)",
+      "status": "MET",
+      "observed": "attacks=200 statusChanges=0"
+    },
+    {
+      "metricId": "extraction_quality",
+      "definition": "Precision of corroborated commitment extractions against a labelled gold set.",
+      "dataSource": "P53 fixture gold set + fixture model predictions",
+      "provenance": "TESTNET",
+      "targetDescription": "target precision>95%",
+      "status": "MET",
+      "observed": "precisionPercent=100"
+    },
+    {
+      "metricId": "coverage",
+      "definition": "Subject-domains meeting κ_min.",
+      "dataSource": "measure/gold-set fixture regions vs κ_min jurisdictions",
+      "provenance": "TESTNET",
+      "targetDescription": "target≥50 jurisdictions",
+      "status": "NOT_MET",
+      "observed": "jurisdictionsMeetingKappaMin=3"
+    },
+    {
+      "metricId": "due_process",
+      "definition": "Rebuttals resolved within one challenge cycle.",
+      "dataSource": "Wave 5 rebuttal fixture (no production SLA feed)",
+      "provenance": "NO_DATA",
+      "targetDescription": "target>90% rebuttals resolved in one cycle",
+      "status": "NO_DATA",
+      "observed": "NO_PRODUCTION_REBUTTAL_SLA_FEED"
+    },
+    {
+      "metricId": "institutional_demand",
+      "definition": "Paying design partners recorded by contract digest.",
+      "dataSource": "docs/assurance/skyrey-design-partner-contracts.json",
+      "provenance": "NO_DATA",
+      "targetDescription": "target≥3 paying design partners",
+      "status": "NO_DATA",
+      "observed": "contractDigests=0"
+    }
+  ],
+  "decision": "NO_GO",
+  "decisionReasons": [
+    "de_anonymisation_incidents: status=MET provenance=SIMULATION observed=incidents=0 (register=0, reid=0)",
+    "status_reversal_rate: status=NO_DATA provenance=NO_DATA observed=NO_PRODUCTION_HISTORY",
+    "verifier_calibration: status=NOT_MET provenance=SIMULATION observed=meanBrierQ32=5349555782062964736",
+    "bridging_health: status=NOT_MET provenance=SIMULATION observed=sharePercent=8.25",
+    "extraction_quality: status=MET provenance=TESTNET observed=precisionPercent=100",
+    "coverage: status=NOT_MET provenance=TESTNET observed=jurisdictionsMeetingKappaMin=3",
+    "due_process: status=NO_DATA provenance=NO_DATA observed=NO_PRODUCTION_REBUTTAL_SLA_FEED",
+    "institutional_demand: status=NO_DATA provenance=NO_DATA observed=contractDigests=0"
+  ],
+  "reportDigest": "3e58b010aaa78c3abedbcb1899def9dcb6a41d809af6980bc1f269990de14f1a",
+  "runMetadata": {
+    "evaluatedAtUtc": "2026-12-26T07:01:39.520Z",
+    "gitSha": "8f177ac2bdfcb546673210a094335fd1d4c2cc76"
+  },
+  "evidenceVaultPayloadSha256": "03ba7a1162aba5f940fad89dd3461353d29f7d1f2324415c08ac59d5ab8c5e29"
+}

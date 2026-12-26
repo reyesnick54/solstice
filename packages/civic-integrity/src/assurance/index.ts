@@ -73,3 +73,40 @@ export {
   type ReanchorPlanOutcome,
   type ReanchorRecordV1,
 } from './reanchor.ts';
+
+/**
+ * P11.6 SkyRey go/no-go trust metrics (simulation only).
+ */
+
+export {
+  BRIGADING_CAMPAIGN_MIN_ATTACKS,
+  runBrigadingResistanceCampaign,
+  type BrigadingCampaignResultV1,
+} from './brigading-campaign.ts';
+
+export {
+  runReidentificationSuite,
+  reidentificationSuiteDigest,
+  type ReidentificationAttemptV1,
+  type ReidentificationSuiteInput,
+} from './reidentification.ts';
+
+export {
+  buildDefaultGoNoGoInputs,
+  buildGoNoGoMetrics,
+  buildGoNoGoReport,
+  decideGoNoGo,
+  dispersionCheckDisabledCorroboration,
+  goNoGoReportDigestBody,
+  metricEligibleForGo,
+  renderGoNoGoMarkdown,
+  sealGoNoGoReportToVault,
+  type DataProvenance,
+  type DesignPartnerContractsV1,
+  type GoNoGoDecision,
+  type GoNoGoInputs,
+  type GoNoGoMetricId,
+  type GoNoGoMetricV1,
+  type GoNoGoReportV1,
+  type SkyreyIncidentRegisterV1,
+} from './go-no-go.ts';
