@@ -277,6 +277,12 @@ jobs:
           npm run sunrey-ceremony -- rehearse
           npm run sunrey-launch -- production verify
           npm run qualify:backend-rc
+      - name: Setup Rust (SkyRey qualification)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.83.0
+      - name: SkyRey qualification (smoke)
+        run: npm run skyrey:qualify
       - name: Strict TypeScript debt report
         continue-on-error: true
         run: npm run typecheck

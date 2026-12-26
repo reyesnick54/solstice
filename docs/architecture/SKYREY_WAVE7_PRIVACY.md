@@ -25,3 +25,5 @@
 
 Bearer record keys; two-issuer holders; issuance timing (mandatory ordering rule); redemption timing and address
 reuse; RSA not post-quantum for unforgeability. See ADR-0055.
+
+Wave 11 closure: [SKYREY_COMPLETION_REPORT.md](./SKYREY_COMPLETION_REPORT.md).

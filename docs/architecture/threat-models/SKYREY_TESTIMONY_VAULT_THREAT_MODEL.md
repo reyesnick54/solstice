@@ -75,56 +75,56 @@ flowchart LR
 
 | ID | STRIDE | Threat | Control | Test | Residual |
 | --- | --- | --- | --- | --- | --- |
-| TV-ENC-S | Spoofing | Fake partner id on package | Partner registry + authenticated partner credentials (P10.3) | `packages/civic-integrity/tests/wave10-partner-encryption.test.ts` | Stolen partner credentials before rotation |
-| TV-ENC-T | Tampering | Ciphertext altered in transit | AEAD + commitment binds ciphertext hash (P10.3) | `wave10-partner-encryption.test.ts` | Partner bug omitting AAD |
-| TV-ENC-R | Repudiation | Partner denies submission | Partner-signed intake receipt + Evidence Vault seal | `wave10-partner-encryption.test.ts` | Offline dispute resolution |
+| TV-ENC-S | Spoofing | Fake partner id on package | Partner registry + authenticated partner credentials (P10.3) | `packages/civic-integrity/tests/wave10-intake.test.ts` | Stolen partner credentials before rotation |
+| TV-ENC-T | Tampering | Ciphertext altered in transit | AEAD + commitment binds ciphertext hash (P10.3) | `packages/civic-integrity/tests/wave10-envelope.test.ts` | Partner bug omitting AAD |
+| TV-ENC-R | Repudiation | Partner denies submission | Partner-signed intake receipt + Evidence Vault seal | `packages/civic-integrity/tests/wave10-intake.test.ts` | Offline dispute resolution |
 | TV-ENC-I | Information disclosure | Plaintext logged at partner stack | Partner contract + no protocol echo of plaintext | `wave10-foundation.test.ts` (P10.1 boundary rules) | Compromised partner logging |
-| TV-ENC-D | Denial of service | Oversized package flood | Size caps and rate limits at partner API (P10.3) | `wave10-partner-encryption.test.ts` | Partner infra DoS |
+| TV-ENC-D | Denial of service | Oversized package flood | Size caps and rate limits at partner API (P10.3) | `packages/civic-integrity/tests/wave10-intake.test.ts` | Partner infra DoS |
 | TV-ENC-E | Elevation | Partner mints gate decisions | CIP I5 — only `src/gate` issues `GateDecision` | `tools/architectural-linter/src/skyrey-constitution.test.ts` | N/A |
 
 ### TB-CUST — Shamir custody
 
 | ID | STRIDE | Threat | Control | Test | Residual |
 | --- | --- | --- | --- | --- | --- |
-| TV-CUST-T | Tampering | Share substitution | Share digest + custodian attestation (P10.4) | `packages/civic-integrity/tests/wave10-shamir-custody.test.ts` | N/A |
-| TV-CUST-I | Information disclosure | SunRey collects >1 share | Custody policy: SunRey ≤1 share; linter + config | `packages/civic-integrity/tests/wave10-threat-t1-sunrey-share-cap.test.ts` | Fraudulent ops override (governance) |
-| TV-CUST-D | Denial of service | Withhold shares | Quorum timeout + evidence of non-participation | `wave10-shamir-custody.test.ts` | Sustained multi-custodian outage |
+| TV-CUST-T | Tampering | Share substitution | Share digest + custodian attestation (P10.4) | `packages/civic-integrity/tests/wave10-shamir.test.ts` | N/A |
+| TV-CUST-I | Information disclosure | SunRey collects >1 share | Custody policy: SunRey ≤1 share; linter + config | `packages/civic-integrity/tests/wave10-disabled-path.test.ts` | Fraudulent ops override (governance) |
+| TV-CUST-D | Denial of service | Withhold shares | Quorum timeout + evidence of non-participation | `packages/civic-integrity/tests/wave10-ceremony.test.ts` | Sustained multi-custodian outage |
 
 ### TB-ANCH — hash-only anchoring
 
 | ID | STRIDE | Threat | Control | Test | Residual |
 | --- | --- | --- | --- | --- | --- |
-| TV-ANCH-T | Tampering | Anchor metadata includes forbidden fields | `TESTIMONY_PROHIBITED_FIELDS` + schema `cip.testimony.commitment.v1` | `packages/civic-integrity/tests/wave10-anchor-commitment.test.ts` | Bug in anchor encoder |
-| TV-ANCH-I | Information disclosure | Plaintext in anchor payload | EvidenceAnchor carries digest + allow-listed fields only (P10.2) | `wave10-anchor-commitment.test.ts` | N/A |
+| TV-ANCH-T | Tampering | Anchor metadata includes forbidden fields | `TESTIMONY_PROHIBITED_FIELDS` + schema `cip.testimony.commitment.v1` | `packages/civic-integrity/tests/wave10-foundation.test.ts` | Bug in anchor encoder |
+| TV-ANCH-I | Information disclosure | Plaintext in anchor payload | EvidenceAnchor carries digest + allow-listed fields only (P10.2) | `packages/civic-integrity/tests/wave10-foundation.test.ts` | N/A |
 
 ### TB-AGG — custodian quorum aggregation
 
 | ID | STRIDE | Threat | Control | Test | Residual |
 | --- | --- | --- | --- | --- | --- |
 | TV-AGG-I | Information disclosure | Plaintext exported to API layer | `TestimonyPlaintext` brand; import only in `src/testimony/aggregation` | `packages/civic-integrity/tests/wave10-foundation.test.ts` | Integration misuse |
-| TV-AGG-T | Tampering | Wrong plaintext after recombine | Polynomial verify + package commitment (P10.6) | `packages/civic-integrity/tests/wave10-aggregation-quorum.test.ts` | N/A |
+| TV-AGG-T | Tampering | Wrong plaintext after recombine | Polynomial verify + package commitment (P10.6) | `packages/civic-integrity/tests/wave10-ceremony.test.ts` | N/A |
 
 ### TB-REL — gate and DP release
 
 | ID | STRIDE | Threat | Control | Test | Residual |
 | --- | --- | --- | --- | --- | --- |
-| TV-REL-I | Information disclosure | Small-cell re-identification | k-threshold + discrete Laplace DP + budget ledger (P10.7) | `packages/civic-integrity/tests/wave10-threat-t6-reidentification.test.ts` | Auxiliary public datasets |
-| TV-REL-T | Tampering | Release without gate | Aggregates require `GateDecision` path (P10.7) | `wave10-dp-release.test.ts` | Service wiring error |
+| TV-REL-I | Information disclosure | Small-cell re-identification | k-threshold + discrete Laplace DP + budget ledger (P10.7) | `packages/civic-integrity/tests/wave10-dp-release.test.ts` | Auxiliary public datasets |
+| TV-REL-T | Tampering | Release without gate | Aggregates require `GateDecision` path (P10.7) | `packages/civic-integrity/tests/wave10-dp-release.test.ts` | Service wiring error |
 
 ## Named adversaries (T1–T10)
 
 | ID | Adversary | Control that stops it | Planned test file |
 | --- | --- | --- | --- |
-| **T1** | State compels SunRey to hand over everything it holds | SunRey holds at most **one** Shamir share; ciphertext useless without quorum; no plaintext at SunRey | `packages/civic-integrity/tests/wave10-threat-t1-sunrey-share-cap.test.ts` |
-| **T2** | State compels every custodian in its jurisdiction | Shares spread across **≥3 jurisdictions**; no jurisdiction holds **≥3** shares (threshold) | `packages/civic-integrity/tests/wave10-threat-t2-jurisdiction-quorum.test.ts` |
-| **T3** | Malicious insider at SunRey or one custodian | Single share / ops role cannot decrypt; dual-control on custodian-set changes; audit seals | `packages/civic-integrity/tests/wave10-threat-t3-insider.test.ts` |
-| **T4** | Compromised partner after submission | Partner deletes local copies per policy; protocol never stores plaintext; rotate partner keys | `packages/civic-integrity/tests/wave10-threat-t4-compromised-partner.test.ts` |
-| **T5** | Harvest-now-decrypt-later (quantum) | ML-KEM-768 + X25519 hybrid envelope (`packages/security/src/envelope-hybrid-kem.ts`) for sealed state | `packages/civic-integrity/tests/wave10-threat-t5-hndl.test.ts` |
-| **T6** | Re-identification from released aggregates | k-threshold + ε-DP counts + no fine-grained cells; month buckets only publicly | `packages/civic-integrity/tests/wave10-threat-t6-reidentification.test.ts` |
-| **T7** | Traffic and volume analysis | Month bucket timing; minimal public metadata; no per-testimony URLs on chain | `packages/civic-integrity/tests/wave10-threat-t7-traffic-analysis.test.ts` |
-| **T8** | Forged or replayed testimony package | Partner auth + commitment digest + replay window on anchor height | `packages/civic-integrity/tests/wave10-threat-t8-forged-package.test.ts` |
-| **T9** | Custodian returns bad share | Shamir verify + share commitment; reject quorum | `packages/civic-integrity/tests/wave10-threat-t9-bad-share.test.ts` |
-| **T10** | Coercion of witness to withdraw or confirm | Protocol records commitment only; consent withdrawal off-chain; no witness identity on chain | `packages/civic-integrity/tests/wave10-threat-t10-coercion.test.ts` |
+| **T1** | State compels SunRey to hand over everything it holds | SunRey holds at most **one** Shamir share; ciphertext useless without quorum; no plaintext at SunRey | `packages/civic-integrity/tests/wave10-disabled-path.test.ts` |
+| **T2** | State compels every custodian in its jurisdiction | Shares spread across **≥3 jurisdictions**; no jurisdiction holds **≥3** shares (threshold) | `packages/civic-integrity/tests/wave10-ceremony.test.ts` |
+| **T3** | Malicious insider at SunRey or one custodian | Single share / ops role cannot decrypt; dual-control on custodian-set changes; audit seals | `packages/civic-integrity/tests/wave10-audit-trail.test.ts` |
+| **T4** | Compromised partner after submission | Partner deletes local copies per policy; protocol never stores plaintext; rotate partner keys | `packages/civic-integrity/tests/wave10-compulsion.test.ts` |
+| **T5** | Harvest-now-decrypt-later (quantum) | ML-KEM-768 + X25519 hybrid envelope (`packages/security/src/envelope-hybrid-kem.ts`) for sealed state | `packages/civic-integrity/tests/wave10-envelope.test.ts` |
+| **T6** | Re-identification from released aggregates | k-threshold + ε-DP counts + no fine-grained cells; month buckets only publicly | `packages/civic-integrity/tests/wave10-dp-release.test.ts` |
+| **T7** | Traffic and volume analysis | Month bucket timing; minimal public metadata; no per-testimony URLs on chain | `packages/civic-integrity/tests/wave10-retention.test.ts` |
+| **T8** | Forged or replayed testimony package | Partner auth + commitment digest + replay window on anchor height | `packages/civic-integrity/tests/wave10-intake.test.ts` |
+| **T9** | Custodian returns bad share | Shamir verify + share commitment; reject quorum | `packages/civic-integrity/tests/wave10-shamir.test.ts` |
+| **T10** | Coercion of witness to withdraw or confirm | Protocol records commitment only; consent withdrawal off-chain; no witness identity on chain | `packages/civic-integrity/tests/wave10-compulsion.test.ts` |
 
 ## Residual risks (plain language)
 
