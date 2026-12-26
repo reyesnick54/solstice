@@ -55,7 +55,9 @@ export function skyreyActivationPrerequisiteBundleDigest(
 }
 
 function prerequisitesWellFormed(prerequisites: SkyreyActivationPrerequisites): boolean {
-  if (!SKYREY_ACTIVATION_CAPABILITY_IDS.includes(prerequisites.capabilityId)) return false;
+  if (!(SKYREY_ACTIVATION_CAPABILITY_IDS as readonly string[]).includes(prerequisites.capabilityId)) {
+    return false;
+  }
   if (!findLiveCapability(prerequisites.capabilityId)) return false;
   const digestFields = [
     prerequisites.counselPackManifestDigest,
