@@ -8,10 +8,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import {
-  capabilityActivationStoreWithActive,
-  runWithLiveCapabilityResolutionOptions,
-} from '../packages/config/src/live-capability-resolution-context.ts';
 import { assertLiveCapabilityActive } from '../packages/config/src/live-capabilities.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
@@ -35,6 +31,8 @@ const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../packages/plat
 const LIVE_ENV = Object.freeze({
   SUNREY_LIVE_CAPABILITIES: 'helios.data.public',
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, fixture test',
+  RENDER_GIT_BRANCH: 'main',
+  RENDER_GIT_COMMIT: '0123456789abcdef0123456789abcdef01234567',
   SUNREY_FRED_API_KEY: 'fixture-fred-key',
   SUNREY_EIA_API_KEY: 'fixture-eia-key',
   SUNREY_SEC_USER_AGENT: 'SunRey-HELIOS contact@sunrey.example',
@@ -48,15 +46,10 @@ describe('HELIOS public data (helios.data.public)', () => {
   });
 
   it('live transports construct when capability and credentials are present', () => {
-    runWithLiveCapabilityResolutionOptions(
-      { activationStore: capabilityActivationStoreWithActive(['helios.data.public']) },
-      () => {
-        assert.doesNotThrow(() => new HeliosFredLiveTransport({ env: LIVE_ENV }));
+    assert.doesNotThrow(() => new HeliosFredLiveTransport({ env: LIVE_ENV }));
         assert.doesNotThrow(() => new HeliosSecEdgarLiveTransport({ env: LIVE_ENV }));
         assert.doesNotThrow(() => new HeliosEiaLiveTransport({ env: LIVE_ENV }));
         assert.doesNotThrow(() => assertLiveCapabilityActive('helios.data.public', LIVE_ENV));
-      },
-    );
   });
 
   it('parses FRED vintages into separate revision sequences with release-time knowableAt', () => {

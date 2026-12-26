@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 
 import { buildCapabilityStateProof } from '../packages/civic-integrity/src/assurance/capability-state-proof.ts';
 import { TESTIMONY_VAULT_ENABLED } from '../packages/civic-integrity/src/testimony/flags.ts';
-import { productionCapabilityActivationStore, isCapabilityActivationStateActive } from '../packages/config/src/index.ts';
+import { resolveLiveCapabilities } from '../packages/config/src/index.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
@@ -80,59 +80,25 @@ describe('Wave 11 reconciliation', () => {
     assert.equal(buildCapabilityStateProof({ testimonyVaultEnabled: true }).testimonyVaultEnabled, true);
   });
 
-  it('live capability test hooks are only used by tests', () => {
-    const { findCapabilityActivationHookViolations } = require('../scripts/check-capability-activation-test-hooks.mjs') as {
-      findCapabilityActivationHookViolations: (root: string) => string[];
-    };
-    assert.deepEqual(findCapabilityActivationHookViolations(ROOT), []);
-    // A production file that builds an ACTIVE store to pass as an adapter's liveGate is caught.
-    const fixture = mkdtempSync(join(tmpdir(), 'activation-hooks-'));
-    try {
-      mkdirSync(join(fixture, 'packages/platform/src'), { recursive: true });
-      writeFileSync(
-        join(fixture, 'packages/platform/src/runner.ts'),
-        "const gate = { activationStore: createActivationStoreWithActiveCapabilities(['treasury.payouts.nium']) };\n",
-      );
-      writeFileSync(join(fixture, 'packages/platform/src/runner.test.ts'), 'createActivationStoreWithActiveCapabilities([]);\n');
-      const hits = findCapabilityActivationHookViolations(fixture);
-      assert.equal(hits.length, 1);
-      assert.match(hits[0] ?? '', /packages\/platform\/src\/runner\.ts:1/);
-    } finally {
-      rmSync(fixture, { recursive: true, force: true });
+  it('the live capability gate has no injection point: the deployment environment is its only input', async () => {
+    const config = (await import('../packages/config/src/index.ts')) as Record<string, unknown>;
+    for (const removed of [
+      'runWithLiveCapabilityResolutionOptions',
+      'capabilityActivationStoreWithActive',
+      'createActivationStoreWithActiveCapabilities',
+      'productionCapabilityActivationStore',
+      'createCapabilityActivationStore',
+    ]) {
+      assert.equal(removed in config, false, `${removed} must not be exported`);
     }
-    // Writing ACTIVE straight into the production store activates nothing: the record must carry
-    // evidence the production binding accepts and verified approvals.
-    const id = 'helios.venue.kraken_spot';
-    productionCapabilityActivationStore.set(
-      Object.freeze({
-        capabilityId: id,
-        state: 'ACTIVE',
-        evidenceDigests: null,
-        proposerId: null,
-        approvals: Object.freeze([]),
-        scheduledAtUtc: null,
-        vetoApproverId: null,
-        transitionCount: 0,
-      }),
+    // The registry list and operator are not enough; automated activation also needs a release build.
+    const request = { SUNREY_LIVE_CAPABILITIES: 'helios.venue.kraken_spot', SUNREY_LIVE_AUTHORIZED_BY: 'Nick' };
+    assert.equal(resolveLiveCapabilities(request).active.size, 0);
+    assert.equal(
+      resolveLiveCapabilities({ ...request, SUNREY_BUILD_BRANCH: 'main', SUNREY_BUILD_COMMIT: 'c'.repeat(40) }).active.size,
+      1,
     );
-    try {
-      assert.equal(isCapabilityActivationStateActive(id), false);
-    } finally {
-      productionCapabilityActivationStore.set(
-        Object.freeze({
-          capabilityId: id,
-          state: 'LICENSE_REQUIRED',
-          evidenceDigests: null,
-          proposerId: null,
-          approvals: Object.freeze([]),
-          scheduledAtUtc: null,
-          vetoApproverId: null,
-          transitionCount: 0,
-        }),
-      );
-    }
   });
-
   it('qualification evidence digests do not depend on command output', () => {
     const text = readFileSync(join(ROOT, 'scripts/skyrey-qualify.mjs'), 'utf8');
     assert.match(text, /stepEvidenceDigest\(stepId/);

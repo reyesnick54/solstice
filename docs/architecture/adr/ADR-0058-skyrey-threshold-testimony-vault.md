@@ -92,7 +92,7 @@ Production enablement would require, at minimum:
 5. **Counsel review** (`legalReviewState` may not move to `CONFIRMED_BY_COUNSEL` without human sign-off).
 
 None of these exist today. Enabling the vault in production requires the Wave 11
-**P11.7** multi-approval activation state machine — not a runtime flag flip.
+automated capability activation (ADR-0059) once a licence reference is recorded — not a runtime flag flip.
 
 ### Retention defaults (`RESEARCH_REQUIRED`)
 

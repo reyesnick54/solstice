@@ -1,8 +1,4 @@
-import {
-  assertLiveCapabilityActive,
-  type LiveCapabilityEnv,
-  type ResolveLiveCapabilitiesOptions,
-} from '@solstice/config';
+import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
 import {
@@ -31,7 +27,6 @@ type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
 export class LiveAlpacaMarketDataClient {
   private readonly env: LiveCapabilityEnv;
-  private readonly liveGate?: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly rateLimiter: HeliosLiveMarketRateLimiter;
   private readonly timeoutMs: number;
@@ -39,17 +34,13 @@ export class LiveAlpacaMarketDataClient {
 
   constructor(input: {
     readonly env?: LiveCapabilityEnv;
-    readonly liveGate?: ResolveLiveCapabilitiesOptions;
     readonly fetchFn?: FetchLike;
     readonly clock: HeliosLiveMarketClock;
     readonly rateLimiter?: HeliosLiveMarketRateLimiter;
     readonly timeoutMs?: number;
   }) {
     this.env = input.env ?? process.env;
-    if (input.liveGate !== undefined) {
-      this.liveGate = input.liveGate;
-    }
-    assertLiveCapabilityActive('helios.data.market', this.env, this.liveGate);
+    assertLiveCapabilityActive('helios.data.market', this.env);
     this.fetchFn = input.fetchFn ?? fetch;
     this.clock = input.clock;
     this.rateLimiter = input.rateLimiter ?? new HeliosLiveMarketRateLimiter(input.clock);
@@ -68,7 +59,7 @@ export class LiveAlpacaMarketDataClient {
   }
 
   async fetchBars(request: AlpacaFetchBarsRequest): Promise<LiveMarketHttpResult<AlpacaBarsPayload>> {
-    assertLiveCapabilityActive('helios.data.market', this.env, this.liveGate);
+    assertLiveCapabilityActive('helios.data.market', this.env);
     const receivedAt = this.receivedAt();
     const creds = this.credentials();
     if (!creds) {

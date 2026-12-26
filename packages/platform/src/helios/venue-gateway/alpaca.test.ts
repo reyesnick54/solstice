@@ -3,8 +3,6 @@ import { describe, it } from 'node:test';
 
 import {
   FrozenClock,
-  capabilityActivationStoreWithActive,
-  runWithLiveCapabilityResolutionOptions,
 } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
@@ -27,8 +25,9 @@ import type { ProviderSubmitRequest } from '../order-lifecycle/provider-port.ts'
 const LIVE_ENV = {
   SUNREY_LIVE_CAPABILITIES: ALPACA_PAPER_LIVE_CAPABILITY,
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
+  RENDER_GIT_BRANCH: 'main',
+  RENDER_GIT_COMMIT: '0123456789abcdef0123456789abcdef01234567',
 };
-const LIVE_RESOLUTION = { activationStore: capabilityActivationStoreWithActive([ALPACA_PAPER_LIVE_CAPABILITY]) };
 
 const ALPACA_LIMITS: ExperimentRiskLimits = {
   allowedInstruments: ['SPY_USD', 'BTC_USD'],
@@ -192,7 +191,6 @@ describe('Live Alpaca transport (no network)', () => {
   });
 
   it('paper transport uses paper-api only', async () => {
-    await runWithLiveCapabilityResolutionOptions(LIVE_RESOLUTION, async () => {
     const calls: string[] = [];
     const transport = new LiveAlpacaTransport({
       capabilityId: ALPACA_PAPER_LIVE_CAPABILITY,
@@ -213,7 +211,6 @@ describe('Live Alpaca transport (no network)', () => {
     });
     assert.ok(calls[0]!.startsWith('https://paper-api.alpaca.markets/'));
     assert.notEqual(transport.tradingBaseUrl(), 'https://api.alpaca.markets');
-    });
   });
 
   it('reads credentials from environment only when both are set', () => {

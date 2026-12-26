@@ -1,8 +1,4 @@
-import {
-  assertLiveCapabilityActive,
-  type LiveCapabilityEnv,
-  type ResolveLiveCapabilitiesOptions,
-} from '@solstice/config';
+import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
 import { createCoingeckoReferenceAdapter, type CoingeckoFetchFn } from '../../adaptive-alpha-fabric/aaf09-external-crypto/adapters/coingecko-reference.ts';
@@ -19,31 +15,25 @@ export const M06_TO_AAF09_INSTRUMENT: Readonly<Record<string, string>> = Object.
 
 export class LiveCoingeckoMarketDataClient {
   private readonly env: LiveCapabilityEnv;
-  private readonly liveGate?: ResolveLiveCapabilitiesOptions;
   private readonly rateLimiter: HeliosLiveMarketRateLimiter;
   private readonly clock: HeliosLiveMarketClock;
   private readonly adapter: ReturnType<typeof createCoingeckoReferenceAdapter>;
 
   constructor(input: {
     readonly env?: LiveCapabilityEnv;
-    readonly liveGate?: ResolveLiveCapabilitiesOptions;
     readonly fetchFn?: CoingeckoFetchFn;
     readonly clock: HeliosLiveMarketClock;
     readonly rateLimiter?: HeliosLiveMarketRateLimiter;
   }) {
     this.env = input.env ?? process.env;
-    if (input.liveGate !== undefined) {
-      this.liveGate = input.liveGate;
-    }
-    assertLiveCapabilityActive('helios.data.market', this.env, this.liveGate);
+    assertLiveCapabilityActive('helios.data.market', this.env);
     this.clock = input.clock;
     this.rateLimiter = input.rateLimiter ?? new HeliosLiveMarketRateLimiter(input.clock);
     const env = this.env;
-    const liveGate = this.liveGate;
     const rateLimiter = this.rateLimiter;
     const clock = this.clock;
     const gatedFetch: CoingeckoFetchFn = async (url: string) => {
-      assertLiveCapabilityActive('helios.data.market', env, liveGate);
+      assertLiveCapabilityActive('helios.data.market', env);
       const limit = rateLimiter.acquire('coingecko');
       if (!limit.allowed) {
         return new Response(JSON.stringify({ error: 'rate_limited' }), { status: 429 });
@@ -58,7 +48,7 @@ export class LiveCoingeckoMarketDataClient {
   }
 
   async fetchReferenceQuote(canonicalInstrumentId: string): Promise<LiveMarketHttpResult<unknown>> {
-    assertLiveCapabilityActive('helios.data.market', this.env, this.liveGate);
+    assertLiveCapabilityActive('helios.data.market', this.env);
     const aaf09Id = M06_TO_AAF09_INSTRUMENT[canonicalInstrumentId];
     if (!aaf09Id) {
       return Object.freeze({

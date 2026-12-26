@@ -6,7 +6,7 @@
  * - P11.4 performance: `performance.ts`
  * - P11.5 disaster recovery: `recovery.ts`, `reanchor.ts`
  * - P11.6 go/no-go: `go-no-go-metrics.ts`, `go-no-go.ts`, `brigading-campaign.ts`, `reidentification.ts`
- * - P11.7 activation state machine: in `packages/config/src/capability-activation-state-machine.ts`
+ * - Capability activation: automated, in `packages/config/src/automated-activation.ts` (ADR-0059; replaced P11.7)
  * - P11.8 counsel packs: `counsel-pack.ts`, `counsel-topics.ts`, `counsel-safety.ts`
  * - P11.9 audit package and findings: `audit-package.ts`, `findings.ts`
  * - P11.10 qualification: `qualify-steps.ts`, `qualification-report.ts`, `capability-state-proof.ts`

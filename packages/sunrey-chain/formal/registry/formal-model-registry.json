@@ -613,37 +613,36 @@
       "executableTwin": "packages/sunrey-chain/src/formal/models/capability-activation.ts"
     },
     {
-      "modelId": "CAPABILITY_MULTI_APPROVAL_ACTIVATION",
+      "modelId": "AUTOMATED_CAPABILITY_ACTIVATION",
       "modelVersion": "1.0.0",
       "implementationReferences": [
-        "packages/config/src/capability-activation-state-machine.ts",
+        "packages/config/src/automated-activation.ts",
         "packages/config/src/live-capabilities.ts",
-        "packages/sunrey-chain/src/formal/models/capability-multi-approval-activation.ts"
+        "packages/sunrey-chain/src/formal/models/automated-capability-activation.ts"
       ],
       "assumptions": [
-        "evidence digests bind licence, counsel pack, audit package, and go report",
-        "distinct human approvers in named roles sign the approval payload",
-        "AI and automation identities cannot approve or schedule activation",
-        "a 72-hour schedule time lock elapses before ACTIVE",
-        "suspension remains available while activation is pending",
-        "bounded checking does not prove unlimited-state correctness"
+        "the deployment environment is the gate's only input (no activation store or override)",
+        "build provenance comes from SUNREY_BUILD_* or Render's RENDER_GIT_* variables and is trusted as deployed",
+        "the release branch is the constant main",
+        "customer-money licence references are recorded in the registry by a reviewed change",
+        "the whole input space is explored; correctness of the deployment platform is outside the model"
       ],
       "stateBounds": {
-        "maxHeight": 3
+        "maxHeight": 8
       },
       "properties": [
-        "NO_ACTIVE_WITHOUT_EVIDENCE",
-        "NO_ACTIVE_WITHOUT_APPROVALS",
-        "AI_NEVER_APPROVES",
-        "TIME_LOCK_BEFORE_ACTIVE",
-        "SUSPEND_POSSIBLE"
+        "ACTIVE_REQUIRES_RELEASE_BUILD",
+        "ACTIVE_REQUIRES_REQUEST_AND_OPERATOR",
+        "KILL_SWITCH_WINS",
+        "CUSTOMER_MONEY_NEEDS_LICENCE",
+        "CHECKS_SUFFICE_WITHOUT_HUMAN_APPROVAL"
       ],
       "tool": "TLA+/TLC",
       "toolVersion": "1.8.0",
       "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
       "sourceCommit": "WORKTREE",
-      "tlaModule": "packages/sunrey-chain/formal/tla/CapabilityMultiApprovalActivation.tla",
-      "executableTwin": "packages/sunrey-chain/src/formal/models/capability-multi-approval-activation.ts"
+      "tlaModule": "packages/sunrey-chain/formal/tla/AutomatedCapabilityActivation.tla",
+      "executableTwin": "packages/sunrey-chain/src/formal/models/automated-capability-activation.ts"
     },
     {
       "modelId": "GENESIS_EXECUTION_AUTHORIZATION",

@@ -250,18 +250,19 @@
       "severity": "MEDIUM",
       "area": "live-capabilities",
       "title": "Test-only activation hooks are exported from production code",
-      "description": "P11.7 exports runWithLiveCapabilityResolutionOptions, capabilityActivationStoreWithActive and an activationStore option from packages/config. A CI guard now fails if any non-test file uses them.",
+      "description": "P11.7 exported runWithLiveCapabilityResolutionOptions, capabilityActivationStoreWithActive and an activationStore option from packages/config, and a later repair let adapters accept a caller's activation store. Automated activation (ADR-0059) removes every injection point: the live capability gate reads the deployment environment only.",
       "status": "FIXED",
       "ownerRole": "SECURITY",
       "dueDate": null,
       "fixCommit": null,
       "regressionTest": {
         "file": "tests/skyrey-wave11-reconciliation.test.ts",
-        "name": "live capability test hooks are only used by tests"
+        "name": "the live capability gate has no injection point: the deployment environment is its only input"
       },
       "acceptedBy": null,
       "evidence": [
-        "scripts/check-capability-activation-test-hooks.mjs"
+        "packages/config/src/automated-activation.ts",
+        "packages/config/src/live-capabilities.ts"
       ]
     },
     {
@@ -287,7 +288,7 @@
       "severity": "HIGH",
       "area": "cryptography",
       "title": "Testimony quorum aggregation runs in one process",
-      "description": "The Wave 10 quorum aggregation recombines custodian shares in a single process. That is acceptable only in simulation; production needs custodian-held secure enclaves or MPC. Open until then, so it blocks EVIDENCE_ASSEMBLED.",
+      "description": "The Wave 10 quorum aggregation recombines custodian shares in a single process. That is acceptable only in simulation; production needs custodian-held secure enclaves or MPC. Open until then, so it must be fixed before the testimony vault's licence application.",
       "status": "OPEN",
       "ownerRole": "SECURITY",
       "dueDate": "2027-06-30",
@@ -322,16 +323,20 @@
       "severity": "MEDIUM",
       "area": "live-capabilities",
       "title": "Multi-approval gate also blocks the ACTIVATABLE company-treasury capabilities",
-      "description": "P11.7 applies the multi-approval state machine to every capability. The nine ACTIVATABLE COMPANY_TREASURY capabilities (HELIOS venues and market data, hosted AI for internal testing, Nium and Airwallex team payouts) can no longer activate in production, because the production approver directory is empty and the evidence binding is NO_GO. Whether they keep their earlier gate is an executive decision.",
-      "status": "OPEN",
+      "description": "P11.7 applied the multi-approval state machine to every capability, so the nine ACTIVATABLE COMPANY_TREASURY capabilities (HELIOS venues and market data, hosted AI for internal testing, Nium and Airwallex team payouts) could not activate in production. Executive decision (26 December 2026): replace human approvals with fully automated activation (ADR-0059). A capability is active when it is declared and allowed by the registry (licence reference for customer money), requested by the deployment with an operator marker, running from a release-branch build with a full commit id that is not a pull-request preview, and not covered by the kill switch.",
+      "status": "FIXED",
       "ownerRole": "EXECUTIVE",
-      "dueDate": "2027-01-15",
+      "dueDate": null,
       "fixCommit": null,
-      "regressionTest": null,
+      "regressionTest": {
+        "file": "packages/config/src/live-capabilities.test.ts",
+        "name": "a declared capability goes live automatically from a release build with the deployment list and operator"
+      },
       "acceptedBy": null,
       "evidence": [
+        "packages/config/src/automated-activation.ts",
         "packages/config/src/live-capabilities.ts",
-        "packages/config/src/capability-activation-state-machine.ts"
+        "docs/architecture/adr/ADR-0059-automated-capability-activation.md"
       ]
     },
     {

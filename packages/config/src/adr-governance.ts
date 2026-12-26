@@ -859,6 +859,21 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     notes:
       'P10.1–P10.3 simulation testimony plane; see docs/architecture/SKYREY_WAVE10_TESTIMONY_VAULT.md.',
   },
+  {
+    number: '0059',
+    title: 'Automated capability activation',
+    file: 'ADR-0059-automated-capability-activation.md',
+    engineeringStatus: 'ACCEPTED',
+    legalConfidence: 'RESEARCH_REQUIRED',
+    implementationStatus: 'IMPLEMENTED',
+    referencedByProductionCode: true,
+    legalApprovalRequired: false,
+    externalProviderApprovalRequired: true,
+    regulatoryApprovalRequired: false,
+    productionActivation: 'EXTERNAL_APPROVAL_REQUIRED',
+    externalApprovalState: 'EXTERNAL_APPROVAL_REQUIRED',
+    notes: 'Amends ADR-0048; replaces the P11.7 multi-approval state machine. Customer money still needs a licence reference.',
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {

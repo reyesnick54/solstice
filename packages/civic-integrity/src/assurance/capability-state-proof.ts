@@ -7,9 +7,8 @@ import {
   LIVE_EXCHANGE_ENABLED,
   LIVE_TRADING_ENABLED,
   LIVE_CAPABILITY_REGISTRY,
-  getCapabilityActivationRecord,
-  PRODUCTION_APPROVER_DIRECTORY,
-  PRODUCTION_CAPABILITY_EVIDENCE_BINDING,
+  evaluateActivation,
+  liveCapabilityBlocker,
 } from '@solstice/config';
 import { PUBLICATION_ENABLED } from '../measures/board/types.ts';
 // Public vault entry point only (linter rule cip-p10-1-testimony-plaintext-boundary).
@@ -26,7 +25,7 @@ export const SKYREY_LIVE_CAPABILITY_IDS = [
 ] as const;
 
 export type CapabilityStateProof = Readonly<{
-  readonly schema: 'sunrey.skyrey.capability_state_proof.v1';
+  readonly schema: 'sunrey.skyrey.capability_state_proof.v2';
   readonly environment: string;
   readonly publicationEnabled: boolean;
   readonly testimonyVaultEnabled: boolean;
@@ -36,18 +35,19 @@ export type CapabilityStateProof = Readonly<{
     readonly status: string;
     readonly licenseReference: string | null;
     readonly adapterFileCount: number;
-    /** State in the P11.7 activation state machine (production store). */
-    readonly activationState: string;
+    /**
+     * What automated activation (ADR-0059) answers when a release build with an operator asks for this
+     * capability: the refusal reason, or 'ACTIVE'. A locked capability must answer LICENSE_REQUIRED.
+     */
+    readonly releaseBuildActivation: string;
   }>[];
-  /** Whether the committed production evidence binding could ever accept EVIDENCE_ASSEMBLED. */
-  readonly productionEvidenceBindingOpen: boolean;
-  readonly productionApproverCount: number;
   readonly digest: string;
 }>;
 
 /**
  * Reads every switch from the code it guards: the compile-time flags, PUBLICATION_ENABLED,
- * TESTIMONY_VAULT_ENABLED, the SkyRey capability registry rows and their P11.7 activation states.
+ * TESTIMONY_VAULT_ENABLED, the SkyRey capability registry rows, and what automated activation would
+ * decide for each of them on a release build.
  * `overrides` exists only so tests can show that a changed switch makes the proof fail.
  */
 export function buildCapabilityStateProof(overrides?: {
@@ -56,6 +56,8 @@ export function buildCapabilityStateProof(overrides?: {
 }): CapabilityStateProof {
   const testimonyVaultEnabled = overrides?.testimonyVaultEnabled ?? TESTIMONY_VAULT_ENABLED;
   const publicationEnabled = overrides?.publicationEnabled ?? PUBLICATION_ENABLED;
+  // The strongest request a deployment can make: requested, with an operator, from a main build.
+  const releaseBuild = { SUNREY_BUILD_BRANCH: 'main', SUNREY_BUILD_COMMIT: '0'.repeat(40) };
   const skyreyCapabilities = SKYREY_LIVE_CAPABILITY_IDS.map((id) => {
     const cap = LIVE_CAPABILITY_REGISTRY.find((row) => row.id === id);
     if (!cap) {
@@ -66,16 +68,18 @@ export function buildCapabilityStateProof(overrides?: {
       status: cap.status,
       licenseReference: cap.licenseReference,
       adapterFileCount: cap.adapterFiles.length,
-      activationState: getCapabilityActivationRecord(cap.id).state,
+      releaseBuildActivation: (() => {
+        const verdict = evaluateActivation({
+          capabilityId: cap.id,
+          registryRefusal: liveCapabilityBlocker(cap),
+          requested: true,
+          operator: 'capability-state-proof',
+          env: releaseBuild,
+        });
+        return verdict.active ? 'ACTIVE' : (verdict.refusal ?? 'UNKNOWN');
+      })(),
     });
   });
-  const binding = PRODUCTION_CAPABILITY_EVIDENCE_BINDING;
-  const productionEvidenceBindingOpen =
-    binding.goReportDecision === 'GO' &&
-    binding.goReportDigest !== '' &&
-    binding.counselPackDigest !== '' &&
-    binding.auditPackageDigest !== '' &&
-    binding.licenseReferenceDigest !== null;
 
   const liveFlags = Object.freeze({
     LIVE_CONNECTIVITY_ENABLED,
@@ -87,14 +91,12 @@ export function buildCapabilityStateProof(overrides?: {
   });
 
   const body = {
-    schema: 'sunrey.skyrey.capability_state_proof.v1' as const,
+    schema: 'sunrey.skyrey.capability_state_proof.v2' as const,
     environment: ENVIRONMENT,
     publicationEnabled,
     testimonyVaultEnabled,
     liveFlags,
     skyreyCapabilities,
-    productionEvidenceBindingOpen,
-    productionApproverCount: PRODUCTION_APPROVER_DIRECTORY.length,
   };
 
   return Object.freeze({
@@ -125,11 +127,8 @@ export function assertCapabilityStateLocked(proof: CapabilityStateProof): void {
     if (cap.licenseReference !== null) {
       throw new Error(`SkyRey capability ${cap.id} must not have a licence reference in simulation`);
     }
-    if (cap.activationState !== 'LICENSE_REQUIRED') {
-      throw new Error(`SkyRey capability ${cap.id} has advanced to ${cap.activationState} in the activation state machine`);
+    if (cap.releaseBuildActivation !== 'LICENSE_REQUIRED') {
+      throw new Error(`SkyRey capability ${cap.id} would not be refused as LICENSE_REQUIRED on a release build (got ${cap.releaseBuildActivation})`);
     }
-  }
-  if (proof.productionEvidenceBindingOpen) {
-    throw new Error('the production evidence binding accepts evidence; no capability may advance past LICENSE_REQUIRED');
   }
 }

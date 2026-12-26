@@ -64,7 +64,7 @@ One owner per concern; nothing here activates anything. Index: `src/assurance/in
 | P11.4 | Performance suite | `src/assurance/performance.ts`, `npm run sunrey-bench -- skyrey --profile PERF_SMOKE` |
 | P11.5 | Disaster recovery and reanchoring | `src/assurance/recovery.ts`, `reanchor.ts`, `npm run skyrey:dr-drill`, `docs/runbooks/SKYREY_CIVIC_DISASTER_RECOVERY.md` |
 | P11.6 | Go/no-go metrics (NO_GO until real evidence exists) | `src/assurance/go-no-go-metrics.ts`, `go-no-go.ts`, `npm run skyrey:go-no-go` |
-| P11.7 | Multi-approval activation state machine | `packages/config/src/capability-activation-state-machine.ts` |
+| P11.7 | Capability activation, now automated (ADR-0059 replaced the multi-approval machine) | `packages/config/src/automated-activation.ts` |
 | P11.8 | Counsel evidence packs | `src/assurance/counsel-pack.ts`, `docs/assurance/counsel-packs/<topic>/` |
 | P11.9 | Audit package and findings tracker | `src/assurance/audit-package.ts`, `findings.ts`, `docs/assurance/skyrey-audit-package/`, `docs/assurance/skyrey-findings.json` |
 | P11.10 | Qualification | `npm run skyrey:qualify`, `docs/architecture/SKYREY_COMPLETION_REPORT.md` |
