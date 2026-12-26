@@ -14,7 +14,6 @@ export {
   scanCivicRecordCorruption,
   replayCivicEventLogFromSequenceZero,
   rehearseSealedPrivacyStateRecovery,
-  rehearseTestimonyCustodianLoss,
   serializeCivicEventEnvelopes,
   type CivicCorruptionFindingV1,
   type CivicDurableSnapshotV1,

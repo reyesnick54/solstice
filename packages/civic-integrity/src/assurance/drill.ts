@@ -11,10 +11,10 @@ import {
   rebuildCivicStoreAfterDbLoss,
   scanCivicRecordCorruption,
   rehearseSealedPrivacyStateRecovery,
-  rehearseTestimonyCustodianLoss,
   serializeCivicEventEnvelopes,
   type CivicPersistedRowV1,
 } from './recovery.ts';
+import { rehearseShamirCustodianLoss } from './shamir-custodian-drill.ts';
 import {
   reanchorMissingCivicAnchors,
   SimulationCivicAnchorChain,
@@ -177,7 +177,7 @@ export async function runSkyreyDisasterRecoveryDrill(input: {
 
   const sealed = rehearseSealedPrivacyStateRecovery('skyrey-dr-sealed-state');
   units += 2n;
-  const testimony = rehearseTestimonyCustodianLoss('skyrey-dr-testimony');
+  const testimony = rehearseShamirCustodianLoss('skyrey-dr-testimony');
   units += 5n;
 
   const scenarios = Object.freeze([

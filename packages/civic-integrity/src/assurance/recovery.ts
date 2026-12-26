@@ -21,10 +21,9 @@ import { createInMemorySnapshotStore, type SnapshotStore } from '../evidence/sna
 import { rebuildAsOf } from '../verifiers/index.ts';
 import { compareCodeUnits } from '../verification/fixed.ts';
 import { asUtcInstant } from '@solstice/domain';
-import { generateHybridKemKeyPair, shamirSplitGf256 } from '@solstice/security';
+import { generateHybridKemKeyPair } from '@solstice/security';
 
 import { openPrivacyBlob, sealPrivacyBlob } from '../privacy/sealed-state.ts';
-import { combineRemainingShares, testimonyKeyRecoverable } from '../testimony/recovery.ts';
 import { stableAssuranceJson } from './canonical-json.ts';
 
 export const CIVIC_DURABLE_SNAPSHOT_SCHEMA = 'cip.assurance.durable_snapshot.v1' as const;
@@ -252,55 +251,4 @@ export function rehearseSealedPrivacyStateRecovery(seedLabel: string): Readonly<
   });
   const opened = openPrivacyBlob<{ readonly fixture: string }>(kem.secretKey, blob);
   return Object.freeze({ ok: opened.fixture === seedLabel, blobDigest: blob.blobDigest });
-}
-
-/** Wave 10 testimony custodian loss within 3-of-5 tolerance (two shares destroyed). */
-export function rehearseTestimonyCustodianLoss(secretSeed: string): Readonly<{
-  readonly recoverableWithTwoLosses: boolean;
-  readonly lostWithThreeLosses: boolean;
-}> {
-  const secret = createHash('sha256').update(secretSeed).digest();
-  let coefficientCounter = 0;
-  const split = shamirSplitGf256({
-    threshold: 3,
-    shareCount: 5,
-    secret,
-    randomCoefficient: (count) => {
-      coefficientCounter += 1;
-      return Uint8Array.from({ length: count }, (_, index) => (coefficientCounter + index) & 0xff);
-    },
-  });
-  if (!split.ok) {
-    throw new Error(split.error.message);
-  }
-  const sharesByIndex = new Map<number, Uint8Array>();
-  for (const share of split.value) {
-    sharesByIndex.set(share.shareIndex, share.shareBytes);
-  }
-  const twoLost = new Set([1, 5]);
-  const recoverable = combineRemainingShares({
-    thresholdShares: 3,
-    totalShares: 5,
-    sharesByIndex,
-    destroyedShareIndexes: twoLost,
-  });
-  const threeLost = new Set([1, 2, 3]);
-  const lost = combineRemainingShares({
-    thresholdShares: 3,
-    totalShares: 5,
-    sharesByIndex,
-    destroyedShareIndexes: threeLost,
-  });
-  return Object.freeze({
-    recoverableWithTwoLosses: recoverable !== null && testimonyKeyRecoverable({
-      thresholdShares: 3,
-      destroyedShareIndexes: twoLost,
-      totalShares: 5,
-    }),
-    lostWithThreeLosses: lost === null && !testimonyKeyRecoverable({
-      thresholdShares: 3,
-      destroyedShareIndexes: threeLost,
-      totalShares: 5,
-    }),
-  });
 }
