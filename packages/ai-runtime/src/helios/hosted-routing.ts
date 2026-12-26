@@ -1,4 +1,4 @@
-import { capabilityActivationStoreWithActive, isLiveCapabilityActive, runWithLiveCapabilityResolutionOptions } from '../../../config/src/live-capabilities.ts';
+import { isLiveCapabilityActive } from '../../../config/src/live-capabilities.ts';
 import { err, ok, type Result } from '../../../domain/src/result.ts';
 import type { AiProviderHealth, AiProviderFailure } from '../types.ts';
 import type { AiProviderKind } from '../taxonomy.ts';
@@ -83,5 +83,3 @@ export function resolveHeliosInferenceRoute(
       : 'S3M_BASE_URL is unset; routing to configured hosted provider',
   }));
 }
-
-export { capabilityActivationStoreWithActive, runWithLiveCapabilityResolutionOptions };
