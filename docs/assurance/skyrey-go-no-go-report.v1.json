@@ -1,0 +1,41 @@
+{
+  "schemaId": "cip.assurance.go_no_go.v1",
+  "legalReviewState": "RESEARCH_REQUIRED",
+  "metrics": [
+    {
+      "metricId": "cip-invariants-documented",
+      "description": "CIP invariants I1–I7 documented and machine-referenced",
+      "result": "PASS",
+      "evidenceRef": "packages/civic-integrity/src/invariants.ts"
+    },
+    {
+      "metricId": "testimony-vault-disabled",
+      "description": "TESTIMONY_VAULT_ENABLED and testimony publication flags remain false",
+      "result": "PASS",
+      "evidenceRef": "packages/civic-integrity/src/testimony/flags.ts"
+    },
+    {
+      "metricId": "measures-publication-disabled",
+      "description": "PUBLICATION_ENABLED remains false for civic measures",
+      "result": "PASS",
+      "evidenceRef": "packages/civic-integrity/src/measures/board/types.ts"
+    },
+    {
+      "metricId": "skyrey-live-capabilities-license-gated",
+      "description": "All SkyRey live capabilities remain LICENSE_REQUIRED without licence references",
+      "result": "PASS",
+      "evidenceRef": "packages/config/src/live-capabilities.ts"
+    },
+    {
+      "metricId": "counsel-packs-generated",
+      "description": "Reproducible counsel evidence packs per regulated topic",
+      "result": "PENDING",
+      "evidenceRef": "packages/civic-integrity/src/assurance/counsel-pack.ts"
+    }
+  ],
+  "openItems": [
+    "Independent cryptography audit for testimony vault Shamir renewal and envelopes (ADR-0058).",
+    "Recorded licence references on SkyRey customer-funds live capabilities (ADR-0048).",
+    "External security audit package completion (Wave 11 P11.10 scope)."
+  ]
+}
