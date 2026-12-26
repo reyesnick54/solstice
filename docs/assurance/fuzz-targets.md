@@ -31,6 +31,9 @@ Statuses are engineering coverage, not a verification certificate.
 | state-root | multi-replica sequences | IMPLEMENTED | economic campaign replicas |
 | replay | `sunrey-test replay` | IMPLEMENTED | TS CLI + Rust bin |
 | resource exhaustion | oversized / nested / huge counts / future height | IMPLEMENTED | explicit bounds in protocol fuzz |
+| civic | civicDomainDigest domain separation | IMPLEMENTED | `packages/civic-integrity/src/assurance` |
+| civic | claim status transition table | IMPLEMENTED | gate-required paths + append-only history |
+| civic | civicEvidenceBatchRoot sorted leaves | IMPLEMENTED | permutation-invariant Merkle |
 | formal verification | machine-checked proofs | NOT_APPLICABLE | out of scope |
 
 Property counts (smoke profile, seed 56):
