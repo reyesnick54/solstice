@@ -115,16 +115,16 @@ flowchart LR
 
 | ID | Adversary | Control that stops it | Planned test file |
 | --- | --- | --- | --- |
-| **T1** | State compels SunRey to hand over everything it holds | SunRey holds at most **one** Shamir share; ciphertext useless without quorum; no plaintext at SunRey | `packages/civic-integrity/tests/wave10-disabled-path.test.ts` |
-| **T2** | State compels every custodian in its jurisdiction | Shares spread across **≥3 jurisdictions**; no jurisdiction holds **≥3** shares (threshold) | `packages/civic-integrity/tests/wave10-ceremony.test.ts` |
-| **T3** | Malicious insider at SunRey or one custodian | Single share / ops role cannot decrypt; dual-control on custodian-set changes; audit seals | `packages/civic-integrity/tests/wave10-audit-trail.test.ts` |
-| **T4** | Compromised partner after submission | Partner deletes local copies per policy; protocol never stores plaintext; rotate partner keys | `packages/civic-integrity/tests/wave10-compulsion.test.ts` |
-| **T5** | Harvest-now-decrypt-later (quantum) | ML-KEM-768 + X25519 hybrid envelope (`packages/security/src/envelope-hybrid-kem.ts`) for sealed state | `packages/civic-integrity/tests/wave10-envelope.test.ts` |
-| **T6** | Re-identification from released aggregates | k-threshold + ε-DP counts + no fine-grained cells; month buckets only publicly | `packages/civic-integrity/tests/wave10-dp-release.test.ts` |
-| **T7** | Traffic and volume analysis | Month bucket timing; minimal public metadata; no per-testimony URLs on chain | `packages/civic-integrity/tests/wave10-retention.test.ts` |
-| **T8** | Forged or replayed testimony package | Partner auth + commitment digest + replay window on anchor height | `packages/civic-integrity/tests/wave10-intake.test.ts` |
-| **T9** | Custodian returns bad share | Shamir verify + share commitment; reject quorum | `packages/civic-integrity/tests/wave10-shamir.test.ts` |
-| **T10** | Coercion of witness to withdraw or confirm | Protocol records commitment only; consent withdrawal off-chain; no witness identity on chain | `packages/civic-integrity/tests/wave10-compulsion.test.ts` |
+| **T1** | State compels SunRey to hand over everything it holds | SunRey holds at most **one** Shamir share; ciphertext useless without quorum; no plaintext at SunRey | `packages/civic-integrity/tests/wave10-threat-t1-sunrey-share-cap.test.ts` |
+| **T2** | State compels every custodian in its jurisdiction | Shares spread across **≥3 jurisdictions**; no jurisdiction holds **≥3** shares (threshold) | `packages/civic-integrity/tests/wave10-threat-t2-jurisdiction-quorum.test.ts` |
+| **T3** | Malicious insider at SunRey or one custodian | Single share / ops role cannot decrypt; dual-control on custodian-set changes; audit seals | `packages/civic-integrity/tests/wave10-threat-t3-insider.test.ts` |
+| **T4** | Compromised partner after submission | Partner deletes local copies per policy; protocol never stores plaintext; rotate partner keys | `packages/civic-integrity/tests/wave10-threat-t4-compromised-partner.test.ts` |
+| **T5** | Harvest-now-decrypt-later (quantum) | ML-KEM-768 + X25519 hybrid envelope (`packages/security/src/envelope-hybrid-kem.ts`) for sealed state | `packages/civic-integrity/tests/wave10-threat-t5-hndl.test.ts` |
+| **T6** | Re-identification from released aggregates | k-threshold + ε-DP counts + no fine-grained cells; month buckets only publicly | `packages/civic-integrity/tests/wave10-threat-t6-reidentification.test.ts` |
+| **T7** | Traffic and volume analysis | Month bucket timing; minimal public metadata; no per-testimony URLs on chain | `packages/civic-integrity/tests/wave10-threat-t7-traffic-analysis.test.ts` |
+| **T8** | Forged or replayed testimony package | Partner auth + commitment digest + replay window on anchor height | `packages/civic-integrity/tests/wave10-threat-t8-forged-package.test.ts` |
+| **T9** | Custodian returns bad share | Shamir verify + share commitment; reject quorum | `packages/civic-integrity/tests/wave10-threat-t9-bad-share.test.ts` |
+| **T10** | Coercion of witness to withdraw or confirm | Protocol records commitment only; consent withdrawal off-chain; no witness identity on chain | `packages/civic-integrity/tests/wave10-threat-t10-coercion.test.ts` |
 
 ## Residual risks (plain language)
 
