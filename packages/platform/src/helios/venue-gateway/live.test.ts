@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FrozenClock } from '@solstice/config';
+import { createActiveCapabilityActivationStore, FrozenClock } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import {
@@ -19,6 +19,8 @@ const LIVE_ENV = {
   SUNREY_LIVE_CAPABILITIES: KRAKEN_LIVE_CAPABILITY,
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
 };
+const LIVE_ACTIVATION_STORE = createActiveCapabilityActivationStore([KRAKEN_LIVE_CAPABILITY]);
+const LIVE_CAPABILITY_OPTIONS = { activationStore: LIVE_ACTIVATION_STORE };
 const SECRET = Buffer.from('helios-live-test-secret').toString('base64');
 
 describe('Live Kraken transport (no network: fetch is injected)', () => {
@@ -35,6 +37,7 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
     const calls: string[] = [];
     const transport = new LiveKrakenTransport({
       env,
+      activationStore: LIVE_ACTIVATION_STORE,
       fetchFn: async (url) => {
         calls.push(url);
         return { status: 200, text: async () => JSON.stringify({ error: [], result: { unixtime: 1 } }) };
@@ -60,6 +63,7 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
   it('maps an aborted request to a timeout', async () => {
     const transport = new LiveKrakenTransport({
       env: LIVE_ENV,
+      activationStore: LIVE_ACTIVATION_STORE,
       timeoutMs: 5,
       fetchFn: (_url, init) =>
         new Promise((_resolve, reject) => {
@@ -104,6 +108,7 @@ function deskWith(environment: 'SIMULATION' | 'LIVE', env: Record<string, string
     environment,
     liveCapability: KRAKEN_LIVE_CAPABILITY,
     liveEnv: env,
+    liveCapabilityOptions: LIVE_CAPABILITY_OPTIONS,
   });
   return { desk, exchange };
 }

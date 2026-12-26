@@ -1,4 +1,9 @@
-import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
+import {
+  assertLiveCapabilityActive,
+  type CapabilityActivationStore,
+  type LiveCapabilityEnv,
+  type ResolveLiveCapabilitiesOptions,
+} from '@solstice/config';
 import {
   AlpacaTransportError,
   type AlpacaCredentialSource,
@@ -34,6 +39,7 @@ export class LiveAlpacaTransport implements AlpacaTransport {
   private readonly capabilityId: AlpacaLiveCapabilityId;
   private readonly tradingBase: string;
   private readonly env: LiveCapabilityEnv;
+  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
@@ -42,13 +48,15 @@ export class LiveAlpacaTransport implements AlpacaTransport {
     readonly env?: LiveCapabilityEnv;
     readonly fetchFn?: FetchLike;
     readonly timeoutMs?: number;
+    readonly activationStore?: CapabilityActivationStore;
   }) {
     this.capabilityId = input.capabilityId;
     this.env = input.env ?? process.env;
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
     if (input.capabilityId === ALPACA_PAPER_LIVE_CAPABILITY) {
-      assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env);
+      assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env, this.liveCapabilityOptions);
     } else {
-      assertLiveCapabilityActive('helios.venue.alpaca_live', this.env);
+      assertLiveCapabilityActive('helios.venue.alpaca_live', this.env, this.liveCapabilityOptions);
     }
     this.tradingBase = tradingBaseFor(this.capabilityId);
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
@@ -57,9 +65,9 @@ export class LiveAlpacaTransport implements AlpacaTransport {
 
   async send(request: AlpacaHttpRequest): Promise<AlpacaHttpResponse> {
     if (this.capabilityId === ALPACA_PAPER_LIVE_CAPABILITY) {
-      assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env);
+      assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env, this.liveCapabilityOptions);
     } else {
-      assertLiveCapabilityActive('helios.venue.alpaca_live', this.env);
+      assertLiveCapabilityActive('helios.venue.alpaca_live', this.env, this.liveCapabilityOptions);
     }
     const base = request.host === 'data' ? DATA_BASE : this.tradingBase;
     if (request.host === 'trading') {

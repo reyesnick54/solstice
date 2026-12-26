@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  createActiveCapabilityActivationStore,
   DEFAULT_HELIOS_COMPANY_TREASURY_MANDATE_LIMITS,
   DEFAULT_HELIOS_PAPER_TO_LIVE_MIN_TRADING_DAYS,
 } from '@solstice/config';
@@ -328,10 +329,13 @@ describe('HELIOS company-treasury mandate', () => {
       lastTradingDay: '2026-11-15',
       evidenceRef: 'evidence:paper:desk_1',
     });
-    const result = desk.requestLiveVenueSwitch({
-      SUNREY_LIVE_CAPABILITIES: 'helios.venue.alpaca_live',
-      SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
-    });
+    const result = desk.requestLiveVenueSwitch(
+      {
+        SUNREY_LIVE_CAPABILITIES: 'helios.venue.alpaca_live',
+        SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+      },
+      { activationStore: createActiveCapabilityActivationStore(['helios.venue.alpaca_live']) },
+    );
     assert.equal(result.ok, true);
     assert.equal(desk.orderEnvironment(), 'LIVE');
   });

@@ -1,4 +1,9 @@
-import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
+import {
+  assertLiveCapabilityActive,
+  type CapabilityActivationStore,
+  type LiveCapabilityEnv,
+  type ResolveLiveCapabilitiesOptions,
+} from '@solstice/config';
 import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
 import { HELIOS_DATA_MARKET_CAPABILITY } from './capability.ts';
@@ -14,6 +19,7 @@ type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
 export class LiveKrakenPublicMarketDataClient {
   private readonly env: LiveCapabilityEnv;
+  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly rateLimiter: HeliosLiveMarketRateLimiter;
   private readonly timeoutMs: number;
@@ -25,9 +31,11 @@ export class LiveKrakenPublicMarketDataClient {
     readonly clock: HeliosLiveMarketClock;
     readonly rateLimiter?: HeliosLiveMarketRateLimiter;
     readonly timeoutMs?: number;
+    readonly activationStore?: CapabilityActivationStore;
   }) {
     this.env = input.env ?? process.env;
-    assertLiveCapabilityActive('helios.data.market', this.env);
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    assertLiveCapabilityActive('helios.data.market', this.env, this.liveCapabilityOptions);
     this.fetchFn = input.fetchFn ?? fetch;
     this.clock = input.clock;
     this.rateLimiter = input.rateLimiter ?? new HeliosLiveMarketRateLimiter(input.clock);
@@ -43,7 +51,7 @@ export class LiveKrakenPublicMarketDataClient {
     readonly interval: KrakenOhlcInterval;
     readonly since?: number;
   }): Promise<LiveMarketHttpResult<KrakenOhlcPayload>> {
-    assertLiveCapabilityActive('helios.data.market', this.env);
+    assertLiveCapabilityActive('helios.data.market', this.env, this.liveCapabilityOptions);
     const limit = this.rateLimiter.acquire('kraken');
     if (!limit.allowed) {
       return Object.freeze({
@@ -116,7 +124,7 @@ export class LiveKrakenPublicMarketDataClient {
   }
 
   async fetchTicker(pair: string): Promise<LiveMarketHttpResult<unknown>> {
-    assertLiveCapabilityActive('helios.data.market', this.env);
+    assertLiveCapabilityActive('helios.data.market', this.env, this.liveCapabilityOptions);
     const limit = this.rateLimiter.acquire('kraken');
     if (!limit.allowed) {
       return Object.freeze({

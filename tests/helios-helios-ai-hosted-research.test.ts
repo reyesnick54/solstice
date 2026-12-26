@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { createActiveCapabilityActivationStore } from '../packages/config/src/capability-activation-state-machine.ts';
 import { FrozenClock } from '../packages/config/src/clock.ts';
 import { asCustomerId } from '../packages/domain/src/customer.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
@@ -77,6 +78,9 @@ const LIVE_ENV = Object.freeze({
   SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
   SUNREY_AI_DAILY_BUDGET_MICROS: '50000',
 });
+const LIVE_CAPABILITY_OPTIONS = {
+  activationStore: createActiveCapabilityActivationStore(['ai.provider.internal_testing']),
+};
 
 describe('HELIOS hosted AI research', () => {
   it('sanitizer strips customer fields from private context', () => {
@@ -142,6 +146,7 @@ describe('HELIOS hosted AI research', () => {
     const engine = new AiRuntimeResearchReasoningEngine({
       clock,
       env: LIVE_ENV as NodeJS.ProcessEnv,
+      liveCapabilityOptions: LIVE_CAPABILITY_OPTIONS,
       anthropic,
       dailyBudget: new HeliosAiDailyBudgetLedger(resolveHeliosAiDailyBudgetCapMicros(LIVE_ENV as NodeJS.ProcessEnv)),
     });
@@ -193,6 +198,7 @@ describe('HELIOS hosted AI research', () => {
     const engine = new AiRuntimeResearchReasoningEngine({
       clock,
       env: LIVE_ENV as NodeJS.ProcessEnv,
+      liveCapabilityOptions: LIVE_CAPABILITY_OPTIONS,
       anthropic,
       dailyBudget: ledger,
     });

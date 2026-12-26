@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
+import { createActiveCapabilityActivationStore } from '../packages/config/src/capability-activation-state-machine.ts';
 import { assertLiveCapabilityActive } from '../packages/config/src/live-capabilities.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
@@ -35,6 +36,8 @@ const LIVE_ENV = Object.freeze({
   SUNREY_EIA_API_KEY: 'fixture-eia-key',
   SUNREY_SEC_USER_AGENT: 'SunRey-HELIOS contact@sunrey.example',
 });
+const LIVE_ACTIVATION_STORE = createActiveCapabilityActivationStore(['helios.data.public']);
+const LIVE_CAPABILITY_OPTIONS = { activationStore: LIVE_ACTIVATION_STORE };
 
 describe('HELIOS public data (helios.data.public)', () => {
   it('live transports refuse construction when capability is inactive', () => {
@@ -44,10 +47,10 @@ describe('HELIOS public data (helios.data.public)', () => {
   });
 
   it('live transports construct when capability and credentials are present', () => {
-    assert.doesNotThrow(() => new HeliosFredLiveTransport({ env: LIVE_ENV }));
-    assert.doesNotThrow(() => new HeliosSecEdgarLiveTransport({ env: LIVE_ENV }));
-    assert.doesNotThrow(() => new HeliosEiaLiveTransport({ env: LIVE_ENV }));
-    assert.doesNotThrow(() => assertLiveCapabilityActive('helios.data.public', LIVE_ENV));
+    assert.doesNotThrow(() => new HeliosFredLiveTransport({ env: LIVE_ENV, activationStore: LIVE_ACTIVATION_STORE }));
+    assert.doesNotThrow(() => new HeliosSecEdgarLiveTransport({ env: LIVE_ENV, activationStore: LIVE_ACTIVATION_STORE }));
+    assert.doesNotThrow(() => new HeliosEiaLiveTransport({ env: LIVE_ENV, activationStore: LIVE_ACTIVATION_STORE }));
+    assert.doesNotThrow(() => assertLiveCapabilityActive('helios.data.public', LIVE_ENV, LIVE_CAPABILITY_OPTIONS));
   });
 
   it('parses FRED vintages into separate revision sequences with release-time knowableAt', () => {

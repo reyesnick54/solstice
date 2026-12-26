@@ -1,5 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '../../../../config/src/live-capabilities.ts';
+import {
+  assertLiveCapabilityActive,
+  type CapabilityActivationStore,
+  type LiveCapabilityEnv,
+  type ResolveLiveCapabilitiesOptions,
+} from '../../../../config/src/live-capabilities.ts';
 import type { SecretProvider, SecretReference } from '../../../../security/src/secrets.ts';
 import type { HttpsInferenceTransport, HttpsTransportRequest, HttpsTransportResult } from '../../transport.ts';
 import { classifyHttpsStatus, formatHttpsRequestUrl, httpsFail, httpsOk } from '../../transport.ts';
@@ -9,6 +14,7 @@ export const ANTHROPIC_LIVE_CAPABILITY = 'ai.provider.internal_testing' as const
 export type LiveAnthropicInferenceTransportOptions = {
   readonly env?: LiveCapabilityEnv;
   readonly secrets: SecretProvider;
+  readonly activationStore?: CapabilityActivationStore;
 };
 
 /**
@@ -19,16 +25,18 @@ export class LiveAnthropicInferenceTransport implements HttpsInferenceTransport 
   readonly kind = 'HTTPS_INFERENCE_TRANSPORT' as const;
   readonly liveConnectivity = true as const;
   private readonly env: LiveCapabilityEnv;
+  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
   private readonly secrets: SecretProvider;
 
   constructor(options: LiveAnthropicInferenceTransportOptions) {
     this.env = options.env ?? process.env;
-    assertLiveCapabilityActive('ai.provider.internal_testing', this.env);
+    this.liveCapabilityOptions = options.activationStore ? { activationStore: options.activationStore } : undefined;
+    assertLiveCapabilityActive('ai.provider.internal_testing', this.env, this.liveCapabilityOptions);
     this.secrets = options.secrets;
   }
 
   exchange(request: HttpsTransportRequest): HttpsTransportResult {
-    assertLiveCapabilityActive('ai.provider.internal_testing', this.env);
+    assertLiveCapabilityActive('ai.provider.internal_testing', this.env, this.liveCapabilityOptions);
     if (request.scheme !== 'HTTPS' || request.method !== 'POST') {
       return httpsFail('MODEL_POLICY_BLOCKED', 'only HTTPS POST is permitted', false);
     }

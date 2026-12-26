@@ -1,4 +1,9 @@
-import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
+import {
+  assertLiveCapabilityActive,
+  type CapabilityActivationStore,
+  type LiveCapabilityEnv,
+  type ResolveLiveCapabilitiesOptions,
+} from '@solstice/config';
 
 import type {
   AlpacaAccountSnapshot,
@@ -19,14 +24,16 @@ const ALPACA_PAPER_BASE = 'https://paper-api.alpaca.markets';
  */
 export class LiveAlpacaPaperTransport implements AlpacaTransport {
   private readonly env: LiveCapabilityEnv;
+  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
 
-  constructor(input: { readonly env?: LiveCapabilityEnv } = {}) {
+  constructor(input: { readonly env?: LiveCapabilityEnv; readonly activationStore?: CapabilityActivationStore } = {}) {
     this.env = input.env ?? process.env;
-    assertLiveCapabilityActive('helios.broker.alpaca_paper', this.env);
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    assertLiveCapabilityActive('helios.broker.alpaca_paper', this.env, this.liveCapabilityOptions);
   }
 
   private guard(): void {
-    assertLiveCapabilityActive('helios.broker.alpaca_paper', this.env);
+    assertLiveCapabilityActive('helios.broker.alpaca_paper', this.env, this.liveCapabilityOptions);
   }
 
   async listOptionContracts(_input: {

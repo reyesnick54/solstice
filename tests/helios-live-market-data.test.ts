@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
+import { createActiveCapabilityActivationStore } from '../packages/config/src/capability-activation-state-machine.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
   ALPACA_CREDENTIAL_KEY_ENV,
@@ -40,6 +41,8 @@ function liveEnv(): Record<string, string> {
     [ALPACA_CREDENTIAL_SECRET_ENV]: 'test-secret',
   };
 }
+
+const LIVE_ACTIVATION_STORE = createActiveCapabilityActivationStore([HELIOS_DATA_MARKET_CAPABILITY]);
 
 describe('HELIOS live market data', () => {
   it('adapter refuses to start when capability is inactive', () => {
@@ -137,6 +140,7 @@ describe('HELIOS live market data', () => {
     const client = new LiveAlpacaMarketDataClient({
       clock,
       env: liveEnv(),
+      activationStore: LIVE_ACTIVATION_STORE,
       fetchFn: async () => {
         calls += 1;
         return new Response(readFileSync(join(FIXTURES, 'alpaca-spy-daily.json')), {
@@ -163,6 +167,7 @@ describe('HELIOS live market data', () => {
     const client = new LiveCoingeckoMarketDataClient({
       clock,
       env: liveEnv(),
+      activationStore: LIVE_ACTIVATION_STORE,
       fetchFn: async () => {
         calls += 1;
         return new Response(

@@ -289,6 +289,26 @@ export function createCapabilityActivationStore(
   };
 }
 
+/** In-memory store with ACTIVE lifecycle records — for unit tests and simulators only. */
+export function createActiveCapabilityActivationStore(
+  capabilityIds: readonly string[],
+): CapabilityActivationStore {
+  const initial: Record<string, CapabilityActivationRecord> = {};
+  for (const capabilityId of capabilityIds) {
+    initial[capabilityId] = Object.freeze({
+      capabilityId,
+      state: 'ACTIVE',
+      evidenceDigests: null,
+      proposerId: null,
+      approvals: Object.freeze([]),
+      scheduledAtUtc: null,
+      vetoApproverId: null,
+      transitionCount: 0,
+    });
+  }
+  return createCapabilityActivationStore(initial);
+}
+
 export const productionCapabilityActivationStore = createCapabilityActivationStore();
 
 export function initialCapabilityActivationRecord(capabilityId: string): CapabilityActivationRecord {

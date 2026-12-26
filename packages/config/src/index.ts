@@ -102,6 +102,7 @@ export {
   approvalsSatisfied,
   buildCapabilityApprovalMessage,
   capabilityTransitionAnchorPurpose,
+  createActiveCapabilityActivationStore,
   createCapabilityActivationStore,
   evidenceDigestsWellFormed,
   getCapabilityActivationRecord,

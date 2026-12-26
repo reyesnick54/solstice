@@ -1,4 +1,9 @@
-import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
+import {
+  assertLiveCapabilityActive,
+  type CapabilityActivationStore,
+  type LiveCapabilityEnv,
+  type ResolveLiveCapabilitiesOptions,
+} from '@solstice/config';
 
 import { EIA_CREDENTIAL_ENV } from '../capability.ts';
 import type { EiaSeriesPayload } from '../eia/parse.ts';
@@ -13,18 +18,25 @@ type FetchLike = (
 
 export class HeliosEiaLiveTransport {
   private readonly env: LiveCapabilityEnv;
+  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
-  constructor(input: { readonly env?: LiveCapabilityEnv; readonly fetchFn?: FetchLike; readonly timeoutMs?: number } = {}) {
+  constructor(input: {
+    readonly env?: LiveCapabilityEnv;
+    readonly fetchFn?: FetchLike;
+    readonly timeoutMs?: number;
+    readonly activationStore?: CapabilityActivationStore;
+  } = {}) {
     this.env = input.env ?? process.env;
-    assertLiveCapabilityActive('helios.data.public', this.env);
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    assertLiveCapabilityActive('helios.data.public', this.env, this.liveCapabilityOptions);
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
     this.timeoutMs = input.timeoutMs ?? 15_000;
   }
 
   async fetchPetroleumSeries(routePath: string, query: Record<string, string>): Promise<EiaSeriesPayload> {
-    assertLiveCapabilityActive('helios.data.public', this.env);
+    assertLiveCapabilityActive('helios.data.public', this.env, this.liveCapabilityOptions);
     const apiKey = this.env[EIA_CREDENTIAL_ENV]?.trim();
     if (!apiKey) {
       throw new Error('EIA API key is not configured');
