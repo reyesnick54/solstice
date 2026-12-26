@@ -30,8 +30,8 @@ function exportSymbolPresent(source, symbol) {
   return patterns.some((re) => re.test(source));
 }
 
-function collectTestTitles(filePath) {
-  const abs = join(ROOT, filePath);
+function collectTestTitles(filePath, root = ROOT) {
+  const abs = join(root, filePath);
   if (!existsSync(abs)) {
     return null;
   }
@@ -45,8 +45,8 @@ function collectTestTitles(filePath) {
   return titles;
 }
 
-function extractIdsFromMarkdown(rel, kind) {
-  const text = readFileSync(join(ROOT, rel), 'utf8');
+function extractIdsFromMarkdown(rel, kind, root = ROOT) {
+  const text = readFileSync(join(root, rel), 'utf8');
   if (kind === 'cip') {
     return [...text.matchAll(/\b(SKY-L\d+-\d{3})\b/g)].map((m) => m[1]);
   }
@@ -151,7 +151,7 @@ export function checkSkyreyThreatCoverage(root = ROOT) {
           findings.push(`${threatId}: test missing file or name`);
           continue;
         }
-        const titles = collectTestTitles(test.file);
+        const titles = collectTestTitles(test.file, root);
         if (titles === null) {
           findings.push(`${threatId}: test file missing ${test.file}`);
         } else if (!titles.has(test.name)) {
@@ -189,8 +189,8 @@ export function checkSkyreyThreatCoverage(root = ROOT) {
   }
 
   if (existsSync(cipMd) && existsSync(testimonyMd)) {
-    const cipIds = new Set(extractIdsFromMarkdown(CIP_THREAT_MODEL_REL, 'cip'));
-    const testimonyIds = new Set(extractIdsFromMarkdown(TESTIMONY_THREAT_MODEL_REL, 'testimony'));
+    const cipIds = new Set(extractIdsFromMarkdown(CIP_THREAT_MODEL_REL, 'cip', root));
+    const testimonyIds = new Set(extractIdsFromMarkdown(TESTIMONY_THREAT_MODEL_REL, 'testimony', root));
     for (const id of cipIds) {
       if (!registerIds.has(id)) findings.push(`SKYREY_CIP_THREAT_MODEL.md lists ${id} not in register`);
     }
