@@ -14,7 +14,7 @@ import { createDefaultAiRuntimePolicy } from '../policy.ts';
 import { seedCanonicalAiModels, CANONICAL_S3M_MODEL_ID, CANONICAL_S3M_MODEL_VERSION } from '../registry.ts';
 import { requestIdFor } from '../ids.ts';
 import {
-  capabilityActivationStoreWithActive, runWithLiveCapabilityResolutionOptions, resolveHeliosHostedFallbackPolicy,
+  resolveHeliosHostedFallbackPolicy,
   resolveHeliosInferenceRoute,
   s3mBaseUrlConfigured,
 } from './hosted-routing.ts';
@@ -22,6 +22,11 @@ import { AnthropicAiProvider, ANTHROPIC_PROVIDER_ID } from '../providers/anthrop
 import { S3M_PROVIDER_ID } from '../providers/s3m/normalization.ts';
 import { InMemorySecretProvider, secretRef } from '../../../security/src/secrets.ts';
 import { FixtureHttpsTransport, httpsOk } from '../transport.ts';
+import {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '@solstice/config';
+import { ANTHROPIC_LIVE_CAPABILITY } from '../providers/anthropic/live-transport.ts';
 
 function operator() {
   const clock = new FrozenClock(AI_RUNTIME_NOW);
@@ -91,7 +96,10 @@ describe('HELIOS hosted AI routing', () => {
       SUNREY_AI_PROVIDER: 'anthropic',
       SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
     };
-    const fallback = resolveHeliosHostedFallbackPolicy(env);
+    const aiLiveGate = {
+      activationStore: capabilityActivationStoreWithActive([ANTHROPIC_LIVE_CAPABILITY]),
+    };
+    const fallback = resolveHeliosHostedFallbackPolicy(env, aiLiveGate);
     assert.equal(fallback.capabilityActive, true);
     assert.equal(fallback.hostedProvider, 'ANTHROPIC');
 

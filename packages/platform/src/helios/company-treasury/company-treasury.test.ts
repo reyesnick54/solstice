@@ -7,6 +7,7 @@ import {
   capabilityActivationStoreWithActive,
   runWithLiveCapabilityResolutionOptions,
 } from '@solstice/config';
+import { liveGateFor } from '../../../../../tests/helpers/live-capability-gate.ts';
 import { asUtcInstant } from '@solstice/domain';
 
 import { evaluatePaperToLiveVenueSwitch } from './venue-switch.ts';
@@ -17,7 +18,7 @@ import {
   signCompanyTreasuryMandateLimits,
 } from './mandate.ts';
 import { HeliosCompanyTreasuryDeskService } from './service.ts';
-import { HELIOS_VENUE_ALPACA_PAPER } from './taxonomy.ts';
+import { HELIOS_VENUE_ALPACA_LIVE, HELIOS_VENUE_ALPACA_PAPER } from './taxonomy.ts';
 import type {
   CompanyTreasuryDeskState,
   CompanyTreasuryMandateVersion,
@@ -246,9 +247,10 @@ describe('HELIOS company-treasury mandate', () => {
   it('refuses paper-to-live switch for each missing gate independently', () => {
     const mandate = dualSignedMandate();
     const liveEnv = {
-      SUNREY_LIVE_CAPABILITIES: 'helios.venue.alpaca_live',
+      SUNREY_LIVE_CAPABILITIES: HELIOS_VENUE_ALPACA_LIVE,
       SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
     };
+    const liveGate = liveGateFor([HELIOS_VENUE_ALPACA_LIVE]);
     const paperRecord = Object.freeze({
       deskId: 'desk_1',
       venueId: HELIOS_VENUE_ALPACA_PAPER,
@@ -286,6 +288,7 @@ describe('HELIOS company-treasury mandate', () => {
         mandate: unsignedLive,
         paperRecord,
         liveEnv,
+        liveGate,
       }).reasons.some((r) => r.includes('LIVE_APPROVED')),
     );
 
@@ -296,6 +299,7 @@ describe('HELIOS company-treasury mandate', () => {
         mandate: dualSignedMandate(),
         paperRecord: null,
         liveEnv,
+        liveGate,
       }).reasons.some((r) => r.includes('paper trading record')),
     );
 
@@ -306,6 +310,7 @@ describe('HELIOS company-treasury mandate', () => {
         mandate: dualSignedMandate(),
         paperRecord: { ...paperRecord, tradingDays: 10 },
         liveEnv,
+        liveGate,
       }).reasons.some((r) => r.includes('trading days')),
     );
   });
@@ -333,10 +338,13 @@ describe('HELIOS company-treasury mandate', () => {
       lastTradingDay: '2026-11-15',
       evidenceRef: 'evidence:paper:desk_1',
     });
-    const result = desk.requestLiveVenueSwitch({
-      SUNREY_LIVE_CAPABILITIES: 'helios.venue.alpaca_live',
-      SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
-    });
+    const result = desk.requestLiveVenueSwitch(
+      {
+        SUNREY_LIVE_CAPABILITIES: HELIOS_VENUE_ALPACA_LIVE,
+        SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+      },
+      liveGateFor([HELIOS_VENUE_ALPACA_LIVE]),
+    );
     assert.equal(result.ok, true);
     assert.equal(desk.orderEnvironment(), 'LIVE');
       },
