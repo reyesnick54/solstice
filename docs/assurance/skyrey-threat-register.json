@@ -1,0 +1,47 @@
+{
+  "schema": "sunrey.skyrey.threat_register.v1",
+  "packId": "skyrey-threat-register-simulation-v1",
+  "legalReviewState": "RESEARCH_REQUIRED",
+  "updatedAtUtc": "2026-12-01T00:00:00.000Z",
+  "threats": [
+    {
+      "id": "SKYREY-T-001",
+      "title": "Verifier traffic linkability at the network edge",
+      "category": "PRIVACY",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "summary": "A network observer may see which IP talks to the Verification API; OHTTP relays are planned but not in Wave 9.",
+      "controls": [
+        "I3 envelope scan",
+        "epoch pseudonyms",
+        "padding buckets"
+      ],
+      "residualRisk": "MEDIUM"
+    },
+    {
+      "id": "SKYREY-T-002",
+      "title": "Threshold testimony share compromise",
+      "category": "TESTIMONY_VAULT",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "summary": "Colluding custodians could approach threshold in a live vault; simulation rehearses Shamir renewal only.",
+      "controls": [
+        "TESTIMONY_VAULT_ENABLED=false",
+        "LICENSE_REQUIRED capability",
+        "T1\u2013T10 threat model tests"
+      ],
+      "residualRisk": "HIGH"
+    },
+    {
+      "id": "SKYREY-T-003",
+      "title": "Right-of-reply store divergence",
+      "category": "DUE_PROCESS",
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "summary": "Separate simulation store for reply filing may desync from integrity-read catalog exports until joined.",
+      "controls": [
+        "bonded challenge minimum",
+        "representative two-approval registry",
+        "SKYREY-INT-004 tracking"
+      ],
+      "residualRisk": "MEDIUM"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "sunrey.skyrey.findings.v1",
+  "packId": "skyrey-findings-simulation-v1",
+  "legalReviewState": "RESEARCH_REQUIRED",
+  "activationState": "EVIDENCE_ASSEMBLED",
+  "updatedAtUtc": "2026-12-01T00:00:00.000Z",
+  "findings": [
+    {
+      "id": "SKYREY-INT-001",
+      "title": "SkyRey chain OpenAPI YAML did not list every served path",
+      "area": "API_PLATFORM",
+      "severity": "MEDIUM",
+      "disposition": "FIXED",
+      "summary": "Wave 9 rectification aligned api/sunrey-chain-v1.openapi.yaml with dispatchSkyreyChainHttp routes.",
+      "evidenceRefs": [
+        "api/sunrey-chain-v1.openapi.yaml",
+        "packages/civic-integrity/src/api/skyrey-chain.ts"
+      ],
+      "regressionTestName": "documents every served /v1/skyrey path in OpenAPI"
+    },
+    {
+      "id": "SKYREY-INT-002",
+      "title": "Duplicate civic HTTP surfaces and envelopes",
+      "area": "API_PLATFORM",
+      "severity": "HIGH",
+      "disposition": "FIXED",
+      "summary": "Removed parallel /api/v1/civic routes and legacy envelopes; Wave 9 documents the single /v1/integrity and /v1/verification surfaces only.",
+      "evidenceRefs": [
+        "docs/architecture/SKYREY_WAVE9_API_PLATFORM.md",
+        "tests/cip-wave9-civic-docs.test.ts"
+      ],
+      "regressionTestName": "no document describes a removed civic surface"
+    },
+    {
+      "id": "SKYREY-INT-003",
+      "title": "Testimony vault threat model not regression-locked",
+      "area": "TESTIMONY_VAULT",
+      "severity": "MEDIUM",
+      "disposition": "FIXED",
+      "summary": "ADR-0058 and SKYREY_TESTIMONY_VAULT_THREAT_MODEL T1\u2013T10 are asserted in Wave 10 foundation tests.",
+      "evidenceRefs": [
+        "docs/architecture/threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md"
+      ],
+      "regressionTestName": "registers ADR-0058 and threat model T1\u2013T10"
+    },
+    {
+      "id": "SKYREY-INT-004",
+      "title": "Right-of-reply simulation store not joined to integrity-read catalog",
+      "area": "API_PLATFORM",
+      "severity": "MEDIUM",
+      "disposition": "OPEN",
+      "summary": "Wave 9 known limit: filing APIs use a separate simulation store; integrity-read exports do not yet surface the same claim seed."
+    },
+    {
+      "id": "SKYREY-INT-005",
+      "title": "Threshold testimony custodian quorum rehearsal gap",
+      "area": "TESTIMONY_VAULT",
+      "severity": "HIGH",
+      "disposition": "ACCEPTED_RISK",
+      "summary": "Simulation-only custody rehearsal defers production quorum policy until counsel-gated rollout; vault remains disabled.",
+      "riskAcceptance": {
+        "approvalReference": "skyrey-risk-accept/2026-001-testimony-quorum",
+        "expiryUtc": "2027-06-01T00:00:00.000Z",
+        "approvers": [
+          "security-authority.a",
+          "security-authority.b"
+        ],
+        "rationale": "LICENSE_REQUIRED testimony vault; production quorum enforced in a separate activation gate."
+      }
+    },
+    {
+      "id": "SKYREY-INT-006",
+      "title": "External audit evidence assembly process documented",
+      "area": "ASSURANCE",
+      "severity": "INFO",
+      "disposition": "OPEN",
+      "summary": "P11.9 audit package builder copies scope index artifacts with deterministic digests; does not activate capabilities."
+    }
+  ]
+}

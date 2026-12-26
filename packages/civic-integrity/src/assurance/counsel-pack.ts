@@ -25,7 +25,7 @@ const COUNSEL_ADR_REFS = Object.freeze([
 ]);
 
 const POSTURE_FLAGS = Object.freeze([
-  { name: 'PUBLICATION_ENABLED', location: 'packages/civic-integrity/src/measures/flags.ts', expected: false },
+  { name: 'PUBLICATION_ENABLED', location: 'packages/civic-integrity/src/measures/board/types.ts', expected: false },
   { name: 'TESTIMONY_VAULT_ENABLED', location: 'packages/civic-integrity/src/testimony/flags.ts', expected: false },
 ]);
 

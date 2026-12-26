@@ -40,6 +40,8 @@
     "check:api": "node scripts/check-api-specs.mjs",
     "conformance:civic-api": "node --experimental-strip-types --disable-warning=ExperimentalWarning tests/conformance/civic-api/run.mjs",
     "skyrey:counsel-pack": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/skyrey-counsel-pack.mjs",
+    "skyrey:audit-package": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/skyrey-audit-package.mjs",
+    "check:skyrey-findings": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-skyrey-findings.mjs",
     "check:migrations": "node scripts/check-migration-quality.mjs",
     "productization:preflight": "node scripts/productization-preflight.mjs",
     "qualify:backend-rc": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-backend-rc.mjs",

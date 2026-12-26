@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { canonicalJson, sha256Hex } from '../../../evidence/src/vault.ts';
+import { canonicalJson, sha256Hex } from '@solstice/evidence';
 
 /** Repository root (monorepo). */
 export function repoRootFrom(moduleUrl: string): string {

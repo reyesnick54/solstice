@@ -1,6 +1,8 @@
 export {
   EvidenceVault,
   GENESIS_PREV_SHA256,
+  canonicalJson,
+  sha256Hex,
   type EvidencePersistSink,
   type EvidenceRecord,
 } from './vault.ts';
