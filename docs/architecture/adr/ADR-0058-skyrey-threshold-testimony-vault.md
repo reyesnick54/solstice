@@ -2,7 +2,7 @@
 
 **Engineering status:** ACCEPTED_FOR_ENGINEERING  
 **Legal / regulatory confidence:** RESEARCH_REQUIRED — not a legal opinion  
-**Implementation status:** NOT IMPLEMENTED (P10.1 decision record; vault code lands P10.2–P10.10)  
+**Implementation status:** IMPLEMENTED in simulation on `main`; remains **disabled** (`TESTIMONY_VAULT_ENABLED = false`)  
 **`legalReviewState`:** RESEARCH_REQUIRED  
 **Depends on:** ADR-0053, ADR-0055, ADR-0057; live capability `skyrey-testimony-vault`
 
@@ -91,12 +91,30 @@ Production enablement would require, at minimum:
 4. An independent **cryptography audit** of Shamir renewal, envelopes, and anchor bindings.
 5. **Counsel review** (`legalReviewState` may not move to `CONFIRMED_BY_COUNSEL` without human sign-off).
 
-None of these exist today. No code path in Wave 10 may enable the vault.
+None of these exist today. Enabling the vault in production requires the Wave 11
+**P11.7** multi-approval activation state machine — not a runtime flag flip.
+
+### Retention defaults (`RESEARCH_REQUIRED`)
+
+| Parameter | Default | Review |
+| --- | --- | --- |
+| Sealed package + share retention | 10 years from month bucket end | `RESEARCH_REQUIRED` |
+| Witness withdrawal custodian deadline | 30 days | `RESEARCH_REQUIRED` |
+| Partner retention hold maximum | 365 days | `RESEARCH_REQUIRED` |
+| Aggregate suppression *k* | 5 | `RESEARCH_REQUIRED` |
+| Shamir threshold / total | 3 / 5 | `RESEARCH_REQUIRED` |
+
+Evidence Vault rows store **digests only** for protocol lifetime. Published aggregate DP releases are immutable; withdrawal cannot recall a published aggregate.
+
+Whether any hold type other than partner retention extension is lawful: `RESEARCH_REQUIRED` (not implemented).
+
+**Deletion:** completes when **n − t + 1 = 3** `ShareDestructionAttestation` records exist; the sealed package is removed and a `TestimonyTombstoneV1` is anchored. On-chain commitments remain (salted hashes).
 
 ## Threat model
 
 See `docs/architecture/threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md`
-(STRIDE per component; adversaries T1–T10 with controls and planned tests).
+and register `docs/architecture/threat-models/skyrey-threat-register.json`
+(adversaries **T1**–**T10** with controls and CI-verified tests).
 
 ## Residual risks (explicit)
 
