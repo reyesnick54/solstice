@@ -1,3 +1,5 @@
+import { asUtcInstant } from '@solstice/domain';
+
 import { civicDomainDigest } from '../codec/hash.ts';
 import { issueGateDecision } from '../gate/decision.ts';
 import { civicEvidenceBatchRoot } from '../evidence/merkle.ts';
@@ -7,10 +9,16 @@ import {
   isAllowedTransition,
   transitionRequiresGateDecision,
 } from '../status/transitions.ts';
-import { claimId, CLAIM_STATUSES, createProposedClaim, type ClaimStatus } from '../status/status.ts';
+import {
+  claimId,
+  CLAIM_STATUSES,
+  createProposedClaim,
+  type Claim,
+  type ClaimStatus,
+} from '../status/status.ts';
 import { CivicSeededRng, type CivicSeededRng as CivicSeededRngType } from './rng.ts';
 
-const SAMPLE_INSTANT = '2026-01-01T00:00:00.000Z';
+const SAMPLE_INSTANT = asUtcInstant('2026-01-01T00:00:00.000Z');
 
 export function fuzzCivicCodecDeterminism(rng: CivicSeededRngType, cases: number): void {
   for (let i = 0; i < cases; i += 1) {
@@ -60,7 +68,11 @@ export function fuzzGateOnlyAfterIntake(rng: CivicSeededRngType, cases: number):
   for (let i = 0; i < cases; i += 1) {
     const id = claimId(`gate-fuzz-${rng.int(0, 9999)}`);
     let claim = createProposedClaim({ claimId: id, recordedAt: SAMPLE_INSTANT });
-    const intake = applyTransition(claim, 'UNDER_VERIFICATION', SAMPLE_INSTANT);
+    const intake = applyTransition(
+      claim as Claim & { readonly status: 'PROPOSED' },
+      'UNDER_VERIFICATION',
+      SAMPLE_INSTANT,
+    );
     if (!intake.ok) {
       throw new Error('intake failed');
     }
@@ -69,7 +81,7 @@ export function fuzzGateOnlyAfterIntake(rng: CivicSeededRngType, cases: number):
       (status) => status === 'CORROBORATED' || status === 'DISPUTED' || status === 'OPEN' || status === 'NEEDS_EVIDENCE',
     );
     const to = rng.pick(gateTargets);
-    const withoutGate = applyTransition(claim, to);
+    const withoutGate = applyTransition(claim as Claim & { readonly status: 'UNDER_VERIFICATION' }, to);
     if (withoutGate.ok) {
       throw new Error('gate-required transition succeeded without GateDecision');
     }
@@ -88,7 +100,12 @@ export function fuzzGateOnlyAfterIntake(rng: CivicSeededRngType, cases: number):
       epochReference: 'epoch-0',
       parameterSetVersion: 'v0',
     });
-    const withGate = applyTransition(claim, to, gate, SAMPLE_INSTANT);
+    const withGate = applyTransition(
+      claim as Claim & { readonly status: 'UNDER_VERIFICATION' },
+      to,
+      gate,
+      SAMPLE_INSTANT,
+    );
     if (!withGate.ok) {
       continue;
     }
