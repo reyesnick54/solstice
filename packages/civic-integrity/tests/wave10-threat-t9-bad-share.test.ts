@@ -9,18 +9,20 @@ import {
   splitTestimonyDataKey,
   testimonyShareCommitmentDigest,
   verifyTestimonyShareCommitments,
+  buildSimulationCustodianDirectory,
+  SIMULATION_CUSTODIAN_SET_ID,
 } from '../src/testimony/index.ts';
 import { testimonyPlaintext } from '../src/testimony/plaintext.ts';
-import { buildSimulationCustodianDirectory, SIMULATION_CUSTODIAN_SET_ID } from '../src/testimony/simulation-custodians.ts';
 
-describe('wave10-threat-t9-bad-share', () => {
-  it('drops corrupted share commitments and still decrypts with quorum', () => {
+describe('Wave 10 threat T9 — bad custodian share', () => {
+  it('T9 — bad custodian share is dropped; quorum still decrypts', () => {
     const commitmentKey = secureRandomBytes(32);
     const contentSalt = secureRandomBytes(32);
+    const plaintextBytes = Buffer.from('t9', 'utf8');
     const directory = buildSimulationCustodianDirectory();
-    const plaintextBytes = Buffer.from('bad-share path', 'utf8');
+    const custodianIds = directory.map((c) => c.custodianId);
     const bundle = sealTestimonyAtPartner({
-      testimonyId: 'tst_threat_t9',
+      testimonyId: 'tst_t9',
       partnerId: 'partner_sim_hrdoc',
       custodianSetId: SIMULATION_CUSTODIAN_SET_ID,
       custodianSetVersion: 1,
@@ -32,43 +34,44 @@ describe('wave10-threat-t9-bad-share', () => {
     const dataKey = Buffer.from(bundle.dataKeyBase64, 'base64');
     const { shares } = splitTestimonyDataKey({
       dataKey,
-      custodianIds: directory.map((c) => c.custodianId),
+      custodianIds,
       setVersion: 1,
       randomBytes: { randomBytes: (n) => secureRandomBytes(n) },
     });
-    const withCommitments = shares.map((share, index) => {
-      const commitmentDigest = testimonyShareCommitmentDigest({
-        testimonyId: bundle.partnerEnvelope.testimonyId,
-        custodianSetId: SIMULATION_CUSTODIAN_SET_ID,
-        setVersion: 1,
-        custodianId: share.custodianId,
-        shareIndex: share.shareIndex,
-        shareBytes: share.shareBytes,
-      });
-      if (index !== 1) {
-        return Object.freeze({ share, commitmentDigest });
-      }
-      const shareBytes = share.shareBytes;
-      if (!shareBytes || shareBytes.length === 0) {
-        throw new Error('fixture shareBytes missing');
-      }
+    const sharesWithCommitments = shares.map((share) =>
+      Object.freeze({
+        share,
+        commitmentDigest: testimonyShareCommitmentDigest({
+          testimonyId: bundle.partnerEnvelope.testimonyId,
+          custodianSetId: SIMULATION_CUSTODIAN_SET_ID,
+          setVersion: 1,
+          custodianId: share.custodianId,
+          shareIndex: share.shareIndex,
+          shareBytes: share.shareBytes,
+        }),
+      }),
+    );
+    const corrupted = sharesWithCommitments.map((row, index) => {
+      if (index !== 1) return row;
+      const shareBytes = row.share.shareBytes;
+      assert.ok(shareBytes && shareBytes.length > 0);
       const badBytes = new Uint8Array(shareBytes);
-      badBytes[0]! ^= 0xff;
+      badBytes[0] ^= 0xff;
       return Object.freeze({
-        share: Object.freeze({ ...share, shareBytes: badBytes }),
-        commitmentDigest,
+        share: Object.freeze({ ...row.share, shareBytes: badBytes }),
+        commitmentDigest: row.commitmentDigest,
       });
     });
     const honest = verifyTestimonyShareCommitments({
       testimonyId: bundle.partnerEnvelope.testimonyId,
       custodianSetId: SIMULATION_CUSTODIAN_SET_ID,
       setVersion: 1,
-      shares: withCommitments,
+      shares: corrupted,
     });
     assert.equal(honest.length, 4);
     const outcome = quorumDecryptTestimonyEnvelope({
       envelope: bundle.partnerEnvelope,
-      shares: withCommitments,
+      shares: corrupted,
       commitmentKey,
     });
     assert.equal(outcome.ok, true);

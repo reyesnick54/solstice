@@ -33,6 +33,7 @@
     "check:yaml": "node scripts/check-yaml-integrity.mjs",
     "validate:yaml": "node scripts/check-yaml-integrity.mjs",
     "check:authority-map": "node scripts/check-authority-map.mjs",
+    "check:skyrey-threats": "node scripts/check-skyrey-threat-coverage.mjs",
     "check:architecture-freeze": "node scripts/check-architecture-freeze.mjs",
     "check:production-safety": "node scripts/check-production-safety.mjs",
     "check:assimilation-quarantine": "node scripts/check-assimilation-quarantine.mjs",
