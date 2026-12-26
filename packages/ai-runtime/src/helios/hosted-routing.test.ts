@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { installTestCapabilityActivationForEnv } from '@solstice/config';
-
 import { FrozenClock } from '../../../config/src/clock.ts';
 import { asCustomerId } from '../../../domain/src/customer.ts';
 import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
@@ -16,7 +14,7 @@ import { createDefaultAiRuntimePolicy } from '../policy.ts';
 import { seedCanonicalAiModels, CANONICAL_S3M_MODEL_ID, CANONICAL_S3M_MODEL_VERSION } from '../registry.ts';
 import { requestIdFor } from '../ids.ts';
 import {
-  resolveHeliosHostedFallbackPolicy,
+  installTestCapabilityActivationForEnv, resolveHeliosHostedFallbackPolicy,
   resolveHeliosInferenceRoute,
   s3mBaseUrlConfigured,
 } from './hosted-routing.ts';

@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
   DEFAULT_HELIOS_COMPANY_TREASURY_MANDATE_LIMITS,
   DEFAULT_HELIOS_PAPER_TO_LIVE_MIN_TRADING_DAYS,
+  installTestCapabilityActivationForEnv,
 } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
@@ -309,6 +310,12 @@ describe('HELIOS company-treasury mandate', () => {
   });
 
   it('permits live switch only with capability, dual live approval, and paper record', () => {
+    const liveEnv = Object.freeze({
+      SUNREY_LIVE_CAPABILITIES: 'helios.venue.alpaca_live',
+      SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+    });
+    const { restore } = installTestCapabilityActivationForEnv(liveEnv);
+    try {
     const desk = new HeliosCompanyTreasuryDeskService({
       deskId: 'desk_1',
       mandateId: 'mandate_1',
@@ -328,11 +335,11 @@ describe('HELIOS company-treasury mandate', () => {
       lastTradingDay: '2026-11-15',
       evidenceRef: 'evidence:paper:desk_1',
     });
-    const result = desk.requestLiveVenueSwitch({
-      SUNREY_LIVE_CAPABILITIES: 'helios.venue.alpaca_live',
-      SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
-    });
+    const result = desk.requestLiveVenueSwitch(liveEnv);
     assert.equal(result.ok, true);
     assert.equal(desk.orderEnvironment(), 'LIVE');
+    } finally {
+      restore();
+    }
   });
 });

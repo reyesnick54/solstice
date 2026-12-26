@@ -410,3 +410,5 @@ export function assertLiveCapabilityActive(
     `live capability ${id} is not active${refusal ? ` (${refusal.reason})` : ` (not listed in ${LIVE_CAPABILITIES_ENV})`}`,
   );
 }
+
+export { installTestCapabilityActivationForEnv } from './capability-activation-state-machine.ts';
