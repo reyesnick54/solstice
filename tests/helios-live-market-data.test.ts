@@ -8,6 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
+import {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '../packages/config/src/live-capability-resolution-context.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { liveGateFor } from './helpers/live-capability-gate.ts';
 import {
@@ -136,6 +140,9 @@ describe('HELIOS live market data', () => {
   });
 
   it('live Alpaca client uses injectable transport and never calls network when fetch not invoked', async () => {
+    await runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive([HELIOS_DATA_MARKET_CAPABILITY]) },
+      async () => {
     let calls = 0;
     const client = new LiveAlpacaMarketDataClient({
       clock,
@@ -160,9 +167,14 @@ describe('HELIOS live market data', () => {
     });
     assert.equal(result.ok, true);
     assert.equal(calls, 1);
+      },
+    );
   });
 
   it('CoinGecko live wrapper gates fetch behind capability', async () => {
+    await runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive([HELIOS_DATA_MARKET_CAPABILITY]) },
+      async () => {
     let calls = 0;
     const client = new LiveCoingeckoMarketDataClient({
       clock,
@@ -181,5 +193,7 @@ describe('HELIOS live market data', () => {
     const quote = await client.fetchReferenceQuote('CRYPTO:GLOBAL:BTC:USD:SIM');
     assert.equal(quote.ok, true);
     assert.equal(calls, 1);
+      },
+    );
   });
 });

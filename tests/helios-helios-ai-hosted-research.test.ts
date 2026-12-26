@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '../packages/config/src/live-capability-resolution-context.ts';
 import { FrozenClock } from '../packages/config/src/clock.ts';
 import { asCustomerId } from '../packages/domain/src/customer.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
@@ -114,6 +118,9 @@ describe('HELIOS hosted AI research', () => {
   });
 
   it('produces a validated memo through the hosted reasoning adapter', async () => {
+    await runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['ai.provider.internal_testing']) },
+      async () => {
     const clock = new FrozenClock(NOW);
     const screenBody = httpsOk({
       content: [{
@@ -176,9 +183,14 @@ describe('HELIOS hosted AI research', () => {
     assert.equal(transport.observed.length, 2);
     const headers = transport.observed[0]?.headers as Record<string, string>;
     assert.match(headers['anthropic-beta'] ?? '', /prompt-caching/);
+      },
+    );
   });
 
   it('budget cap stops hosted calls mid-loop', async () => {
+    await runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['ai.provider.internal_testing']) },
+      async () => {
     const clock = new FrozenClock(NOW);
     const transport = new RotatingHttpsFixtureTransport([
       httpsOk({
@@ -213,6 +225,8 @@ describe('HELIOS hosted AI research', () => {
         now: NOW,
       }),
       /DAILY_BUDGET_EXHAUSTED/,
+    );
+      },
     );
   });
 

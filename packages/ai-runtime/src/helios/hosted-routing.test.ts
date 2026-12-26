@@ -14,7 +14,7 @@ import { createDefaultAiRuntimePolicy } from '../policy.ts';
 import { seedCanonicalAiModels, CANONICAL_S3M_MODEL_ID, CANONICAL_S3M_MODEL_VERSION } from '../registry.ts';
 import { requestIdFor } from '../ids.ts';
 import {
-  resolveHeliosHostedFallbackPolicy,
+  capabilityActivationStoreWithActive, runWithLiveCapabilityResolutionOptions, resolveHeliosHostedFallbackPolicy,
   resolveHeliosInferenceRoute,
   s3mBaseUrlConfigured,
 } from './hosted-routing.ts';
@@ -83,6 +83,9 @@ describe('HELIOS hosted AI routing', () => {
   });
 
   it('routes to hosted provider when S3M is down and capability is active', () => {
+    runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['ai.provider.internal_testing']) },
+      () => {
     const env = {
       S3M_BASE_URL: 'https://s3m.internal',
       SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
@@ -134,6 +137,8 @@ describe('HELIOS hosted AI routing', () => {
     if (decision.ok) {
       assert.equal(decision.value.primary, 'ANTHROPIC');
     }
+      },
+    );
   });
 
   it('fails closed when capability is inactive', () => {

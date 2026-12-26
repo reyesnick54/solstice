@@ -4,6 +4,8 @@ import { describe, it } from 'node:test';
 import {
   DEFAULT_HELIOS_COMPANY_TREASURY_MANDATE_LIMITS,
   DEFAULT_HELIOS_PAPER_TO_LIVE_MIN_TRADING_DAYS,
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
 } from '@solstice/config';
 import { liveGateFor } from '../../../../../tests/helpers/live-capability-gate.ts';
 import { asUtcInstant } from '@solstice/domain';
@@ -314,6 +316,9 @@ describe('HELIOS company-treasury mandate', () => {
   });
 
   it('permits live switch only with capability, dual live approval, and paper record', () => {
+    runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['helios.venue.alpaca_live']) },
+      () => {
     const desk = new HeliosCompanyTreasuryDeskService({
       deskId: 'desk_1',
       mandateId: 'mandate_1',
@@ -342,5 +347,7 @@ describe('HELIOS company-treasury mandate', () => {
     );
     assert.equal(result.ok, true);
     assert.equal(desk.orderEnvironment(), 'LIVE');
+      },
+    );
   });
 });

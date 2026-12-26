@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { createActivationStoreWithActiveCapabilities } from './capability-activation-state-machine.ts';
+import { capabilityActivationStoreWithActive } from './live-capability-resolution-context.ts';
 import {
   assertLiveCapabilityActive,
   isLiveCapabilityActive,
@@ -23,7 +23,7 @@ describe('Live Capability Registry (ADR-0048)', () => {
       false,
     );
     const env = { SUNREY_LIVE_CAPABILITIES: 'helios.venue.kraken_spot', SUNREY_LIVE_AUTHORIZED_BY: 'Nick, 2026-12-20' };
-    const store = createActivationStoreWithActiveCapabilities(['helios.venue.kraken_spot']);
+    const store = capabilityActivationStoreWithActive(['helios.venue.kraken_spot']);
   assert.equal(isLiveCapabilityActive('helios.venue.kraken_spot', env, { activationStore: store }), true);
     assert.doesNotThrow(() =>
       assertLiveCapabilityActive('helios.venue.kraken_spot', env, { activationStore: store }),

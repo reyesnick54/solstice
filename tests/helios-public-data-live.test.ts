@@ -8,8 +8,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
+import {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '../packages/config/src/live-capability-resolution-context.ts';
 import { assertLiveCapabilityActive } from '../packages/config/src/live-capabilities.ts';
-import { liveGateFor } from './helpers/live-capability-gate.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
   createHeliosPublicDataFabricBundle,
@@ -29,8 +32,6 @@ import { isFeatureVisibleAt } from '../packages/platform/src/helios/feature-fabr
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../packages/platform/src/helios/feature-fabric/public-data/fixtures');
 
-const PUBLIC_DATA_GATE = liveGateFor(['helios.data.public']);
-
 const LIVE_ENV = Object.freeze({
   SUNREY_LIVE_CAPABILITIES: 'helios.data.public',
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, fixture test',
@@ -47,10 +48,15 @@ describe('HELIOS public data (helios.data.public)', () => {
   });
 
   it('live transports construct when capability and credentials are present', () => {
-    assert.doesNotThrow(() => new HeliosFredLiveTransport({ env: LIVE_ENV, liveGate: PUBLIC_DATA_GATE }));
-    assert.doesNotThrow(() => new HeliosSecEdgarLiveTransport({ env: LIVE_ENV, liveGate: PUBLIC_DATA_GATE }));
-    assert.doesNotThrow(() => new HeliosEiaLiveTransport({ env: LIVE_ENV, liveGate: PUBLIC_DATA_GATE }));
-    assert.doesNotThrow(() => assertLiveCapabilityActive('helios.data.public', LIVE_ENV, PUBLIC_DATA_GATE));
+    runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['helios.data.public']) },
+      () => {
+        assert.doesNotThrow(() => new HeliosFredLiveTransport({ env: LIVE_ENV }));
+        assert.doesNotThrow(() => new HeliosSecEdgarLiveTransport({ env: LIVE_ENV }));
+        assert.doesNotThrow(() => new HeliosEiaLiveTransport({ env: LIVE_ENV }));
+        assert.doesNotThrow(() => assertLiveCapabilityActive('helios.data.public', LIVE_ENV));
+      },
+    );
   });
 
   it('parses FRED vintages into separate revision sequences with release-time knowableAt', () => {
