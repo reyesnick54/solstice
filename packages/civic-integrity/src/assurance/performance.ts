@@ -353,7 +353,8 @@ export async function runSkyreyPerformanceSuite(
       continue;
     }
     const operations = Math.max(1, Math.round(target.fullScaleOperations * scale));
-    const budgetMs = Math.max(50, Math.round(target.fullScaleBudgetMs * scale * budgetMargin));
+    const workloadScale = operations / target.fullScaleOperations;
+    const budgetMs = Math.max(50, Math.round(target.fullScaleBudgetMs * workloadScale * budgetMargin));
     const started = nowMs();
     const outputDigest = await runSkyreyPerfWorkload(target.targetId, operations);
     const elapsed = nowMs() - started;
