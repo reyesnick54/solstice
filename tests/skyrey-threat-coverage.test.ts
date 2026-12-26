@@ -49,7 +49,7 @@ describe('SkyRey threat register coverage', () => {
     const broken = {
       ...reg,
       threats: reg.threats.map((row) =>
-        row.threatId === 'SKY-L0-001'
+        row.threatId === 'SKY-L0-001' && row.tests[0]
           ? { ...row, tests: [{ ...row.tests[0], name: 'wrong title' }] }
           : row,
       ),
@@ -63,7 +63,7 @@ describe('SkyRey threat register coverage', () => {
     const broken = {
       ...reg,
       threats: reg.threats.map((row) =>
-        row.threatId === 'SKY-L0-001'
+        row.threatId === 'SKY-L0-001' && row.controls[0]
           ? {
               ...row,
               controls: [{ file: row.controls[0].file, symbol: '__NoSuchExport__' }],
