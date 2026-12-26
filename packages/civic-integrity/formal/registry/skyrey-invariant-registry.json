@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "sunrey.skyrey.invariant-registry.v1",
+  "owner": "packages/civic-integrity/src/assurance",
+  "reference": "P11.3",
+  "claimLanguage": "model checked within stated bounds",
+  "notWholeSystemVerification": true,
+  "environment": "simulation",
+  "selectedTools": [
+    "TLA+ reference specs",
+    "executable TLC twin",
+    "deterministic property sequences",
+    "implementation conformance",
+    "civic codec fuzz smoke"
+  ],
+  "invariants": [
+    {
+      "invariantId": "CIP-INV-I1",
+      "cipInvariant": "I1_NO_SCORE_LINKED_REWARDS",
+      "formalStatement": "WISE emission units depend only on gate-outcome digests, never civic measure or lens digests.",
+      "subsystem": "SkyRey emission / WISE",
+      "canonicalAuthority": "packages/sunrey-chain",
+      "assumptions": ["Bounded abstract emission cell", "Simulation only"],
+      "verificationMethod": "explicit_state_exploration",
+      "verificationScope": "Model CIP_SCORE_BLIND_WISE depth ≤ 6",
+      "implementationRefs": [
+        "packages/sunrey-chain/src/skyrey/emission",
+        "packages/civic-integrity/src/assurance/models/score-blind-wise.ts"
+      ],
+      "testRefs": ["tests/skyrey-formal.test.ts"],
+      "verificationStatus": "model_checked_within_stated_bounds",
+      "knownLimitations": ["Does not cover Exchange listing price formation"]
+    },
+    {
+      "invariantId": "CIP-INV-I2",
+      "cipInvariant": "I2_INSTITUTIONAL_SUBJECTS_ONLY",
+      "formalStatement": "Graph subjects remain institutional kinds; political person fields are denied at lint time.",
+      "subsystem": "Civic Evidence Graph",
+      "canonicalAuthority": "packages/civic-integrity",
+      "assumptions": ["Constitution linter runs in CI"],
+      "verificationMethod": "constitution_lint",
+      "verificationScope": "skyrey-constitution cip-i2-* rules",
+      "implementationRefs": ["packages/civic-integrity/src/subjects.ts", "tools/architectural-linter/src/skyrey-constitution.ts"],
+      "testRefs": ["tests/cip-invariant-i1-no-measure-to-money.test.ts", "tests/skyrey-formal.test.ts"],
+      "verificationStatus": "constitution_lint",
+      "knownLimitations": ["Lint coverage is static source analysis only"]
+    },
+    {
+      "invariantId": "CIP-INV-I3",
+      "cipInvariant": "I3_NO_PERSON_BALLOT_REWARD_LINK",
+      "formalStatement": "Ballot and reward stores never populate a linkage table between person identity and ballots or rewards.",
+      "subsystem": "PoBV / privacy plane",
+      "canonicalAuthority": "packages/civic-integrity",
+      "assumptions": ["Abstract separation model; depth ≤ 5"],
+      "verificationMethod": "explicit_state_exploration",
+      "verificationScope": "Model CIP_BALLOT_IDENTITY_SEPARATION",
+      "implementationRefs": [
+        "packages/civic-integrity/src/privacy",
+        "packages/civic-integrity/src/assurance/models/ballot-privacy.ts"
+      ],
+      "testRefs": ["tests/skyrey-formal.test.ts"],
+      "verificationStatus": "model_checked_within_stated_bounds",
+      "knownLimitations": ["Does not prove cryptographic anonymity"]
+    },
+    {
+      "invariantId": "CIP-INV-I4",
+      "cipInvariant": "I4_NO_COMPOSITE_RANKINGS",
+      "formalStatement": "No composite SunRey ranking API is published from civic measures.",
+      "subsystem": "Measures / serving",
+      "canonicalAuthority": "packages/civic-integrity",
+      "assumptions": ["PUBLICATION_ENABLED remains false"],
+      "verificationMethod": "implementation_conformance",
+      "verificationScope": "measures publication flags + API envelope separation",
+      "implementationRefs": ["packages/civic-integrity/src/measures/publication.ts"],
+      "testRefs": ["tests/skyrey-formal.test.ts"],
+      "verificationStatus": "implementation_conformance",
+      "knownLimitations": ["Does not audit downstream dashboards outside this repo"]
+    },
+    {
+      "invariantId": "CIP-INV-I5",
+      "cipInvariant": "I5_AI_PROPOSES_GATE_DECIDES",
+      "formalStatement": "Only gate-sealed transitions reach corroborated outcomes; claim engine cannot construct GateDecision.",
+      "subsystem": "Verification gate / claim engine",
+      "canonicalAuthority": "packages/civic-integrity",
+      "assumptions": ["Bounded gate-isolation model depth ≤ 8"],
+      "verificationMethod": "explicit_state_exploration",
+      "verificationScope": "Models CIP_GATE_ISOLATION and CIP_CLAIM_STATUS_MACHINE",
+      "implementationRefs": [
+        "packages/civic-integrity/src/gate/decision.ts",
+        "packages/civic-integrity/src/status/transitions.ts"
+      ],
+      "testRefs": ["tests/skyrey-formal.test.ts"],
+      "verificationStatus": "model_checked_within_stated_bounds",
+      "knownLimitations": ["Does not model every AI provider failure mode"]
+    },
+    {
+      "invariantId": "CIP-INV-I6",
+      "cipInvariant": "I6_APPEND_ONLY_REPRODUCIBLE",
+      "formalStatement": "Status history transitions follow the append-only table; civic digests are stable for fixed records.",
+      "subsystem": "Claim status / civic codec",
+      "canonicalAuthority": "packages/civic-integrity",
+      "assumptions": ["Deterministic DetRng property walks"],
+      "verificationMethod": "property_sequence_test",
+      "verificationScope": "Random walks + digest stability (FORMAL_SMOKE ≥ 64 cases)",
+      "implementationRefs": ["packages/civic-integrity/src/assurance/property-sequences.ts"],
+      "testRefs": ["tests/skyrey-formal.test.ts"],
+      "verificationStatus": "property_tested",
+      "knownLimitations": ["Finite sequences; not exhaustive"]
+    },
+    {
+      "invariantId": "CIP-INV-I7",
+      "cipInvariant": "I7_RIGHT_OF_REPLY",
+      "formalStatement": "CORROBORATED claims retain a CHALLENGED transition in the allowed table (right of reply).",
+      "subsystem": "Claim status",
+      "canonicalAuthority": "packages/civic-integrity",
+      "assumptions": ["Transition table matches Wave 5+ implementation"],
+      "verificationMethod": "implementation_conformance",
+      "verificationScope": "Claim status model conformance to ALLOWED_TRANSITIONS",
+      "implementationRefs": ["packages/civic-integrity/src/assurance/conformance.ts"],
+      "testRefs": ["tests/skyrey-formal.test.ts"],
+      "verificationStatus": "implementation_conformance",
+      "knownLimitations": ["Does not verify rebuttal content quality"]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "owner": "packages/civic-integrity",
+  "claimLanguage": "model checked within stated bounds",
+  "notWholeSystemVerification": true,
+  "selectedTool": "TLA+/TLC",
+  "selectedToolVersion": "1.8.0",
+  "models": [
+    {
+      "modelId": "CIP_CLAIM_STATUS_MACHINE",
+      "modelVersion": "1.0.0",
+      "implementationReferences": [
+        "packages/civic-integrity/src/status/transitions.ts",
+        "packages/civic-integrity/src/assurance/models/claim-status.ts"
+      ],
+      "assumptions": ["Bounded depth ≤ 10", "Uses production ALLOWED_TRANSITIONS table"],
+      "stateBounds": { "maxDepth": 10, "maxStates": 4096 },
+      "properties": ["LEGAL_STATUS", "SUPERSEDED_TERMINAL", "I7_REPLY_REACHABLE", "ONLY_ALLOWED_EDGES"],
+      "tool": "TLA+/TLC",
+      "toolVersion": "1.8.0",
+      "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
+      "sourceCommit": "WORKTREE",
+      "tlaModule": "packages/civic-integrity/formal/tla/CipClaimStatus.tla",
+      "executableTwin": "packages/civic-integrity/src/assurance/models/claim-status.ts"
+    },
+    {
+      "modelId": "CIP_GATE_ISOLATION",
+      "modelVersion": "1.0.0",
+      "implementationReferences": [
+        "packages/civic-integrity/src/gate/decision.ts",
+        "packages/civic-integrity/src/assurance/models/gate-isolation.ts"
+      ],
+      "assumptions": ["Gate seal required for corroboration", "Proposal path cannot finalize"],
+      "stateBounds": { "maxDepth": 8, "maxStates": 2048 },
+      "properties": ["FINAL_OUTCOMES_GATE_SEALED", "PROPOSAL_NEVER_FINALIZES", "GATE_ONLY_CORROBORATES"],
+      "tool": "TLA+/TLC",
+      "toolVersion": "1.8.0",
+      "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
+      "sourceCommit": "WORKTREE",
+      "tlaModule": "packages/civic-integrity/formal/tla/CipGateIsolation.tla",
+      "executableTwin": "packages/civic-integrity/src/assurance/models/gate-isolation.ts"
+    },
+    {
+      "modelId": "CIP_SCORE_BLIND_WISE",
+      "modelVersion": "1.0.0",
+      "implementationReferences": [
+        "packages/civic-integrity/src/assurance/models/score-blind-wise.ts",
+        "packages/sunrey-chain/src/skyrey/emission"
+      ],
+      "assumptions": ["Abstract emission function of gate digest only"],
+      "stateBounds": { "maxDepth": 6, "maxStates": 512 },
+      "properties": ["EMISSION_INDEPENDENT_OF_MEASURE", "MEASURE_SWAP_IS_INVARIANT"],
+      "tool": "TLA+/TLC",
+      "toolVersion": "1.8.0",
+      "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
+      "sourceCommit": "WORKTREE",
+      "tlaModule": "packages/civic-integrity/formal/tla/CipScoreBlindWise.tla",
+      "executableTwin": "packages/civic-integrity/src/assurance/models/score-blind-wise.ts"
+    },
+    {
+      "modelId": "CIP_BALLOT_IDENTITY_SEPARATION",
+      "modelVersion": "1.0.0",
+      "implementationReferences": [
+        "packages/civic-integrity/src/privacy",
+        "packages/civic-integrity/src/assurance/models/ballot-privacy.ts"
+      ],
+      "assumptions": ["Linkage table size remains zero"],
+      "stateBounds": { "maxDepth": 5, "maxStates": 256 },
+      "properties": ["NO_IDENTITY_BALLOT_LINK_TABLE", "STORE_BALLOT_NEVER_LINKS"],
+      "tool": "TLA+/TLC",
+      "toolVersion": "1.8.0",
+      "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
+      "sourceCommit": "WORKTREE",
+      "tlaModule": "packages/civic-integrity/formal/tla/CipBallotPrivacy.tla",
+      "executableTwin": "packages/civic-integrity/src/assurance/models/ballot-privacy.ts"
+    },
+    {
+      "modelId": "CIP_TESTIMONY_VAULT_POSTURE",
+      "modelVersion": "1.0.0",
+      "implementationReferences": [
+        "packages/civic-integrity/src/testimony/flags.ts",
+        "packages/civic-integrity/src/assurance/models/vault-posture-off.ts"
+      ],
+      "assumptions": ["TESTIMONY_VAULT_ENABLED false on main"],
+      "stateBounds": { "maxDepth": 3, "maxStates": 64 },
+      "properties": ["VAULT_SWITCHED_OFF", "NO_ACCEPT_WHILE_DISABLED", "INTAKE_REFUSED"],
+      "tool": "TLA+/TLC",
+      "toolVersion": "1.8.0",
+      "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
+      "sourceCommit": "WORKTREE",
+      "tlaModule": "packages/civic-integrity/formal/tla/CipTestimonyPosture.tla",
+      "executableTwin": "packages/civic-integrity/src/assurance/models/vault-posture-off.ts"
+    }
+  ]
+}

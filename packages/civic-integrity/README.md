@@ -52,6 +52,14 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 - Exit report: `docs/architecture/SKYREY_WAVE10_TESTIMONY_VAULT.md`
 - Tests: `tests/wave10-audit-trail.test.ts`, `tests/wave10-disabled-path.test.ts`, `tests/wave10-entrypoint-gate.test.ts`
 
+## Wave 11 formal assurance (P11.3)
+
+- `src/assurance/` — bounded explicit-state models for CIP invariants I1–I7, DetRng property sequences, civic codec fuzz smoke
+- Registries: `formal/registry/skyrey-invariant-registry.json`, `skyrey-formal-registry.json`
+- Commands: `npm run test:skyrey-formal-smoke`, `npm run skyrey-civic-formal -- smoke`
+- Exit report: `docs/assurance/skyrey-formal-models.md`
+- Acceptance: `tests/skyrey-formal.test.ts`
+
 ## Wave 9 API platform
 
 - `src/api/` — transport-free Wave 9 handlers, envelope, event log, representative signing (`@solstice/civic-integrity/api`); score-blind (may not import `src/measures`)
