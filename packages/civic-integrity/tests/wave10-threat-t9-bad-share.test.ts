@@ -49,9 +49,11 @@ describe('wave10-threat-t9-bad-share', () => {
         return Object.freeze({ share, commitmentDigest });
       }
       const shareBytes = share.shareBytes;
-      assert.ok(shareBytes && shareBytes.length > 0);
+      if (!shareBytes || shareBytes.length === 0) {
+        throw new Error('fixture shareBytes missing');
+      }
       const badBytes = new Uint8Array(shareBytes);
-      badBytes[0] ^= 0xff;
+      badBytes[0]! ^= 0xff;
       return Object.freeze({
         share: Object.freeze({ ...share, shareBytes: badBytes }),
         commitmentDigest,
