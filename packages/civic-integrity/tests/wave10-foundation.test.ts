@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -49,7 +49,11 @@ describe('Wave 10 testimony foundation', () => {
     const md = readFileSync(THREAT_MODEL, 'utf8');
     for (let i = 1; i <= 10; i += 1) {
       assert.match(md, new RegExp(`\\*\\*T${i}\\*\\*`));
-      assert.match(md, new RegExp(`wave10-threat-t${i}-`));
+      const row = md.split('\n').find((line) => line.includes(`**T${i}**`) && line.includes('wave10-'));
+      assert.ok(row, `threat model row for T${i} must anchor a wave10 test`);
+      const pathMatch = row.match(/`(packages\/civic-integrity\/tests\/wave10-[^`]+\.test\.ts)`/);
+      assert.ok(pathMatch, `T${i} must cite a wave10 test path in backticks`);
+      assert.ok(existsSync(join(REPO_ROOT, pathMatch[1]!)), pathMatch[1]);
     }
   });
 
