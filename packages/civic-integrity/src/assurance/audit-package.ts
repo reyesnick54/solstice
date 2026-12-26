@@ -36,7 +36,7 @@ export const AUDIT_SCOPE = Object.freeze([
   Object.freeze({
     area: 'application security',
     items: [
-      'Integrity and Verification APIs (services/api, packages/civic-integrity/src/api)',
+      'Integrity and Verification APIs (SunRey Platform API orchestration layer, packages/civic-integrity/src/api)',
       'Event streams (GET /v1/integrity/events)',
       'Civic explorer and its CSP (packages/sunrey-explorer)',
       'Subject-representative request signatures',

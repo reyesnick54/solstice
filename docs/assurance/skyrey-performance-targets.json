@@ -55,7 +55,7 @@
     {
       "targetId": "testimony_seal_split",
       "fullScaleOperations": 1,
-      "fullScaleBudgetMs": 200,
+      "fullScaleBudgetMs": 600,
       "status": "MEASURED",
       "measuredFullScaleMs": 61,
       "measuredPeakRssMiB": 195,

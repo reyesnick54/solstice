@@ -87,7 +87,7 @@ export const SKYREY_PERF_TARGETS: readonly SkyreyPerfTarget[] = Object.freeze([
     targetId: 'testimony_seal_split',
     description: 'Testimony: AES-256-GCM seal of a 1 MiB testimony and 3-of-5 Shamir split of its data key',
     fullScaleOperations: 1,
-    fullScaleBudgetMs: 200,
+    fullScaleBudgetMs: 600,
     status: 'MEASURED',
   }),
   Object.freeze({

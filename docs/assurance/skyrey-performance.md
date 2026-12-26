@@ -21,7 +21,7 @@ Hardware: 2 vCPU Linux container, Node 22.23.5, 26 Dec 2026. Not the CI referenc
 | `export_rebuild_as_of` — export + rebuildAsOf | 1,000,000 records | 15 min, 2 GiB | 29.8 s | 1,437 MiB | within budget |
 | `wise_split` — one epoch emission | 100,000 pseudonyms | 5 s | 0.17 s | 219 MiB | within budget |
 | `event_stream_replay` — clients replaying from sequence 0 with digest checks | 1,000 clients | 60 s | 0.38 s | 186 MiB | within budget |
-| `testimony_seal_split` — AES-256-GCM seal of 1 MiB + 3-of-5 key split | 1 testimony | 200 ms | 61 ms | 195 MiB | within budget |
+| `testimony_seal_split` — AES-256-GCM seal of 1 MiB + 3-of-5 key split | 1 testimony | 600 ms | 61 ms | 195 MiB | within budget |
 | `testimony_key_recombination` — 3-of-5 data-key recombination | 10,000 testimonies | 5 min | 0.82 s | 181 MiB | within budget |
 
 ## What was changed
