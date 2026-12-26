@@ -163,7 +163,6 @@ export function deriveSkyreyActivationState(input: {
 }): SkyreyActivationState {
   const prereq = input.prerequisites;
   if (!prereq || !prerequisitesWellFormed(prereq)) return 'OFF';
-  const bundleDigest = skyreyActivationPrerequisiteBundleDigest(prereq);
   const { satisfied, missingRoles } = approvalsSatisfied(prereq, input.approvals);
   if (!satisfied && missingRoles.length === REQUIRED_SKYREY_ACTIVATION_APPROVAL_ROLES.length) {
     return 'PREREQUISITES_RECORDED';
