@@ -54,9 +54,9 @@ describe('Wave 10 threat T9 — bad custodian share', () => {
     const corrupted = sharesWithCommitments.map((row, index) => {
       if (index !== 1) return row;
       const shareBytes = row.share.shareBytes;
-      assert.ok(shareBytes && shareBytes.length > 0);
+      assert.ok(shareBytes !== undefined && shareBytes.length > 0);
       const badBytes = new Uint8Array(shareBytes);
-      badBytes[0] ^= 0xff;
+      badBytes[0]! ^= 0xff;
       return Object.freeze({
         share: Object.freeze({ ...row.share, shareBytes: badBytes }),
         commitmentDigest: row.commitmentDigest,
