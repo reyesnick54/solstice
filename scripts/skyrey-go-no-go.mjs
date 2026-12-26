@@ -6,9 +6,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const { buildGoNoGoReport, writeGoNoGoReport } = await import('../packages/civic-integrity/src/assurance/go-no-go.ts');
 
-const qualificationPassed = process.env.SKYREY_GONOGO_QUAL_PASS !== '0';
-const fuzzSmokePassed = process.env.SKYREY_GONOGO_FUZZ_PASS !== '0';
-const formalSmokePassed = process.env.SKYREY_GONOGO_FORMAL_PASS !== '0';
+const qualificationPassed = process.env.SKYREY_GONOGO_QUAL_PASS === '1';
+const fuzzSmokePassed = process.env.SKYREY_GONOGO_FUZZ_PASS === '1';
+const formalSmokePassed = process.env.SKYREY_GONOGO_FORMAL_PASS === '1';
 const generatedAtUtc = '2026-12-26T00:00:00.000Z';
 
 const report = buildGoNoGoReport({
