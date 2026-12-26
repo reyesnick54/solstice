@@ -85,5 +85,3 @@ export function resolveHeliosInferenceRoute(
       : 'S3M_BASE_URL is unset; routing to configured hosted provider',
   }));
 }
-
-export { capabilityActivationStoreWithActive, runWithLiveCapabilityResolutionOptions };
