@@ -1,0 +1,1108 @@
+{
+  "schema": "sunrey.skyrey.threat_register.v1",
+  "threats": [
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L0-001",
+      "layer": "L0",
+      "stride": "Tampering",
+      "adversary": "Source poisoning",
+      "asset": "Observer attestations",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/evidence/observers.ts",
+          "symbol": "verifyObserverAttestation"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave4-observer-cells.test.ts",
+          "name": "a tampered signature or body is rejected and cannot reach quorum"
+        }
+      ],
+      "residualRisk": "Stolen observer signing key before revocation"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L0-002",
+      "layer": "L0",
+      "stride": "Information disclosure",
+      "adversary": "Private person data in source text",
+      "asset": "Snapshot bytes",
+      "invariantsTouched": [
+        "I2"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/evidence/personal-data.ts",
+          "symbol": "scanSnapshotForPrivatePersonData"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave4-personal-data-scan.test.ts",
+          "name": "quarantines snapshots containing PRIVATE_PERSON_PLANT markers"
+        }
+      ],
+      "residualRisk": "Novel PII patterns outside plant marker"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L0-003",
+      "layer": "L0",
+      "stride": "Spoofing",
+      "adversary": "Single-cell source admission",
+      "asset": "CEG admission index",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/evidence/observers.ts",
+          "symbol": "corroborateObservations"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave4-observer-cells.test.ts",
+          "name": "one cell alone never records"
+        }
+      ],
+      "residualRisk": "Coordinated false multi-cell quorum"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L0-004",
+      "layer": "L0",
+      "stride": "Spoofing",
+      "adversary": "Unregistered testimony partner",
+      "asset": "Testimony intake log",
+      "invariantsTouched": [
+        "I2",
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/intake.ts",
+          "symbol": "submitTestimonyIntake"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-intake.test.ts",
+          "name": "rejects unknown partner id on public anchor"
+        }
+      ],
+      "residualRisk": "Stolen partner credentials"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L1-001",
+      "layer": "L1",
+      "stride": "Tampering",
+      "adversary": "Graph rewrite from forged anchors",
+      "asset": "Civic Evidence Graph",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/evidence/rebuild.ts",
+          "symbol": "rebuildCivicEvidenceFromAnchors"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave4-evidence-rebuild.test.ts",
+          "name": "replays anchored vault rows to identical graph digests at multiple as-of times"
+        }
+      ],
+      "residualRisk": "Vault row compromise off-chain"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L1-002",
+      "layer": "L1",
+      "stride": "Tampering",
+      "adversary": "Backdated evidence batches",
+      "asset": "Merkle batch roots",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/evidence/merkle.ts",
+          "symbol": "civicEvidenceBatchRoot"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave4-evidence-determinism.test.ts",
+          "name": "identical seed and fixtures yield identical batch roots and graph digests"
+        }
+      ],
+      "residualRisk": "Operator clock skew at ingestion"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L1-003",
+      "layer": "L1",
+      "stride": "Information disclosure",
+      "adversary": "Natural-person subject linkage",
+      "asset": "Claim proposals",
+      "invariantsTouched": [
+        "I2"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/events/schema-validate.ts",
+          "symbol": "validateCivicEventPayload"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/conformance.test.ts",
+          "name": "rejects denylisted identity linkage on ClaimProposed"
+        }
+      ],
+      "residualRisk": "Novel identity field names"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L1-004",
+      "layer": "L1",
+      "stride": "Elevation",
+      "adversary": "Observer registry capture",
+      "asset": "Observer cell registry",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/evidence/observers.ts",
+          "symbol": "ObserverCellRegistry"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave4-observer-cells.test.ts",
+          "name": "registry changes need two distinct approvers"
+        }
+      ],
+      "residualRisk": "Colluding approvers"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L2-001",
+      "layer": "L2",
+      "stride": "Tampering",
+      "adversary": "Prompt injection via source text",
+      "asset": "Model prompt boundary",
+      "invariantsTouched": [
+        "I5"
+      ],
+      "controls": [
+        {
+          "file": "packages/ai-runtime/src/prompt-boundary.ts",
+          "symbol": "buildBoundedPromptSegments"
+        }
+      ],
+      "tests": [
+        {
+          "file": "tests/skyrey-wave5-claim-engine-prompt.test.ts",
+          "name": "keeps injection fixtures in untrusted provider segment"
+        }
+      ],
+      "residualRisk": "Model ignores boundary tags"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L2-002",
+      "layer": "L2",
+      "stride": "Tampering",
+      "adversary": "AI mutates claim status directly",
+      "asset": "Claim status machine",
+      "invariantsTouched": [
+        "I5"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/gate/decision.ts",
+          "symbol": "issueGateDecision"
+        }
+      ],
+      "tests": [
+        {
+          "file": "tools/architectural-linter/src/skyrey-constitution.test.ts",
+          "name": "CIP I5 rejects direct claim.status assignment in claim-engine"
+        }
+      ],
+      "residualRisk": "New status mutation path without linter rule"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L2-003",
+      "layer": "L2",
+      "stride": "Spoofing",
+      "adversary": "Model hallucination presented as fact",
+      "asset": "Claim proposals",
+      "invariantsTouched": [
+        "I5"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/gate/runtime.ts",
+          "symbol": "runVerificationEpochGate"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave5-claim-engine-e2e.test.ts",
+          "name": "records bonded challenge digest without changing claim status"
+        }
+      ],
+      "residualRisk": "Human verifier rubber-stamping"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L2-004",
+      "layer": "L2",
+      "stride": "Elevation",
+      "adversary": "GateDecision forged outside gate/",
+      "asset": "GateDecision type",
+      "invariantsTouched": [
+        "I5"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/gate/decision.ts",
+          "symbol": "GateDecision"
+        }
+      ],
+      "tests": [
+        {
+          "file": "tools/architectural-linter/src/skyrey-constitution.test.ts",
+          "name": "CIP I5 rejects GateDecision outside gate/"
+        }
+      ],
+      "residualRisk": "Runtime reflection bypass"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L3-001",
+      "layer": "L3",
+      "stride": "Spoofing",
+      "adversary": "Sybil verifiers",
+      "asset": "Verifier registration",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/verification/assignment.ts",
+          "symbol": "buildAssignments"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave6-blind-assignment.test.ts",
+          "name": "excludes conflicts, tier, language, and self-dealing"
+        }
+      ],
+      "residualRisk": "Costless identity farming off-chain"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L3-002",
+      "layer": "L3",
+      "stride": "Tampering",
+      "adversary": "30% coordinated stake brigading",
+      "asset": "Ballot weights",
+      "invariantsTouched": [
+        "I5"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/verification/collusion.ts",
+          "symbol": "detectCollusionAndCapInfluence"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave6-collusion.test.ts",
+          "name": "capped groups hold at most gamma (and iota) of total"
+        }
+      ],
+      "residualRisk": "Novel collusion below clustering threshold"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L3-003",
+      "layer": "L3",
+      "stride": "Tampering",
+      "adversary": "Collusion rings",
+      "asset": "Verifier surprise vectors",
+      "invariantsTouched": [
+        "I5"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/verification/collusion.ts",
+          "symbol": "detectCollusionAndCapInfluenceV2"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave6-collusion.test.ts",
+          "name": "reference scenario: folded model clusters the whole brigade and no honest verifier"
+        }
+      ],
+      "residualRisk": "Slow adaptive coordination"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L3-004",
+      "layer": "L3",
+      "stride": "Tampering",
+      "adversary": "Brigade corroboration gaming",
+      "asset": "Verification gate",
+      "invariantsTouched": [
+        "I5"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/gate/runtime.ts",
+          "symbol": "decideGateTarget"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave6-gate.test.ts",
+          "name": "the brigade gains nothing: core intercepts ignore it and partisan claims stay below beta_plus"
+        }
+      ],
+      "residualRisk": "Parameter misconfiguration"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L3-005",
+      "layer": "L3",
+      "stride": "Information disclosure",
+      "adversary": "Right of reply suppression",
+      "asset": "Rebuttal receipts",
+      "invariantsTouched": [
+        "I7"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/api/integrity/post-rebuttal.ts",
+          "symbol": "postIntegrityRebuttalHandler"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave9-right-of-reply.test.ts",
+          "name": "files a signed rebuttal, anchors it, and exposes it only after filing"
+        }
+      ],
+      "residualRisk": "Subject refuses to participate"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L4-001",
+      "layer": "L4",
+      "stride": "Information disclosure",
+      "adversary": "Ranking via measure queries",
+      "asset": "Integrity API",
+      "invariantsTouched": [
+        "I4"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/integrity-read/request.ts",
+          "symbol": "rejectMeasureRankingQuery"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave9-integrity-api.test.ts",
+          "name": "rejects measure ranking query parameters"
+        }
+      ],
+      "residualRisk": "Semantic ranking via export side channels"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L4-002",
+      "layer": "L4",
+      "stride": "Information disclosure",
+      "adversary": "Cross-subject lens ordering",
+      "asset": "Lens read models",
+      "invariantsTouched": [
+        "I4"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/measures/compare.ts",
+          "symbol": "compareLensResults"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave8-lenses.test.ts",
+          "name": "plural lenses compare without cross-subject ordering (I4)"
+        }
+      ],
+      "residualRisk": "Client-side sorting by measure"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L4-003",
+      "layer": "L4",
+      "stride": "Information disclosure",
+      "adversary": "Measure-to-money leakage",
+      "asset": "WISE emission split",
+      "invariantsTouched": [
+        "I1"
+      ],
+      "controls": [
+        {
+          "file": "tools/architectural-linter/src/skyrey-constitution.ts",
+          "symbol": "lintSkyReyCipBoundary"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave8-score-firewall.test.ts",
+          "name": "repository lint: score-blind paths do not transitively import measures"
+        }
+      ],
+      "residualRisk": "Future wiring mistake in exchange"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L4-004",
+      "layer": "L4",
+      "stride": "Elevation",
+      "adversary": "Measure publication while disabled",
+      "asset": "Publication board",
+      "invariantsTouched": [
+        "I1"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/measures/board/types.ts",
+          "symbol": "PUBLICATION_ENABLED"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave8-board.test.ts",
+          "name": "keeps publication disabled"
+        }
+      ],
+      "residualRisk": "Manual flag flip without P11.7 activation state machine"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L5-001",
+      "layer": "L5",
+      "stride": "Tampering",
+      "adversary": "Emission gaming via fake settled work",
+      "asset": "WISE settlement",
+      "invariantsTouched": [
+        "I1"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/verification/settlement.ts",
+          "symbol": "settleEpoch"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave6-settlement.test.ts",
+          "name": "settles only final outcomes; OPEN and still-challengeable claims settle nothing; NON_REVEAL never earns"
+        }
+      ],
+      "residualRisk": "Incorrect gate finality"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L5-002",
+      "layer": "L5",
+      "stride": "Tampering",
+      "adversary": "Dishonest ballot reporting",
+      "asset": "Reputation deltas",
+      "invariantsTouched": [
+        "I5"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/verification/settlement.ts",
+          "symbol": "brierDeltaQ32"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave6-settlement.test.ts",
+          "name": "for any outcome probability, reporting it honestly maximises expected ΔR (grid property)"
+        }
+      ],
+      "residualRisk": "Off-chain bribery"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L5-003",
+      "layer": "L5",
+      "stride": "Tampering",
+      "adversary": "Evidence anchor withholding",
+      "asset": "Claim engine anchors",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/claim-engine/replay.ts",
+          "symbol": "replayClaimEngineFromAnchors"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/claim-engine-anchor.test.ts",
+          "name": "replay is bit-identical for batch roots and proposal digests"
+        }
+      ],
+      "residualRisk": "Chain reorg before finality"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L5-004",
+      "layer": "L5",
+      "stride": "Denial of service",
+      "adversary": "Chain reorganisation griefing",
+      "asset": "EvidenceAnchor finality",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/verification/beacon.ts",
+          "symbol": "loadChainBeaconSource"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave6-blind-assignment.test.ts",
+          "name": "reads a finalized block id over the node RPC shape and rejects unfinalized heights"
+        }
+      ],
+      "residualRisk": "Long-range reorg assumptions"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L6-001",
+      "layer": "L6",
+      "stride": "Information disclosure",
+      "adversary": "Unauthenticated civic export",
+      "asset": "Integrity API data",
+      "invariantsTouched": [
+        "I4"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/api/auth.ts",
+          "symbol": "civicIntegrityExportAccessDecision"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave9-auth.test.ts",
+          "name": "requires developer authentication and export scope for export"
+        }
+      ],
+      "residualRisk": "Leaked API keys"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "ACCEPTED_RISK",
+      "threatId": "SKY-L6-002",
+      "layer": "L6",
+      "stride": "Denial of service",
+      "adversary": "Public API flooding",
+      "asset": "HTTP APIs",
+      "invariantsTouched": [],
+      "reason": "Edge rate limits and WAF are deployment controls outside this repository; simulation APIs are not Internet-exposed on main.",
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/api/envelope.ts",
+          "symbol": "buildCipApiEnvelope"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave9-envelope.test.ts",
+          "name": "produces deterministic envelope digests"
+        }
+      ],
+      "residualRisk": "Large authenticated export jobs"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L6-003",
+      "layer": "L6",
+      "stride": "Tampering",
+      "adversary": "Tampered civic export bundles",
+      "asset": "Verifier tooling",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/verifiers/index.ts",
+          "symbol": "rebuildAsOf"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave9-sdk-verifiers.test.ts",
+          "name": "verifies a complete multi-page export and refuses a tampered or incomplete one"
+        }
+      ],
+      "residualRisk": "User skips signature verification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L6-004",
+      "layer": "L6",
+      "stride": "Information disclosure",
+      "adversary": "Composite ranking in API bootstrap",
+      "asset": "API bootstrap JSON",
+      "invariantsTouched": [
+        "I4"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/api/bootstrap.ts",
+          "symbol": "handleCivicIntegrityBootstrap"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave9-auth.test.ts",
+          "name": "wraps bootstrap data with state labels and notARanking"
+        }
+      ],
+      "residualRisk": "Misleading client UX"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L6-005",
+      "layer": "L6",
+      "stride": "Elevation",
+      "adversary": "Malicious platform operator",
+      "asset": "Testimony vault entrypoints",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/capability.ts",
+          "symbol": "assertTestimonyVaultUsable"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-entrypoint-gate.test.ts",
+          "name": "every exported operation calls assertTestimonyVaultUsable first or is allowlisted"
+        }
+      ],
+      "residualRisk": "Compromised build pipeline"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L7-001",
+      "layer": "L7",
+      "stride": "Information disclosure",
+      "adversary": "Verifier de-anonymisation via tokens",
+      "asset": "Participation tokens",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/privacy/participation-tokens.ts",
+          "symbol": "participationEpochPseudonym"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave7-linkability.test.ts",
+          "name": "issuer alone: no transcript field appears in any registration, and order-matching is at chance"
+        }
+      ],
+      "residualRisk": "Client registration ordering"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L7-002",
+      "layer": "L7",
+      "stride": "Information disclosure",
+      "adversary": "Voucher linkability",
+      "asset": "Blind vouchers",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/privacy/vouchers.ts",
+          "symbol": "VoucherAuthority"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave7-blind-vouchers.test.ts",
+          "name": "the authority transcript holds blinded messages only, never a finalized voucher"
+        }
+      ],
+      "residualRisk": "Physical device compromise"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L7-003",
+      "layer": "L7",
+      "stride": "Information disclosure",
+      "adversary": "DP budget exhaustion probing",
+      "asset": "DP budget ledger",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/privacy/dp-budget.ts",
+          "symbol": "SkyReyDpBudgetLedger"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave7-dp-budget.test.ts",
+          "name": "suppresses small cells without spending budget, refuses when budgets run out, and reproduces with the seed"
+        }
+      ],
+      "residualRisk": "Auxiliary public datasets"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "SKY-L7-004",
+      "layer": "L7",
+      "stride": "Information disclosure",
+      "adversary": "Harvest-now-decrypt-later on sealed state",
+      "asset": "Operator sealed state",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/privacy/sealed-state.ts",
+          "symbol": "sealPrivacyBlob"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave7-hybrid-pq.test.ts",
+          "name": "sealed state round-trips only with hybrid KEM secret"
+        }
+      ],
+      "residualRisk": "Future symmetric break"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T1",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T1",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/aggregation/runtime.ts",
+          "symbol": "operatorCompulsionCannotReconstructDataKey"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t1-sunrey-share-cap.test.ts",
+          "name": "T1 — SunRey compulsion: one operator share cannot reconstruct data key"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T10",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T10",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I2",
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/prohibited-fields.ts",
+          "symbol": "assertNoTestimonyProhibitedFields"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t10-coercion.test.ts",
+          "name": "T10 — protocol paths reject witness identity fields; withdrawal stays off-chain"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T2",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T2",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/aggregation/runtime.ts",
+          "symbol": "jurisdictionCompulsionBelowThreshold"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t2-jurisdiction-quorum.test.ts",
+          "name": "T2 — single-jurisdiction compulsion holds fewer than threshold shares"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T3",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T3",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/aggregation/quorum-decrypt.ts",
+          "symbol": "recoverTestimonyDataKeyFromShares"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t3-insider.test.ts",
+          "name": "T3 — malicious insider (SunRey + one custodian) still below threshold"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T4",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T4",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I2",
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/intake.ts",
+          "symbol": "submitTestimonyIntake"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t4-compromised-partner.test.ts",
+          "name": "T4 — protocol stores commitments only; quorum decrypts without partner after intake"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T5",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T5",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/hybrid-seal.ts",
+          "symbol": "sealTestimonyHybridShare"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t5-hndl.test.ts",
+          "name": "T5 — custodian share wraps use ML-KEM-768 + X25519 hybrid envelope"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T6",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T6",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I1",
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/release/dp-release.ts",
+          "symbol": "buildTestimonyDpRelease"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t6-reidentification.test.ts",
+          "name": "T6 — k-threshold and discrete-Laplace DP suppress small cells over seeded runs"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T7",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T7",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I3"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/intake-anchor.ts",
+          "symbol": "testimonyIntakeEvidenceAnchorPayload"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t7-traffic-analysis.test.ts",
+          "name": "T7 — public anchor and chain payload expose month bucket only (no per-testimony URLs)"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T8",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T8",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/intake.ts",
+          "symbol": "submitTestimonyIntake"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t8-forged-package.test.ts",
+          "name": "T8 — retargeted envelope fails intake commitment binding"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    },
+    {
+      "legalReviewState": "RESEARCH_REQUIRED",
+      "status": "COVERED",
+      "threatId": "T9",
+      "layer": "L8",
+      "stride": "Information disclosure",
+      "adversary": "Testimony adversary T9",
+      "asset": "Threshold testimony vault",
+      "invariantsTouched": [
+        "I6"
+      ],
+      "controls": [
+        {
+          "file": "packages/civic-integrity/src/testimony/aggregation/quorum-decrypt.ts",
+          "symbol": "verifyTestimonyShareCommitments"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/civic-integrity/tests/wave10-threat-t9-bad-share.test.ts",
+          "name": "T9 — bad custodian share is dropped; quorum still decrypts"
+        }
+      ],
+      "residualRisk": "Simulation custody; production operator behaviour unproven until Wave 11 qualification"
+    }
+  ]
+}
