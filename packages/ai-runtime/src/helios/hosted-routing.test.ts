@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { installTestCapabilityActivationForEnv } from '@solstice/config';
+
 import { FrozenClock } from '../../../config/src/clock.ts';
 import { asCustomerId } from '../../../domain/src/customer.ts';
 import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
@@ -88,6 +90,8 @@ describe('HELIOS hosted AI routing', () => {
       SUNREY_AI_PROVIDER: 'anthropic',
       SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
     };
+    const { restore } = installTestCapabilityActivationForEnv(env);
+    try {
     const fallback = resolveHeliosHostedFallbackPolicy(env);
     assert.equal(fallback.capabilityActive, true);
     assert.equal(fallback.hostedProvider, 'ANTHROPIC');
@@ -128,6 +132,9 @@ describe('HELIOS hosted AI routing', () => {
     assert.equal(decision.ok, true);
     if (decision.ok) {
       assert.equal(decision.value.primary, 'ANTHROPIC');
+    }
+    } finally {
+      restore();
     }
   });
 

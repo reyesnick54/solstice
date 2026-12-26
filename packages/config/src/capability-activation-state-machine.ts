@@ -318,6 +318,61 @@ export function isCapabilityActivationStateActive(
   return getCapabilityActivationRecord(capabilityId, store).state === 'ACTIVE';
 }
 
+/** Capability ids listed in SUNREY_LIVE_CAPABILITIES for env-scoped tests. */
+export function capabilityIdsFromLiveEnv(
+  env: Readonly<Record<string, string | undefined>>,
+): readonly string[] {
+  return (env.SUNREY_LIVE_CAPABILITIES ?? '')
+    .split(',')
+    .map((segment) => segment.trim())
+    .filter((segment) => segment.length > 0);
+}
+
+function activeCapabilityActivationRecordForTests(capabilityId: string): CapabilityActivationRecord {
+  return Object.freeze({
+    capabilityId,
+    state: 'ACTIVE',
+    evidenceDigests: null,
+    proposerId: null,
+    approvals: Object.freeze([]),
+    scheduledAtUtc: null,
+    vetoApproverId: null,
+    transitionCount: 0,
+  });
+}
+
+/**
+ * Test harness: mark capabilities ACTIVE in the production activation store (simulates
+ * a completed P11.7 ceremony). Call restore() when the test finishes.
+ */
+export function installTestCapabilityActivationActives(
+  capabilityIds: readonly string[],
+): { readonly restore: () => void } {
+  const snapshots = capabilityIds.map((capabilityId) => ({
+    capabilityId,
+    prior: productionCapabilityActivationStore.get(capabilityId),
+  }));
+  for (const capabilityId of capabilityIds) {
+    productionCapabilityActivationStore.set(activeCapabilityActivationRecordForTests(capabilityId));
+  }
+  return {
+    restore: () => {
+      for (const { capabilityId, prior } of snapshots) {
+        productionCapabilityActivationStore.set(
+          prior ?? initialCapabilityActivationRecord(capabilityId),
+        );
+      }
+    },
+  };
+}
+
+/** Seeds ACTIVE records for every capability id in env.SUNREY_LIVE_CAPABILITIES. */
+export function installTestCapabilityActivationForEnv(
+  env: Readonly<Record<string, string | undefined>>,
+): { readonly restore: () => void } {
+  return installTestCapabilityActivationActives(capabilityIdsFromLiveEnv(env));
+}
+
 export type CapabilityTransitionResult =
   | {
       readonly ok: true;

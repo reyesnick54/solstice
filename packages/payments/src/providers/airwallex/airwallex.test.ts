@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
+
+import { installTestCapabilityActivationForEnv } from '@solstice/config';
 
 import { NiumGateway, SimulatedNium } from '../nium/index.ts';
 import { DEFAULT_TREASURY_PAYOUT_LIMITS, TreasuryPayoutService, type PayoutKernelPort, type TeamRecipientInput } from '../treasury/index.ts';
@@ -217,6 +219,15 @@ describe('Live Airwallex transport (fetch injected, no network)', () => {
     assert.throws(() => new LiveAirwallexTransport({ env: {} }), /not active/);
   });
 
+  describe('with P11.7 ACTIVE activation record', () => {
+    let restoreActivation = () => {};
+    before(() => {
+      ({ restore: restoreActivation } = installTestCapabilityActivationForEnv(ENV));
+    });
+    after(() => {
+      restoreActivation();
+    });
+
   it('defaults to sandbox; production needs an explicit setting', async () => {
     const urls: string[] = [];
     const fetchFn = async (url: string) => (urls.push(url), { status: 200, text: async () => '[]' });
@@ -240,6 +251,7 @@ describe('Live Airwallex transport (fetch injected, no network)', () => {
       apiKey: 'k',
       loginAs: null,
     });
+  });
   });
 });
 

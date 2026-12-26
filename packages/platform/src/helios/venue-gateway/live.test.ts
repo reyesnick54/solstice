@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 
 import { FrozenClock } from '@solstice/config';
+import { installTestCapabilityActivationForEnv } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import {
@@ -29,6 +30,15 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
       /AUTHORIZATION_MARKER_MISSING/,
     );
   });
+
+  describe('with P11.7 ACTIVE activation record', () => {
+    let restoreActivation = () => {};
+    before(() => {
+      ({ restore: restoreActivation } = installTestCapabilityActivationForEnv(LIVE_ENV));
+    });
+    after(() => {
+      restoreActivation();
+    });
 
   it('calls only api.kraken.com and stops when the capability is switched off', async () => {
     const env: Record<string, string> = { ...LIVE_ENV };
@@ -80,6 +90,7 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
       secretBase64: 's',
     });
   });
+  });
 });
 
 function deskWith(environment: 'SIMULATION' | 'LIVE', env: Record<string, string>) {
@@ -112,6 +123,15 @@ describe('LIVE orders through the order lifecycle', () => {
   it('a LIVE desk cannot start while the capability is off', () => {
     assert.throws(() => deskWith('LIVE', {}), /not active/);
   });
+
+  describe('with P11.7 ACTIVE activation record', () => {
+    let restoreActivation = () => {};
+    before(() => {
+      ({ restore: restoreActivation } = installTestCapabilityActivationForEnv(LIVE_ENV));
+    });
+    after(() => {
+      restoreActivation();
+    });
 
   it('a LIVE desk sends LIVE orders, marked as live with financial effect', async () => {
     const { desk, exchange } = deskWith('LIVE', { ...LIVE_ENV });
@@ -149,6 +169,7 @@ describe('LIVE orders through the order lifecycle', () => {
     });
     assert.equal(result.refusal?.code, 'LIVE_CAPABILITY_INACTIVE');
     assert.equal(exchange.requests.get('AddOrder'), undefined);
+  });
   });
 
   it('a simulation desk keeps producing simulation orders', async () => {

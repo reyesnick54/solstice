@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
+
+import { installTestCapabilityActivationForEnv } from '@solstice/config';
 
 import { assertLiveCapabilityActive } from '../packages/config/src/live-capabilities.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
@@ -44,10 +46,15 @@ describe('HELIOS public data (helios.data.public)', () => {
   });
 
   it('live transports construct when capability and credentials are present', () => {
+    const { restore } = installTestCapabilityActivationForEnv(LIVE_ENV);
+    try {
     assert.doesNotThrow(() => new HeliosFredLiveTransport({ env: LIVE_ENV }));
     assert.doesNotThrow(() => new HeliosSecEdgarLiveTransport({ env: LIVE_ENV }));
     assert.doesNotThrow(() => new HeliosEiaLiveTransport({ env: LIVE_ENV }));
     assert.doesNotThrow(() => assertLiveCapabilityActive('helios.data.public', LIVE_ENV));
+    } finally {
+      restore();
+    }
   });
 
   it('parses FRED vintages into separate revision sequences with release-time knowableAt', () => {

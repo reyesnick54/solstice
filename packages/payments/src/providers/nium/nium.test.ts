@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
+
+import { installTestCapabilityActivationForEnv } from '@solstice/config';
 
 import {
   DEFAULT_TREASURY_PAYOUT_LIMITS,
@@ -243,6 +245,15 @@ describe('Live Nium transport (fetch injected, no network)', () => {
     assert.throws(() => new LiveNiumTransport({ env: {} }), /not active/);
   });
 
+  describe('with P11.7 ACTIVE activation record', () => {
+    let restoreActivation = () => {};
+    before(() => {
+      ({ restore: restoreActivation } = installTestCapabilityActivationForEnv(ENV));
+    });
+    after(() => {
+      restoreActivation();
+    });
+
   it('defaults to sandbox; production needs an explicit setting', async () => {
     const urls: string[] = [];
     const fetchFn = async (url: string) => (urls.push(url), { status: 200, text: async () => '{}' });
@@ -268,6 +279,7 @@ describe('Live Nium transport (fetch injected, no network)', () => {
         SUNREY_NIUM_WALLET_HASH_ID: 'w',
       }).read(),
     );
+  });
   });
 });
 

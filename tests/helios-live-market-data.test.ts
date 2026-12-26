@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
+
+import { installTestCapabilityActivationForEnv } from '@solstice/config';
 
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
@@ -132,6 +134,15 @@ describe('HELIOS live market data', () => {
     assert.equal(third.allowed, false);
   });
 
+  describe('with P11.7 ACTIVE activation record', () => {
+    let restoreActivation = () => {};
+    before(() => {
+      ({ restore: restoreActivation } = installTestCapabilityActivationForEnv(liveEnv()));
+    });
+    after(() => {
+      restoreActivation();
+    });
+
   it('live Alpaca client uses injectable transport and never calls network when fetch not invoked', async () => {
     let calls = 0;
     const client = new LiveAlpacaMarketDataClient({
@@ -176,5 +187,6 @@ describe('HELIOS live market data', () => {
     const quote = await client.fetchReferenceQuote('CRYPTO:GLOBAL:BTC:USD:SIM');
     assert.equal(quote.ok, true);
     assert.equal(calls, 1);
+  });
   });
 });

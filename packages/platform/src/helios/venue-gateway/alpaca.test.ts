@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 
 import { FrozenClock } from '@solstice/config';
+import { installTestCapabilityActivationForEnv } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import { asHeliosOperationId, asHeliosOrderId } from '../order-lifecycle/ids.ts';
@@ -186,6 +187,15 @@ describe('Live Alpaca transport (no network)', () => {
     );
   });
 
+  describe('with P11.7 ACTIVE activation record', () => {
+    let restoreActivation = () => {};
+    before(() => {
+      ({ restore: restoreActivation } = installTestCapabilityActivationForEnv(LIVE_ENV));
+    });
+    after(() => {
+      restoreActivation();
+    });
+
   it('paper transport uses paper-api only', async () => {
     const calls: string[] = [];
     const transport = new LiveAlpacaTransport({
@@ -215,5 +225,6 @@ describe('Live Alpaca transport (no network)', () => {
       alpacaCredentialsFromEnv({ SUNREY_ALPACA_API_KEY_ID: 'k', SUNREY_ALPACA_API_SECRET: 's' }).read(),
       { apiKeyId: 'k', apiSecret: 's' },
     );
+  });
   });
 });

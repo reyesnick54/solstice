@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
+
+import { installTestCapabilityActivationForEnv } from '@solstice/config';
 
 import { FrozenClock } from '../packages/config/src/clock.ts';
 import { asCustomerId } from '../packages/domain/src/customer.ts';
@@ -108,6 +110,15 @@ describe('HELIOS hosted AI research', () => {
     assert.equal(ledger.wouldExceed(200n), true);
     assert.equal(ledger.recordSpend(200n).ok, false);
   });
+
+  describe('with P11.7 ACTIVE activation record', () => {
+    let restoreActivation = () => {};
+    before(() => {
+      ({ restore: restoreActivation } = installTestCapabilityActivationForEnv(LIVE_ENV));
+    });
+    after(() => {
+      restoreActivation();
+    });
 
   it('produces a validated memo through the hosted reasoning adapter', async () => {
     const clock = new FrozenClock(NOW);
@@ -231,5 +242,6 @@ describe('HELIOS hosted AI research', () => {
       },
     });
     assert.equal(provider.health().healthy, true);
+  });
   });
 });
