@@ -32,7 +32,9 @@ export class LiveCoingeckoMarketDataClient {
     readonly rateLimiter?: HeliosLiveMarketRateLimiter;
   }) {
     this.env = input.env ?? process.env;
-    this.liveGate = input.liveGate;
+    if (input.liveGate !== undefined) {
+      this.liveGate = input.liveGate;
+    }
     assertLiveCapabilityActive('helios.data.market', this.env, this.liveGate);
     this.clock = input.clock;
     this.rateLimiter = input.rateLimiter ?? new HeliosLiveMarketRateLimiter(input.clock);

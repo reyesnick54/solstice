@@ -46,7 +46,9 @@ export class LiveAlpacaMarketDataClient {
     readonly timeoutMs?: number;
   }) {
     this.env = input.env ?? process.env;
-    this.liveGate = input.liveGate;
+    if (input.liveGate !== undefined) {
+      this.liveGate = input.liveGate;
+    }
     assertLiveCapabilityActive('helios.data.market', this.env, this.liveGate);
     this.fetchFn = input.fetchFn ?? fetch;
     this.clock = input.clock;

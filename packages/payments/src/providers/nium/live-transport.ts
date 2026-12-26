@@ -49,7 +49,9 @@ export class LiveNiumTransport implements NiumTransport {
     } = {},
   ) {
     this.env = input.env ?? process.env;
-    this.liveGate = input.liveGate;
+    if (input.liveGate !== undefined) {
+      this.liveGate = input.liveGate;
+    }
     assertLiveCapabilityActive('treasury.payouts.nium', this.env, this.liveGate);
     this.environment = this.env.SUNREY_NIUM_ENVIRONMENT === 'production' ? 'production' : 'sandbox';
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);

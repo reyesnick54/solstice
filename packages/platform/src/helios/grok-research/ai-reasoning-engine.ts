@@ -75,16 +75,16 @@ export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine
 
   constructor(ports: AiResearchReasoningEnginePorts) {
     this.env = ports.env ?? process.env;
-    this.liveGate = ports.liveGate;
+    if (ports.liveGate !== undefined) {
+      this.liveGate = ports.liveGate;
+    }
     const secrets = new EnvVarSecretProvider(this.env);
     this.s3m = ports.s3m ?? new S3mAiProvider({ clock: ports.clock, config: { env: this.env } });
-    const liveGate = ports.liveGate;
     this.anthropic = ports.anthropic ?? new AnthropicAiProvider({
       clock: ports.clock,
       secrets,
       available: true,
       config: { env: this.env },
-      liveGate,
       ...(ports.transports?.ANTHROPIC ? { transport: ports.transports.ANTHROPIC } : {}),
     });
     this.xai = ports.xai ?? new XaiGrokAiProvider({
@@ -92,7 +92,6 @@ export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine
       secrets,
       available: true,
       config: { env: this.env },
-      liveGate,
       ...(ports.transports?.XAI_GROK ? { transport: ports.transports.XAI_GROK } : {}),
     });
     this.dailyBudget = ports.dailyBudget ?? new HeliosAiDailyBudgetLedger(resolveHeliosAiDailyBudgetCapMicros(this.env));
@@ -112,12 +111,20 @@ export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine
     return this.anthropic;
   }
 
+  private inferenceRouteInput(): Parameters<typeof resolveHeliosInferenceRoute>[0] {
+    const health = this.healthMap();
+    if (this.liveGate !== undefined) {
+      return { env: this.env, liveGate: this.liveGate, health };
+    }
+    return { env: this.env, health };
+  }
+
   isAvailable(): boolean {
-    return resolveHeliosInferenceRoute({ env: this.env, liveGate: this.liveGate, health: this.healthMap() }).ok;
+    return resolveHeliosInferenceRoute(this.inferenceRouteInput()).ok;
   }
 
   async reason(input: ReasoningEngineInput): Promise<ReasoningEngineOutput> {
-    const route = resolveHeliosInferenceRoute({ env: this.env, liveGate: this.liveGate, health: this.healthMap() });
+    const route = resolveHeliosInferenceRoute(this.inferenceRouteInput());
     if (!route.ok) {
       throw new Error('PROVIDER_UNAVAILABLE');
     }

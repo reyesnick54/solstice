@@ -51,7 +51,9 @@ export class LiveAlpacaTransport implements AlpacaTransport {
   }) {
     this.capabilityId = input.capabilityId;
     this.env = input.env ?? process.env;
-    this.liveGate = input.liveGate;
+    if (input.liveGate !== undefined) {
+      this.liveGate = input.liveGate;
+    }
     if (input.capabilityId === ALPACA_PAPER_LIVE_CAPABILITY) {
       assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env, this.liveGate);
     } else {

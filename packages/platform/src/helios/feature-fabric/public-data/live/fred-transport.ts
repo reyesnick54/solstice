@@ -30,7 +30,9 @@ export class HeliosFredLiveTransport {
     } = {},
   ) {
     this.env = input.env ?? process.env;
-    this.liveGate = input.liveGate;
+    if (input.liveGate !== undefined) {
+      this.liveGate = input.liveGate;
+    }
     assertLiveCapabilityActive('helios.data.public', this.env, this.liveGate);
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
     this.timeoutMs = input.timeoutMs ?? 15_000;

@@ -141,7 +141,6 @@ describe('HELIOS hosted AI research', () => {
       secrets,
       available: true,
       transport,
-      liveGate: AI_LIVE_GATE,
       config: { env: LIVE_ENV as NodeJS.ProcessEnv },
     });
     const engine = new AiRuntimeResearchReasoningEngine({
@@ -193,7 +192,6 @@ describe('HELIOS hosted AI research', () => {
       secrets,
       available: true,
       transport,
-      liveGate: AI_LIVE_GATE,
       config: { env: LIVE_ENV as NodeJS.ProcessEnv },
     });
     const ledger = new HeliosAiDailyBudgetLedger({ capMicros: 10n });

@@ -104,7 +104,9 @@ export class HeliosOrderLifecycleService {
   }) {
     this.liveCapability = input.liveCapability ?? null;
     this.liveEnv = input.liveEnv;
-    this.liveCapabilityResolution = input.liveCapabilityResolution;
+    if (input.liveCapabilityResolution !== undefined) {
+      this.liveCapabilityResolution = input.liveCapabilityResolution;
+    }
     this.clock = input.clock;
     if (input.evidence) {
       this.evidence = input.evidence;
