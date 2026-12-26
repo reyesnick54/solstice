@@ -91,6 +91,12 @@ this package is `CONFIRMED_BY_COUNSEL`. SkyRey mainnet issuance and real-money
 trading capabilities are `LICENSE_REQUIRED` and inactive in
 `packages/config/src/live-capabilities.ts`.
 
+## Wave 11 assurance
+
+- `src/assurance/` — qualification digests, go/no-go, counsel packs, audit package manifest, capability lock proof
+- `npm run skyrey:qualify` — smoke qualification orchestrator (extended: `npm run skyrey:qualify:extended`)
+- Exit report: [SKYREY_COMPLETION_REPORT.md](../../docs/architecture/SKYREY_COMPLETION_REPORT.md)
+
 ## Must never contain
 
 - Chain state, ledger journals, Compliance Kernel, or Execution Authority
