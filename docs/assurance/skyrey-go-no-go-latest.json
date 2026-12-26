@@ -34,11 +34,11 @@
     },
     {
       "metricId": "bridging_health_dispersion_delta_margin",
-      "definition": "Percent of bridged claims whose supporting/opposing dispersion delta margin exceeds 0.8 (Q32).",
+      "definition": "Share of corroborated claims whose supporting dispersion is at least δ plus a 10% margin.",
       "dataSource": "Wave 6 reference scenario gate metrics",
       "target": ">80%",
-      "observed": "0.00%",
-      "status": "NOT_MET",
+      "observed": "no corroborations",
+      "status": "NO_DATA",
       "provenance": "SIMULATION",
       "countsForGo": false
     },
@@ -93,10 +93,10 @@
       "countsForGo": false
     }
   ],
-  "reportDigest": "abd88e1bc79c0ecc3a6c1707e641010f049176eb7e42276af354e50daa74b501",
-  "vaultRecordHash": "09787b3b898d428143d03364f6388cd7b40233eb255033adef61cefab5e0dbd6",
-  "markdown": "# SkyRey civic go / no-go assurance\n\n**Decision:** NO_GO\n\n| Metric | Target | Observed | Status | Provenance | Counts for GO |\n| --- | --- | --- | --- | --- | --- |\n| de_anonymisation_incidents | 0 | 0 | MET | SIMULATION | no |\n| status_reversal_rate | <3% | 4.20% | NOT_MET | SIMULATION | no |\n| verifier_calibration_mean_brier | <0.15 | 0.0567 | MET | SIMULATION | no |\n| bridging_health_dispersion_delta_margin | >80% | 0.00% | NOT_MET | SIMULATION | no |\n| brigading_resistance | 0 | 0 | MET | SIMULATION | yes |\n| extraction_quality_precision | >95% | 100.00% | MET | SIMULATION | no |\n| jurisdiction_coverage_kappa_min | 50 | 3 | NOT_MET | SIMULATION | no |\n| due_process_rebuttals_one_cycle | >90% | 85.00% | NOT_MET | SIMULATION | no |\n| institutional_demand_operator_contracts | >=3 | 0 | NOT_MET | SIMULATION | no |\n\n",
+  "reportDigest": "b96d779b225d6cdf5e0b25f3cc216530d1092184ba50ddf09c16e76def7dc06e",
+  "vaultRecordHash": "53bc1d7bd211afb9a497c807ef335f51e823321abc0a31595ecdd442cac1df12",
+  "markdown": "# SkyRey civic go / no-go assurance\n\n**Decision:** NO_GO\n\n| Metric | Target | Observed | Status | Provenance | Counts for GO |\n| --- | --- | --- | --- | --- | --- |\n| de_anonymisation_incidents | 0 | 0 | MET | SIMULATION | no |\n| status_reversal_rate | <3% | 4.20% | NOT_MET | SIMULATION | no |\n| verifier_calibration_mean_brier | <0.15 | 0.0567 | MET | SIMULATION | no |\n| bridging_health_dispersion_delta_margin | >80% | no corroborations | NO_DATA | SIMULATION | no |\n| brigading_resistance | 0 | 0 | MET | SIMULATION | yes |\n| extraction_quality_precision | >95% | 100.00% | MET | SIMULATION | no |\n| jurisdiction_coverage_kappa_min | 50 | 3 | NOT_MET | SIMULATION | no |\n| due_process_rebuttals_one_cycle | >90% | 85.00% | NOT_MET | SIMULATION | no |\n| institutional_demand_operator_contracts | >=3 | 0 | NOT_MET | SIMULATION | no |\n\n",
   "runMetadata": {
-    "wallClockUtc": "2026-12-26T07:12:03.634Z"
+    "wallClockUtc": "2026-12-26T12:00:00.000Z"
   }
 }

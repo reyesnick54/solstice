@@ -1,4 +1,6 @@
 {
+  "provenance": "SIMULATION",
+  "note": "Synthetic fixture values for the go/no-go metric arithmetic. Not recorded production or testnet telemetry; a metric computed from it can never count as MET for the go decision.",
   "schemaVersion": "skyrey.assurance.jurisdiction_coverage.v1",
   "kappaMinQ32": "858993459",
   "jurisdictionsAtKappaMin": [

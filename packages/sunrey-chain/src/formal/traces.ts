@@ -176,6 +176,45 @@ export function genesisExecutionHappyTrace(): LogicalTrace {
   ]);
 }
 
+export function civicClaimWave6Trace(): LogicalTrace {
+  return makeTrace('trace_civic_wave6_gate', 'civic_claim_status', 'CIVIC_CLAIM_STATUS', [
+    { domain: 'civic_claim_status', action: 'NonGate(PROPOSED->UNDER_VERIFICATION)', args: {} },
+    { domain: 'civic_claim_status', action: 'GateDecision(UNDER_VERIFICATION->CORROBORATED)', args: {} },
+  ]);
+}
+
+export function civicClaimWave6RebuttalTrace(): LogicalTrace {
+  return makeTrace('trace_civic_wave6_rebuttal', 'civic_claim_status', 'CIVIC_CLAIM_STATUS', [
+    { domain: 'civic_claim_status', action: 'NonGate(PROPOSED->UNDER_VERIFICATION)', args: {} },
+    { domain: 'civic_claim_status', action: 'GateDecision(UNDER_VERIFICATION->CORROBORATED)', args: {} },
+    { domain: 'civic_claim_status', action: 'NonGate(CORROBORATED->CHALLENGED)', args: {} },
+    { domain: 'civic_claim_status', action: 'GateDecision(CHALLENGED->CORROBORATED)', args: {} },
+  ]);
+}
+
+export function skyreyEmissionWave3Trace(): LogicalTrace {
+  return makeTrace('trace_skyrey_emission_epoch', 'skyrey_emission', 'SKYREY_EMISSION', [
+    { domain: 'skyrey_emission', action: 'SettleWork(2)', args: {} },
+    { domain: 'skyrey_emission', action: 'EmitEpoch(0)', args: {} },
+  ]);
+}
+
+export function scoreBlindnessWave8Trace(): LogicalTrace {
+  return makeTrace('trace_score_blindness_wave8', 'score_blindness_i1', 'SCORE_BLINDNESS_I1', [
+    { domain: 'score_blindness_i1', action: 'VaryMeasures(2,0)', args: {} },
+    { domain: 'score_blindness_i1', action: 'Emit+1', args: {} },
+  ]);
+}
+
+export function testimonyWave10Trace(): LogicalTrace {
+  return makeTrace('trace_testimony_quorum_wave10', 'testimony_quorum', 'TESTIMONY_QUORUM', [
+    { domain: 'testimony_quorum', action: 'AssignShare(jurisdiction-a)', args: {} },
+    { domain: 'testimony_quorum', action: 'AssignShare(jurisdiction-b)', args: {} },
+    { domain: 'testimony_quorum', action: 'AssignShare(jurisdiction-c)', args: {} },
+    { domain: 'testimony_quorum', action: 'TryActivateWith(3)', args: {} },
+  ]);
+}
+
 export function allDevelopmentTraces(): readonly LogicalTrace[] {
   return [
     consensusHappyTrace(),
@@ -194,5 +233,9 @@ export function allDevelopmentTraces(): readonly LogicalTrace[] {
     crossEconomicHappyTrace(),
     capabilityActivationHappyTrace(),
     genesisExecutionHappyTrace(),
+    civicClaimWave6Trace(),
+    skyreyEmissionWave3Trace(),
+    scoreBlindnessWave8Trace(),
+    testimonyWave10Trace(),
   ];
 }

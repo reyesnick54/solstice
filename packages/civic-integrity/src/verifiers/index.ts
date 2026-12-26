@@ -109,10 +109,36 @@ export type AsOfRebuildResult = VerificationOutcome &
  * cegGraphSnapshotDigest must equal `expectedGraphSnapshotDigest`.
  */
 export function rebuildAsOf(exportNdjson: string, expectedGraphSnapshotDigest?: string): AsOfRebuildResult {
-  const lines = exportNdjson.split('\n').filter((l) => l.trim().length > 0);
+  return rebuildAsOfFromLines(exportNdjson.split('\n'), expectedGraphSnapshotDigest);
+}
+
+/**
+ * Streaming form of `rebuildAsOf` (Wave 11 / P11.4): reads export lines one at a time, so a caller
+ * that yields lines lazily never holds the whole export text. Each record digest is checked as the
+ * record arrives; failures are reported in the same order as before (completeness, then digests,
+ * then the manifest digest), so results are identical to `rebuildAsOf` on the same lines.
+ */
+export function rebuildAsOfFromLines(lines: Iterable<string>, expectedGraphSnapshotDigest?: string): AsOfRebuildResult {
   let manifest: { manifestDigest?: string; asOf?: string; recordCount?: number } | undefined;
-  const records: { digest: string; kind: string; payload: unknown }[] = [];
+  const pending: { digest: string; kind: string; payload: unknown }[] = [];
+  const digests: string[] = [];
+  const nodes: CegNode[] = [];
+  const edges: CegEdge[] = [];
+  let recordCount = 0;
+  let firstDigestFailure: string | null = null;
+
+  const accept = (record: { digest: string; kind: string; payload: unknown }, asOf: string) => {
+    recordCount += 1;
+    if (firstDigestFailure === null && exportRecordDigest(record.kind, record.payload, asOf) !== record.digest) {
+      firstDigestFailure = `record ${record.digest.slice(0, 12)} does not match its digest`;
+    }
+    digests.push(record.digest);
+    if (record.kind === 'graph_node') nodes.push(record.payload as CegNode);
+    else if (record.kind === 'graph_edge') edges.push(record.payload as CegEdge);
+  };
+
   for (const line of lines) {
+    if (line.trim().length === 0) continue;
     let parsed: Record<string, unknown>;
     try {
       parsed = JSON.parse(line) as Record<string, unknown>;
@@ -123,35 +149,37 @@ export function rebuildAsOf(exportNdjson: string, expectedGraphSnapshotDigest?: 
       if (manifest && manifest.manifestDigest !== parsed.manifestDigest) {
         return fail('pages come from different exports');
       }
+      const first = manifest === undefined;
       manifest = parsed as typeof manifest;
+      if (first && typeof manifest?.asOf === 'string') {
+        for (const record of pending.splice(0)) accept(record, manifest.asOf);
+      }
       continue;
     }
-    records.push({ digest: String(parsed.digest), kind: String(parsed.kind), payload: parsed.payload });
+    const record = { digest: String(parsed.digest), kind: String(parsed.kind), payload: parsed.payload };
+    if (manifest?.asOf) accept(record, manifest.asOf);
+    else pending.push(record);
   }
   if (!manifest?.asOf || !manifest.manifestDigest) {
     return fail('export manifest missing');
   }
-  if (records.length !== manifest.recordCount) {
-    return fail(`export incomplete: ${records.length} of ${manifest.recordCount} records`);
+  if (recordCount !== manifest.recordCount) {
+    return fail(`export incomplete: ${recordCount} of ${manifest.recordCount} records`);
   }
-  for (const record of records) {
-    if (exportRecordDigest(record.kind, record.payload, manifest.asOf) !== record.digest) {
-      return fail(`record ${record.digest.slice(0, 12)} does not match its digest`);
-    }
+  if (firstDigestFailure !== null) {
+    return fail(firstDigestFailure);
   }
-  const sortedDigests = records.map((r) => r.digest).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  if (exportManifestDigest(manifest.asOf, sortedDigests) !== manifest.manifestDigest) {
+  digests.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  if (exportManifestDigest(manifest.asOf, digests) !== manifest.manifestDigest) {
     return fail('manifest digest does not match the records');
   }
-  const nodes = records.filter((r) => r.kind === 'graph_node').map((r) => r.payload as CegNode);
-  const edges = records.filter((r) => r.kind === 'graph_edge').map((r) => r.payload as CegEdge);
   const snapshot = buildCegGraphSnapshot({ mode: 'asKnown', at: manifest.asOf as never, nodes, edges });
   if (expectedGraphSnapshotDigest !== undefined && snapshot.digest !== expectedGraphSnapshotDigest) {
     return Object.freeze({ ...fail('rebuilt graph snapshot digest differs'), graphSnapshotDigest: snapshot.digest });
   }
   return Object.freeze({
     ...pass('export verified and graph rebuilt as of its date'),
-    recordCount: records.length,
+    recordCount,
     graphSnapshotDigest: snapshot.digest,
     manifestDigest: manifest.manifestDigest,
   });

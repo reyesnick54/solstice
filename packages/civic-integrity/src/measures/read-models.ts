@@ -1,6 +1,6 @@
 import { compareCodeUnits } from '../verification/fixed.ts';
 import { commitCanonical } from '@solstice/sunrey-chain';
-import type { UtcInstant } from '@solstice/domain';
+import { asUtcInstant, type UtcInstant } from '@solstice/domain';
 
 import { compareUtcInstant } from '../graph/time.ts';
 import { measureVisibleAt, selectLatestMeasureResults } from './bitemporal.ts';
@@ -220,13 +220,38 @@ export type ExportCursor = Readonly<{
   readonly domainId: string;
 }>;
 
+/**
+ * Encodes the cursor itself (sorted-key JSON, base64url). Before Wave 11 this encoded
+ * `commitCanonical(cursor)` — a SHA-256 digest — so a returned cursor could never be decoded and
+ * the second export page always failed (found by the P11.2 civic fuzz target).
+ */
 export function encodeExportCursor(cursor: ExportCursor): string {
-  return Buffer.from(commitCanonical(cursor), 'utf8').toString('base64url');
+  const body = JSON.stringify({ asOfUtc: cursor.asOfUtc, domainId: cursor.domainId, lensId: cursor.lensId });
+  return Buffer.from(body, 'utf8').toString('base64url');
 }
 
 export function decodeExportCursor(encoded: string): ExportCursor {
-  const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as ExportCursor;
-  return Object.freeze(parsed);
+  if (typeof encoded !== 'string' || encoded.length > 2_048) {
+    throw new TypeError('measure export cursor too long');
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+  } catch {
+    throw new TypeError('invalid measure export cursor encoding');
+  }
+  const row = parsed as Partial<Record<keyof ExportCursor, unknown>> | null;
+  if (
+    !row ||
+    typeof row !== 'object' ||
+    typeof row.asOfUtc !== 'string' ||
+    typeof row.lensId !== 'string' ||
+    typeof row.domainId !== 'string' ||
+    Object.keys(row).length !== 3
+  ) {
+    throw new TypeError('invalid measure export cursor shape');
+  }
+  return Object.freeze({ asOfUtc: asUtcInstant(row.asOfUtc), lensId: row.lensId, domainId: row.domainId });
 }
 
 export type SubjectMeasuresExportPage = Readonly<{

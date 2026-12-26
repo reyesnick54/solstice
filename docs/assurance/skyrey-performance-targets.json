@@ -1,0 +1,88 @@
+{
+  "schema": "sunrey.skyrey.performance_targets.v1",
+  "note": "Engineering targets on the CI reference runner, not promises to customers. Measured values below are from one local PERF_FULL run (2 vCPU Linux container, Node 22.23.5) on 26 Dec 2026; ciBaselineMs is filled from the first nightly PERF_FULL run on the CI runner, after which a slowdown over 20% fails the nightly job.",
+  "memoryTargets": {
+    "export_rebuild_as_of": {
+      "peakRssMiBMax": 2048
+    }
+  },
+  "targets": [
+    {
+      "targetId": "claim_engine_batch",
+      "fullScaleOperations": 5000,
+      "fullScaleBudgetMs": 60000,
+      "status": "MEASURED",
+      "measuredFullScaleMs": 102,
+      "measuredPeakRssMiB": 195,
+      "ciBaselineMs": null
+    },
+    {
+      "targetId": "verification_assignment",
+      "fullScaleOperations": 2000,
+      "fullScaleBudgetMs": 120000,
+      "status": "MEASURED",
+      "measuredFullScaleMs": 58793,
+      "measuredPeakRssMiB": 379,
+      "ciBaselineMs": null
+    },
+    {
+      "targetId": "export_rebuild_as_of",
+      "fullScaleOperations": 1000000,
+      "fullScaleBudgetMs": 900000,
+      "status": "MEASURED",
+      "measuredFullScaleMs": 29827,
+      "measuredPeakRssMiB": 1437,
+      "ciBaselineMs": null
+    },
+    {
+      "targetId": "wise_split",
+      "fullScaleOperations": 100000,
+      "fullScaleBudgetMs": 5000,
+      "status": "MEASURED",
+      "measuredFullScaleMs": 169,
+      "measuredPeakRssMiB": 219,
+      "ciBaselineMs": null
+    },
+    {
+      "targetId": "event_stream_replay",
+      "fullScaleOperations": 1000,
+      "fullScaleBudgetMs": 60000,
+      "status": "MEASURED",
+      "measuredFullScaleMs": 383,
+      "measuredPeakRssMiB": 186,
+      "ciBaselineMs": null
+    },
+    {
+      "targetId": "testimony_seal_split",
+      "fullScaleOperations": 1,
+      "fullScaleBudgetMs": 200,
+      "status": "MEASURED",
+      "measuredFullScaleMs": 61,
+      "measuredPeakRssMiB": 195,
+      "ciBaselineMs": null
+    },
+    {
+      "targetId": "testimony_key_recombination",
+      "fullScaleOperations": 10000,
+      "fullScaleBudgetMs": 300000,
+      "status": "MEASURED",
+      "measuredFullScaleMs": 817,
+      "measuredPeakRssMiB": 181,
+      "ciBaselineMs": null
+    },
+    {
+      "targetId": "measures_bayesian_lens",
+      "fullScaleOperations": 6000,
+      "fullScaleBudgetMs": 600000,
+      "status": "NOT_MEASURED",
+      "notMeasuredReason": "needs a synthetic 500-subject measure store generator; the Wave 8 fixtures hold three subjects"
+    },
+    {
+      "targetId": "integrity_api_load",
+      "fullScaleOperations": 200,
+      "fullScaleBudgetMs": 400,
+      "status": "NOT_MEASURED",
+      "notMeasuredReason": "needs a 1,000,000-record integrity read store; the read handlers serve the fixture catalog only"
+    }
+  ]
+}

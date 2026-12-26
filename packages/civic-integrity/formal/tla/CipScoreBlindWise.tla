@@ -1,1 +1,0 @@
-\* Reference spec for score-blind WISE emission (I1).

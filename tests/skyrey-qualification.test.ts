@@ -68,11 +68,14 @@ describe('P11.10 SkyRey qualification orchestrator', () => {
   it('capability state proof rejects simulated drift doubles', () => {
     const proof = buildCapabilityStateProof();
     assert.doesNotThrow(() => assertCapabilityStateLocked(proof));
-    const tampered = {
+    assert.throws(() => assertCapabilityStateLocked(buildCapabilityStateProof({ testimonyVaultEnabled: true })));
+    assert.throws(() => assertCapabilityStateLocked(buildCapabilityStateProof({ publicationEnabled: true })));
+    const advanced = {
       ...proof,
-      testimonyVaultEnabled: true,
+      skyreyCapabilities: proof.skyreyCapabilities.map((cap, i) => (i === 0 ? { ...cap, activationState: 'ACTIVE' } : cap)),
     };
-    assert.throws(() => assertCapabilityStateLocked(tampered));
+    assert.throws(() => assertCapabilityStateLocked(advanced));
+    assert.throws(() => assertCapabilityStateLocked({ ...proof, productionEvidenceBindingOpen: true }));
   });
 
   it('completion report links only to paths that exist', () => {

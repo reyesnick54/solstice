@@ -1,8 +1,8 @@
 # ADR-0052 — SkyRey Coin as third protocol-native asset and unbounded native-asset set
 
-**Engineering status:** PROPOSED (Wave 0 — governance and contracts only; no runtime change on this ADR)  
+**Engineering status:** ACCEPTED_FOR_ENGINEERING (implemented on testnet through Waves 1–3; production locked)  
 **Legal / regulatory confidence:** RESEARCH_REQUIRED — not a legal opinion  
-**Implementation status:** NOT_IMPLEMENTED  
+**Implementation status:** IMPLEMENTED (testnet / simulation); mainnet issuance and live trading LICENSE_REQUIRED  
 **Affected subsystem:** `packages/sunrey-chain` (`native-assets`, Civic Integrity Protocol), `packages/sunrey-exchange` (listing governance)  
 **Depends on:** ADR-0026, ADR-0031, ADR-0048, Chunk 41 (`docs/architecture/chunk-41-dual-native-assets.md`)  
 **Related:** ADR-0053 (CIP placement), ADR-0054 (CIP open-source component selection)  
@@ -239,8 +239,13 @@ reinterpret SunRey or MoonRey balances.
 
 ## Status
 
-**PROPOSED** — admits SkyRey Coin and unbounded native assets for engineering
-planning. **NOT_IMPLEMENTED** on `main` until Wave 1+. Legal confidence:
+**ACCEPTED_FOR_ENGINEERING** — SkyRey Coin and the open native-asset set are
+implemented on testnet (registry-backed asset ids, WISE emission, `EMIT_EPOCH`,
+settlement anchors, testnet Exchange markets; Waves 1–3). Wave 11 reconciliation
+folded the duplicate `ADR-0052-open-protocol-native-asset-set.md` (merged in
+parallel during Wave 0) into this record; its decision — an open asset set with no
+fixed cross-asset ratio, no numeraire and no issuance outside governed registry and
+listing processes — is section 2 above. Legal confidence:
 **RESEARCH_REQUIRED**. Production mainnet issuance and real-money SkyRey
 trading: **not allowed** without P0.9 capability activation and counsel
 review.

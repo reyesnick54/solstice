@@ -1,24 +1,17 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, cpSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
   checkSkyreyThreatCoverage,
   loadThreatRegister,
-  THREAT_REGISTER_REL,
 } from '../scripts/check-skyrey-threat-coverage.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 
-function fixtureTree(register: unknown): string {
-  const dir = mkdtempSync(join(tmpdir(), 'skyrey-threat-fixture-'));
-  for (const rel of ['docs', 'packages', 'tools', 'tests'] as const) {
-    cpSync(join(ROOT, rel), join(dir, rel), { recursive: true });
-  }
-  writeFileSync(join(dir, THREAT_REGISTER_REL), `${JSON.stringify(register, null, 2)}\n`);
-  return dir;
+/** Checks a modified register against the real tree, in memory (never copies the repository). */
+function checkRegister(register: unknown) {
+  return checkSkyreyThreatCoverage(ROOT, { register });
 }
 
 describe('SkyRey threat register coverage', () => {
@@ -40,7 +33,7 @@ describe('SkyRey threat register coverage', () => {
           : row,
       ),
     };
-    const { findings } = checkSkyreyThreatCoverage(fixtureTree(broken));
+    const { findings } = checkRegister(broken);
     assert.ok(findings.some((f) => f.includes('__missing__.test.ts')));
   });
 
@@ -54,7 +47,7 @@ describe('SkyRey threat register coverage', () => {
           : row,
       ),
     };
-    const { findings } = checkSkyreyThreatCoverage(fixtureTree(broken));
+    const { findings } = checkRegister(broken);
     assert.ok(findings.some((f) => f.includes('wrong title')));
   });
 
@@ -71,7 +64,7 @@ describe('SkyRey threat register coverage', () => {
           : row,
       ),
     };
-    const { findings } = checkSkyreyThreatCoverage(fixtureTree(broken));
+    const { findings } = checkRegister(broken);
     assert.ok(findings.some((f) => f.includes('__NoSuchExport__')));
   });
 
@@ -81,7 +74,7 @@ describe('SkyRey threat register coverage', () => {
       ...reg,
       threats: reg.threats.filter((row) => !['SKY-L0-001', 'SKY-L0-002', 'SKY-L0-003'].includes(row.threatId)),
     };
-    const { findings } = checkSkyreyThreatCoverage(fixtureTree(trimmed));
+    const { findings } = checkRegister(trimmed);
     assert.ok(findings.some((f) => f.includes('layer L0: needs at least 4 threats')));
   });
 
@@ -94,7 +87,7 @@ describe('SkyRey threat register coverage', () => {
         invariantsTouched: (row.invariantsTouched ?? []).filter((i) => i !== 'I7'),
       })),
     };
-    const { findings } = checkSkyreyThreatCoverage(fixtureTree(stripped));
+    const { findings } = checkRegister(stripped);
     assert.ok(findings.some((f) => f.includes('invariant I7')));
   });
 });

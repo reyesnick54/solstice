@@ -1,4 +1,6 @@
 {
+  "provenance": "SIMULATION",
+  "note": "Synthetic fixture values for the go/no-go metric arithmetic. Not recorded production or testnet telemetry; a metric computed from it can never count as MET for the go decision.",
   "schemaVersion": "skyrey.assurance.status_telemetry.v1",
   "windowStartUtc": "2026-01-01T00:00:00.000Z",
   "windowEndUtc": "2026-06-30T00:00:00.000Z",

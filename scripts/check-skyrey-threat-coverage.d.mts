@@ -28,6 +28,10 @@ export type SkyreyThreatCoverageResult = Readonly<{
   readonly accepted: readonly { readonly threatId: string; readonly reason: string }[];
 }>;
 
-export function loadThreatRegister(root: string): SkyreyThreatRegister;
+export function loadThreatRegister(root?: string): SkyreyThreatRegister;
 
-export function checkSkyreyThreatCoverage(root: string): SkyreyThreatCoverageResult;
+/** `options.register` checks an in-memory register instead of the file on disk. */
+export function checkSkyreyThreatCoverage(
+  root?: string,
+  options?: Readonly<{ readonly register?: unknown }>,
+): SkyreyThreatCoverageResult;

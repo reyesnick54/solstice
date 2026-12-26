@@ -28,6 +28,8 @@ export const SECURITY_FAILURE_CODES = [
   'INVALID_SECRET_REFERENCE',
   'UNSUPPORTED_ALGORITHM',
   'UNKNOWN_SUITE',
+  /** Malformed caller input (Wave 10 testimony crypto: share sets, key sizes). */
+  'INVALID_INPUT',
   'UNKNOWN_ALGORITHM',
   'SUITE_NOT_USABLE',
   'SUITE_VERIFY_ONLY',

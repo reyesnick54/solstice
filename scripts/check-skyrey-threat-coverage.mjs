@@ -53,14 +53,8 @@ function extractIdsFromMarkdown(rel, kind, root = ROOT) {
   return [...text.matchAll(/\*\*(T\d+)\*\*/g)].map((m) => m[1]);
 }
 
-export function loadThreatRegister(root = ROOT) {
-  const rel = THREAT_REGISTER_REL;
-  const abs = join(root, rel);
-  if (!existsSync(abs)) {
-    throw new Error(`${rel}: missing threat register`);
-  }
-  const doc = parseJsonStrict(readFileSync(abs, 'utf8'), rel);
-  if (doc.schema !== 'sunrey.skyrey.threat_register.v1') {
+function validateThreatRegisterShape(doc, rel = THREAT_REGISTER_REL) {
+  if (!doc || typeof doc !== 'object' || doc.schema !== 'sunrey.skyrey.threat_register.v1') {
     throw new Error(`${rel}: schema must be sunrey.skyrey.threat_register.v1`);
   }
   if (!Array.isArray(doc.threats)) {
@@ -69,13 +63,27 @@ export function loadThreatRegister(root = ROOT) {
   return doc;
 }
 
-export function checkSkyreyThreatCoverage(root = ROOT) {
+export function loadThreatRegister(root = ROOT) {
+  const rel = THREAT_REGISTER_REL;
+  const abs = join(root, rel);
+  if (!existsSync(abs)) {
+    throw new Error(`${rel}: missing threat register`);
+  }
+  return validateThreatRegisterShape(parseJsonStrict(readFileSync(abs, 'utf8'), rel), rel);
+}
+
+/**
+ * @param {string} [root]
+ * @param {{ register?: unknown }} [options] Pass `register` to check an in-memory register against
+ *   the files under `root` (used by tests so they never copy the repository).
+ */
+export function checkSkyreyThreatCoverage(root = ROOT, options = {}) {
   const findings = [];
   const partial = [];
   const accepted = [];
   let register;
   try {
-    register = loadThreatRegister(root);
+    register = options.register === undefined ? loadThreatRegister(root) : validateThreatRegisterShape(options.register);
   } catch (error) {
     return {
       findings: [error instanceof Error ? error.message : String(error)],

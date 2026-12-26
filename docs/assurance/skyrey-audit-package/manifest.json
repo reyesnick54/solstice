@@ -1,0 +1,164 @@
+{
+  "schema": "sunrey.skyrey.external_audit_package.v1",
+  "packageId": "skyrey-cip-waves-0-11",
+  "purpose": "Starting material for an independent cryptography audit and penetration test. Not an audit report.",
+  "legalReviewState": "RESEARCH_REQUIRED",
+  "scope": [
+    {
+      "area": "cryptography",
+      "items": [
+        "Wave 7 RFC 9474 participation tokens and blind reward vouchers (packages/civic-integrity/src/privacy)",
+        "Exact discrete-Laplace DP sampler and lifetime budget ledger (src/privacy/dp.ts, dp-budget.ts)",
+        "Wave 10 testimony envelopes: AES-256-GCM with associated data and key commitment (packages/security)",
+        "Shamir 3-of-5 over GF(2^8), proactive share renewal, RFC 9162 transparency-log proofs",
+        "ML-KEM-768 + X25519 hybrid envelope (packages/security/src/envelope-hybrid-kem.ts)"
+      ]
+    },
+    {
+      "area": "chain-adjacent payloads",
+      "items": [
+        "EvidenceAnchor civic purposes",
+        "SkyRey settlement anchors",
+        "EMIT_EPOCH",
+        "voucher redemption"
+      ]
+    },
+    {
+      "area": "application security",
+      "items": [
+        "Integrity and Verification APIs (services/api, packages/civic-integrity/src/api)",
+        "Event streams (GET /v1/integrity/events)",
+        "Civic explorer and its CSP (packages/sunrey-explorer)",
+        "Subject-representative request signatures"
+      ]
+    },
+    {
+      "area": "privacy",
+      "items": [
+        "I3: no identity–ballot or identity–reward link",
+        "de-anonymisation (P11.6 re-identification suite)"
+      ]
+    },
+    {
+      "area": "invariants",
+      "items": [
+        "I1–I7 (ADR-0053)"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/architecture/adr/ADR-0052-skyrey-third-native-asset.md",
+      "sha256": "72b39d7bbf35d1f92a3a859616b01e8fdd1b491fa71de763aa216045c25a59c8"
+    },
+    {
+      "path": "docs/architecture/adr/ADR-0053-civic-integrity-protocol.md",
+      "sha256": "668fe10fc04e58a5574fc5ca61c42c7767be8e1f7ee5404257ced6ed3983383f"
+    },
+    {
+      "path": "docs/architecture/adr/ADR-0055-skyrey-wave7-privacy-plane.md",
+      "sha256": "cee9cf1ed6a3b594a0e0828b96280749a78e15ded6c2a5d3a7286ddb9e042cff"
+    },
+    {
+      "path": "docs/architecture/adr/ADR-0057-skyrey-civic-api-platform.md",
+      "sha256": "9cf5cf7a5f11cfc921efcc5d1f6a3c5db95a54e9981c8b8e1902e67de4a7edee"
+    },
+    {
+      "path": "docs/architecture/adr/ADR-0058-skyrey-threshold-testimony-vault.md",
+      "sha256": "f628a8c14fea41bdec2513874002bdc383f4ecca91b931d71440b152212e0854"
+    },
+    {
+      "path": "docs/architecture/SKYREY_WAVE7_PRIVACY.md",
+      "sha256": "0a7a6af4e5e8066e8c16384317398112315d4e1ec13dfb96e4510d1e685d6639"
+    },
+    {
+      "path": "docs/architecture/SKYREY_WAVE8_MEASURES.md",
+      "sha256": "9956d1b517edf063a7acc0e503283ced1d293e23aab82cff8ab2301d8022e5a5"
+    },
+    {
+      "path": "docs/architecture/SKYREY_WAVE9_API_PLATFORM.md",
+      "sha256": "bee236d2e95348dc0a5d5e5e92d2a6d94eb93404c7a06526e8a02a8f6ce3fc92"
+    },
+    {
+      "path": "docs/architecture/SKYREY_WAVE10_TESTIMONY_VAULT.md",
+      "sha256": "c23f7fd14283b803b4760c172d3d8a33e652e44885c69f1c1fa5a33a1a1c8bf6"
+    },
+    {
+      "path": "docs/architecture/threat-models/SKYREY_CIP_THREAT_MODEL.md",
+      "sha256": "6cc8901be05e82ab9d2ee14c781dc16dccb6fad993675710eb9bdc88c60a191a"
+    },
+    {
+      "path": "docs/architecture/threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md",
+      "sha256": "7061c8af5c72630552748e4e05a6646fc47ae9b6d618e46dd8c8eb5abe6537ac"
+    },
+    {
+      "path": "docs/architecture/threat-models/skyrey-threat-register.json",
+      "sha256": "31e735bea887c2178f25f8677a1c9337414c3cc84959416c636fe84e47766e79"
+    },
+    {
+      "path": "docs/assurance/fuzz-targets.md",
+      "sha256": "9768e74d18fe2059984c991d63069ba9ae4ac24c13ff708ca7b0d78a9aa4e158"
+    },
+    {
+      "path": "tests/assurance/corpus/skyrey/civic-verifier-differential-v1.json",
+      "sha256": "e9ca8c6d622964227bdfe2d074d7b8daff5d536f2f1053a6bd9612978eec59b2"
+    },
+    {
+      "path": "tests/assurance/corpus/skyrey/regressions-v1.json",
+      "sha256": "9d0cc3dd8c35abd90cb123dce47155cc06f721f1e6225514036fb7af805b3258"
+    },
+    {
+      "path": "docs/assurance/skyrey-formal-models.md",
+      "sha256": "0b5cb26188a5f8d403f5c9e044a2a59d36a6aee0ccb6ecbfcc64518308b1449b"
+    },
+    {
+      "path": "packages/sunrey-chain/formal/registry/formal-model-registry.json",
+      "sha256": "ca3e36eb6bc2f463c6191b416b68f839a53f5bac8d40324b5bc008f1df53fb35"
+    },
+    {
+      "path": "docs/assurance/skyrey-performance.md",
+      "sha256": "bb98c0f0613a74bba9e28640a1444fa07d6dbbeda1f1827a428a19cdb342bcc1"
+    },
+    {
+      "path": "docs/assurance/skyrey-performance-targets.json",
+      "sha256": "fafa97003b8f2213c7cbda00aa7f15c891369ab344fb4019e8663613f809b9d0"
+    },
+    {
+      "path": "docs/runbooks/SKYREY_CIVIC_DISASTER_RECOVERY.md",
+      "sha256": "20c7701d2d618f74bab49dca5fd67d55348e1cea816561ccbd99fc3307d9faf3"
+    },
+    {
+      "path": "docs/assurance/skyrey-go-no-go-latest.json",
+      "sha256": "39f7a4d6502f833de8a0e8c74d64e14dda66c4642d208de730dd2f2aac743693"
+    },
+    {
+      "path": "docs/assurance/skyrey-findings.json",
+      "sha256": "21c5e2a7c8d41347f5c00854179cb3a5f3e304abc7755aad826767e574d1ae0a"
+    }
+  ],
+  "cryptoInventoryDigest": "9185ed7e57845bc8f2add656618145be5bea747113fb4900e2e0c08c9da0f622",
+  "sbomDigest": "0a52f698f2961663b64575f57f57bd930ea4df0fa7ddb7b5d6b68d05acb41ed7",
+  "findingsDigest": "5be27ae4172adf7d240120d1d3fa4828e6f87c216130a9084d51d440d68c131d",
+  "openCriticalHighCount": 1,
+  "rerunCommands": [
+    "npm ci",
+    "npm run skyrey:qualify",
+    "npm run skyrey:qualify:extended",
+    "npm run test:fuzz-smoke",
+    "npm run test:formal-smoke",
+    "npm run sunrey-bench -- skyrey --profile PERF_FULL",
+    "npm run skyrey:dr-drill",
+    "npm run skyrey:go-no-go",
+    "npm run skyrey:counsel-packs",
+    "npm run skyrey:audit-package",
+    "(cd packages/sunrey-chain/rust && cargo test --workspace --locked)"
+  ],
+  "limitations": [
+    "No independent auditor has reviewed this code; nothing here is audited or certified.",
+    "Fuzz results read \"no failure found in N cases with seed S\"; formal results are model checked within stated bounds.",
+    "The cryptography inventory is generated by pattern search; an auditor should confirm it against the code.",
+    "The Cargo closure includes development dependencies (Cargo.lock does not separate them).",
+    "Nothing here changes a LIVE_* flag, ENVIRONMENT, a capability status or the testimony vault switch."
+  ],
+  "digest": "902c503ddd0c47ebed6f92e0b43511e5acef2da3a0bef6d266f69eee04832828"
+}

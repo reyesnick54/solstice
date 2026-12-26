@@ -24,7 +24,8 @@
     "./native-assets/wise": "./src/native-assets/wise.ts",
     "./native-assets/emit-epoch": "./src/native-assets/emit-epoch.ts",
     "./native-assets/redeem-voucher": "./src/native-assets/redeem-voucher.ts",
-    "./native-assets/skyrey-emission-schedule": "./src/native-assets/skyrey-emission-schedule.ts"
+    "./native-assets/skyrey-emission-schedule": "./src/native-assets/skyrey-emission-schedule.ts",
+    "./assurance": "./src/assurance/index.ts"
   },
   "files": [
     "src"

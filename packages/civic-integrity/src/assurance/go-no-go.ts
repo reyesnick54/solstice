@@ -1,153 +1,142 @@
+/**
+ * P11.6 SkyRey go / no-go assurance report (simulation-first).
+ */
+
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { listOpenFindings, loadRemediationTracker, remediationTrackerDigest } from './remediation-tracker.ts';
-import { reportBodyDigest } from './canonical-report.ts';
-import { buildCapabilityStateProof } from './capability-state-proof.ts';
+import { FrozenClock } from '@solstice/config';
+import { asUtcInstant } from '@solstice/domain';
+import { EvidenceVault } from '@solstice/evidence';
 
-export const GO_NO_GO_SCHEMA = 'sunrey.skyrey.go_no_go.v1' as const;
+import { civicRecordDigest } from '../codec/hash.ts';
 
-export type GoNoGoMetric = Readonly<{
-  readonly metricId: string;
-  readonly label: string;
-  readonly target: string;
-  readonly actual: string;
-  readonly dataAvailability: 'MEASURED' | 'NO_DATA' | 'FIXTURE_ONLY';
-  readonly met: boolean;
+import {
+  collectSkyReyGoNoGoMetrics,
+  decideGoFromMetrics,
+  type CollectGoNoGoMetricsInput,
+  type SkyReyGoNoGoMetricV1,
+} from './go-no-go-metrics.ts';
+
+export const GO_NO_GO_REPORT_KIND = 'sunrey.civic.go_no_go_report.v1' as const;
+
+export type GoNoGoReportV1 = Readonly<{
+  readonly schemaVersion: typeof GO_NO_GO_REPORT_KIND;
+  readonly decision: 'GO' | 'NO_GO';
+  readonly metrics: readonly SkyReyGoNoGoMetricV1[];
+  readonly reportDigest: string;
+  readonly vaultRecordHash: string | null;
+  readonly markdown: string;
+  readonly runMetadata?: Readonly<{ readonly wallClockUtc: string }>;
 }>;
 
-export type GoNoGoReport = Readonly<{
-  readonly schema: typeof GO_NO_GO_SCHEMA;
-  readonly generatedAtUtc: string;
-  readonly engineeringGo: boolean;
-  readonly blockers: readonly string[];
-  readonly metrics: readonly GoNoGoMetric[];
-  readonly digest: string;
-}>;
+export type GoNoGoReportBodyV1 = Omit<GoNoGoReportV1, 'reportDigest' | 'vaultRecordHash' | 'runMetadata'>;
 
-export function buildGoNoGoReport(input: {
-  readonly repoRoot: string;
-  readonly qualificationPassed: boolean;
-  readonly fuzzSmokePassed: boolean;
-  readonly formalSmokePassed: boolean;
-  readonly generatedAtUtc: string;
-}): GoNoGoReport {
-  const tracker = loadRemediationTracker(input.repoRoot);
-  const open = listOpenFindings(tracker);
-  const capabilityProof = buildCapabilityStateProof();
-
-  const metrics: GoNoGoMetric[] = [
-    Object.freeze({
-      metricId: 'ENG-QUALIFICATION',
-      label: 'SkyRey qualification orchestrator',
-      target: 'pass (smoke profile)',
-      actual: input.qualificationPassed ? 'pass' : 'fail',
-      dataAvailability: 'MEASURED',
-      met: input.qualificationPassed,
-    }),
-    Object.freeze({
-      metricId: 'ASSURANCE-FUZZ-SMOKE',
-      label: 'Fuzz smoke (sunrey-assurance)',
-      target: 'no failure in smoke profile',
-      actual: input.fuzzSmokePassed ? 'pass' : 'fail',
-      dataAvailability: 'MEASURED',
-      met: input.fuzzSmokePassed,
-    }),
-    Object.freeze({
-      metricId: 'ASSURANCE-FORMAL-SMOKE',
-      label: 'Formal smoke (TLA+/explicit-state)',
-      target: 'model checked within stated bounds',
-      actual: input.formalSmokePassed ? 'pass' : 'fail',
-      dataAvailability: 'MEASURED',
-      met: input.formalSmokePassed,
-    }),
-    Object.freeze({
-      metricId: 'CAPABILITY-LOCK',
-      label: 'SkyRey capabilities LICENSE_REQUIRED',
-      target: 'all six capabilities locked',
-      actual: capabilityProof.skyreyCapabilities.every((c) => c.status === 'LICENSE_REQUIRED') ? 'locked' : 'drift',
-      dataAvailability: 'MEASURED',
-      met: capabilityProof.skyreyCapabilities.every((c) => c.status === 'LICENSE_REQUIRED'),
-    }),
-    Object.freeze({
-      metricId: 'REMEDIATION-OPEN',
-      label: 'Open remediation findings',
-      target: '0 open engineering blockers',
-      actual: String(open.length),
-      dataAvailability: 'MEASURED',
-      met: open.length === 0,
-    }),
-    Object.freeze({
-      metricId: 'PARTNER-DESIGN',
-      label: 'Paying design partners',
-      target: '>= 3',
-      actual: '0',
-      dataAvailability: 'NO_DATA',
-      met: false,
-    }),
-    Object.freeze({
-      metricId: 'EXTERNAL-CRYPTO-AUDIT',
-      label: 'Independent cryptography audit',
-      target: 'recorded report',
-      actual: 'not on file',
-      dataAvailability: 'NO_DATA',
-      met: false,
-    }),
-    Object.freeze({
-      metricId: 'PENTEST',
-      label: 'Independent penetration test',
-      target: 'recorded report',
-      actual: 'not on file',
-      dataAvailability: 'NO_DATA',
-      met: false,
-    }),
-    Object.freeze({
-      metricId: 'DPIA',
-      label: 'Data protection impact assessment',
-      target: 'recorded DPIA',
-      actual: 'not on file',
-      dataAvailability: 'NO_DATA',
-      met: false,
-    }),
-    Object.freeze({
-      metricId: 'COUNSEL-SKYREY-ASSET',
-      label: 'Counsel route for SkyRey asset and Exchange',
-      target: 'counsel opinion on file',
-      actual: 'RESEARCH_REQUIRED',
-      dataAvailability: 'NO_DATA',
-      met: false,
-    }),
-  ];
-
-  metrics.sort((a, b) => (a.metricId < b.metricId ? -1 : a.metricId > b.metricId ? 1 : 0));
-
-  const blockers: string[] = [];
-  if (!input.qualificationPassed) {
-    blockers.push('skyrey qualification orchestrator did not pass');
-  }
-  for (const metric of metrics) {
-    if (metric.dataAvailability === 'MEASURED' && !metric.met) {
-      blockers.push(`metric ${metric.metricId} not met (${metric.actual})`);
-    }
-  }
-
-  const body = {
-    schema: GO_NO_GO_SCHEMA,
-    generatedAtUtc: input.generatedAtUtc,
-    engineeringGo: blockers.length === 0,
-    blockers,
-    metrics,
-    remediationTrackerDigest: remediationTrackerDigest(tracker),
-  };
-
-  return Object.freeze({
-    ...body,
-    digest: reportBodyDigest(body),
+export function digestGoNoGoReportBody(body: GoNoGoReportBodyV1): string {
+  return civicRecordDigest('sunrey/civic/go_no_go_report/v1', {
+    schemaVersion: body.schemaVersion,
+    decision: body.decision,
+    metrics: body.metrics.map((m) =>
+      Object.freeze({
+        metricId: m.metricId,
+        status: m.status,
+        observed: m.observed,
+        provenance: m.provenance,
+        countsForGo: m.countsForGo,
+      }),
+    ),
+    markdown: body.markdown,
   });
 }
 
-export function writeGoNoGoReport(repoRoot: string, report: GoNoGoReport): string {
-  const rel = 'docs/assurance/skyrey-engineering-go-no-go-latest.json';
-  writeFileSync(join(repoRoot, rel), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-  return rel;
+export function renderGoNoGoMarkdown(metrics: readonly SkyReyGoNoGoMetricV1[], decision: 'GO' | 'NO_GO'): string {
+  const lines = [
+    '# SkyRey civic go / no-go assurance',
+    '',
+    `**Decision:** ${decision}`,
+    '',
+    '| Metric | Target | Observed | Status | Provenance | Counts for GO |',
+    '| --- | --- | --- | --- | --- | --- |',
+  ];
+  for (const m of metrics) {
+    lines.push(
+      `| ${m.metricId} | ${m.target} | ${m.observed} | ${m.status} | ${m.provenance} | ${m.countsForGo ? 'yes' : 'no'} |`,
+    );
+  }
+  lines.push('');
+  return `${lines.join('\n')}\n`;
+}
+
+export function buildSkyReyGoNoGoReport(input: CollectGoNoGoMetricsInput & Readonly<{ readonly wallClockUtc?: string }>): GoNoGoReportV1 {
+  const metrics = collectSkyReyGoNoGoMetrics(input);
+  const decision = decideGoFromMetrics(metrics);
+  const markdown = renderGoNoGoMarkdown(metrics, decision);
+  const bodyWithoutDigest: GoNoGoReportBodyV1 = Object.freeze({
+    schemaVersion: GO_NO_GO_REPORT_KIND,
+    decision,
+    metrics,
+    markdown,
+  });
+  const reportDigest = digestGoNoGoReportBody(bodyWithoutDigest);
+  return Object.freeze({
+    ...bodyWithoutDigest,
+    reportDigest,
+    vaultRecordHash: null,
+    ...(input.wallClockUtc ? { runMetadata: Object.freeze({ wallClockUtc: input.wallClockUtc }) } : {}),
+  });
+}
+
+export function sealSkyReyGoNoGoReport(
+  report: GoNoGoReportV1,
+  vault: EvidenceVault,
+): GoNoGoReportV1 {
+  const sealed = vault.seal(GO_NO_GO_REPORT_KIND, {
+    schemaVersion: report.schemaVersion,
+    decision: report.decision,
+    metrics: report.metrics,
+    markdown: report.markdown,
+    reportDigest: report.reportDigest,
+  });
+  return Object.freeze({
+    ...report,
+    vaultRecordHash: sealed.recordSha256,
+  });
+}
+
+export type WriteGoNoGoLatestInput = Readonly<{
+  readonly repoRoot: string;
+  readonly report: GoNoGoReportV1;
+}>;
+
+/** Writes deterministic report body; runMetadata is a sibling key when present. */
+export function writeSkyReyGoNoGoLatestJson(input: WriteGoNoGoLatestInput): string {
+  const outPath = join(input.repoRoot, 'docs/assurance/skyrey-go-no-go-latest.json');
+  const payload = Object.freeze({
+    schemaVersion: input.report.schemaVersion,
+    decision: input.report.decision,
+    metrics: input.report.metrics,
+    reportDigest: input.report.reportDigest,
+    vaultRecordHash: input.report.vaultRecordHash,
+    markdown: input.report.markdown,
+    ...(input.report.runMetadata ? { runMetadata: input.report.runMetadata } : {}),
+  });
+  writeFileSync(outPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  return outPath;
+}
+
+export async function runSkyReyGoNoGoAssurance(input: Readonly<{
+  readonly repoRoot: string;
+  readonly wallClockUtc: string;
+  readonly sealToVault?: boolean;
+}>): Promise<GoNoGoReportV1> {
+  let report = buildSkyReyGoNoGoReport({
+    repoRoot: input.repoRoot,
+    wallClockUtc: input.wallClockUtc,
+  });
+  if (input.sealToVault === true) {
+    const vault = new EvidenceVault(new FrozenClock(asUtcInstant('2026-06-15T12:00:00.000Z')));
+    report = sealSkyReyGoNoGoReport(report, vault);
+  }
+  writeSkyReyGoNoGoLatestJson({ repoRoot: input.repoRoot, report });
+  return report;
 }

@@ -48,6 +48,8 @@ jobs:
           npm run lint:architecture
           npm run naming:audit
           npm run check:skyrey-threats
+          npm run check:activation-test-hooks
+          npm run check:skyrey-findings
           node scripts/check-authority-map.mjs
           node scripts/check-architecture-freeze.mjs
           node scripts/check-build-status.mjs

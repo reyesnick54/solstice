@@ -203,6 +203,33 @@ pub fn wise_split_for_parameter_set(
     }
 }
 
+#[cfg(kani)]
+mod kani_emission {
+    use super::*;
+
+    #[kani::proof]
+    fn proof_wise_emission_no_overflow_respects_cap() {
+        let work_minor: u128 = kani::any();
+        let cap_e: u128 = kani::any();
+        let phi: u64 = kani::any();
+        kani::assume(work_minor > 0 && work_minor <= 64);
+        kani::assume(cap_e > 0 && cap_e <= 1_000_000);
+        kani::assume(phi > 0 && phi <= 1_000_000);
+        let params = WiseParameterSet {
+            cap_e,
+            phi_minor_ppm: phi,
+            emission_delay_blocks: 1,
+            challenge_window_blocks: 1,
+            blocks_per_epoch: 0,
+        };
+        let w_q32 = work_minor_to_w_q32(work_minor).expect("work in range");
+        let emission = wise_emission_total(w_q32, &params).expect("emission ok");
+        let uncapped = work_minor.saturating_mul(u128::from(phi)) / WISE_PHI_SCALE_PPM;
+        assert!(emission <= cap_e);
+        assert!(emission <= uncapped);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

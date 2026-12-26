@@ -1,0 +1,389 @@
+{
+  "schema": "sunrey.skyrey.findings.v1",
+  "legalReviewState": "RESEARCH_REQUIRED",
+  "findings": [
+    {
+      "findingId": "SKY-F-001",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "application-security",
+      "title": "check:api did not parse YAML specs",
+      "description": "scripts/check-api-specs.mjs accepted the Integrity and Verification specs although they were not valid YAML (unquoted `description: data: ...`).",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": "53d6ca17",
+      "regressionTest": {
+        "file": "tests/skyrey-wave11-reconciliation.test.ts",
+        "name": "check:api refuses a spec that is not valid YAML"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "PR #1203"
+      ]
+    },
+    {
+      "findingId": "SKY-F-002",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "application-security",
+      "title": "Duplicate civic API surfaces and envelopes from parallel runs",
+      "description": "Waves 8–9 merged two Integrity API surfaces (services/api and the chain RPC gateway) and two envelope formats from parallel agent branches.",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": "53d6ca17",
+      "regressionTest": {
+        "file": "tests/skyrey-integrity-gateway-routes.test.ts",
+        "name": "does not duplicate the Integrity API on the chain RPC gateway"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "PR #1203",
+        "docs/architecture/adr/ADR-0057-skyrey-civic-api-platform.md"
+      ]
+    },
+    {
+      "findingId": "SKY-F-003",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "threat-model",
+      "title": "Testimony threat model pointed at test files that did not exist",
+      "description": "docs/architecture/threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md named ten wave10-threat-t* files that were not on main after Wave 10.",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": "dee864bb",
+      "regressionTest": {
+        "file": "tests/skyrey-threat-coverage.test.ts",
+        "name": "production register passes check:skyrey-threats"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "PR #1231",
+        "PR #1232"
+      ]
+    },
+    {
+      "findingId": "SKY-F-004",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "architecture",
+      "title": "Wave 11 merged duplicate modules from parallel branches",
+      "description": "Main held two formal registries, three threat models plus two threat registers, three go/no-go modules, two activation state machines, two counsel-pack generators, two performance planners and two Shamir GF(2^8) implementations. One owner per concern is kept; the rest are removed.",
+      "status": "FIXED",
+      "ownerRole": "EXECUTIVE",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-wave11-reconciliation.test.ts",
+        "name": "one owner per Wave 11 concern"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "PRs #1223–#1243"
+      ]
+    },
+    {
+      "findingId": "SKY-F-005",
+      "source": "INTERNAL",
+      "severity": "HIGH",
+      "area": "ci",
+      "title": "Threat coverage test copied the repository into temp folders",
+      "description": "tests/skyrey-threat-coverage.test.ts copied docs/, packages/, tools/ and tests/ (about 16 GB with node_modules) into a temp folder for each of five fixtures and never deleted them; one local run filled a 252 GB disk.",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-wave11-reconciliation.test.ts",
+        "name": "the threat coverage test never copies the repository"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "tests/skyrey-threat-coverage.test.ts"
+      ]
+    },
+    {
+      "findingId": "SKY-F-006",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "cryptography",
+      "title": "Lone surrogates let two different civic inputs share a digest",
+      "description": "UTF-8 encoding maps a lone surrogate and U+FFFD to the same bytes, so civic JSON carrying `\\ud800` and `\\ufffd` produced the same length-prefixed encoding and digest. parseCipJson now refuses strings and keys that are not well formed.",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-fuzz.test.ts",
+        "name": "replays every permanent regression case"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "tests/assurance/corpus/skyrey/regressions-v1.json SKYREY-FUZZ-001"
+      ]
+    },
+    {
+      "findingId": "SKY-F-007",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "application-security",
+      "title": "Measure export cursor could never be decoded",
+      "description": "encodeExportCursor encoded a SHA-256 digest of the cursor instead of the cursor, so the second page of a subject measures export always failed.",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-fuzz.test.ts",
+        "name": "replays every permanent regression case"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "SKYREY-FUZZ-002"
+      ]
+    },
+    {
+      "findingId": "SKY-F-008",
+      "source": "INTERNAL",
+      "severity": "LOW",
+      "area": "application-security",
+      "title": "Malformed integrity export cursor silently restarted the export",
+      "description": "decodeIntegrityExportCursor reset any malformed cursor to offset 0; the export handler now answers INVALID_REQUEST.",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-fuzz.test.ts",
+        "name": "replays every permanent regression case"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "SKYREY-FUZZ-003"
+      ]
+    },
+    {
+      "findingId": "SKY-F-009",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "application-security",
+      "title": "No size or nesting limits on civic input",
+      "description": "Civic JSON bodies, cursors and channel lists had no size, depth or count limits. Limits are now checked before parsing (packages/civic-integrity/src/api/input-bounds.ts).",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-fuzz.test.ts",
+        "name": "replays every permanent regression case"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "SKYREY-FUZZ-004"
+      ]
+    },
+    {
+      "findingId": "SKY-F-010",
+      "source": "INTERNAL",
+      "severity": "LOW",
+      "area": "assurance",
+      "title": "Qualification report digests depended on command output",
+      "description": "skyrey:qualify hashed each step's stdout, which includes timings, so the report was not byte-identical across runs.",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-wave11-reconciliation.test.ts",
+        "name": "qualification evidence digests do not depend on command output"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "scripts/skyrey-qualify.mjs"
+      ]
+    },
+    {
+      "findingId": "SKY-F-011",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "assurance",
+      "title": "Capability state proof did not read the testimony vault switch",
+      "description": "buildCapabilityStateProof reported testimonyVaultEnabled from a default argument (false) instead of TESTIMONY_VAULT_ENABLED in src/testimony/flags.ts.",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-wave11-reconciliation.test.ts",
+        "name": "the capability state proof reads the testimony vault switch from the code"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "packages/civic-integrity/src/assurance/capability-state-proof.ts"
+      ]
+    },
+    {
+      "findingId": "SKY-F-012",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "assurance",
+      "title": "Counsel pack digests covered file paths, not file contents",
+      "description": "The P11.10 counsel-packs generator recorded sha256 of each referenced path string instead of the file bytes. It is removed; counsel-pack.ts digests file contents.",
+      "status": "FIXED",
+      "ownerRole": "COUNSEL",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-counsel-pack.test.ts",
+        "name": "every topic generates with resolvable file references"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "packages/civic-integrity/src/assurance/counsel-pack.ts"
+      ]
+    },
+    {
+      "findingId": "SKY-F-013",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "live-capabilities",
+      "title": "Test-only activation hooks are exported from production code",
+      "description": "P11.7 exports runWithLiveCapabilityResolutionOptions, capabilityActivationStoreWithActive and an activationStore option from packages/config. A CI guard now fails if any non-test file uses them.",
+      "status": "FIXED",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": {
+        "file": "tests/skyrey-wave11-reconciliation.test.ts",
+        "name": "live capability test hooks are only used by tests"
+      },
+      "acceptedBy": null,
+      "evidence": [
+        "scripts/check-capability-activation-test-hooks.mjs"
+      ]
+    },
+    {
+      "findingId": "SKY-F-020",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "application-security",
+      "title": "Right-of-reply service keeps its own simulation store",
+      "description": "The Wave 9 right-of-reply service stores rebuttals separately from the integrity read catalog, so a rebuttal is not visible through the read endpoints (claim id civic.claim.api.fixture.001).",
+      "status": "OPEN",
+      "ownerRole": "SECURITY",
+      "dueDate": "2027-03-31",
+      "fixCommit": null,
+      "regressionTest": null,
+      "acceptedBy": null,
+      "evidence": [
+        "docs/architecture/SKYREY_WAVE9_API_PLATFORM.md (Known limits)"
+      ]
+    },
+    {
+      "findingId": "SKY-F-021",
+      "source": "INTERNAL",
+      "severity": "HIGH",
+      "area": "cryptography",
+      "title": "Testimony quorum aggregation runs in one process",
+      "description": "The Wave 10 quorum aggregation recombines custodian shares in a single process. That is acceptable only in simulation; production needs custodian-held secure enclaves or MPC. Open until then, so it blocks EVIDENCE_ASSEMBLED.",
+      "status": "OPEN",
+      "ownerRole": "SECURITY",
+      "dueDate": "2027-06-30",
+      "fixCommit": null,
+      "regressionTest": null,
+      "acceptedBy": null,
+      "evidence": [
+        "packages/civic-integrity/src/testimony",
+        "docs/architecture/SKYREY_WAVE10_TESTIMONY_VAULT.md"
+      ]
+    },
+    {
+      "findingId": "SKY-F-022",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "process",
+      "title": "Prompts merged out of order through parallel branches and automated repair",
+      "description": "Waves 8–11 were merged out of order by parallel agent branches and the PR autopilot / CI auto-repair automations, which produced duplicate modules and a dozen redundant repair PRs. Control: one PR at a time, auto-merge and autopilot off for SkyRey PRs.",
+      "status": "OPEN",
+      "ownerRole": "EXECUTIVE",
+      "dueDate": "2027-01-31",
+      "fixCommit": null,
+      "regressionTest": null,
+      "acceptedBy": null,
+      "evidence": [
+        "PRs #1220–#1246"
+      ]
+    },
+    {
+      "findingId": "SKY-F-023",
+      "source": "INTERNAL",
+      "severity": "MEDIUM",
+      "area": "live-capabilities",
+      "title": "Multi-approval gate also blocks the ACTIVATABLE company-treasury capabilities",
+      "description": "P11.7 applies the multi-approval state machine to every capability. The nine ACTIVATABLE COMPANY_TREASURY capabilities (HELIOS venues and market data, hosted AI for internal testing, Nium and Airwallex team payouts) can no longer activate in production, because the production approver directory is empty and the evidence binding is NO_GO. Whether they keep their earlier gate is an executive decision.",
+      "status": "OPEN",
+      "ownerRole": "EXECUTIVE",
+      "dueDate": "2027-01-15",
+      "fixCommit": null,
+      "regressionTest": null,
+      "acceptedBy": null,
+      "evidence": [
+        "packages/config/src/live-capabilities.ts",
+        "packages/config/src/capability-activation-state-machine.ts"
+      ]
+    },
+    {
+      "findingId": "SKY-F-024",
+      "source": "INTERNAL",
+      "severity": "LOW",
+      "area": "performance",
+      "title": "Three P11.4 targets are not measured yet",
+      "description": "The Bayesian-lens measures target, the Integrity API load target over 1,000,000 records and the full verification epoch (tally, gate, epoch root) need synthetic stores the suite does not have yet. docs/assurance/skyrey-performance.md lists them.",
+      "status": "OPEN",
+      "ownerRole": "SECURITY",
+      "dueDate": "2027-03-31",
+      "fixCommit": null,
+      "regressionTest": null,
+      "acceptedBy": null,
+      "evidence": [
+        "docs/assurance/skyrey-performance.md"
+      ]
+    },
+    {
+      "findingId": "SKY-F-025",
+      "source": "INTERNAL",
+      "severity": "INFO",
+      "area": "cryptography",
+      "title": "Some primitives have no known-answer test linked in the crypto inventory",
+      "description": "The generated inventory (docs/assurance/skyrey-audit-package/crypto-inventory.json) links no known-answer or vector test to the discrete-Laplace sampler, BBS signatures, SHA-384, @noble/curves, @noble/hashes or the Rust rsa crate. The link is found by pattern search, so an auditor should confirm whether tests exist under other names.",
+      "status": "OPEN",
+      "ownerRole": "SECURITY",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": null,
+      "acceptedBy": null,
+      "evidence": [
+        "docs/assurance/skyrey-audit-package/crypto-inventory.json"
+      ]
+    },
+    {
+      "findingId": "SKY-F-030",
+      "source": "INTERNAL",
+      "severity": "INFO",
+      "area": "external",
+      "title": "No independent cryptography audit or penetration test on record",
+      "description": "Nothing in this repository is audited. An independent cryptography audit and penetration test start from the P11.9 audit package.",
+      "status": "OPEN",
+      "ownerRole": "EXECUTIVE",
+      "dueDate": null,
+      "fixCommit": null,
+      "regressionTest": null,
+      "acceptedBy": null,
+      "evidence": [
+        "docs/assurance/skyrey-audit-package/manifest.json"
+      ]
+    }
+  ]
+}

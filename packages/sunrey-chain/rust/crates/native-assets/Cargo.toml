@@ -18,3 +18,6 @@ thiserror.workspace = true
 [dev-dependencies]
 sunrey-crypto = { workspace = true }
 sunrey-state = { workspace = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "allow", check-cfg = ['cfg(kani)'] }
