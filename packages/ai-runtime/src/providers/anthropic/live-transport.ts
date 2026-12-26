@@ -20,12 +20,12 @@ export class LiveAnthropicInferenceTransport implements HttpsInferenceTransport 
   readonly kind = 'HTTPS_INFERENCE_TRANSPORT' as const;
   readonly liveConnectivity = true as const;
   private readonly env: LiveCapabilityEnv;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
   private readonly secrets: SecretProvider;
 
   constructor(options: LiveAnthropicInferenceTransportOptions) {
     this.env = options.env ?? process.env;
-    this.liveCapabilityOptions = options.activationStore ? { activationStore: options.activationStore } : undefined;
+    this.liveCapabilityOptions = options.activationStore ? { activationStore: options.activationStore } : {};
     assertLiveCapabilityActive('ai.provider.internal_testing', this.env, this.liveCapabilityOptions);
     this.secrets = options.secrets;
   }

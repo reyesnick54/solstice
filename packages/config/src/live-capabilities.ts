@@ -27,6 +27,8 @@ import {
   productionCapabilityActivationStore,
 } from './capability-activation-state-machine.ts';
 
+export type { CapabilityActivationStore };
+
 export type LiveFundsClass = 'COMPANY_TREASURY' | 'CUSTOMER_FUNDS' | 'NO_FUNDS';
 
 export type LiveCapabilityStatus = 'ACTIVATABLE' | 'LICENSE_REQUIRED';
