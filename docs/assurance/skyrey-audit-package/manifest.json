@@ -26,7 +26,7 @@
     {
       "area": "application security",
       "items": [
-        "Integrity and Verification APIs (services/api, packages/civic-integrity/src/api)",
+        "Integrity and Verification APIs (HTTP routes in the platform API service; handlers in packages/civic-integrity/src/api)",
         "Event streams (GET /v1/integrity/events)",
         "Civic explorer and its CSP (packages/sunrey-explorer)",
         "Subject-representative request signatures"
@@ -160,5 +160,5 @@
     "The Cargo closure includes development dependencies (Cargo.lock does not separate them).",
     "Nothing here changes a LIVE_* flag, ENVIRONMENT, a capability status or the testimony vault switch."
   ],
-  "digest": "902c503ddd0c47ebed6f92e0b43511e5acef2da3a0bef6d266f69eee04832828"
+  "digest": "db8b007eb8aa34e08893122061d5b30080bde1e38153e2a4fb7cba6c903c7a14"
 }

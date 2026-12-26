@@ -353,7 +353,10 @@ export async function runSkyreyPerformanceSuite(
       continue;
     }
     const operations = Math.max(1, Math.round(target.fullScaleOperations * scale));
-    const budgetMs = Math.max(50, Math.round(target.fullScaleBudgetMs * scale * budgetMargin));
+    // Scale the budget by the operations actually run, not the nominal scale: a workload that cannot
+    // shrink below one operation (sealing one 1 MiB testimony) keeps its full per-operation budget.
+    const ratio = operations / target.fullScaleOperations;
+    const budgetMs = Math.max(50, Math.round(target.fullScaleBudgetMs * ratio * budgetMargin));
     const started = nowMs();
     const outputDigest = await runSkyreyPerfWorkload(target.targetId, operations);
     const elapsed = nowMs() - started;
