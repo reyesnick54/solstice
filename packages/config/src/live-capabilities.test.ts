@@ -3,11 +3,32 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import {
+  createCapabilityActivationStore,
+  type CapabilityActivationRecord,
+} from './capability-activation-state-machine.ts';
+import {
   assertLiveCapabilityActive,
   isLiveCapabilityActive,
   LIVE_CAPABILITY_REGISTRY,
   resolveLiveCapabilities,
 } from './live-capabilities.ts';
+
+function activationStoreWithActive(ids: readonly string[]) {
+  const initial: Record<string, CapabilityActivationRecord> = {};
+  for (const capabilityId of ids) {
+    initial[capabilityId] = Object.freeze({
+      capabilityId,
+      state: 'ACTIVE',
+      evidenceDigests: null,
+      proposerId: null,
+      approvals: Object.freeze([]),
+      scheduledAtUtc: null,
+      vetoApproverId: null,
+      transitionCount: 0,
+    });
+  }
+  return createCapabilityActivationStore(initial);
+}
 
 describe('Live Capability Registry (ADR-0048)', () => {
   it('nothing is live by default', () => {
@@ -22,8 +43,16 @@ describe('Live Capability Registry (ADR-0048)', () => {
       false,
     );
     const env = { SUNREY_LIVE_CAPABILITIES: 'helios.venue.kraken_spot', SUNREY_LIVE_AUTHORIZED_BY: 'Nick, 2026-12-20' };
-    assert.equal(isLiveCapabilityActive('helios.venue.kraken_spot', env), true);
-    assert.doesNotThrow(() => assertLiveCapabilityActive('helios.venue.kraken_spot', env));
+    const store = activationStoreWithActive(['helios.venue.kraken_spot']);
+  assert.equal(isLiveCapabilityActive('helios.venue.kraken_spot', env, { activationStore: store }), true);
+    assert.doesNotThrow(() =>
+      assertLiveCapabilityActive('helios.venue.kraken_spot', env, { activationStore: store }),
+    );
+    assert.equal(
+      isLiveCapabilityActive('helios.venue.kraken_spot', env),
+      false,
+      'env var alone must not activate without ACTIVE state machine record',
+    );
   });
 
   it('customer-money capabilities cannot be switched on without a licence', () => {
