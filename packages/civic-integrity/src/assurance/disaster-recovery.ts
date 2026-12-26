@@ -7,7 +7,7 @@ import { commitCanonical } from '@solstice/sunrey-chain';
 import { FrozenClock } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 import { EvidenceVault, type EvidenceRecord } from '@solstice/evidence';
-import { generateHybridKemKeyPair, shamirSplitGf256 } from '@solstice/security';
+import { generateHybridKemKeyPair, shamirCombineGf256, shamirSplitGf256, type ShamirShareV1 } from '@solstice/security';
 
 import { civicRecordDigest } from '../codec/hash.ts';
 import { buildCegGraphSnapshot } from '../graph/query.ts';
@@ -20,7 +20,6 @@ import type { IntegrityFixtureCatalog } from '../integrity-read/fixture-catalog.
 import { loadIntegrityFixtureCatalog } from '../integrity-read/fixture-catalog.ts';
 import { DEFAULT_INTEGRITY_AS_OF } from '../integrity-read/request.ts';
 import { sealPrivacyBlob, openPrivacyBlob } from '../privacy/sealed-state.ts';
-import { combineRemainingShares } from '../testimony/recovery.ts';
 
 export const SKYREY_CIVIC_DR_PROGRAM = 'SKYREY_WAVE11_CIVIC_DR' as const;
 export const SKYREY_CIVIC_DR_QUALIFIED = 'SKYREY_CIVIC_DR_QUALIFIED' as const;
@@ -124,15 +123,21 @@ function runShamirRecoveryProof(): string {
     sharesByIndex.set(share.shareIndex, share.shareBytes);
   }
   const destroyed = new Set([1, 4]);
-  const recovered = combineRemainingShares({
-    thresholdShares: 3,
-    totalShares: 5,
-    sharesByIndex,
-    destroyedShareIndexes: destroyed,
-  });
-  if (!recovered || recovered.length !== secret.length) {
+  const shares: ShamirShareV1[] = [];
+  for (const [shareIndex, shareBytes] of sharesByIndex) {
+    if (!destroyed.has(shareIndex)) {
+      shares.push({
+        schemaVersion: 'security.shamir.share.v1',
+        shareIndex,
+        shareBytes,
+      });
+    }
+  }
+  const combined = shamirCombineGf256(3, shares);
+  if (!combined.ok || combined.value.length !== secret.length) {
     throw new Error('shamir recovery proof failed');
   }
+  const recovered = combined.value;
   for (let i = 0; i < secret.length; i += 1) {
     if (recovered[i] !== secret[i]) {
       throw new Error('shamir recovery proof mismatch');
