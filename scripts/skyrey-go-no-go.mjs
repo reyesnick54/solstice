@@ -21,14 +21,14 @@ const result = await runSkyReyGoNoGoAssurance({
 
 console.log(
   JSON.stringify({
-    decision: result.report.decision,
-    reportDigest: result.report.reportDigest,
-    latestPath: result.latestPath,
+    decision: result.decision,
+    reportDigest: result.reportDigest,
+    latestPath: 'docs/assurance/skyrey-go-no-go-latest.json',
   }),
 );
 
 const allowNoGo =
   process.env.SKYREY_GONOGO_ALLOW_NO_GO === '1' || process.env.SKYREY_QUALIFY_RUN === '1';
-if (result.report.decision !== 'GO' && !allowNoGo) {
+if (result.decision !== 'GO' && !allowNoGo) {
   process.exit(1);
 }
