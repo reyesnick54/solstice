@@ -1,0 +1,34 @@
+{
+  "schemaId": "cip.assurance.threat_register.v1",
+  "legalReviewState": "RESEARCH_REQUIRED",
+  "entries": [
+    {
+      "entryId": "skyrey-t-001",
+      "component": "civic-integrity/gate",
+      "summary": "Unauthorized claim status change bypassing verification gate",
+      "status": "MITIGATED_ENGINEERING",
+      "controlRefs": ["packages/civic-integrity/src/gate/decision.ts", "tools/architectural-linter/src/skyrey-constitution.ts"]
+    },
+    {
+      "entryId": "skyrey-t-002",
+      "component": "civic-integrity/measures",
+      "summary": "Reward or fee computed from civic score or lens output (I1)",
+      "status": "MITIGATED_ENGINEERING",
+      "controlRefs": ["packages/civic-integrity/src/invariants.ts", "packages/civic-integrity/src/measures/board/types.ts"]
+    },
+    {
+      "entryId": "skyrey-t-003",
+      "component": "civic-integrity/privacy",
+      "summary": "Linkage between verifier identity and ballot or reward (I3)",
+      "status": "MITIGATED_ENGINEERING",
+      "controlRefs": ["packages/civic-integrity/src/privacy/README.md", "packages/civic-integrity/tests/wave7-linkability.test.ts"]
+    },
+    {
+      "entryId": "skyrey-t-010",
+      "component": "civic-integrity/testimony",
+      "summary": "Testimony plaintext exposure via APIs, logs, or chain",
+      "status": "OPEN_WAVE11",
+      "controlRefs": ["docs/architecture/threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md", "packages/civic-integrity/src/testimony/prohibited-fields.ts"]
+    }
+  ]
+}

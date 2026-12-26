@@ -129,3 +129,4 @@ export {
 } from './reidentification.ts';
 
 export * from './activation-state-machine.ts';
+export * from './counsel-pack.ts';
