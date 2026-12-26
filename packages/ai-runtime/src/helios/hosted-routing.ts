@@ -1,4 +1,8 @@
-import { isLiveCapabilityActive } from '../../../config/src/live-capabilities.ts';
+import {
+  isLiveCapabilityActive,
+  type CapabilityActivationStore,
+  type ResolveLiveCapabilitiesOptions,
+} from '../../../config/src/live-capabilities.ts';
 import { err, ok, type Result } from '../../../domain/src/result.ts';
 import type { AiProviderHealth, AiProviderFailure } from '../types.ts';
 import type { AiProviderKind } from '../taxonomy.ts';
@@ -27,8 +31,9 @@ export function s3mBaseUrlConfigured(env: NodeJS.ProcessEnv = process.env): bool
 
 export function resolveHeliosHostedFallbackPolicy(
   env: NodeJS.ProcessEnv = process.env,
+  options?: ResolveLiveCapabilitiesOptions,
 ): HeliosHostedFallbackPolicy {
-  const capabilityActive = isLiveCapabilityActive(ANTHROPIC_LIVE_CAPABILITY, env);
+  const capabilityActive = isLiveCapabilityActive(ANTHROPIC_LIVE_CAPABILITY, env, options);
   return Object.freeze({
     enabled: true,
     capabilityActive,
@@ -38,6 +43,7 @@ export function resolveHeliosHostedFallbackPolicy(
 
 export type HeliosInferenceRouteInput = {
   readonly env?: NodeJS.ProcessEnv;
+  readonly activationStore?: CapabilityActivationStore;
   readonly health: Readonly<Partial<Record<AiProviderKind, AiProviderHealth>>>;
 };
 
@@ -50,6 +56,8 @@ export function resolveHeliosInferenceRoute(
   input: HeliosInferenceRouteInput,
 ): Result<HeliosInferenceRoute, AiProviderFailure> {
   const env = input.env ?? process.env;
+  const capOpts =
+    input.activationStore === undefined ? undefined : { activationStore: input.activationStore };
   const health = input.health;
   const s3mHealth = health.S3M;
   if (s3mBaseUrlConfigured(env) && s3mHealth?.healthy) {
@@ -58,7 +66,7 @@ export function resolveHeliosInferenceRoute(
       reason: 'S3M_BASE_URL is configured and health check is healthy',
     }));
   }
-  const fallback = resolveHeliosHostedFallbackPolicy(env);
+  const fallback = resolveHeliosHostedFallbackPolicy(env, capOpts);
   if (!fallback.capabilityActive) {
     return err({
       ok: false,

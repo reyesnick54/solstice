@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Clock } from '@solstice/config';
+import type { CapabilityActivationStore, Clock } from '@solstice/config';
 import { isLiveCapabilityActive } from '@solstice/config';
 import type { UtcInstant } from '@solstice/domain';
 import {
@@ -38,6 +38,7 @@ import { createToolRequest } from './tool-loop.ts';
 export type AiResearchReasoningEnginePorts = {
   readonly clock: Clock;
   readonly env?: NodeJS.ProcessEnv;
+  readonly activationStore?: CapabilityActivationStore;
   readonly s3m?: AiInferenceProvider;
   readonly anthropic?: AiInferenceProvider;
   readonly xai?: AiInferenceProvider;
@@ -45,19 +46,23 @@ export type AiResearchReasoningEnginePorts = {
   readonly dailyBudget?: HeliosAiDailyBudgetLedger;
 };
 
-function heliosAiConfigured(env: NodeJS.ProcessEnv): boolean {
+function heliosAiConfigured(
+  env: NodeJS.ProcessEnv,
+  activationStore?: CapabilityActivationStore,
+): boolean {
   if ((env.S3M_BASE_URL ?? '').trim().length > 0) {
     return true;
   }
+  const capOpts = activationStore === undefined ? undefined : { activationStore };
   return (
-    isLiveCapabilityActive('ai.provider.internal_testing', env) &&
+    isLiveCapabilityActive('ai.provider.internal_testing', env, capOpts) &&
     Boolean(env.SUNREY_ANTHROPIC_API_KEY?.trim() || env.SUNREY_XAI_API_KEY?.trim())
   );
 }
 
 export function createResearchReasoningEngineFromEnv(ports: AiResearchReasoningEnginePorts): ResearchReasoningEngine {
   const env = ports.env ?? process.env;
-  if (!heliosAiConfigured(env)) {
+  if (!heliosAiConfigured(env, ports.activationStore)) {
     return new SimulationResearchReasoningEngine();
   }
   return new AiRuntimeResearchReasoningEngine(ports);
@@ -70,9 +75,11 @@ export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine
   private readonly anthropic: AiInferenceProvider;
   private readonly xai: AiInferenceProvider;
   private readonly dailyBudget: HeliosAiDailyBudgetLedger;
+  private readonly activationStore?: CapabilityActivationStore;
 
   constructor(ports: AiResearchReasoningEnginePorts) {
     this.env = ports.env ?? process.env;
+    this.activationStore = ports.activationStore;
     const secrets = new EnvVarSecretProvider(this.env);
     this.s3m = ports.s3m ?? new S3mAiProvider({ clock: ports.clock, config: { env: this.env } });
     this.anthropic = ports.anthropic ?? new AnthropicAiProvider({
@@ -107,11 +114,19 @@ export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine
   }
 
   isAvailable(): boolean {
-    return resolveHeliosInferenceRoute({ env: this.env, health: this.healthMap() }).ok;
+    return resolveHeliosInferenceRoute({
+      env: this.env,
+      health: this.healthMap(),
+      ...(this.activationStore ? { activationStore: this.activationStore } : {}),
+    }).ok;
   }
 
   async reason(input: ReasoningEngineInput): Promise<ReasoningEngineOutput> {
-    const route = resolveHeliosInferenceRoute({ env: this.env, health: this.healthMap() });
+    const route = resolveHeliosInferenceRoute({
+      env: this.env,
+      health: this.healthMap(),
+      ...(this.activationStore ? { activationStore: this.activationStore } : {}),
+    });
     if (!route.ok) {
       throw new Error('PROVIDER_UNAVAILABLE');
     }

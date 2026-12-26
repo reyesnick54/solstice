@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { capabilityActivationStoreWithActiveIds } from '../../../config/src/capability-activation-test-fixtures.ts';
 import { FrozenClock } from '../../../config/src/clock.ts';
 import { asCustomerId } from '../../../domain/src/customer.ts';
 import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
@@ -88,7 +89,8 @@ describe('HELIOS hosted AI routing', () => {
       SUNREY_AI_PROVIDER: 'anthropic',
       SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
     };
-    const fallback = resolveHeliosHostedFallbackPolicy(env);
+    const activationStore = capabilityActivationStoreWithActiveIds(['ai.provider.internal_testing']);
+    const fallback = resolveHeliosHostedFallbackPolicy(env, { activationStore });
     assert.equal(fallback.capabilityActive, true);
     assert.equal(fallback.hostedProvider, 'ANTHROPIC');
 

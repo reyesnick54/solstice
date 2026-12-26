@@ -1,5 +1,11 @@
 import type { Clock } from '@solstice/config';
-import { isLiveCapabilityActive, LIVE_INVESTMENT_EXECUTION, LIVE_TRADING_ENABLED, type LiveCapabilityEnv } from '@solstice/config';
+import {
+  isLiveCapabilityActive,
+  LIVE_INVESTMENT_EXECUTION,
+  LIVE_TRADING_ENABLED,
+  type CapabilityActivationStore,
+  type LiveCapabilityEnv,
+} from '@solstice/config';
 import type { CustomerId } from '@solstice/domain';
 import { err, ok, type Result } from '@solstice/domain';
 import type { EvidenceVault } from '@solstice/evidence';
@@ -80,6 +86,7 @@ export class HeliosOrderLifecycleService {
   private readonly preTrade?: HeliosPreTradeFirewallPort;
   private readonly liveCapability: string | null;
   private readonly liveEnv: LiveCapabilityEnv | undefined;
+  private readonly liveCapabilityActivationStore?: CapabilityActivationStore;
   readonly store: InMemoryHeliosOrderLifecycleStore;
 
   constructor(input: {
@@ -93,9 +100,11 @@ export class HeliosOrderLifecycleService {
     /** Live capability (ADR-0048) that LIVE orders through this service require. */
     readonly liveCapability?: string;
     readonly liveEnv?: LiveCapabilityEnv;
+    readonly liveCapabilityActivationStore?: CapabilityActivationStore;
   }) {
     this.liveCapability = input.liveCapability ?? null;
     this.liveEnv = input.liveEnv;
+    this.liveCapabilityActivationStore = input.liveCapabilityActivationStore;
     this.clock = input.clock;
     if (input.evidence) {
       this.evidence = input.evidence;
@@ -713,7 +722,10 @@ export class HeliosOrderLifecycleService {
     if (!this.liveCapability || this.provider.environment !== 'LIVE' || !this.provider.liveProviderConnected) {
       return fail('LIVE_CAPABILITY_INACTIVE', 'this service is not wired to a live provider');
     }
-    const active = this.liveEnv ? isLiveCapabilityActive(this.liveCapability, this.liveEnv) : isLiveCapabilityActive(this.liveCapability);
+    const capOpts = { activationStore: this.liveCapabilityActivationStore };
+    const active = this.liveEnv
+      ? isLiveCapabilityActive(this.liveCapability, this.liveEnv, capOpts)
+      : isLiveCapabilityActive(this.liveCapability, process.env, capOpts);
     if (!active) {
       return fail('LIVE_CAPABILITY_INACTIVE', `live capability ${this.liveCapability} is not active`);
     }

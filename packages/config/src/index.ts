@@ -74,6 +74,8 @@ export {
   type HeliosCompanyTreasuryTradingHoursWindow,
 } from './helios-company-treasury-mandate.ts';
 
+export { capabilityActivationStoreWithActiveIds } from './capability-activation-test-fixtures.ts';
+
 export {
   assertLiveCapabilityActive,
   findLiveCapability,

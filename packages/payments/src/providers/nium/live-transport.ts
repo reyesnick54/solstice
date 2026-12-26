@@ -1,4 +1,4 @@
-import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
+import { assertLiveCapabilityActive, type CapabilityActivationStore, type LiveCapabilityEnv } from '@solstice/config';
 import {
   NiumTransportError,
   type NiumCredentialSource,
@@ -32,19 +32,26 @@ type FetchLike = (
 export class LiveNiumTransport implements NiumTransport {
   readonly environment: 'sandbox' | 'production';
   private readonly env: LiveCapabilityEnv;
+  private readonly activationStore?: CapabilityActivationStore;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
-  constructor(input: { readonly env?: LiveCapabilityEnv; readonly fetchFn?: FetchLike; readonly timeoutMs?: number } = {}) {
+  constructor(input: {
+    readonly env?: LiveCapabilityEnv;
+    readonly activationStore?: CapabilityActivationStore;
+    readonly fetchFn?: FetchLike;
+    readonly timeoutMs?: number;
+  } = {}) {
     this.env = input.env ?? process.env;
-    assertLiveCapabilityActive('treasury.payouts.nium', this.env);
+    this.activationStore = input.activationStore;
+    assertLiveCapabilityActive('treasury.payouts.nium', this.env, { activationStore: this.activationStore });
     this.environment = this.env.SUNREY_NIUM_ENVIRONMENT === 'production' ? 'production' : 'sandbox';
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
     this.timeoutMs = input.timeoutMs ?? 15_000;
   }
 
   async send(request: NiumHttpRequest): Promise<NiumHttpResponse> {
-    assertLiveCapabilityActive('treasury.payouts.nium', this.env);
+    assertLiveCapabilityActive('treasury.payouts.nium', this.env, { activationStore: this.activationStore });
     if (!/^\/v[12]\//.test(request.path)) {
       throw new NiumTransportError('NETWORK', `refusing unexpected Nium path ${request.path}`);
     }

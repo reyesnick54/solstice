@@ -1,4 +1,4 @@
-import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
+import { assertLiveCapabilityActive, type CapabilityActivationStore, type LiveCapabilityEnv } from '@solstice/config';
 import {
   AirwallexTransportError,
   type AirwallexCredentialSource,
@@ -30,19 +30,26 @@ type FetchLike = (
 export class LiveAirwallexTransport implements AirwallexTransport {
   readonly environment: 'sandbox' | 'production';
   private readonly env: LiveCapabilityEnv;
+  private readonly activationStore?: CapabilityActivationStore;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
-  constructor(input: { readonly env?: LiveCapabilityEnv; readonly fetchFn?: FetchLike; readonly timeoutMs?: number } = {}) {
+  constructor(input: {
+    readonly env?: LiveCapabilityEnv;
+    readonly activationStore?: CapabilityActivationStore;
+    readonly fetchFn?: FetchLike;
+    readonly timeoutMs?: number;
+  } = {}) {
     this.env = input.env ?? process.env;
-    assertLiveCapabilityActive('treasury.payouts.airwallex', this.env);
+    this.activationStore = input.activationStore;
+    assertLiveCapabilityActive('treasury.payouts.airwallex', this.env, { activationStore: this.activationStore });
     this.environment = this.env.SUNREY_AIRWALLEX_ENVIRONMENT === 'production' ? 'production' : 'sandbox';
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
     this.timeoutMs = input.timeoutMs ?? 15_000;
   }
 
   async send(request: AirwallexHttpRequest): Promise<AirwallexHttpResponse> {
-    assertLiveCapabilityActive('treasury.payouts.airwallex', this.env);
+    assertLiveCapabilityActive('treasury.payouts.airwallex', this.env, { activationStore: this.activationStore });
     if (!request.path.startsWith('/api/v1/')) {
       throw new AirwallexTransportError('NETWORK', `refusing unexpected Airwallex path ${request.path}`);
     }

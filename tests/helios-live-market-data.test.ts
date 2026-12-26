@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
+import { capabilityActivationStoreWithActiveIds } from '../packages/config/src/capability-activation-test-fixtures.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
   ALPACA_CREDENTIAL_KEY_ENV,
@@ -31,6 +32,8 @@ const clock = {
   nowMs: () => NOW_MS,
   sleep: async () => {},
 };
+
+const MARKET_DATA_ACTIVATION = capabilityActivationStoreWithActiveIds([HELIOS_DATA_MARKET_CAPABILITY]);
 
 function liveEnv(): Record<string, string> {
   return {
@@ -137,6 +140,7 @@ describe('HELIOS live market data', () => {
     const client = new LiveAlpacaMarketDataClient({
       clock,
       env: liveEnv(),
+      activationStore: MARKET_DATA_ACTIVATION,
       fetchFn: async () => {
         calls += 1;
         return new Response(readFileSync(join(FIXTURES, 'alpaca-spy-daily.json')), {
@@ -163,6 +167,7 @@ describe('HELIOS live market data', () => {
     const client = new LiveCoingeckoMarketDataClient({
       clock,
       env: liveEnv(),
+      activationStore: MARKET_DATA_ACTIVATION,
       fetchFn: async () => {
         calls += 1;
         return new Response(

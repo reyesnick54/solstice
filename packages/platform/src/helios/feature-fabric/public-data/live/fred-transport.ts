@@ -1,4 +1,4 @@
-import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
+import { assertLiveCapabilityActive, type CapabilityActivationStore, type LiveCapabilityEnv } from '@solstice/config';
 
 import { FRED_CREDENTIAL_ENV } from '../capability.ts';
 import type { FredObservationsPayload } from '../fred/parse.ts';
@@ -13,18 +13,25 @@ type FetchLike = (
 
 export class HeliosFredLiveTransport {
   private readonly env: LiveCapabilityEnv;
+  private readonly activationStore?: CapabilityActivationStore;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
-  constructor(input: { readonly env?: LiveCapabilityEnv; readonly fetchFn?: FetchLike; readonly timeoutMs?: number } = {}) {
+  constructor(input: {
+    readonly env?: LiveCapabilityEnv;
+    readonly activationStore?: CapabilityActivationStore;
+    readonly fetchFn?: FetchLike;
+    readonly timeoutMs?: number;
+  } = {}) {
     this.env = input.env ?? process.env;
-    assertLiveCapabilityActive('helios.data.public', this.env);
+    this.activationStore = input.activationStore;
+    assertLiveCapabilityActive('helios.data.public', this.env, { activationStore: this.activationStore });
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
     this.timeoutMs = input.timeoutMs ?? 15_000;
   }
 
   async fetchSeriesObservations(seriesId: string, limit = 120): Promise<FredObservationsPayload> {
-    assertLiveCapabilityActive('helios.data.public', this.env);
+    assertLiveCapabilityActive('helios.data.public', this.env, { activationStore: this.activationStore });
     const apiKey = this.env[FRED_CREDENTIAL_ENV]?.trim();
     if (!apiKey) {
       throw new Error('FRED API key is not configured');

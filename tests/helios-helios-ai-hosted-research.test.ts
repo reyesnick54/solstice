@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { capabilityActivationStoreWithActiveIds } from '../packages/config/src/capability-activation-test-fixtures.ts';
 import { FrozenClock } from '../packages/config/src/clock.ts';
 import { asCustomerId } from '../packages/domain/src/customer.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
@@ -67,6 +68,8 @@ function baseTask() {
     }),
   });
 }
+
+const AI_PROVIDER_ACTIVATION = capabilityActivationStoreWithActiveIds(['ai.provider.internal_testing']);
 
 const LIVE_ENV = Object.freeze({
   SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
@@ -142,6 +145,7 @@ describe('HELIOS hosted AI research', () => {
     const engine = new AiRuntimeResearchReasoningEngine({
       clock,
       env: LIVE_ENV as NodeJS.ProcessEnv,
+      activationStore: AI_PROVIDER_ACTIVATION,
       anthropic,
       dailyBudget: new HeliosAiDailyBudgetLedger(resolveHeliosAiDailyBudgetCapMicros(LIVE_ENV as NodeJS.ProcessEnv)),
     });
@@ -193,6 +197,7 @@ describe('HELIOS hosted AI research', () => {
     const engine = new AiRuntimeResearchReasoningEngine({
       clock,
       env: LIVE_ENV as NodeJS.ProcessEnv,
+      activationStore: AI_PROVIDER_ACTIVATION,
       anthropic,
       dailyBudget: ledger,
     });

@@ -1,4 +1,4 @@
-import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
+import { assertLiveCapabilityActive, type CapabilityActivationStore, type LiveCapabilityEnv } from '@solstice/config';
 import {
   KrakenTransportError,
   type KrakenCredentialSource,
@@ -25,18 +25,25 @@ type FetchLike = (
 
 export class LiveKrakenTransport implements KrakenTransport {
   private readonly env: LiveCapabilityEnv;
+  private readonly activationStore?: CapabilityActivationStore;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
-  constructor(input: { readonly env?: LiveCapabilityEnv; readonly fetchFn?: FetchLike; readonly timeoutMs?: number } = {}) {
+  constructor(input: {
+    readonly env?: LiveCapabilityEnv;
+    readonly activationStore?: CapabilityActivationStore;
+    readonly fetchFn?: FetchLike;
+    readonly timeoutMs?: number;
+  } = {}) {
     this.env = input.env ?? process.env;
-    assertLiveCapabilityActive('helios.venue.kraken_spot', this.env);
+    this.activationStore = input.activationStore;
+    assertLiveCapabilityActive('helios.venue.kraken_spot', this.env, { activationStore: this.activationStore });
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
     this.timeoutMs = input.timeoutMs ?? 10_000;
   }
 
   async send(request: KrakenHttpRequest): Promise<KrakenHttpResponse> {
-    assertLiveCapabilityActive('helios.venue.kraken_spot', this.env);
+    assertLiveCapabilityActive('helios.venue.kraken_spot', this.env, { activationStore: this.activationStore });
     if (!request.path.startsWith('/0/public/') && !request.path.startsWith('/0/private/')) {
       throw new KrakenTransportError('NETWORK', `refusing unexpected Kraken path ${request.path}`);
     }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FrozenClock } from '@solstice/config';
+import { capabilityActivationStoreWithActiveIds, FrozenClock } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import {
@@ -19,6 +19,7 @@ const LIVE_ENV = {
   SUNREY_LIVE_CAPABILITIES: KRAKEN_LIVE_CAPABILITY,
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
 };
+const KRAKEN_ACTIVATION = capabilityActivationStoreWithActiveIds([KRAKEN_LIVE_CAPABILITY]);
 const SECRET = Buffer.from('helios-live-test-secret').toString('base64');
 
 describe('Live Kraken transport (no network: fetch is injected)', () => {
@@ -35,6 +36,7 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
     const calls: string[] = [];
     const transport = new LiveKrakenTransport({
       env,
+      activationStore: KRAKEN_ACTIVATION,
       fetchFn: async (url) => {
         calls.push(url);
         return { status: 200, text: async () => JSON.stringify({ error: [], result: { unixtime: 1 } }) };
@@ -60,6 +62,7 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
   it('maps an aborted request to a timeout', async () => {
     const transport = new LiveKrakenTransport({
       env: LIVE_ENV,
+      activationStore: KRAKEN_ACTIVATION,
       timeoutMs: 5,
       fetchFn: (_url, init) =>
         new Promise((_resolve, reject) => {
@@ -82,7 +85,11 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
   });
 });
 
-function deskWith(environment: 'SIMULATION' | 'LIVE', env: Record<string, string>) {
+function deskWith(
+  environment: 'SIMULATION' | 'LIVE',
+  env: Record<string, string>,
+  activationStore = KRAKEN_ACTIVATION,
+) {
   const clock = new FrozenClock(asUtcInstant('2026-12-14T10:00:00.000Z'));
   const exchange = new SimulatedKrakenExchange({ clock });
   exchange.addKey('sim-key', SECRET, ['query_funds', 'create_orders', 'cancel_orders', 'query_orders']);
@@ -104,6 +111,7 @@ function deskWith(environment: 'SIMULATION' | 'LIVE', env: Record<string, string
     environment,
     liveCapability: KRAKEN_LIVE_CAPABILITY,
     liveEnv: env,
+    liveCapabilityActivationStore: activationStore,
   });
   return { desk, exchange };
 }

@@ -1,6 +1,7 @@
 import {
   DEFAULT_HELIOS_PAPER_TO_LIVE_MIN_TRADING_DAYS,
   isLiveCapabilityActive,
+  type CapabilityActivationStore,
   type LiveCapabilityEnv,
 } from '@solstice/config';
 
@@ -20,6 +21,7 @@ export function evaluatePaperToLiveVenueSwitch(input: {
   readonly paperRecord: PaperTradingRecord | null;
   readonly minPaperTradingDays?: number;
   readonly liveEnv?: LiveCapabilityEnv;
+  readonly activationStore?: CapabilityActivationStore;
 }): VenueSwitchDecision {
   const reasons: string[] = [];
   const minDays = input.minPaperTradingDays ?? DEFAULT_HELIOS_PAPER_TO_LIVE_MIN_TRADING_DAYS;
@@ -31,7 +33,7 @@ export function evaluatePaperToLiveVenueSwitch(input: {
   if (input.toVenueId !== HELIOS_VENUE_ALPACA_LIVE) {
     reasons.push(`expected live venue ${HELIOS_VENUE_ALPACA_LIVE}`);
   }
-  if (!isLiveCapabilityActive(HELIOS_VENUE_ALPACA_LIVE, env)) {
+  if (!isLiveCapabilityActive(HELIOS_VENUE_ALPACA_LIVE, env, { activationStore: input.activationStore })) {
     reasons.push('live capability helios.venue.alpaca_live is not active in this deployment');
   }
   if (!hasLiveMandateApproval(input.mandate)) {
