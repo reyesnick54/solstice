@@ -29,8 +29,8 @@ batch roots. Rebuild from vault + anchors before trusting API read models.
 # Full civic DR drill (deterministic report digest; wall clock only in runMetadata)
 npm run skyrey:dr-drill
 
-# Targeted assurance tests
-npm test -- tests/skyrey-disaster-recovery.test.ts
+# Targeted assurance tests (included in `npm test` / unit suite via tests/*.test.ts)
+node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/skyrey-disaster-recovery.test.ts
 
 # Independent export verification (P9.8)
 npx sunrey-verify rebuild-as-of -- export.ndjson

@@ -38,7 +38,6 @@ import { rebuildAsOf, replayGate, type VerificationOutcome } from '../verifiers/
 import {
   planEvidenceAnchorReanchors,
   type CivicChainEvidenceAnchorTx,
-  type ReanchorRecordV1,
 } from './reanchor.ts';
 
 export type CivicMonthlyGraphSnapshotAnchorV1 = Readonly<{
