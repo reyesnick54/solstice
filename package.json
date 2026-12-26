@@ -63,9 +63,7 @@
     "test:skyrey-wave10": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec packages/civic-integrity/tests/wave10-*.test.ts",
     "test:cip-root": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/cip-*.test.ts tests/skyrey-wave3-*.test.ts tests/persistence/civic-*.test.ts",
     "test:skyrey-rust-workspace": "bash -lc 'cd packages/sunrey-chain/rust && cargo test --workspace --locked'",
-=======
     "skyrey:counsel-pack": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/skyrey-counsel-pack.mjs",
->>>>>>> fccac86b3 (P11.8: SkyRey counsel evidence pack builder and tests)
     "check:migrations": "node scripts/check-migration-quality.mjs",
     "productization:preflight": "node scripts/productization-preflight.mjs",
     "qualify:backend-rc": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/qualify-backend-rc.mjs",
