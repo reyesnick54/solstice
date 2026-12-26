@@ -298,8 +298,7 @@ export const COUNSEL_PACK_TOPICS: readonly CounselPackTopic[] = Object.freeze([
       },
       {
         factId: 'api-surface',
-        statement:
-          'Consumer HTTP routes are exposed under /v1/integrity and /v1/verification via the SunRey Platform API orchestration layer only.',
+        statement: 'Consumer HTTP routes are exposed under /v1/integrity and /v1/verification via services/api orchestration only.',
         refs: Object.freeze([
           {
             path: 'docs/architecture/SKYREY_WAVE9_API_PLATFORM.md',

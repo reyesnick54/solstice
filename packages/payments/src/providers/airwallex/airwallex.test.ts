@@ -234,7 +234,8 @@ describe('Live Airwallex transport (fetch injected, no network)', () => {
   });
 
   it('refuses unexpected paths and stops when the capability is switched off', async () => {
-    const env = inheritTestLiveCapabilityActivationStore({ ...ENV }, ENV);
+    const env: Record<string, string | undefined> = { ...ENV };
+    inheritTestLiveCapabilityActivationStore(env, ENV);
     const t = new LiveAirwallexTransport({ env, fetchFn: async () => ({ status: 200, text: async () => '{}' }) });
     await assert.rejects(t.send({ method: 'GET', path: '/elsewhere', headers: {}, body: '' }), /unexpected Airwallex path/);
     delete env.SUNREY_LIVE_CAPABILITIES;

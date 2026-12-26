@@ -264,7 +264,8 @@ describe('Live Nium transport (fetch injected, no network)', () => {
   });
 
   it('stops when the capability is switched off', async () => {
-    const env = inheritTestLiveCapabilityActivationStore({ ...ENV }, ENV);
+    const env: Record<string, string | undefined> = { ...ENV };
+    inheritTestLiveCapabilityActivationStore(env, ENV);
     const t = new LiveNiumTransport({ env, fetchFn: async () => ({ status: 200, text: async () => '{}' }) });
     delete env.SUNREY_LIVE_CAPABILITIES;
     await assert.rejects(t.send({ method: 'GET', path: '/v1/client/x', headers: {}, body: '' }), /not active/);

@@ -8,7 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { bindLiveCapabilityActivationStoreForTests } from '../packages/config/src/live-capabilities.ts';
+import {
+  bindLiveCapabilityActivationStoreForTests,
+  type LiveCapabilityEnv,
+} from '../packages/config/src/live-capabilities.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
   ALPACA_CREDENTIAL_KEY_ENV,
@@ -33,7 +36,7 @@ const clock = {
   sleep: async () => {},
 };
 
-function liveEnv(): Record<string, string> {
+function liveEnv(): LiveCapabilityEnv {
   return bindLiveCapabilityActivationStoreForTests(
     {
       SUNREY_LIVE_CAPABILITIES: HELIOS_DATA_MARKET_CAPABILITY,

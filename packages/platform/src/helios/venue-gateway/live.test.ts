@@ -5,6 +5,7 @@ import {
   bindLiveCapabilityActivationStoreForTests,
   FrozenClock,
   inheritTestLiveCapabilityActivationStore,
+  type LiveCapabilityEnv,
 } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
@@ -38,7 +39,8 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
   });
 
   it('calls only api.kraken.com and stops when the capability is switched off', async () => {
-    const env = inheritTestLiveCapabilityActivationStore({ ...LIVE_ENV }, LIVE_ENV);
+    const env: Record<string, string | undefined> = { ...LIVE_ENV };
+    inheritTestLiveCapabilityActivationStore(env, LIVE_ENV);
     const calls: string[] = [];
     const transport = new LiveKrakenTransport({
       env,
@@ -89,7 +91,7 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
   });
 });
 
-function deskWith(environment: 'SIMULATION' | 'LIVE', env: Record<string, string>) {
+function deskWith(environment: 'SIMULATION' | 'LIVE', env: LiveCapabilityEnv) {
   const clock = new FrozenClock(asUtcInstant('2026-12-14T10:00:00.000Z'));
   const exchange = new SimulatedKrakenExchange({ clock });
   exchange.addKey('sim-key', SECRET, ['query_funds', 'create_orders', 'cancel_orders', 'query_orders']);
@@ -142,7 +144,8 @@ describe('LIVE orders through the order lifecycle', () => {
   });
 
   it('switching the capability off mid-run stops the next LIVE order before it reaches the venue', async () => {
-    const env = inheritTestLiveCapabilityActivationStore({ ...LIVE_ENV }, LIVE_ENV);
+    const env: Record<string, string | undefined> = { ...LIVE_ENV };
+    inheritTestLiveCapabilityActivationStore(env, LIVE_ENV);
     const { desk, exchange } = deskWith('LIVE', env);
     await desk.refreshQuotes();
     delete env.SUNREY_LIVE_CAPABILITIES;
