@@ -174,6 +174,10 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/performance_report/v1',
   'sunrey/civic/dr_drill_report/v1',
   'sunrey/civic/recovery_state/v1',
+  'sunrey/civic/go_no_go_report/v1',
+  'sunrey/civic/reidentification_suite/v1',
+  'sunrey/civic/brigading_campaign/v1',
+  'sunrey/civic/brigading_campaign_resisted/v1',
   'sunrey/civic/reanchor_record/v1',
 ] as const;
 

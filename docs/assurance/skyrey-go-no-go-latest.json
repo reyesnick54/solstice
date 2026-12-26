@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "sunrey.civic.go_no_go_report.v1",
+  "decision": "NO_GO",
+  "metrics": [
+    {
+      "metricId": "de_anonymisation_incidents",
+      "definition": "Count of de-anonymisation or re-identification incidents in the assurance window.",
+      "dataSource": "docs/assurance/skyrey-incidents.json plus reidentification assurance suite",
+      "target": "0",
+      "observed": "0",
+      "status": "MET",
+      "provenance": "SIMULATION",
+      "countsForGo": false
+    },
+    {
+      "metricId": "status_reversal_rate",
+      "definition": "Share of finalized civic status transitions that reverse a prior terminal status.",
+      "dataSource": "docs/assurance/skyrey-status-telemetry.json",
+      "target": "<3%",
+      "observed": "4.20%",
+      "status": "NOT_MET",
+      "provenance": "SIMULATION",
+      "countsForGo": false
+    },
+    {
+      "metricId": "verifier_calibration_mean_brier",
+      "definition": "Mean Brier score of revealed verifier ballots on calibration fixture claims.",
+      "dataSource": "verification/settlement.ts calibration fixture",
+      "target": "<0.15",
+      "observed": "0.0567",
+      "status": "MET",
+      "provenance": "SIMULATION",
+      "countsForGo": false
+    },
+    {
+      "metricId": "bridging_health_dispersion_delta_margin",
+      "definition": "Percent of bridged claims whose supporting/opposing dispersion delta margin exceeds 0.8 (Q32).",
+      "dataSource": "Wave 6 reference scenario gate metrics",
+      "target": ">80%",
+      "observed": "0.00%",
+      "status": "NOT_MET",
+      "provenance": "SIMULATION",
+      "countsForGo": false
+    },
+    {
+      "metricId": "brigading_resistance",
+      "definition": "Successful brigading attacks in the seeded collusion campaign (simulation counts).",
+      "dataSource": "Wave 6 collusion fixtures brigading campaign",
+      "target": "0",
+      "observed": "0",
+      "status": "MET",
+      "provenance": "SIMULATION",
+      "countsForGo": true
+    },
+    {
+      "metricId": "extraction_quality_precision",
+      "definition": "Minimum stratum precision@τ on the claim-engine gold evaluation split.",
+      "dataSource": "claim-engine measurement fixture gold set",
+      "target": ">95%",
+      "observed": "100.00%",
+      "status": "MET",
+      "provenance": "SIMULATION",
+      "countsForGo": false
+    },
+    {
+      "metricId": "jurisdiction_coverage_kappa_min",
+      "definition": "Jurisdictions meeting κ_min coverage for civic measures publication.",
+      "dataSource": "docs/assurance/skyrey-jurisdiction-coverage.json",
+      "target": "50",
+      "observed": "3",
+      "status": "NOT_MET",
+      "provenance": "SIMULATION",
+      "countsForGo": false
+    },
+    {
+      "metricId": "due_process_rebuttals_one_cycle",
+      "definition": "Institutional rebuttals filed and anchored within one challenge cycle.",
+      "dataSource": "claim-engine due-process simulation fixture",
+      "target": ">90%",
+      "observed": "85.00%",
+      "status": "NOT_MET",
+      "provenance": "SIMULATION",
+      "countsForGo": false
+    },
+    {
+      "metricId": "institutional_demand_operator_contracts",
+      "definition": "Active institutional integrity API demand backed by operator contract digests only.",
+      "dataSource": "docs/assurance/skyrey-operator-contracts.json",
+      "target": ">=3",
+      "observed": "0",
+      "status": "NOT_MET",
+      "provenance": "SIMULATION",
+      "countsForGo": false
+    }
+  ],
+  "reportDigest": "abd88e1bc79c0ecc3a6c1707e641010f049176eb7e42276af354e50daa74b501",
+  "vaultRecordHash": "09787b3b898d428143d03364f6388cd7b40233eb255033adef61cefab5e0dbd6",
+  "markdown": "# SkyRey civic go / no-go assurance\n\n**Decision:** NO_GO\n\n| Metric | Target | Observed | Status | Provenance | Counts for GO |\n| --- | --- | --- | --- | --- | --- |\n| de_anonymisation_incidents | 0 | 0 | MET | SIMULATION | no |\n| status_reversal_rate | <3% | 4.20% | NOT_MET | SIMULATION | no |\n| verifier_calibration_mean_brier | <0.15 | 0.0567 | MET | SIMULATION | no |\n| bridging_health_dispersion_delta_margin | >80% | 0.00% | NOT_MET | SIMULATION | no |\n| brigading_resistance | 0 | 0 | MET | SIMULATION | yes |\n| extraction_quality_precision | >95% | 100.00% | MET | SIMULATION | no |\n| jurisdiction_coverage_kappa_min | 50 | 3 | NOT_MET | SIMULATION | no |\n| due_process_rebuttals_one_cycle | >90% | 85.00% | NOT_MET | SIMULATION | no |\n| institutional_demand_operator_contracts | >=3 | 0 | NOT_MET | SIMULATION | no |\n\n",
+  "runMetadata": {
+    "wallClockUtc": "2026-12-26T07:12:03.634Z"
+  }
+}

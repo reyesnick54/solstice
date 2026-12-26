@@ -91,3 +91,39 @@ export {
   type ReanchorPlanOutcome,
   type ReanchorRecordV1,
 } from './reanchor.ts';
+
+export {
+  GO_NO_GO_REPORT_KIND,
+  buildSkyReyGoNoGoReport,
+  digestGoNoGoReportBody,
+  renderGoNoGoMarkdown,
+  runSkyReyGoNoGoAssurance,
+  sealSkyReyGoNoGoReport,
+  writeSkyReyGoNoGoLatestJson,
+  type GoNoGoReportBodyV1,
+  type GoNoGoReportV1,
+} from './trust-metrics-go-no-go.ts';
+
+export {
+  BRIGADING_CAMPAIGN_ATTACK_MIN,
+  runBrigadingResistanceCampaign,
+  type BrigadingCampaignReportV1,
+} from './brigading-campaign.ts';
+
+export {
+  collectSkyReyGoNoGoMetrics,
+  DEFAULT_SKYREY_ASSURANCE_PATHS,
+  decideGoFromMetrics,
+  type AssuranceProvenance,
+  type CollectGoNoGoMetricsInput,
+  type GoNoGoMetricStatus,
+  type SkyReyAssurancePaths,
+  type SkyReyGoNoGoMetricId,
+  type SkyReyGoNoGoMetricV1,
+} from './go-no-go-metrics.ts';
+
+export {
+  runReidentificationAssuranceSuite,
+  type ReidentificationAttackId,
+  type ReidentificationSuiteReportV1,
+} from './reidentification.ts';
