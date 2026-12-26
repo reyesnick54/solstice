@@ -47,6 +47,7 @@ jobs:
           python3 scripts/check-package-boundaries.py
           npm run lint:architecture
           npm run naming:audit
+          npm run check:skyrey-threats
           node scripts/check-authority-map.mjs
           node scripts/check-architecture-freeze.mjs
           node scripts/check-build-status.mjs

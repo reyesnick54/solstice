@@ -1,66 +1,100 @@
-/**
- * P11.1 — SkyRey threat register and executable coverage gate.
- */
-
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, cpSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  CIP_INVARIANT_IDS,
-} from '../packages/civic-integrity/src/invariants.ts';
-import {
-  SKYREY_CIP_SYSTEM_THREAT_MODEL_REL,
-  SKYREY_TESTIMONY_THREAT_MODEL_REL,
-  SKYREY_THREAT_COVERAGE_VERSION,
-  buildSkyReyThreatCoverageRegistry,
-  listSkyReyThreatCoverageMissingEvidence,
-} from '../packages/civic-integrity/src/assurance/index.ts';
+  checkSkyreyThreatCoverage,
+  loadThreatRegister,
+  THREAT_REGISTER_REL,
+} from '../scripts/check-skyrey-threat-coverage.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 
-describe('P11.1 SkyRey threat coverage', () => {
-  it('registers catalog version and canonical threat-model documents', () => {
-    assert.equal(SKYREY_THREAT_COVERAGE_VERSION, 'skyrey.threat_coverage.v1');
-    assert.equal(listSkyReyThreatCoverageMissingEvidence(ROOT).length, 0);
-    const systemMd = readFileSync(join(ROOT, SKYREY_CIP_SYSTEM_THREAT_MODEL_REL), 'utf8');
-    assert.match(systemMd, /RESEARCH_REQUIRED/);
-    assert.doesNotMatch(systemMd, /legalReviewState:\s*CONFIRMED_BY_COUNSEL/);
-    const testimonyMd = readFileSync(join(ROOT, SKYREY_TESTIMONY_THREAT_MODEL_REL), 'utf8');
-    for (let i = 1; i <= 10; i += 1) {
-      assert.match(testimonyMd, new RegExp(`wave10-threat-t${i}-`));
-    }
+function fixtureTree(register: unknown): string {
+  const dir = mkdtempSync(join(tmpdir(), 'skyrey-threat-fixture-'));
+  for (const rel of ['docs', 'packages', 'tools', 'tests'] as const) {
+    cpSync(join(ROOT, rel), join(dir, rel), { recursive: true });
+  }
+  writeFileSync(join(dir, THREAT_REGISTER_REL), `${JSON.stringify(register, null, 2)}\n`);
+  return dir;
+}
+
+describe('SkyRey threat register coverage', () => {
+  it('production register passes check:skyrey-threats', () => {
+    const { findings } = checkSkyreyThreatCoverage(ROOT);
+    assert.deepEqual(findings, []);
   });
 
-  it('maps every CIP invariant to at least one verification artefact', () => {
-    const registry = buildSkyReyThreatCoverageRegistry();
-    assert.ok(registry.length >= CIP_INVARIANT_IDS.length + 10);
-    for (const invariantId of CIP_INVARIANT_IDS) {
-      const row = registry.find((r) => r.relatedInvariant === invariantId && r.category === 'CIP_INVARIANT');
-      assert.ok(row, `missing registry row for ${invariantId}`);
-      assert.ok(row.controls.length > 0);
-      assert.ok(row.verificationEvidence.length > 0);
-    }
+  it('fails when a referenced test file is missing', () => {
+    const reg = loadThreatRegister(ROOT);
+    const broken = {
+      ...reg,
+      threats: reg.threats.map((row) =>
+        row.threatId === 'SKY-L0-001'
+          ? {
+              ...row,
+              tests: [{ file: 'packages/civic-integrity/tests/__missing__.test.ts', name: 'nope' }],
+            }
+          : row,
+      ),
+    };
+    const { findings } = checkSkyreyThreatCoverage(fixtureTree(broken));
+    assert.ok(findings.some((f) => f.includes('__missing__.test.ts')));
   });
 
-  it('requires controls and on-disk evidence for every registered threat', () => {
-    const missing = listSkyReyThreatCoverageMissingEvidence(ROOT);
-    assert.deepEqual(missing, []);
-    for (const row of buildSkyReyThreatCoverageRegistry()) {
-      assert.ok(row.threatId.length > 0);
-      assert.ok(row.title.length > 0);
-      assert.ok(row.controls.length > 0, row.threatId);
-      assert.ok(row.verificationEvidence.length > 0, row.threatId);
-    }
+  it('fails when a test title does not match exactly', () => {
+    const reg = loadThreatRegister(ROOT);
+    const broken = {
+      ...reg,
+      threats: reg.threats.map((row) =>
+        row.threatId === 'SKY-L0-001' && row.tests[0]
+          ? { ...row, tests: [{ ...row.tests[0], name: 'wrong title' }] }
+          : row,
+      ),
+    };
+    const { findings } = checkSkyreyThreatCoverage(fixtureTree(broken));
+    assert.ok(findings.some((f) => f.includes('wrong title')));
   });
 
-  it('names testimony compulsion tests TV-T1 through TV-T10', () => {
-    const registry = buildSkyReyThreatCoverageRegistry();
-    for (let i = 1; i <= 10; i += 1) {
-      const row = registry.find((r) => r.threatId === `TV-T${i}`);
-      assert.ok(row);
-      assert.match(row.verificationEvidence[0]!, /wave10-threat-t\d+-/);
-    }
+  it('fails when a control symbol is missing from its file', () => {
+    const reg = loadThreatRegister(ROOT);
+    const broken = {
+      ...reg,
+      threats: reg.threats.map((row) =>
+        row.threatId === 'SKY-L0-001' && row.controls[0]
+          ? {
+              ...row,
+              controls: [{ file: row.controls[0].file, symbol: '__NoSuchExport__' }],
+            }
+          : row,
+      ),
+    };
+    const { findings } = checkSkyreyThreatCoverage(fixtureTree(broken));
+    assert.ok(findings.some((f) => f.includes('__NoSuchExport__')));
+  });
+
+  it('fails when a layer has fewer than four threats', () => {
+    const reg = loadThreatRegister(ROOT);
+    const trimmed = {
+      ...reg,
+      threats: reg.threats.filter((row) => !['SKY-L0-001', 'SKY-L0-002', 'SKY-L0-003'].includes(row.threatId)),
+    };
+    const { findings } = checkSkyreyThreatCoverage(fixtureTree(trimmed));
+    assert.ok(findings.some((f) => f.includes('layer L0: needs at least 4 threats')));
+  });
+
+  it('fails when an invariant has no COVERED threat', () => {
+    const reg = loadThreatRegister(ROOT);
+    const stripped = {
+      ...reg,
+      threats: reg.threats.map((row) => ({
+        ...row,
+        invariantsTouched: (row.invariantsTouched ?? []).filter((i) => i !== 'I7'),
+      })),
+    };
+    const { findings } = checkSkyreyThreatCoverage(fixtureTree(stripped));
+    assert.ok(findings.some((f) => f.includes('invariant I7')));
   });
 });

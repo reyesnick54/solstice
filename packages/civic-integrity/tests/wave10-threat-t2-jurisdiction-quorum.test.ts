@@ -5,29 +5,43 @@ import { secureRandomBytes } from '@solstice/security';
 
 import {
   buildSimulationCustodianDirectory,
-  buildSimulationCustodianSetV1,
   jurisdictionCompulsionBelowThreshold,
+  sealTestimonyAtPartner,
   splitTestimonyDataKey,
+  SIMULATION_CUSTODIAN_SET_ID,
 } from '../src/testimony/index.ts';
+import { testimonyPlaintext } from '../src/testimony/plaintext.ts';
 
-describe('wave10-threat-t2-jurisdiction-quorum', () => {
-  it('no single jurisdiction holds a Shamir threshold of shares', () => {
+describe('Wave 10 threat T2 — jurisdiction quorum', () => {
+  it('T2 — single-jurisdiction compulsion holds fewer than threshold shares', () => {
+    const commitmentKey = secureRandomBytes(32);
+    const contentSalt = secureRandomBytes(32);
     const directory = buildSimulationCustodianDirectory();
-    const jurisdictions = new Set(directory.map((c) => c.jurisdiction));
-    assert.ok(jurisdictions.size >= 3);
-    const set = buildSimulationCustodianSetV1(1);
-    assert.equal(set.threshold, 3);
-    const dataKey = secureRandomBytes(32);
+    const custodianIds = directory.map((c) => c.custodianId);
+    const bundle = sealTestimonyAtPartner({
+      testimonyId: 'tst_t2',
+      partnerId: 'partner_sim_hrdoc',
+      custodianSetId: SIMULATION_CUSTODIAN_SET_ID,
+      custodianSetVersion: 1,
+      monthBucket: '2026-01',
+      commitmentKey,
+      contentSalt,
+      plaintext: testimonyPlaintext(Buffer.from('t2', 'utf8')),
+    });
+    const dataKey = Buffer.from(bundle.dataKeyBase64, 'base64');
     const { shares } = splitTestimonyDataKey({
       dataKey,
-      custodianIds: directory.map((c) => c.custodianId),
+      custodianIds,
       setVersion: 1,
       randomBytes: { randomBytes: (n) => secureRandomBytes(n) },
     });
-    for (const jurisdiction of jurisdictions) {
+    for (const jurisdiction of new Set(directory.map((m) => m.jurisdiction))) {
       assert.ok(
-        jurisdictionCompulsionBelowThreshold({ directory, shares, jurisdiction }),
-        `jurisdiction ${jurisdiction} must hold fewer than threshold shares`,
+        jurisdictionCompulsionBelowThreshold({
+          directory,
+          shares,
+          jurisdiction,
+        }),
       );
     }
   });

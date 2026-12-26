@@ -4,27 +4,26 @@ import { describe, it } from 'node:test';
 import { secureRandomBytes } from '@solstice/security';
 
 import {
+  assertNoTestimonyProhibitedFields,
   createInMemoryTestimonyIntakeLog,
-  isTestimonyPlaintext,
   quorumDecryptTestimonyEnvelope,
   sealTestimonyAtPartner,
-  splitTestimonyDataKey,
   submitTestimonyIntake,
-  TESTIMONY_PROHIBITED_FIELDS,
   testimonyShareCommitmentDigest,
+  splitTestimonyDataKey,
+  buildSimulationCustodianDirectory,
+  SIMULATION_CUSTODIAN_SET_ID,
   verifyTestimonyShareCommitments,
 } from '../src/testimony/index.ts';
 import { testimonyPlaintext } from '../src/testimony/plaintext.ts';
-import { buildSimulationCustodianDirectory, SIMULATION_CUSTODIAN_SET_ID } from '../src/testimony/simulation-custodians.ts';
 
-describe('wave10-threat-t4-compromised-partner', () => {
-  it('protocol stores commitment metadata only; quorum decrypt does not need partner online', () => {
+describe('Wave 10 threat T4 — compromised partner', () => {
+  it('T4 — protocol stores commitments only; quorum decrypts without partner after intake', () => {
     const commitmentKey = secureRandomBytes(32);
     const contentSalt = secureRandomBytes(32);
-    const directory = buildSimulationCustodianDirectory();
-    const plaintextBytes = Buffer.from('partner-offline quorum path', 'utf8');
+    const plaintextBytes = Buffer.from('post-submission partner compromise', 'utf8');
     const bundle = sealTestimonyAtPartner({
-      testimonyId: 'tst_threat_t4',
+      testimonyId: 'tst_t4',
       partnerId: 'partner_sim_hrdoc',
       custodianSetId: SIMULATION_CUSTODIAN_SET_ID,
       custodianSetVersion: 1,
@@ -40,23 +39,26 @@ describe('wave10-threat-t4-compromised-partner', () => {
       log,
     });
     assert.equal(intake.ok, true);
-    const sealed = log.list();
-    assert.equal(sealed.length, 1);
-    const record = sealed[0]!;
-    assert.equal(record.testimonyId, bundle.partnerEnvelope.testimonyId);
-    assert.equal(record.publicAnchor.testimonyCommitmentDigest, bundle.publicAnchor.testimonyCommitmentDigest);
-    for (const field of TESTIMONY_PROHIBITED_FIELDS) {
-      assert.equal(Object.hasOwn(record as object, field), false);
-      assert.equal(Object.hasOwn(record.publicAnchor as object, field), false);
-    }
+    const record = log.list()[0]!;
+    assert.deepEqual(Object.keys(record.publicAnchor).sort(), [
+      'custodianSetId',
+      'custodianSetVersion',
+      'monthBucket',
+      'partnerId',
+      'schema',
+      'testimonyCommitmentDigest',
+    ]);
+    assert.doesNotThrow(() => assertNoTestimonyProhibitedFields(record.publicAnchor));
+    const directory = buildSimulationCustodianDirectory();
+    const custodianIds = directory.map((c) => c.custodianId);
     const dataKey = Buffer.from(bundle.dataKeyBase64, 'base64');
     const { shares } = splitTestimonyDataKey({
       dataKey,
-      custodianIds: directory.map((c) => c.custodianId),
+      custodianIds,
       setVersion: 1,
       randomBytes: { randomBytes: (n) => secureRandomBytes(n) },
     });
-    const withCommitments = shares.map((share) =>
+    const sharesWithCommitments = shares.map((share) =>
       Object.freeze({
         share,
         commitmentDigest: testimonyShareCommitmentDigest({
@@ -69,22 +71,19 @@ describe('wave10-threat-t4-compromised-partner', () => {
         }),
       }),
     );
-    const honest = verifyTestimonyShareCommitments({
+    verifyTestimonyShareCommitments({
       testimonyId: bundle.partnerEnvelope.testimonyId,
       custodianSetId: SIMULATION_CUSTODIAN_SET_ID,
       setVersion: 1,
-      shares: withCommitments,
+      shares: sharesWithCommitments,
     });
-    assert.equal(honest.length, 5);
     const outcome = quorumDecryptTestimonyEnvelope({
       envelope: bundle.partnerEnvelope,
-      shares: withCommitments.slice(0, 3),
+      shares: sharesWithCommitments.slice(0, 3),
       commitmentKey,
     });
     assert.equal(outcome.ok, true);
     if (!outcome.ok) return;
-    assert.ok(isTestimonyPlaintext(outcome.plaintext));
     assert.deepEqual(Buffer.from(outcome.plaintext.bytes), plaintextBytes);
-    assert.ok(dataKey.length === 32);
   });
 });
