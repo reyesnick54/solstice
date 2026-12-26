@@ -37,7 +37,15 @@ export {
   engageVenueKill,
   type HeliosRunnerKillSwitchView,
 } from './kill-switches.ts';
-export { resolveRunnerVenues, assertRunnerVenuePosture, type ResolvedRunnerVenue } from './venue-config.ts';
+export {
+  resolveRunnerVenues,
+  assertRunnerVenuePosture,
+  resolveRunnerProcessConfig,
+  RUNNER_DEFAULT_TICK_MS,
+  RUNNER_MIN_TICK_MS,
+  type ResolvedRunnerVenue,
+  type RunnerProcessConfig,
+} from './venue-config.ts';
 export { buildHeliosRunnerHealth, buildHeliosRunnerReadiness } from './ops01/health.ts';
 export { createHeliosRunnerHttpRuntime, serveHeliosRunnerHttpRuntime } from './ops01/http-runtime.ts';
 export { runHeliosRunnerRestartHarness, type HeliosRunnerRestartResult } from './ops01/restart-harness.ts';

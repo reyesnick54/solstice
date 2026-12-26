@@ -85,3 +85,19 @@ describe('HELIOS runner service', () => {
     assert.equal(service.collectMetrics().killSwitchEngagements >= 0, true);
   });
 });
+describe('HELIOS runner process config', async () => {
+  const { resolveRunnerProcessConfig, RUNNER_DEFAULT_TICK_MS, RUNNER_MIN_TICK_MS } = await import(
+    '../packages/platform/src/helios/runner/venue-config.ts'
+  );
+
+  it('empty or invalid settings fall back to defaults instead of a zero-millisecond tick', () => {
+    const empty = resolveRunnerProcessConfig({ HELIOS_RUNNER_TICK_MS: '', HELIOS_RUNNER_ID: '', HELIOS_RUNNER_HTTP_PORT: '' });
+    assert.equal(empty.tickMs, RUNNER_DEFAULT_TICK_MS);
+    assert.equal(empty.runnerId, 'runner_default');
+    assert.equal(empty.port, 8792);
+    assert.equal(resolveRunnerProcessConfig({ HELIOS_RUNNER_TICK_MS: 'abc' }).tickMs, RUNNER_DEFAULT_TICK_MS);
+    assert.equal(resolveRunnerProcessConfig({ HELIOS_RUNNER_TICK_MS: '0' }).tickMs, RUNNER_MIN_TICK_MS);
+    assert.equal(resolveRunnerProcessConfig({ HELIOS_RUNNER_TICK_MS: '30000', HELIOS_RUNNER_ID: 'helios-1' }).tickMs, 30_000);
+    assert.equal(resolveRunnerProcessConfig({ HELIOS_RUNNER_ID: 'helios-1' }).runnerId, 'helios-1');
+  });
+});
