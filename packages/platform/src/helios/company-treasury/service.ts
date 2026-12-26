@@ -1,4 +1,4 @@
-import type { HeliosCompanyTreasuryMandateLimits } from '@solstice/config';
+import type { HeliosCompanyTreasuryMandateLimits, ResolveLiveCapabilitiesOptions } from '@solstice/config';
 import type { UtcInstant } from '@solstice/domain';
 
 import {
@@ -168,7 +168,10 @@ export class HeliosCompanyTreasuryDeskService {
     return { ok: true };
   }
 
-  requestLiveVenueSwitch(liveEnv?: Record<string, string | undefined>): {
+  requestLiveVenueSwitch(
+    liveEnv?: Record<string, string | undefined>,
+    liveGate?: ResolveLiveCapabilitiesOptions,
+  ): {
     readonly ok: boolean;
     readonly reasons: readonly string[];
   } {
@@ -178,6 +181,7 @@ export class HeliosCompanyTreasuryDeskService {
       mandate: this.mandate,
       paperRecord: this.paperRecord,
       ...(liveEnv !== undefined ? { liveEnv } : {}),
+      ...(liveGate !== undefined ? { liveGate } : {}),
     });
     if (!decision.permitted) return { ok: false, reasons: decision.reasons };
     this.state = Object.freeze({ ...this.state, venueId: HELIOS_VENUE_ALPACA_LIVE });

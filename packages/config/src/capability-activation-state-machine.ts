@@ -291,6 +291,26 @@ export function createCapabilityActivationStore(
 
 export const productionCapabilityActivationStore = createCapabilityActivationStore();
 
+/** Fixture helper: in-memory store with capabilities already in ACTIVE (tests and rehearsals only). */
+export function createActivationStoreWithActiveCapabilities(
+  capabilityIds: readonly string[],
+): CapabilityActivationStore {
+  const initial: Record<string, CapabilityActivationRecord> = {};
+  for (const capabilityId of capabilityIds) {
+    initial[capabilityId] = Object.freeze({
+      capabilityId,
+      state: 'ACTIVE',
+      evidenceDigests: null,
+      proposerId: null,
+      approvals: Object.freeze([]),
+      scheduledAtUtc: null,
+      vetoApproverId: null,
+      transitionCount: 0,
+    });
+  }
+  return createCapabilityActivationStore(initial);
+}
+
 export function initialCapabilityActivationRecord(capabilityId: string): CapabilityActivationRecord {
   return Object.freeze({
     capabilityId,

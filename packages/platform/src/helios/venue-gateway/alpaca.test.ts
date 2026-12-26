@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import { after, before, describe, it } from 'node:test';
+import { describe, it } from 'node:test';
 
-import { FrozenClock } from '@solstice/config';
-import { installTestCapabilityActivationForEnv } from '@solstice/config';
+import {
+  FrozenClock,
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import { asHeliosOperationId, asHeliosOrderId } from '../order-lifecycle/ids.ts';
@@ -25,6 +28,7 @@ const LIVE_ENV = {
   SUNREY_LIVE_CAPABILITIES: ALPACA_PAPER_LIVE_CAPABILITY,
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
 };
+const LIVE_RESOLUTION = { activationStore: capabilityActivationStoreWithActive([ALPACA_PAPER_LIVE_CAPABILITY]) };
 
 const ALPACA_LIMITS: ExperimentRiskLimits = {
   allowedInstruments: ['SPY_USD', 'BTC_USD'],
@@ -187,16 +191,8 @@ describe('Live Alpaca transport (no network)', () => {
     );
   });
 
-  describe('with P11.7 ACTIVE activation record', () => {
-    let restoreActivation = () => {};
-    before(() => {
-      ({ restore: restoreActivation } = installTestCapabilityActivationForEnv(LIVE_ENV));
-    });
-    after(() => {
-      restoreActivation();
-    });
-
   it('paper transport uses paper-api only', async () => {
+    await runWithLiveCapabilityResolutionOptions(LIVE_RESOLUTION, async () => {
     const calls: string[] = [];
     const transport = new LiveAlpacaTransport({
       capabilityId: ALPACA_PAPER_LIVE_CAPABILITY,
@@ -217,6 +213,7 @@ describe('Live Alpaca transport (no network)', () => {
     });
     assert.ok(calls[0]!.startsWith('https://paper-api.alpaca.markets/'));
     assert.notEqual(transport.tradingBaseUrl(), 'https://api.alpaca.markets');
+    });
   });
 
   it('reads credentials from environment only when both are set', () => {
@@ -225,6 +222,5 @@ describe('Live Alpaca transport (no network)', () => {
       alpacaCredentialsFromEnv({ SUNREY_ALPACA_API_KEY_ID: 'k', SUNREY_ALPACA_API_SECRET: 's' }).read(),
       { apiKeyId: 'k', apiSecret: 's' },
     );
-  });
   });
 });

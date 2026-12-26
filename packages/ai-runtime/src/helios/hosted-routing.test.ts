@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FrozenClock, installTestCapabilityActivationForEnv } from '@solstice/config';
+import { FrozenClock } from '../../../config/src/clock.ts';
 import { asCustomerId } from '../../../domain/src/customer.ts';
 import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
 import { DomainEventLog } from '../../../events/src/events.ts';
@@ -22,6 +22,11 @@ import { AnthropicAiProvider, ANTHROPIC_PROVIDER_ID } from '../providers/anthrop
 import { S3M_PROVIDER_ID } from '../providers/s3m/normalization.ts';
 import { InMemorySecretProvider, secretRef } from '../../../security/src/secrets.ts';
 import { FixtureHttpsTransport, httpsOk } from '../transport.ts';
+import {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '@solstice/config';
+import { ANTHROPIC_LIVE_CAPABILITY } from '../providers/anthropic/live-transport.ts';
 
 function operator() {
   const clock = new FrozenClock(AI_RUNTIME_NOW);
@@ -81,6 +86,9 @@ describe('HELIOS hosted AI routing', () => {
   });
 
   it('routes to hosted provider when S3M is down and capability is active', () => {
+    runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['ai.provider.internal_testing']) },
+      () => {
     const env = {
       S3M_BASE_URL: 'https://s3m.internal',
       SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
@@ -88,9 +96,10 @@ describe('HELIOS hosted AI routing', () => {
       SUNREY_AI_PROVIDER: 'anthropic',
       SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
     };
-    const { restore } = installTestCapabilityActivationForEnv(env);
-    try {
-    const fallback = resolveHeliosHostedFallbackPolicy(env);
+    const aiLiveGate = {
+      activationStore: capabilityActivationStoreWithActive([ANTHROPIC_LIVE_CAPABILITY]),
+    };
+    const fallback = resolveHeliosHostedFallbackPolicy(env, aiLiveGate);
     assert.equal(fallback.capabilityActive, true);
     assert.equal(fallback.hostedProvider, 'ANTHROPIC');
 
@@ -131,9 +140,8 @@ describe('HELIOS hosted AI routing', () => {
     if (decision.ok) {
       assert.equal(decision.value.primary, 'ANTHROPIC');
     }
-    } finally {
-      restore();
-    }
+      },
+    );
   });
 
   it('fails closed when capability is inactive', () => {

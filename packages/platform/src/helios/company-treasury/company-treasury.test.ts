@@ -4,8 +4,10 @@ import { describe, it } from 'node:test';
 import {
   DEFAULT_HELIOS_COMPANY_TREASURY_MANDATE_LIMITS,
   DEFAULT_HELIOS_PAPER_TO_LIVE_MIN_TRADING_DAYS,
-  installTestCapabilityActivationForEnv,
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
 } from '@solstice/config';
+import { liveGateFor } from '../../../../../tests/helpers/live-capability-gate.ts';
 import { asUtcInstant } from '@solstice/domain';
 
 import { evaluatePaperToLiveVenueSwitch } from './venue-switch.ts';
@@ -16,7 +18,7 @@ import {
   signCompanyTreasuryMandateLimits,
 } from './mandate.ts';
 import { HeliosCompanyTreasuryDeskService } from './service.ts';
-import { HELIOS_VENUE_ALPACA_PAPER } from './taxonomy.ts';
+import { HELIOS_VENUE_ALPACA_LIVE, HELIOS_VENUE_ALPACA_PAPER } from './taxonomy.ts';
 import type {
   CompanyTreasuryDeskState,
   CompanyTreasuryMandateVersion,
@@ -245,9 +247,10 @@ describe('HELIOS company-treasury mandate', () => {
   it('refuses paper-to-live switch for each missing gate independently', () => {
     const mandate = dualSignedMandate();
     const liveEnv = {
-      SUNREY_LIVE_CAPABILITIES: 'helios.venue.alpaca_live',
+      SUNREY_LIVE_CAPABILITIES: HELIOS_VENUE_ALPACA_LIVE,
       SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
     };
+    const liveGate = liveGateFor([HELIOS_VENUE_ALPACA_LIVE]);
     const paperRecord = Object.freeze({
       deskId: 'desk_1',
       venueId: HELIOS_VENUE_ALPACA_PAPER,
@@ -285,6 +288,7 @@ describe('HELIOS company-treasury mandate', () => {
         mandate: unsignedLive,
         paperRecord,
         liveEnv,
+        liveGate,
       }).reasons.some((r) => r.includes('LIVE_APPROVED')),
     );
 
@@ -295,6 +299,7 @@ describe('HELIOS company-treasury mandate', () => {
         mandate: dualSignedMandate(),
         paperRecord: null,
         liveEnv,
+        liveGate,
       }).reasons.some((r) => r.includes('paper trading record')),
     );
 
@@ -305,17 +310,15 @@ describe('HELIOS company-treasury mandate', () => {
         mandate: dualSignedMandate(),
         paperRecord: { ...paperRecord, tradingDays: 10 },
         liveEnv,
+        liveGate,
       }).reasons.some((r) => r.includes('trading days')),
     );
   });
 
   it('permits live switch only with capability, dual live approval, and paper record', () => {
-    const liveEnv = Object.freeze({
-      SUNREY_LIVE_CAPABILITIES: 'helios.venue.alpaca_live',
-      SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
-    });
-    const { restore } = installTestCapabilityActivationForEnv(liveEnv);
-    try {
+    runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['helios.venue.alpaca_live']) },
+      () => {
     const desk = new HeliosCompanyTreasuryDeskService({
       deskId: 'desk_1',
       mandateId: 'mandate_1',
@@ -335,11 +338,16 @@ describe('HELIOS company-treasury mandate', () => {
       lastTradingDay: '2026-11-15',
       evidenceRef: 'evidence:paper:desk_1',
     });
-    const result = desk.requestLiveVenueSwitch(liveEnv);
+    const result = desk.requestLiveVenueSwitch(
+      {
+        SUNREY_LIVE_CAPABILITIES: HELIOS_VENUE_ALPACA_LIVE,
+        SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+      },
+      liveGateFor([HELIOS_VENUE_ALPACA_LIVE]),
+    );
     assert.equal(result.ok, true);
     assert.equal(desk.orderEnvironment(), 'LIVE');
-    } finally {
-      restore();
-    }
+      },
+    );
   });
 });

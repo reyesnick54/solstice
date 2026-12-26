@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { after, before, describe, it } from 'node:test';
+import { describe, it } from 'node:test';
 
-import { installTestCapabilityActivationForEnv } from '@solstice/config';
-
+import {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '../packages/config/src/live-capability-resolution-context.ts';
 import { FrozenClock } from '../packages/config/src/clock.ts';
 import { asCustomerId } from '../packages/domain/src/customer.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
@@ -27,7 +29,9 @@ class RotatingHttpsFixtureTransport implements HttpsInferenceTransport {
     return result ?? httpsOk({ content: [{ type: 'text', text: '{}' }] });
   }
 }
+import { ANTHROPIC_LIVE_CAPABILITY } from '../packages/ai-runtime/src/providers/anthropic/live-transport.ts';
 import { AnthropicAiProvider } from '../packages/ai-runtime/src/providers/anthropic/provider.ts';
+import { liveGateFor } from './helpers/live-capability-gate.ts';
 import { HeliosAiDailyBudgetLedger, resolveHeliosAiDailyBudgetCapMicros } from '../packages/ai-runtime/src/helios/daily-budget.ts';
 import { parseHeliosResearchMemo } from '../packages/ai-runtime/src/helios/research-memo.ts';
 import { XaiGrokAiProvider } from '../packages/ai-runtime/src/providers/xai-grok.ts';
@@ -70,6 +74,8 @@ function baseTask() {
   });
 }
 
+const AI_LIVE_GATE = liveGateFor([ANTHROPIC_LIVE_CAPABILITY]);
+
 const LIVE_ENV = Object.freeze({
   SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, 2026-12-14',
@@ -111,16 +117,10 @@ describe('HELIOS hosted AI research', () => {
     assert.equal(ledger.recordSpend(200n).ok, false);
   });
 
-  describe('with P11.7 ACTIVE activation record', () => {
-    let restoreActivation = () => {};
-    before(() => {
-      ({ restore: restoreActivation } = installTestCapabilityActivationForEnv(LIVE_ENV));
-    });
-    after(() => {
-      restoreActivation();
-    });
-
   it('produces a validated memo through the hosted reasoning adapter', async () => {
+    await runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['ai.provider.internal_testing']) },
+      async () => {
     const clock = new FrozenClock(NOW);
     const screenBody = httpsOk({
       content: [{
@@ -153,6 +153,7 @@ describe('HELIOS hosted AI research', () => {
     const engine = new AiRuntimeResearchReasoningEngine({
       clock,
       env: LIVE_ENV as NodeJS.ProcessEnv,
+      liveGate: AI_LIVE_GATE,
       anthropic,
       dailyBudget: new HeliosAiDailyBudgetLedger(resolveHeliosAiDailyBudgetCapMicros(LIVE_ENV as NodeJS.ProcessEnv)),
     });
@@ -182,9 +183,14 @@ describe('HELIOS hosted AI research', () => {
     assert.equal(transport.observed.length, 2);
     const headers = transport.observed[0]?.headers as Record<string, string>;
     assert.match(headers['anthropic-beta'] ?? '', /prompt-caching/);
+      },
+    );
   });
 
   it('budget cap stops hosted calls mid-loop', async () => {
+    await runWithLiveCapabilityResolutionOptions(
+      { activationStore: capabilityActivationStoreWithActive(['ai.provider.internal_testing']) },
+      async () => {
     const clock = new FrozenClock(NOW);
     const transport = new RotatingHttpsFixtureTransport([
       httpsOk({
@@ -204,6 +210,7 @@ describe('HELIOS hosted AI research', () => {
     const engine = new AiRuntimeResearchReasoningEngine({
       clock,
       env: LIVE_ENV as NodeJS.ProcessEnv,
+      liveGate: AI_LIVE_GATE,
       anthropic,
       dailyBudget: ledger,
     });
@@ -218,6 +225,8 @@ describe('HELIOS hosted AI research', () => {
         now: NOW,
       }),
       /DAILY_BUDGET_EXHAUSTED/,
+    );
+      },
     );
   });
 
@@ -242,6 +251,5 @@ describe('HELIOS hosted AI research', () => {
       },
     });
     assert.equal(provider.health().healthy, true);
-  });
   });
 });
