@@ -25,7 +25,9 @@ class RotatingHttpsFixtureTransport implements HttpsInferenceTransport {
     return result ?? httpsOk({ content: [{ type: 'text', text: '{}' }] });
   }
 }
+import { ANTHROPIC_LIVE_CAPABILITY } from '../packages/ai-runtime/src/providers/anthropic/live-transport.ts';
 import { AnthropicAiProvider } from '../packages/ai-runtime/src/providers/anthropic/provider.ts';
+import { liveGateFor } from './helpers/live-capability-gate.ts';
 import { HeliosAiDailyBudgetLedger, resolveHeliosAiDailyBudgetCapMicros } from '../packages/ai-runtime/src/helios/daily-budget.ts';
 import { parseHeliosResearchMemo } from '../packages/ai-runtime/src/helios/research-memo.ts';
 import { XaiGrokAiProvider } from '../packages/ai-runtime/src/providers/xai-grok.ts';
@@ -67,6 +69,8 @@ function baseTask() {
     }),
   });
 }
+
+const AI_LIVE_GATE = liveGateFor([ANTHROPIC_LIVE_CAPABILITY]);
 
 const LIVE_ENV = Object.freeze({
   SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
@@ -137,11 +141,13 @@ describe('HELIOS hosted AI research', () => {
       secrets,
       available: true,
       transport,
+      liveGate: AI_LIVE_GATE,
       config: { env: LIVE_ENV as NodeJS.ProcessEnv },
     });
     const engine = new AiRuntimeResearchReasoningEngine({
       clock,
       env: LIVE_ENV as NodeJS.ProcessEnv,
+      liveGate: AI_LIVE_GATE,
       anthropic,
       dailyBudget: new HeliosAiDailyBudgetLedger(resolveHeliosAiDailyBudgetCapMicros(LIVE_ENV as NodeJS.ProcessEnv)),
     });
@@ -187,12 +193,14 @@ describe('HELIOS hosted AI research', () => {
       secrets,
       available: true,
       transport,
+      liveGate: AI_LIVE_GATE,
       config: { env: LIVE_ENV as NodeJS.ProcessEnv },
     });
     const ledger = new HeliosAiDailyBudgetLedger({ capMicros: 10n });
     const engine = new AiRuntimeResearchReasoningEngine({
       clock,
       env: LIVE_ENV as NodeJS.ProcessEnv,
+      liveGate: AI_LIVE_GATE,
       anthropic,
       dailyBudget: ledger,
     });

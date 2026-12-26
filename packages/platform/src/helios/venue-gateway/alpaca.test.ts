@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { FrozenClock } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
+import { liveGateFor } from '../../../../../tests/helpers/live-capability-gate.ts';
 import { asHeliosOperationId, asHeliosOrderId } from '../order-lifecycle/ids.ts';
 import {
   ALPACA_PAPER_LIVE_CAPABILITY,
@@ -24,6 +25,7 @@ const LIVE_ENV = {
   SUNREY_LIVE_CAPABILITIES: ALPACA_PAPER_LIVE_CAPABILITY,
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
 };
+const ALPACA_PAPER_GATE = liveGateFor([ALPACA_PAPER_LIVE_CAPABILITY]);
 
 const ALPACA_LIMITS: ExperimentRiskLimits = {
   allowedInstruments: ['SPY_USD', 'BTC_USD'],
@@ -191,6 +193,7 @@ describe('Live Alpaca transport (no network)', () => {
     const transport = new LiveAlpacaTransport({
       capabilityId: ALPACA_PAPER_LIVE_CAPABILITY,
       env: LIVE_ENV,
+      liveGate: ALPACA_PAPER_GATE,
       fetchFn: async (url) => {
         calls.push(url);
         return { status: 200, text: async () => JSON.stringify({ status: 'ACTIVE', cash: '1' }) };

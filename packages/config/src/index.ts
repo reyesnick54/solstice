@@ -103,6 +103,7 @@ export {
   buildCapabilityApprovalMessage,
   capabilityTransitionAnchorPurpose,
   createCapabilityActivationStore,
+  createActivationStoreWithActiveCapabilities,
   evidenceDigestsWellFormed,
   getCapabilityActivationRecord,
   initialCapabilityActivationRecord,

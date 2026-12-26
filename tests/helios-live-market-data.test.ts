@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
 import { asUtcInstant } from '../packages/domain/src/time.ts';
+import { liveGateFor } from './helpers/live-capability-gate.ts';
 import {
   ALPACA_CREDENTIAL_KEY_ENV,
   ALPACA_CREDENTIAL_SECRET_ENV,
@@ -31,6 +32,8 @@ const clock = {
   nowMs: () => NOW_MS,
   sleep: async () => {},
 };
+
+const DATA_MARKET_GATE = liveGateFor([HELIOS_DATA_MARKET_CAPABILITY]);
 
 function liveEnv(): Record<string, string> {
   return {
@@ -137,6 +140,7 @@ describe('HELIOS live market data', () => {
     const client = new LiveAlpacaMarketDataClient({
       clock,
       env: liveEnv(),
+      liveGate: DATA_MARKET_GATE,
       fetchFn: async () => {
         calls += 1;
         return new Response(readFileSync(join(FIXTURES, 'alpaca-spy-daily.json')), {
@@ -163,6 +167,7 @@ describe('HELIOS live market data', () => {
     const client = new LiveCoingeckoMarketDataClient({
       clock,
       env: liveEnv(),
+      liveGate: DATA_MARKET_GATE,
       fetchFn: async () => {
         calls += 1;
         return new Response(

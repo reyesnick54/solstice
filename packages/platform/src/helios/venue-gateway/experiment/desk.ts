@@ -1,5 +1,10 @@
 import { createHash } from 'node:crypto';
-import { assertLiveCapabilityActive, type Clock, type LiveCapabilityEnv } from '@solstice/config';
+import {
+  assertLiveCapabilityActive,
+  type Clock,
+  type LiveCapabilityEnv,
+  type ResolveLiveCapabilitiesOptions,
+} from '@solstice/config';
 import { asCustomerId, type CustomerId, type UtcInstant } from '@solstice/domain';
 import { asEconomicWorkOrderId, type EconomicWorkOrderId } from '../../ids.ts';
 import { HeliosOrderLifecycleService } from '../../order-lifecycle/service.ts';
@@ -151,12 +156,13 @@ export class HeliosExperimentDesk {
     readonly environment?: 'SIMULATION' | 'LIVE';
     readonly liveCapability?: string;
     readonly liveEnv?: LiveCapabilityEnv;
+    readonly liveGate?: ResolveLiveCapabilitiesOptions;
   }) {
     this.experimentId = input.experimentId;
     this.environment = input.environment ?? 'SIMULATION';
     if (this.environment === 'LIVE') {
       if (!input.liveCapability) throw new Error('a LIVE desk needs a liveCapability');
-      assertLiveCapabilityActive(input.liveCapability, input.liveEnv ?? process.env);
+      assertLiveCapabilityActive(input.liveCapability, input.liveEnv ?? process.env, input.liveGate);
     }
     this.binding = input.venueBinding ?? heliosVenueDeskBinding(input.gateway);
     this.gateway = this.binding.gateway;
@@ -183,6 +189,7 @@ export class HeliosExperimentDesk {
       provider: this.port,
       ...(input.liveCapability ? { liveCapability: input.liveCapability } : {}),
       ...(input.liveEnv ? { liveEnv: input.liveEnv } : {}),
+      ...(input.liveGate ? { liveCapabilityResolution: input.liveGate } : {}),
       validation: {
         // Decision-Validity Envelopes do not apply here; the experiment policy
         // and the Kernel port below are the gates.
