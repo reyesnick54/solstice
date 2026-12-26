@@ -14,11 +14,7 @@ import { createDefaultAiRuntimePolicy } from '../policy.ts';
 import { seedCanonicalAiModels, CANONICAL_S3M_MODEL_ID, CANONICAL_S3M_MODEL_VERSION } from '../registry.ts';
 import { requestIdFor } from '../ids.ts';
 import {
-  capabilityActivationStoreWithActive,
-  runWithLiveCapabilityResolutionOptions,
-} from '../../../config/src/live-capability-resolution-context.ts';
-import {
-  resolveHeliosHostedFallbackPolicy,
+  capabilityActivationStoreWithActive, runWithLiveCapabilityResolutionOptions, resolveHeliosHostedFallbackPolicy,
   resolveHeliosInferenceRoute,
   s3mBaseUrlConfigured,
 } from './hosted-routing.ts';
