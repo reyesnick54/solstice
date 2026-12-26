@@ -267,10 +267,10 @@ function deterministicBytes(label: string, length: number): Buffer {
   return out;
 }
 
-function testimonySealSplit(count: number): string {
+function testimonySealSplit(count: number, plaintextBytes = 1_048_576): string {
   const hash = createHash('sha256');
   for (let t = 0; t < count; t += 1) {
-    const plaintext = deterministicBytes(`perf-testimony-${t}`, 1_048_576);
+    const plaintext = deterministicBytes(`perf-testimony-${t}`, plaintextBytes);
     const key = deterministicBytes(`perf-key-${t}`, 32);
     const iv = deterministicBytes(`perf-iv-${t}`, 12);
     const cipher = createCipheriv('aes-256-gcm', key, iv);
@@ -321,10 +321,22 @@ const WORKLOADS: Readonly<Record<string, (operations: number) => string | Promis
   testimony_key_recombination: testimonyKeyRecombination,
 });
 
+export type SkyreyPerfWorkloadOptions = Readonly<{
+  /** Scaled testimony plaintext size for PERF_SMOKE (default full 1 MiB). */
+  readonly plaintextBytes?: number;
+}>;
+
 /** Runs one workload at an explicit size; used by the byte-identical optimisation checks. */
-export async function runSkyreyPerfWorkload(targetId: string, operations: number): Promise<string> {
+export async function runSkyreyPerfWorkload(
+  targetId: string,
+  operations: number,
+  options: SkyreyPerfWorkloadOptions = {},
+): Promise<string> {
   const run = WORKLOADS[targetId];
   if (!run) throw new Error(`unknown SkyRey performance workload ${targetId}`);
+  if (targetId === 'testimony_seal_split') {
+    return testimonySealSplit(operations, options.plaintextBytes ?? 1_048_576);
+  }
   return run(operations);
 }
 
@@ -354,8 +366,12 @@ export async function runSkyreyPerformanceSuite(
     }
     const operations = Math.max(1, Math.round(target.fullScaleOperations * scale));
     const budgetMs = Math.max(50, Math.round(target.fullScaleBudgetMs * scale * budgetMargin));
+    const workloadOptions: SkyreyPerfWorkloadOptions | undefined =
+      target.targetId === 'testimony_seal_split' && target.fullScaleOperations === 1
+        ? { plaintextBytes: Math.max(4096, Math.round(1_048_576 * scale)) }
+        : undefined;
     const started = nowMs();
-    const outputDigest = await runSkyreyPerfWorkload(target.targetId, operations);
+    const outputDigest = await runSkyreyPerfWorkload(target.targetId, operations, workloadOptions);
     const elapsed = nowMs() - started;
     peakRss = Math.max(peakRss, process.memoryUsage().rss);
     durationsMs[target.targetId] = elapsed;
