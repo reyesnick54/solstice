@@ -6,12 +6,12 @@ import { systemClock } from '@solstice/config';
 import {
   assertRunnerVenuePosture,
   buildSimulationHeliosRunner,
+  resolveRunnerProcessConfig,
   resolveRunnerVenues,
   serveHeliosRunnerHttpRuntime,
 } from '@solstice/platform/helios/runner';
 
-const port = Number(process.env.HELIOS_RUNNER_HTTP_PORT ?? '8792');
-const runnerId = process.env.HELIOS_RUNNER_ID ?? 'runner_default';
+const { port, runnerId, tickMs } = resolveRunnerProcessConfig();
 const equityLive = process.env.SUNREY_HELIOS_EQUITY_LIVE === '1';
 const cryptoLive = process.env.SUNREY_HELIOS_CRYPTO_LIVE === '1';
 
@@ -32,7 +32,6 @@ const { service } = buildSimulationHeliosRunner({
 
 const server = await serveHeliosRunnerHttpRuntime({ service, port });
 
-const tickMs = Number(process.env.HELIOS_RUNNER_TICK_MS ?? '60000');
 const timer = setInterval(() => {
   void service.runDueCycles().catch((error: unknown) => {
     console.log(
