@@ -79,7 +79,7 @@
       "modelVersion": "1.0.0",
       "implementationReferences": [
         "packages/civic-integrity/src/testimony/flags.ts",
-        "packages/civic-integrity/src/assurance/models/testimony-posture.ts"
+        "packages/civic-integrity/src/assurance/models/vault-posture-off.ts"
       ],
       "assumptions": ["TESTIMONY_VAULT_ENABLED false on main"],
       "stateBounds": { "maxDepth": 3, "maxStates": 64 },
