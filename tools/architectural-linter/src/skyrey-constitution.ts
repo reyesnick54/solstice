@@ -1032,6 +1032,17 @@ function importSpecTargetsTestimony(spec: string): boolean {
   );
 }
 
+/**
+ * Wave 11: read-only assurance code (fuzz targets, capability lock proof) may import the vault's
+ * public entry point, never a deep testimony module. Every vault entry point stays gated by
+ * assertTestimonyVaultUsable, so this exposes no plaintext path.
+ */
+function assuranceImportsTestimonyEntryPoint(posix: string, spec: string): boolean {
+  if (!posix.startsWith(`${CIVIC_PKG}/src/assurance/`)) return false;
+  const n = spec.replaceAll('\\', '/');
+  return n === '@solstice/civic-integrity/testimony' || /^(\.\.\/)+testimony\/index\.ts$/.test(n);
+}
+
 function testimonyImportViolatesScoreBlind(spec: string): boolean {
   const n = spec.replaceAll('\\', '/');
   return (
@@ -1041,7 +1052,7 @@ function testimonyImportViolatesScoreBlind(spec: string): boolean {
 }
 
 /** Wave 10 P10.1: testimony vault is score-blind and money-blind. */
-function lintTestimonyVaultP101(rel: string, source: string): Finding[] {
+export function lintTestimonyVaultP101(rel: string, source: string): Finding[] {
   const posix = rel.replaceAll('\\', '/');
   if (isTestOrFixture(posix)) {
     return [];
@@ -1071,7 +1082,7 @@ function lintTestimonyVaultP101(rel: string, source: string): Finding[] {
         !posix.startsWith(`${TESTIMONY_SRC}/`) &&
         posix !== `${TESTIMONY_SRC}/index.ts`
       ) {
-        if (importSpecTargetsTestimony(spec)) {
+        if (importSpecTargetsTestimony(spec) && !assuranceImportsTestimonyEntryPoint(posix, spec)) {
           findings.push(
             finding(
               'cip-p10-1-testimony-plaintext-boundary',

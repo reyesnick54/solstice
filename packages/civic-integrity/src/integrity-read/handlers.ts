@@ -587,11 +587,19 @@ export async function handleIntegrityExport(
     return failure(req, ctx, 'LICENSE_REQUIRED', 'paid civic export licence required');
   }
   const catalog = await loadIntegrityFixtureCatalog();
-  const chunk = buildIntegrityExportChunk({
-    catalog,
-    asOf: req.query.asOf,
-    ...(req.query.cursor !== undefined ? { cursor: req.query.cursor } : {}),
-  });
+  let chunk: ReturnType<typeof buildIntegrityExportChunk>;
+  try {
+    chunk = buildIntegrityExportChunk({
+      catalog,
+      asOf: req.query.asOf,
+      ...(req.query.cursor !== undefined ? { cursor: req.query.cursor } : {}),
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      return failure(req, ctx, 'INVALID_REQUEST', error.message);
+    }
+    throw error;
+  }
   return success(
     req,
     ctx,

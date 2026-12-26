@@ -1,1 +1,0 @@
-\* Reference spec for ballot / identity separation (I3).

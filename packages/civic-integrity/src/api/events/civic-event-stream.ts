@@ -162,8 +162,16 @@ export function parseCivicEventChannels(raw: string | undefined): readonly Civic
   if (raw === undefined || raw.length === 0) {
     return Object.freeze([]);
   }
+  // Size limits are checked before splitting so a huge list never allocates.
+  if (raw.length > 512) {
+    return 'INVALID';
+  }
   const out: CivicEventChannel[] = [];
-  for (const part of raw.split(',')) {
+  const parts = raw.split(',');
+  if (parts.length > 16) {
+    return 'INVALID';
+  }
+  for (const part of parts) {
     const name = part.trim();
     if (!(CIVIC_EVENT_CHANNELS as readonly string[]).includes(name)) {
       return 'INVALID';

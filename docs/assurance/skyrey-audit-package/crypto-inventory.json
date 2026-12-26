@@ -1,0 +1,1115 @@
+{
+  "schema": "sunrey.skyrey.crypto_inventory.v1",
+  "rows": [
+    {
+      "primitive": "AES-256-GCM",
+      "library": "node:crypto",
+      "version": "runtime (node:crypto, Node 22)",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "testimonySealSplit"
+        },
+        {
+          "file": "packages/security/src/aead-hmac-commitment.ts",
+          "function": "aesGcmDecryptWithAad"
+        },
+        {
+          "file": "packages/security/src/aead-hmac-commitment.ts",
+          "function": "aesGcmEncryptWithAad"
+        },
+        {
+          "file": "packages/security/src/aes-gcm-aad-commit.ts",
+          "function": "aesGcmDecryptWithAadCommit"
+        },
+        {
+          "file": "packages/security/src/aes-gcm-aad-commit.ts",
+          "function": "aesGcmEncryptWithAadCommit"
+        },
+        {
+          "file": "packages/security/src/aes-gcm-aad.ts",
+          "function": "aesGcmDecryptWithAssociatedData"
+        },
+        {
+          "file": "packages/security/src/aes-gcm-aad.ts",
+          "function": "aesGcmEncryptWithAssociatedData"
+        },
+        {
+          "file": "packages/security/src/envelope.ts",
+          "function": "aesGcmDecrypt"
+        },
+        {
+          "file": "packages/security/src/envelope.ts",
+          "function": "aesGcmEncrypt"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/civic-integrity/tests/wave10-compulsion.test.ts",
+        "packages/civic-integrity/tests/wave9-sdk-verifiers.test.ts",
+        "packages/security/src/crypto-agility.test.ts",
+        "packages/security/src/pq-integration.test.ts"
+      ]
+    },
+    {
+      "primitive": "BBS signatures",
+      "library": "@digitalbazaar/bbs-signatures",
+      "version": "3.1.0",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/bbs/bbs-signatures.d.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/bbs/civic-bbs.ts",
+          "function": "(module)"
+        }
+      ],
+      "knownAnswerTests": []
+    },
+    {
+      "primitive": "Discrete-Laplace DP sampler",
+      "library": "packages/civic-integrity (in-repo)",
+      "version": "in-repo",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/counsel-topics.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/dp.ts",
+          "function": "releaseCount"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/dp.ts",
+          "function": "sampleDiscreteLaplace"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/release/dp-release.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/release/dp-release.ts",
+          "function": "buildTestimonyDpRelease"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/release/dp-release.ts",
+          "function": "recomputeTestimonyReleaseNoise"
+        }
+      ],
+      "knownAnswerTests": []
+    },
+    {
+      "primitive": "Ed25519",
+      "library": "crate ed25519-dalek",
+      "version": "2.1.1",
+      "usages": [
+        {
+          "file": "packages/sunrey-chain/rust/crates/crypto/src/suite.rs",
+          "function": "(module)"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/security/src/crypto-agility.test.ts",
+        "packages/security/src/pq-integration.test.ts"
+      ]
+    },
+    {
+      "primitive": "Ed25519",
+      "library": "node:crypto",
+      "version": "runtime (node:crypto, Node 22)",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/api/subject-representative-signing.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/api/subject-representative-signing.ts",
+          "function": "fixturePublicKeyHex"
+        },
+        {
+          "file": "packages/civic-integrity/src/api/subject-representative-signing.ts",
+          "function": "simulatedDnsTxtProofPort"
+        },
+        {
+          "file": "packages/civic-integrity/src/api/subject-representative-signing.ts",
+          "function": "verifyEd25519"
+        },
+        {
+          "file": "packages/civic-integrity/src/api/subject-representative-signing.ts",
+          "function": "verifySubjectRepresentativeRequest"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/evidence/observers.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/evidence/observers.ts",
+          "function": "ObserverCellRegistry"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/attestation-keys.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/hybrid-co-sign.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/hybrid-co-sign.ts",
+          "function": "coSignPrivacyPlaneRecord"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/hybrid-co-sign.ts",
+          "function": "derivePrivacyHybridPublicKeys"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/hybrid-co-sign.ts",
+          "function": "verifyPrivacyHybridCoSignature"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/issuer-registry-hybrid.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/participation-tokens.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/participation-tokens.ts",
+          "function": "participationEpochPseudonym"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/participation-tokens.ts",
+          "function": "recordBindingMessage"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/participation-tokens.ts",
+          "function": "recordPseudonymFromRecordKey"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/ceremony-types.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/ceremony.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/ceremony.ts",
+          "function": "TestimonyCustodianCeremonySession"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/ceremony.ts",
+          "function": "signCustodianSetForActivation"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custodian-keys.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custodian-keys.ts",
+          "function": "buildCustodianKeyPackage"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custodian-keys.ts",
+          "function": "custodianSetDigestFromPackages"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custodian-keys.ts",
+          "function": "generateSimulatedCustodianMaterial"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custodian-keys.ts",
+          "function": "verifyCustodianProofOfPossession"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/rotation.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/rotation.ts",
+          "function": "signShareDestructionAttestation"
+        },
+        {
+          "file": "packages/civic-integrity/src/verification/attested-job.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/verification/identity.ts",
+          "function": "VerifierIssuerRegistry"
+        },
+        {
+          "file": "packages/security/src/algorithm-ids.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/algorithm-ids.ts",
+          "function": "assertAlgorithmId"
+        },
+        {
+          "file": "packages/security/src/algorithm-ids.ts",
+          "function": "canonicalPqAlgorithmId"
+        },
+        {
+          "file": "packages/security/src/algorithms.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/ceremony/provider.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/ceremony/provider.ts",
+          "function": "CeremonySimulationHsm"
+        },
+        {
+          "file": "packages/security/src/ceremony/session.ts",
+          "function": "must"
+        },
+        {
+          "file": "packages/security/src/crypto-benchmark.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/crypto-benchmark.ts",
+          "function": "runCryptoBenchmarks"
+        },
+        {
+          "file": "packages/security/src/crypto-guard.ts",
+          "function": "assertProviderPermit"
+        },
+        {
+          "file": "packages/security/src/crypto-height-policy.ts",
+          "function": "historicalVerifyAllowed"
+        },
+        {
+          "file": "packages/security/src/crypto-height-policy.ts",
+          "function": "policyAcceptedSuites"
+        },
+        {
+          "file": "packages/security/src/crypto-inventory.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/crypto-policy.ts",
+          "function": "isClassicalPublicKeySuite"
+        },
+        {
+          "file": "packages/security/src/crypto-suite.ts",
+          "function": "CryptoSuiteRegistry"
+        },
+        {
+          "file": "packages/security/src/crypto-suite.ts",
+          "function": "defaultCryptoSuites"
+        },
+        {
+          "file": "packages/security/src/crypto-suite.ts",
+          "function": "testFixtureCryptoSuites"
+        },
+        {
+          "file": "packages/security/src/ed25519-provider.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/ed25519-provider.ts",
+          "function": "Ed25519SignatureProvider"
+        },
+        {
+          "file": "packages/security/src/ed25519-provider.ts",
+          "function": "createEd25519SignatureProvider"
+        },
+        {
+          "file": "packages/security/src/ed25519-provider.ts",
+          "function": "publicFromRaw"
+        },
+        {
+          "file": "packages/security/src/ed25519-vectors.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/hsm-simulator.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/hsm-simulator.ts",
+          "function": "DevelopmentHsmSimulator"
+        },
+        {
+          "file": "packages/security/src/hsm-simulator.ts",
+          "function": "import"
+        },
+        {
+          "file": "packages/security/src/index.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/local-test-pq-signer.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/local-test-pq-signer.ts",
+          "function": "LocalTestPqSigningProvider"
+        },
+        {
+          "file": "packages/security/src/provider-catalog.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/provider-catalog.ts",
+          "function": "SecurityProviderCatalog"
+        },
+        {
+          "file": "packages/security/src/purposes.ts",
+          "function": "assertKeyPurpose"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/civic-integrity/tests/conformance.test.ts",
+        "packages/civic-integrity/tests/wave10-compulsion.test.ts",
+        "packages/civic-integrity/tests/wave8-fixed-math.test.ts",
+        "packages/civic-integrity/tests/wave9-sdk-verifiers.test.ts",
+        "packages/civic-integrity/tests/wise.test.ts",
+        "packages/security/src/crypto-agility.test.ts",
+        "packages/security/src/pq-integration.test.ts"
+      ]
+    },
+    {
+      "primitive": "HMAC-SHA-256",
+      "library": "node:crypto",
+      "version": "runtime (node:crypto, Node 22)",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/testimony/key-commitment.ts",
+          "function": "testimonyDataKeyDigest"
+        },
+        {
+          "file": "packages/security/src/aead-hmac-commitment.ts",
+          "function": "openAeadHmacCommitment"
+        },
+        {
+          "file": "packages/security/src/aead-hmac-commitment.ts",
+          "function": "sealAeadHmacCommitment"
+        },
+        {
+          "file": "packages/security/src/aes-gcm-aad-commit.ts",
+          "function": "aesGcmDecryptWithAadCommit"
+        },
+        {
+          "file": "packages/security/src/aes-gcm-aad-commit.ts",
+          "function": "aesGcmEncryptWithAadCommit"
+        },
+        {
+          "file": "packages/security/src/hmac.ts",
+          "function": "hmacSha256Hex"
+        },
+        {
+          "file": "packages/security/src/pq-simulation-provider.ts",
+          "function": "SimulationPqSignatureProvider"
+        },
+        {
+          "file": "packages/security/src/simulation-key-seed.ts",
+          "function": "deriveSimulationKeySecrets"
+        },
+        {
+          "file": "packages/security/src/testimony-key-commitment.ts",
+          "function": "testimonyDataKeyCommitment"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/security/src/crypto-agility.test.ts"
+      ]
+    },
+    {
+      "primitive": "Hash functions",
+      "library": "@noble/hashes",
+      "version": "2.0.1",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        }
+      ],
+      "knownAnswerTests": []
+    },
+    {
+      "primitive": "ML-KEM-768 + X25519 hybrid KEM",
+      "library": "@noble/post-quantum",
+      "version": "0.5.4",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custodian-keys.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custodian-keys.ts",
+          "function": "createDecapsulationChallenge"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custodian-keys.ts",
+          "function": "proveDecapsulation"
+        },
+        {
+          "file": "packages/security/src/ceremony/session.ts",
+          "function": "must"
+        },
+        {
+          "file": "packages/security/src/crypto-inventory.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/envelope-hybrid-kem-aad.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/envelope-hybrid-kem-aad.ts",
+          "function": "openHybridKemRecipientEnvelope"
+        },
+        {
+          "file": "packages/security/src/envelope-hybrid-kem-aad.ts",
+          "function": "sealToHybridKemRecipient"
+        },
+        {
+          "file": "packages/security/src/envelope-hybrid-kem.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/envelope-hybrid-kem.ts",
+          "function": "generateHybridKemKeyPair"
+        },
+        {
+          "file": "packages/security/src/envelope-hybrid-kem.ts",
+          "function": "openEnvelopeHybridKem"
+        },
+        {
+          "file": "packages/security/src/envelope-hybrid-kem.ts",
+          "function": "sealEnvelopeHybridKem"
+        },
+        {
+          "file": "packages/security/src/local-test-pq-signer.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/pq-provider.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/pq-provider.ts",
+          "function": "createMlKem768Provider"
+        },
+        {
+          "file": "packages/security/src/pqc-library-selection.ts",
+          "function": "(module)"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/security/src/crypto-agility.test.ts",
+        "packages/security/src/pq-integration.test.ts"
+      ]
+    },
+    {
+      "primitive": "RFC 9162 Merkle tree",
+      "library": "packages/civic-integrity / packages/security (in-repo)",
+      "version": "in-repo",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/fuzz/civic-fuzz.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/fuzz/civic-fuzz.ts",
+          "function": "loadCivicVerifierVectors"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/index.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/transparency-log.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/transparency-log.ts",
+          "function": "TestimonyTransparencyLog"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/transparency-log.ts",
+          "function": "largestPowerOfTwoLessThan"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/transparency-log.ts",
+          "function": "subproofConsistency"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/transparency-log.ts",
+          "function": "testimonyLogInclusionPath"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/transparency-log.ts",
+          "function": "testimonyLogMerkleRoot"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/transparency-log.ts",
+          "function": "verifyTestimonyLogProofBundle"
+        },
+        {
+          "file": "packages/security/src/index.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "nodeHash"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "rfc9162ConsistencyProof"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "rfc9162InclusionProof"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "rfc9162LeafDigestHex"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "rfc9162MerkleRoot"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "rfc9162VerifyInclusion"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/civic-integrity/tests/conformance.test.ts",
+        "packages/civic-integrity/tests/wave10-compulsion.test.ts",
+        "packages/civic-integrity/tests/wave8-fixed-math.test.ts",
+        "packages/civic-integrity/tests/wave9-sdk-verifiers.test.ts",
+        "packages/civic-integrity/tests/wise.test.ts"
+      ]
+    },
+    {
+      "primitive": "RSASSA-PSS (RFC 9474 blind signatures)",
+      "library": "@cloudflare/blindrsa-ts",
+      "version": "0.4.6",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/privacy/participation-tokens.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/blind-rsa/blind-rsa.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/blind-rsa/blind-rsa.ts",
+          "function": "generateBlindRsaKeyPair"
+        },
+        {
+          "file": "packages/security/src/blind-rsa/blind-rsa.ts",
+          "function": "own"
+        },
+        {
+          "file": "packages/security/src/crypto-inventory.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/index.ts",
+          "function": "(module)"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/civic-integrity/tests/conformance.test.ts",
+        "packages/civic-integrity/tests/wave10-compulsion.test.ts",
+        "packages/civic-integrity/tests/wave8-fixed-math.test.ts",
+        "packages/civic-integrity/tests/wave9-sdk-verifiers.test.ts",
+        "packages/civic-integrity/tests/wise.test.ts",
+        "packages/security/src/crypto-agility.test.ts"
+      ]
+    },
+    {
+      "primitive": "RSASSA-PSS / RSA",
+      "library": "crate rsa",
+      "version": "0.9.8",
+      "usages": [
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/voucher_signature.rs",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/voucher_signature.rs",
+          "function": "verify_rfc9474_signature"
+        }
+      ],
+      "knownAnswerTests": []
+    },
+    {
+      "primitive": "SHA-256",
+      "library": "crate sha2",
+      "version": "0.10.8",
+      "usages": [
+        {
+          "file": "packages/sunrey-chain/rust/crates/crypto/src/suite.rs",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/distribution.rs",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/emission/civic_settlement_root.rs",
+          "function": "civic_settlement_root_digest"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/lib.rs",
+          "function": "skyrey_authority_manifest_keys_match_dev_key_derivation"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/lib.rs",
+          "function": "skyrey_testnet_v3_reversals_burn_overpays_and_replay_roots_stable"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/skyrey_emission_schedule.rs",
+          "function": "wise_parameter_set_for_epoch"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/skyrey_settlement.rs",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/voucher_pool.rs",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/native-assets/src/voucher_signature.rs",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/sunrey-chain/rust/crates/sdk/src/civic_verify.rs",
+          "function": "(module)"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/security/src/crypto-agility.test.ts",
+        "packages/security/src/pq-integration.test.ts"
+      ]
+    },
+    {
+      "primitive": "SHA-256",
+      "library": "node:crypto",
+      "version": "runtime (node:crypto, Node 22)",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/api/idempotency.ts",
+          "function": "hashCanonicalContent"
+        },
+        {
+          "file": "packages/civic-integrity/src/api/subject-representative-signing.ts",
+          "function": "canonicalSubjectRepresentativePayload"
+        },
+        {
+          "file": "packages/civic-integrity/src/api/subject-representative-signing.ts",
+          "function": "fixtureSeed"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "sha256File"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/canonical-report.ts",
+          "function": "reportBodyDigest"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/counsel-pack.ts",
+          "function": "sha256HexBuffer"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "deterministicBytes"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "eventStreamReplay"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "sha256Hex"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "testimonyKeyRecombination"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "testimonySealSplit"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "wiseSplitWorkload"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/recovery.ts",
+          "function": "runSkyReyCivicDisasterRecoveryDrill"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/reidentification.ts",
+          "function": "attackDpSeedMismatch"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/reidentification.ts",
+          "function": "attackKSuppressedCells"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/reidentification.ts",
+          "function": "attackTokenVoucherUnlinkable"
+        },
+        {
+          "file": "packages/civic-integrity/src/claim-engine/fixture-model.ts",
+          "function": "extractionDigest"
+        },
+        {
+          "file": "packages/civic-integrity/src/claim-engine/measurement/bootstrap.ts",
+          "function": "parseSeed"
+        },
+        {
+          "file": "packages/civic-integrity/src/claim-engine/measurement/split.ts",
+          "function": "splitDrawPpm"
+        },
+        {
+          "file": "packages/civic-integrity/src/codec/hash.ts",
+          "function": "civicDomainDigest"
+        },
+        {
+          "file": "packages/civic-integrity/src/evidence/merkle.ts",
+          "function": "hashSortedHexList"
+        },
+        {
+          "file": "packages/civic-integrity/src/evidence/observer-fixtures.ts",
+          "function": "fixtureObserverSeedHex"
+        },
+        {
+          "file": "packages/civic-integrity/src/evidence/snapshot.ts",
+          "function": "sha256HexContent"
+        },
+        {
+          "file": "packages/civic-integrity/src/graph/commitments/byte-span.ts",
+          "function": "civicSnapshotSliceSha256"
+        },
+        {
+          "file": "packages/civic-integrity/src/integrity-read/event-log-fixture.ts",
+          "function": "digest"
+        },
+        {
+          "file": "packages/civic-integrity/src/measures/c2g.ts",
+          "function": "digestDraws"
+        },
+        {
+          "file": "packages/civic-integrity/src/measures/lens/spec.ts",
+          "function": "digestMethodSources"
+        },
+        {
+          "file": "packages/civic-integrity/src/sources/canonical-text.ts",
+          "function": "snapshotCanonicalDigest"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/envelope.ts",
+          "function": "openTestimonyPlaintextAtPartner"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/envelope.ts",
+          "function": "sealTestimonyAtPartner"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/simulation-custodians.ts",
+          "function": "buildSimulationCustodianDirectory"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/simulation/records.ts",
+          "function": "simulationSealTestimonyRecord"
+        },
+        {
+          "file": "packages/civic-integrity/src/verification/assignment.ts",
+          "function": "assignRank"
+        },
+        {
+          "file": "packages/civic-integrity/src/verification/fixed.ts",
+          "function": "DetRng"
+        },
+        {
+          "file": "packages/civic-integrity/src/verification/fixtures/wave6-reference.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/verification/gold-tasks.ts",
+          "function": "deterministicGoldPoolItemId"
+        },
+        {
+          "file": "packages/civic-integrity/src/verification/identity.ts",
+          "function": "fixtureSecret"
+        },
+        {
+          "file": "packages/civic-integrity/src/verification/simulator/run-v2.ts",
+          "function": "seedBytes"
+        },
+        {
+          "file": "packages/civic-integrity/src/verification/simulator/run.ts",
+          "function": "seedBytes"
+        },
+        {
+          "file": "packages/security/src/aead-hmac-commitment.ts",
+          "function": "deriveSubkeys"
+        },
+        {
+          "file": "packages/security/src/crypto-binding.ts",
+          "function": "bindingDigest"
+        },
+        {
+          "file": "packages/security/src/hash.ts",
+          "function": "sha256Hex"
+        },
+        {
+          "file": "packages/security/src/pq-simulation-provider.ts",
+          "function": "hash"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "leafHash"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "nodeHash"
+        },
+        {
+          "file": "packages/security/src/rfc9162-merkle.ts",
+          "function": "rfc9162MerkleRoot"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/civic-integrity/tests/conformance.test.ts",
+        "packages/civic-integrity/tests/wave10-compulsion.test.ts",
+        "packages/civic-integrity/tests/wave5-a3-entailment-calibration.test.ts",
+        "packages/civic-integrity/tests/wave6-bridging.test.ts",
+        "packages/civic-integrity/tests/wave6-track-records.test.ts",
+        "packages/civic-integrity/tests/wave8-fixed-math.test.ts",
+        "packages/civic-integrity/tests/wave9-sdk-verifiers.test.ts",
+        "packages/civic-integrity/tests/wise.test.ts",
+        "packages/security/src/crypto-agility.test.ts",
+        "packages/security/src/pq-integration.test.ts"
+      ]
+    },
+    {
+      "primitive": "SHA-384",
+      "library": "node:crypto",
+      "version": "runtime (node:crypto, Node 22)",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/blind-rsa/blind-rsa.ts",
+          "function": "(module)"
+        }
+      ],
+      "knownAnswerTests": []
+    },
+    {
+      "primitive": "Shamir secret sharing over GF(2^8) (0x11B)",
+      "library": "packages/security (in-repo)",
+      "version": "in-repo",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/fuzz/civic-fuzz.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/fuzz/civic-fuzz.ts",
+          "function": "loadCivicVerifierVectors"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "testimonyKeyRecombination"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/performance.ts",
+          "function": "testimonySealSplit"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/recovery.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/recovery.ts",
+          "function": "buildDrillTestimonyShares"
+        },
+        {
+          "file": "packages/civic-integrity/src/assurance/recovery.ts",
+          "function": "runTestimonyCustodianToleranceDrill"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custody.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custody.ts",
+          "function": "combineShares"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/custody.ts",
+          "function": "splitDataKey"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/recovery.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/recovery.ts",
+          "function": "combineRemainingShares"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/rotation.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/rotation.ts",
+          "function": "combineRenewedShareForCustodian"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/shares.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/shares.ts",
+          "function": "combineTestimonySharesForVerification"
+        },
+        {
+          "file": "packages/civic-integrity/src/testimony/shares.ts",
+          "function": "splitTestimonyDataKey"
+        },
+        {
+          "file": "packages/security/src/index.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/shamir-gf256.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/shamir-gf256.ts",
+          "function": "gf256Div"
+        },
+        {
+          "file": "packages/security/src/shamir-gf256.ts",
+          "function": "shamirCombineGf256"
+        },
+        {
+          "file": "packages/security/src/shamir-gf256.ts",
+          "function": "shamirSplitGf256"
+        },
+        {
+          "file": "packages/security/src/shamir-share-renewal.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/shamir-share-renewal.ts",
+          "function": "evalZeroPoly"
+        },
+        {
+          "file": "packages/security/src/shamir/gf256.ts",
+          "function": "gf256Div"
+        },
+        {
+          "file": "packages/security/src/shamir/gf256.ts",
+          "function": "gf256Mul"
+        },
+        {
+          "file": "packages/security/src/shamir/gf256.ts",
+          "function": "gf256Pow"
+        },
+        {
+          "file": "packages/security/src/shamir/shamir.ts",
+          "function": "(module)"
+        },
+        {
+          "file": "packages/security/src/shamir/shamir.ts",
+          "function": "evalPolynomial"
+        },
+        {
+          "file": "packages/security/src/shamir/shamir.ts",
+          "function": "lagrangeAtZero"
+        },
+        {
+          "file": "packages/security/src/shamir/shamir.ts",
+          "function": "shamirCombineShares"
+        },
+        {
+          "file": "packages/security/src/shamir/shamir.ts",
+          "function": "shamirLagrangeCoefficientAtZero"
+        },
+        {
+          "file": "packages/security/src/shamir/shamir.ts",
+          "function": "shamirSplitSecret"
+        }
+      ],
+      "knownAnswerTests": [
+        "packages/civic-integrity/tests/conformance.test.ts",
+        "packages/civic-integrity/tests/wave10-compulsion.test.ts",
+        "packages/civic-integrity/tests/wave8-fixed-math.test.ts",
+        "packages/civic-integrity/tests/wave9-sdk-verifiers.test.ts",
+        "packages/civic-integrity/tests/wise.test.ts"
+      ]
+    },
+    {
+      "primitive": "X25519 / Ed25519 curves",
+      "library": "@noble/curves",
+      "version": "2.0.1",
+      "usages": [
+        {
+          "file": "packages/civic-integrity/src/assurance/audit-package.ts",
+          "function": "(module)"
+        }
+      ],
+      "knownAnswerTests": []
+    }
+  ]
+}

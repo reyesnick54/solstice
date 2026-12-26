@@ -6,6 +6,7 @@ import { encodeString } from '@solstice/sunrey-chain/blocks';
 import { civicDomainDigest } from '../codec/hash.ts';
 import { requireCanonicalCegUtcInstant } from '../graph/canonical-instant.ts';
 import { ONE } from '../verification/fixed.ts';
+import { assertCipCursorWithinBounds, assertCipJsonWithinBounds } from './input-bounds.ts';
 
 /** Closed API error codes for Wave 9 (P9.1). */
 export const CIP_API_ERROR_CODES = [
@@ -88,8 +89,29 @@ export function serializeCipJson(value: unknown): string {
   return JSON.stringify(value, cipJsonReplacer);
 }
 
+/**
+ * Parses an untrusted civic JSON body. Refuses oversized or over-nested text before parsing, and
+ * refuses strings or keys that are not well-formed Unicode: UTF-8 encoding maps a lone surrogate
+ * and U+FFFD to the same bytes, so accepting both would let two different inputs share a digest.
+ */
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u;
+
+/** Same result as String.prototype.isWellFormed (ES2024), which this repo's lib target lacks. */
+function isWellFormedUtf16(text: string): boolean {
+  return !LONE_SURROGATE.test(text);
+}
+
 export function parseCipJson<T = unknown>(text: string): T {
-  return JSON.parse(text) as T;
+  assertCipJsonWithinBounds(text);
+  if (!isWellFormedUtf16(text)) {
+    throw new TypeError('civic JSON contains a lone surrogate');
+  }
+  return JSON.parse(text, (key, value: unknown) => {
+    if (!isWellFormedUtf16(key) || (typeof value === 'string' && !isWellFormedUtf16(value))) {
+      throw new TypeError('civic JSON contains a lone surrogate');
+    }
+    return value;
+  }) as T;
 }
 
 export type CipPaginationCursorPayload = Readonly<{
@@ -118,11 +140,15 @@ export function encodeCipPaginationCursor(payload: CipPaginationCursorPayload): 
 }
 
 export function decodeCipPaginationCursor(encoded: string): CipPaginationCursorPayload {
+  assertCipCursorWithinBounds(encoded);
   let parsed: { asOfUtc?: string; position?: string; digest?: string };
   try {
     parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as typeof parsed;
   } catch {
     throw new TypeError('invalid pagination cursor encoding');
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    throw new TypeError('invalid pagination cursor shape');
   }
   if (typeof parsed.asOfUtc !== 'string' || typeof parsed.position !== 'string' || typeof parsed.digest !== 'string') {
     throw new TypeError('invalid pagination cursor shape');

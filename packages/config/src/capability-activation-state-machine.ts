@@ -6,7 +6,7 @@
  * remain necessary; they are not sufficient without ACTIVE state here.
  */
 
-import { createHash } from 'node:crypto';
+import { createHash, createPublicKey, verify as nodeVerify } from 'node:crypto';
 
 import { findLiveCapability, type LiveCapability, type LiveFundsClass } from './live-capabilities.ts';
 
@@ -331,11 +331,49 @@ export function getCapabilityActivationRecord(
   return store.get(capabilityId) ?? initialCapabilityActivationRecord(capabilityId);
 }
 
+const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
+
+/** Ed25519 verification with node:crypto, for records read from the production store. */
+export function verifyEd25519WithNodeCrypto(publicKey: Uint8Array, message: Uint8Array, signature: Uint8Array): boolean {
+  try {
+    const key = createPublicKey({ key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(publicKey)]), format: 'der', type: 'spki' });
+    return nodeVerify(null, Buffer.from(message), key, Buffer.from(signature));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A record in the production store counts as ACTIVE only when it carries evidence the committed
+ * production binding accepts and the distinct, verified human approvals its funds class requires.
+ * Writing `state: 'ACTIVE'` into the store directly therefore activates nothing (Wave 11 review).
+ */
+export function productionActivationRecordVerified(record: CapabilityActivationRecord): boolean {
+  if (record.state !== 'ACTIVE' || record.evidenceDigests === null) return false;
+  const capability = findLiveCapability(record.capabilityId);
+  if (!capability) return false;
+  if (!evidenceDigestsWellFormed(record.evidenceDigests) || !productionEvidenceAcceptsDigests(record.evidenceDigests)) {
+    return false;
+  }
+  return approvalsSatisfied({
+    capability,
+    evidenceDigests: record.evidenceDigests,
+    approvals: record.approvals,
+    proposerId: record.proposerId,
+    directory: PRODUCTION_APPROVER_DIRECTORY,
+    verifyEd25519: verifyEd25519WithNodeCrypto,
+  }).ok;
+}
+
 export function isCapabilityActivationStateActive(
   capabilityId: string,
   store: CapabilityActivationStore = productionCapabilityActivationStore,
 ): boolean {
-  return getCapabilityActivationRecord(capabilityId, store).state === 'ACTIVE';
+  const record = getCapabilityActivationRecord(capabilityId, store);
+  if (store === productionCapabilityActivationStore) {
+    return productionActivationRecordVerified(record);
+  }
+  return record.state === 'ACTIVE';
 }
 
 export type CapabilityTransitionResult =

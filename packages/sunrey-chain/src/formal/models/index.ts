@@ -23,6 +23,10 @@ import { createNativeAssetModel } from './native-asset.ts';
 import { createSignerModel } from './signer.ts';
 import { createValidatorEconomicsModel } from './validator-economics.ts';
 import { createValidatorSetModel } from './validator-set.ts';
+import { createCivicClaimStatusModel } from './civic-claim-status.ts';
+import { createSkyReyEmissionModel } from './skyrey-emission.ts';
+import { createScoreBlindnessI1Model } from './score-blindness-i1.ts';
+import { createTestimonyQuorumModel } from './testimony-quorum.ts';
 
 export function modelsForProfile(profile: FormalProfile) {
   const bounds = {
@@ -59,6 +63,10 @@ export function modelsForProfile(profile: FormalProfile) {
     createCapabilityMultiApprovalActivationModel(bounds),
     createGenesisExecutionAuthorizationModel(bounds),
     createWalletAuthorizationModel(bounds),
+    createCivicClaimStatusModel(bounds),
+    createSkyReyEmissionModel(bounds),
+    createScoreBlindnessI1Model(bounds),
+    createTestimonyQuorumModel(bounds),
   ] as FormalModel<unknown>[];
 }
 
@@ -85,3 +93,15 @@ export { createCapabilityActivationModel } from './capability-activation.ts';
 export { createCapabilityMultiApprovalActivationModel } from './capability-multi-approval-activation.ts';
 export { createGenesisExecutionAuthorizationModel } from './genesis-execution.ts';
 export { createWalletAuthorizationModel } from './wallet-authorization.ts';
+export {
+  createCivicClaimStatusModel,
+  createBrokenCivicClaimStatusModel,
+  FORMAL_CIVIC_CLAIM_TRANSITION_TABLE,
+} from './civic-claim-status.ts';
+export {
+  createSkyReyEmissionModel,
+  createBrokenSkyReyEmissionModel,
+  emissionModelArithmeticCheck,
+} from './skyrey-emission.ts';
+export { createScoreBlindnessI1Model, createBrokenScoreBlindnessI1Model } from './score-blindness-i1.ts';
+export { createTestimonyQuorumModel, createBrokenTestimonyQuorumModel } from './testimony-quorum.ts';

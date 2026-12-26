@@ -29,8 +29,10 @@ export const COUNSEL_PACK_FOOTER = COUNSEL_PACK_HEADER;
 
 export const COUNSEL_PACK_MANIFEST_SCHEMA_ID = 'cip.counsel_pack_manifest.v1' as const;
 
-export const SKYREY_THREAT_REGISTER_REL = 'docs/assurance/skyrey-threat-register.v1.json' as const;
-export const SKYREY_GO_NO_GO_REL = 'docs/assurance/skyrey-go-no-go-report.v1.json' as const;
+/** The one SkyRey threat register (P11.1), checked by scripts/check-skyrey-threat-coverage.mjs. */
+export const SKYREY_THREAT_REGISTER_REL = 'docs/architecture/threat-models/skyrey-threat-register.json' as const;
+/** The latest go/no-go report (P11.6), written by `npm run skyrey:go-no-go`. */
+export const SKYREY_GO_NO_GO_REL = 'docs/assurance/skyrey-go-no-go-latest.json' as const;
 
 function sha256HexBuffer(buf: Buffer): string {
   return createHash('sha256').update(buf).digest('hex');
@@ -95,14 +97,33 @@ export function loadSkyreyThreatRegister(repoRoot: string): SkyreyAssuranceRegis
   });
 }
 
+/**
+ * Pins the go/no-go report by its `reportDigest`, which excludes `runMetadata` (wall-clock time),
+ * so regenerating the report with the same inputs leaves every counsel pack byte-identical.
+ */
 export function loadSkyreyGoNoGoReport(repoRoot: string): SkyreyAssuranceRegister {
   const rawText = readRepoText(repoRoot, SKYREY_GO_NO_GO_REL);
-  const raw = JSON.parse(rawText) as unknown;
-  return Object.freeze({
-    schemaId: SKYREY_GO_NO_GO_REL,
-    digest: sha256HexUtf8(rawText.trimEnd()),
-    raw,
-  });
+  const raw = JSON.parse(rawText) as { reportDigest?: unknown };
+  if (typeof raw.reportDigest !== 'string' || !/^[0-9a-f]{64}$/.test(raw.reportDigest)) {
+    throw new Error(`${SKYREY_GO_NO_GO_REL}: reportDigest missing`);
+  }
+  return Object.freeze({ schemaId: SKYREY_GO_NO_GO_REL, digest: raw.reportDigest, raw });
+}
+
+type ThreatRow = { threatId: string; layer: string; status: string; adversary: string; reason?: string; residualRisk?: string };
+type GoNoGoMetricRow = { metricId: string; status: string; provenance: string; countsForGo: boolean; observed: string; target: string };
+
+function threatOpenItems(register: SkyreyAssuranceRegister): readonly string[] {
+  const rows = ((register.raw as { threats?: ThreatRow[] }).threats ?? []).filter((row) => row.status !== 'COVERED');
+  return rows.map((row) => `${row.threatId} (${row.layer}, ${row.status}): ${row.adversary} — ${row.reason ?? row.residualRisk ?? 'see register'}`);
+}
+
+function goNoGoOpenItems(report: SkyreyAssuranceRegister): readonly string[] {
+  const raw = report.raw as { decision?: string; metrics?: GoNoGoMetricRow[] };
+  const items = (raw.metrics ?? [])
+    .filter((m) => m.status !== 'MET' || !m.countsForGo)
+    .map((m) => `${m.metricId}: ${m.status} (observed ${m.observed}, target ${m.target}, ${m.provenance}${m.countsForGo ? '' : ', does not count for GO'})`);
+  return [`decision: ${raw.decision ?? 'unknown'}`, ...items];
 }
 
 function formatFileRef(repoRoot: string, path: string, line: number, note: string): string {
@@ -178,23 +199,20 @@ function renderTopicMarkdown(
     lines.push(formatFileRef(input.repoRoot, param.codeRef.path, param.codeRef.line, param.codeRef.note));
   }
   lines.push('');
-  lines.push('## Threat register excerpt (digest pinned)');
+  lines.push('## Known limits and open items');
   lines.push('');
-  lines.push(`Register file: \`${SKYREY_THREAT_REGISTER_REL}\``);
-  lines.push(`Content digest: \`${input.threatRegister.digest}\``);
+  lines.push(`Threat register: \`${SKYREY_THREAT_REGISTER_REL}\` (content digest \`${input.threatRegister.digest}\`)`);
+  const threatItems = threatOpenItems(input.threatRegister);
   lines.push('');
-  lines.push('## Go / no-go report excerpt (digest pinned)');
-  lines.push('');
-  lines.push(`Report file: \`${SKYREY_GO_NO_GO_REL}\``);
-  lines.push(`Content digest: \`${input.goNoGo.digest}\``);
-  const openItems = (input.goNoGo.raw as { openItems?: string[] }).openItems ?? [];
-  if (openItems.length > 0) {
-    lines.push('');
-    lines.push('Open items cited from report:');
-    for (const item of openItems) {
-      lines.push(`- ${item}`);
-    }
+  if (threatItems.length === 0) {
+    lines.push('- Every registered threat is COVERED by a control and a test.');
+  } else {
+    for (const item of threatItems) lines.push(`- ${item}`);
   }
+  lines.push('');
+  lines.push(`Go / no-go report: \`${SKYREY_GO_NO_GO_REL}\` (report digest \`${input.goNoGo.digest}\`)`);
+  lines.push('');
+  for (const item of goNoGoOpenItems(input.goNoGo)) lines.push(`- ${item}`);
   lines.push('');
   lines.push(COUNSEL_PACK_FOOTER);
   return lines.join('\n');
@@ -288,7 +306,7 @@ export function generateCounselPack(input: {
 
   assertCounselPackNoTestimonyProhibitedFields(manifestObject);
 
-  const allFiles: CounselPackManifestFile[] = Object.freeze([
+  const allFiles: readonly CounselPackManifestFile[] = Object.freeze([
     Object.freeze({ path: packPath, digest: packDigest }),
     Object.freeze({ path: manifestPath, digest: manifestFileDigest }),
   ]);

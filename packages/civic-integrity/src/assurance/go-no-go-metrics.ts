@@ -14,7 +14,7 @@ import {
   loadEngineEvaluationItems,
   GoldSetCalibrationSetPort,
 } from '../claim-engine/measurement/index.ts';
-import { computeClaimMetrics } from '../gate/runtime.ts';
+import { computeClaimMetrics, evaluateC4CorroborationV2 } from '../gate/runtime.ts';
 import { detectCollusionAndCapInfluence } from '../verification/collusion.ts';
 import { q } from '../verification/fixed.ts';
 import { buildWave6ReferenceScenario } from '../verification/fixtures/wave6-reference.ts';
@@ -253,7 +253,12 @@ function metricBridgingHealth(provenance: AssuranceProvenance): SkyReyGoNoGoMetr
     issuerByVoter: scenario.issuerByVoter,
   });
   const claimIds = [...new Set(scenario.ratings.map((r) => r.claimId))].sort();
-  const phiMin = SKYREY_VERIFICATION_PARAMS_TESTNET_V2.phiMinQ32;
+  const params = SKYREY_VERIFICATION_PARAMS_TESTNET_V2;
+  // Spec §22: share of corroborations whose supporting dispersion clears δ with margin. The margin is
+  // 10% of δ (integer Q32). Before Wave 11 reconciliation this compared |supporting − opposing| with a
+  // fixed 0.8 over every claim, which is not the spec's population or threshold and always read 0%.
+  const margin = params.deltaQ32 / 10n;
+  let corroborations = 0;
   let healthy = 0;
   for (const claimId of claimIds) {
     const metrics = computeClaimMetrics({
@@ -266,25 +271,21 @@ function metricBridgingHealth(provenance: AssuranceProvenance): SkyReyGoNoGoMetr
       cappedWeights: collusion.cappedWeights,
       coordinationFlagged: collusion.coordinationFlags.get(claimId) === true,
       minCoreRatings: 3,
-      phiMinQ32: phiMin,
+      phiMinQ32: params.phiMinQ32,
     });
-    const margin =
-      metrics.supportingDispersionQ32 >= metrics.opposingDispersionQ32
-        ? metrics.supportingDispersionQ32 - metrics.opposingDispersionQ32
-        : metrics.opposingDispersionQ32 - metrics.supportingDispersionQ32;
-    if (margin >= q(8n, 10n)) {
-      healthy += 1;
-    }
+    if (!evaluateC4CorroborationV2(metrics, params)) continue;
+    corroborations += 1;
+    if (metrics.supportingDispersionQ32 >= params.deltaQ32 + margin) healthy += 1;
   }
-  const pct = claimIds.length === 0 ? 0 : (healthy * 100) / claimIds.length;
-  const status: GoNoGoMetricStatus = pct > 80 ? 'MET' : 'NOT_MET';
+  const pct = corroborations === 0 ? 0 : (healthy * 100) / corroborations;
+  const status: GoNoGoMetricStatus = corroborations === 0 ? 'NO_DATA' : pct > 80 ? 'MET' : 'NOT_MET';
   return withCounts(
     Object.freeze({
       metricId: 'bridging_health_dispersion_delta_margin',
-      definition: 'Percent of bridged claims whose supporting/opposing dispersion delta margin exceeds 0.8 (Q32).',
+      definition: 'Share of corroborated claims whose supporting dispersion is at least δ plus a 10% margin.',
       dataSource: 'Wave 6 reference scenario gate metrics',
       target: '>80%',
-      observed: `${pct.toFixed(2)}%`,
+      observed: corroborations === 0 ? 'no corroborations' : `${pct.toFixed(2)}% of ${corroborations}`,
       status,
       provenance,
     }),

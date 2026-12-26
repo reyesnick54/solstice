@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const { runSkyReyGoNoGoAssurance } = await import(
-  '../packages/civic-integrity/src/assurance/trust-metrics-go-no-go.ts'
+  '../packages/civic-integrity/src/assurance/go-no-go.ts'
 );
 
 const wallClockUtc = process.env.SKYREY_GONOGO_WALL_CLOCK ?? new Date().toISOString();

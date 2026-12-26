@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { lintSkyReyCipBoundary, lintSkyReyCipSource } from './skyrey-constitution.ts';
+import { lintSkyReyCipBoundary, lintSkyReyCipSource, lintTestimonyVaultP101 } from './skyrey-constitution.ts';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 
@@ -201,6 +201,18 @@ describe('SkyRey / Civic Integrity Protocol constitution guards', () => {
     const source = 'export const MAX_NATIVE_ASSETS = 2;\n';
     const hit = lintSkyReyCipSource(rel, source, REPO_ROOT).find((r) => r.rule === 'cip-no-native-asset-count-cap');
     assert.ok(hit);
+  });
+
+  it('P10.1 boundary: assurance may use the vault entry point, never a deep testimony module', () => {
+    const rule = 'cip-p10-1-testimony-plaintext-boundary';
+    const hits = (rel: string, spec: string) =>
+      lintTestimonyVaultP101(rel, `import { x } from '${spec}';\n`).filter((r) => r.rule === rule).length;
+    const assurance = 'packages/civic-integrity/src/assurance/fuzz/civic-fuzz.ts';
+    assert.equal(hits(assurance, '../../testimony/index.ts'), 0);
+    assert.equal(hits(assurance, '@solstice/civic-integrity/testimony'), 0);
+    assert.equal(hits(assurance, '../../testimony/release/schema.ts'), 1);
+    assert.equal(hits(assurance, '../../testimony/flags.ts'), 1);
+    assert.equal(hits('packages/civic-integrity/src/api/integrity/routes.ts', '../../testimony/index.ts'), 1);
   });
 
   it('registers SkyRey guards in lint:architecture', () => {

@@ -3,6 +3,7 @@
  * SkyRey Wave 11 — full architecture qualification (smoke by default; --extended for fuzz/formal/perf full).
  */
 import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,8 +27,45 @@ function gitSha() {
   return result.status === 0 ? result.stdout.trim() : '0000000000000000000000000000000000000000';
 }
 
-function digestStdout(text) {
+function sha256(text) {
   return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+function readJson(rel) {
+  try {
+    return JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Deterministic evidence for a step: the digest of what the step checked or produced (never its
+ * console output, which carries timings). Steps without an artifact record `stepId:status`.
+ */
+function stepEvidenceDigest(stepId, status) {
+  const file = (rel) => {
+    try {
+      return sha256(readFileSync(join(ROOT, rel), 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  let artifact = null;
+  if (stepId === 'check:skyrey-threats') artifact = file('docs/architecture/threat-models/skyrey-threat-register.json');
+  else if (stepId === 'check:skyrey-findings') artifact = file('docs/assurance/skyrey-findings.json');
+  else if (stepId === 'skyrey:go-no-go') artifact = readJson('docs/assurance/skyrey-go-no-go-latest.json')?.reportDigest ?? null;
+  else if (stepId === 'skyrey:audit-package') artifact = readJson('docs/assurance/skyrey-audit-package/manifest.json')?.digest ?? null;
+  else if (stepId === 'skyrey:counsel-packs') {
+    const dir = join(ROOT, 'docs/assurance/counsel-packs');
+    const digests = existsSync(dir)
+      ? readdirSync(dir).sort().map((topic) => readJson(`docs/assurance/counsel-packs/${topic}/manifest.json`)?.packDigest ?? '')
+      : [];
+    artifact = sha256(digests.join('\n'));
+  } else if (stepId === 'skyrey:capability-state-proof') {
+    artifact = file('packages/config/src/live-capabilities.ts');
+  }
+  return sha256(`${stepId}:${status}:${artifact ?? ''}`);
 }
 
 function runNpmScript(script) {
@@ -63,9 +101,8 @@ for (const stepId of stepIds) {
   console.log(`[skyrey:qualify] >>> ${stepId}`);
   const run = runNpmScript(stepId);
   durationsMs[stepId] = run.durationMs;
-  const combined = `${run.stdout}\n${run.stderr}`;
-  const evidenceDigest = digestStdout(combined.slice(0, 64_000));
   const pass = run.status === 0;
+  const evidenceDigest = stepEvidenceDigest(stepId, pass ? 'PASS' : 'FAIL');
 
   if (stepId === 'test:fuzz-smoke') {
     fuzzSmokePassed = pass;
@@ -82,7 +119,7 @@ for (const stepId of stepIds) {
       stepId,
       status: pass ? 'PASS' : 'FAIL',
       evidenceDigest,
-      ...(pass ? {} : { detail: (run.stderr || run.stdout).trim().slice(0, 2000) }),
+      ...(pass ? {} : { detail: (run.stderr || run.stdout).trim().slice(-2000) }),
     }),
   );
 

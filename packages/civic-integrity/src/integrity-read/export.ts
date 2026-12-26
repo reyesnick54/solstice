@@ -5,6 +5,7 @@ import type { UtcInstant } from '@solstice/domain';
 
 import type { IntegrityFixtureCatalog } from './fixture-catalog.ts';
 import { DEFAULT_INTEGRITY_AS_OF, parseGraphMode, parseIntegrityAsOf } from './request.ts';
+import { assertCipCursorWithinBounds } from '../api/input-bounds.ts';
 
 export const CIVIC_INTEGRITY_EXPORT_MANIFEST_SCHEMA = 'sunrey.civic_integrity.export_manifest.v1' as const;
 export const CIVIC_INTEGRITY_EXPORT_RECORD_SCHEMA = 'sunrey.civic_integrity.export_record.v1' as const;
@@ -57,15 +58,19 @@ export function decodeIntegrityExportCursor(raw: string | undefined): IntegrityE
   if (!raw) {
     return Object.freeze({ offset: 0 });
   }
+  assertCipCursorWithinBounds(raw);
+  let parsed: unknown;
   try {
-    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as { offset?: number };
-    if (typeof parsed.offset !== 'number' || parsed.offset < 0 || !Number.isInteger(parsed.offset)) {
-      throw new Error('invalid cursor');
-    }
-    return Object.freeze({ offset: parsed.offset });
+    parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
   } catch {
-    return Object.freeze({ offset: 0 });
+    throw new TypeError('invalid export cursor encoding');
   }
+  const offset = (parsed as { offset?: unknown } | null)?.offset;
+  if (typeof offset !== 'number' || offset < 0 || !Number.isSafeInteger(offset)) {
+    // A malformed cursor is refused; it never silently restarts the export from offset 0.
+    throw new TypeError('invalid export cursor');
+  }
+  return Object.freeze({ offset });
 }
 
 function collectExportLines(catalog: IntegrityFixtureCatalog, asOf: UtcInstant): readonly IntegrityExportRecordLine[] {

@@ -1,0 +1,34 @@
+{
+  "schema": "sunrey.skyrey.civic_fuzz_regressions.v1",
+  "note": "Inputs that broke a civic boundary when first fuzzed (Wave 11 / P11.2). Each stays here as a permanent replay case.",
+  "cases": [
+    {
+      "regressionId": "SKYREY-FUZZ-001",
+      "target": "civic.json.lone_surrogate",
+      "input": "{\"subjectId\":\"x\\ud800\"}",
+      "expect": "REJECTED",
+      "finding": "UTF-8 encoding maps a lone surrogate and U+FFFD to the same bytes, so two different civic inputs could share a digest; parseCipJson now refuses strings that are not well formed."
+    },
+    {
+      "regressionId": "SKYREY-FUZZ-002",
+      "target": "civic.measures.export_cursor",
+      "input": { "asOfUtc": "2026-06-30T12:00:00.000Z", "lensId": "lens.fuzz", "domainId": "domain.fuzz" },
+      "expect": "ROUND_TRIP",
+      "finding": "encodeExportCursor encoded a SHA-256 digest of the cursor instead of the cursor, so a returned measure export cursor could never be decoded."
+    },
+    {
+      "regressionId": "SKYREY-FUZZ-003",
+      "target": "civic.api.export_cursor",
+      "input": "bm90LWEtY3Vyc29y",
+      "expect": "REJECTED",
+      "finding": "decodeIntegrityExportCursor silently reset a malformed cursor to offset 0, restarting the export; it now refuses the cursor."
+    },
+    {
+      "regressionId": "SKYREY-FUZZ-004",
+      "target": "civic.json.bounds",
+      "input": { "depth": 65 },
+      "expect": "REJECTED",
+      "finding": "Civic JSON bodies and cursors had no size or nesting limit; limits are now checked before parsing."
+    }
+  ]
+}

@@ -9,7 +9,11 @@ export function normalizeMacroReleaseInstant(
   localIso: string,
   offsetMinutesEastOfUtc: number,
 ): UtcInstant {
-  const localMs = Date.parse(localIso);
+  // A wall-clock time with no zone must be read as UTC here; Date.parse would use the host zone.
+  if (/(Z|[+-]\d{2}:?\d{2})$/.test(localIso)) {
+    throw new Error(`macro release local time must not carry a zone: ${localIso}`);
+  }
+  const localMs = Date.parse(`${localIso}Z`);
   if (!Number.isFinite(localMs)) {
     throw new Error(`invalid macro release timestamp: ${localIso}`);
   }

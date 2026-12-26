@@ -35,6 +35,14 @@ describe('P11.8 — SkyRey counsel evidence packs', () => {
     });
   }
 
+  it('every topic generates with resolvable file references', () => {
+    const topics = listCounselPackTopicIds();
+    assert.equal(topics.length, 9);
+    for (const topicId of topics) {
+      assert.doesNotThrow(() => assertCounselPackFileReferencesResolve(REPO_ROOT, topicId), topicId);
+    }
+  });
+
   it('requires every parameter legalReviewState RESEARCH_REQUIRED', () => {
     for (const topicId of listCounselPackTopicIds()) {
       assert.doesNotThrow(() => assertCounselPackFileReferencesResolve(REPO_ROOT, topicId));

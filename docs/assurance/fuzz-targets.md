@@ -31,10 +31,33 @@ Statuses are engineering coverage, not a verification certificate.
 | state-root | multi-replica sequences | IMPLEMENTED | economic campaign replicas |
 | replay | `sunrey-test replay` | IMPLEMENTED | TS CLI + Rust bin |
 | resource exhaustion | oversized / nested / huge counts / future height | IMPLEMENTED | explicit bounds in protocol fuzz |
-| civic | domain-tagged codec digests | IMPLEMENTED | `packages/civic-integrity/src/assurance/fuzz/civic-fuzz.ts` (48 smoke / 512 extended) |
-| civic | claim status random walks | IMPLEMENTED | DetRng property sequences in `src/assurance/property-sequences.ts` |
-| formal verification | machine-checked proofs | NOT_APPLICABLE | out of scope |
-| civic formal | CIP invariant twins I1–I7 | IMPLEMENTED | bounded explicit-state models; see `docs/assurance/skyrey-formal-models.md` |
+| civic | `civic.codec.length_prefix` — u32-BE length prefix, domain-separated digests, lone-surrogate refusal | IMPLEMENTED | `packages/civic-integrity/src/assurance/fuzz/civic-fuzz.ts` |
+| civic | `civic.instant.canonical` — canonical UTC instants are idempotent; others refused | IMPLEMENTED | same |
+| civic | `civic.json.bounds` — oversized and over-nested JSON refused before parsing | IMPLEMENTED | `src/api/input-bounds.ts` |
+| civic | `civic.api.request_context` — asOf / mode / cursor / page-size parsing | IMPLEMENTED | same |
+| civic | `civic.api.i4_query_guard` — every I4 forbidden query parameter refused (any case) | IMPLEMENTED | same |
+| civic | `civic.api.pagination_cursor` — round trip, integrity digest, size limit | IMPLEMENTED | same |
+| civic | `civic.api.export_cursor` — round trip; malformed cursors refused, never reset to 0 | IMPLEMENTED | same |
+| civic | `civic.measures.export_cursor` — round trip; extra fields refused | IMPLEMENTED | same |
+| civic | `civic.events.resume` — Last-Event-ID / fromSequence / subscribe never throw; list limits | IMPLEMENTED | same |
+| civic | `civic.api.subject_representative_signature` — one-field mutations of a signed request refused | IMPLEMENTED | same |
+| civic | `civic.verifier.envelope` — one-field and truncation mutations refused | IMPLEMENTED | same |
+| civic | `civic.verifier.inclusion` — leaf / root / sibling / count mutations refused | IMPLEMENTED | same |
+| civic | `civic.verification.ballot_commit_reveal` — malformed commits and reveals refused; store unchanged | IMPLEMENTED | same |
+| civic | `civic.testimony.release_schema` — random objects never validate as DP releases | IMPLEMENTED | same |
+| civic | `civic.testimony.log_inclusion` — RFC 9162 inclusion mutations refused | IMPLEMENTED | same |
+| civic | `civic.testimony.shamir_combine` — 3-of-5 recovers; 2 shares, duplicates and tampered shares never recover | IMPLEMENTED | same |
+| civic | `civic.status.random_walk` — claim status random walks stay on the allowed table | IMPLEMENTED | `src/assurance/fuzz/property-sequences.ts` |
+| civic | gate inputs (full epoch) | PARTIAL | adversarial gate inputs are exercised by the P11.6 brigading campaign (`src/assurance/brigading-campaign.ts`), not by a byte-level fuzz target |
+| civic | Claim Engine model output | PARTIAL | covered by the Wave 5 strict-schema parser tests; no byte-level fuzz target yet |
+| civic differential | envelope + inclusion verifiers: TypeScript, browser, Rust | IMPLEMENTED | corpus `tests/assurance/corpus/skyrey/civic-verifier-differential-v1.json`; Rust `crates/sdk/tests/civic_differential_corpus.rs` |
+| civic regressions | permanent replay cases | IMPLEMENTED | `tests/assurance/corpus/skyrey/regressions-v1.json`, replayed by `tests/skyrey-fuzz.test.ts` |
+| skyrey chain payloads | EvidenceAnchor civic purposes, EMIT_EPOCH, voucher redemption | IMPLEMENTED | `crates/assurance/tests/skyrey_civic_payload_fuzz.rs` (256 cases, fixed seed) |
+| civic formal | CIVIC_CLAIM_STATUS, SKYREY_EMISSION, SCORE_BLINDNESS_I1, TESTIMONY_QUORUM | IMPLEMENTED | chain formal registry; see `docs/assurance/skyrey-formal-models.md` |
+
+Civic targets use the same FUZZ_SMOKE / FUZZ_EXTENDED profiles (48 / 256 cases per target; three heavier
+targets run one eighth of that) with seed 1102 by default (`FUZZ_SEED` overrides). The run summary states
+"no failure found in N cases with seed S".
 
 Property counts (smoke profile, seed 56):
 
