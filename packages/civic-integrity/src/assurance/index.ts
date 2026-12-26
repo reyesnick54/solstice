@@ -127,3 +127,5 @@ export {
   type ReidentificationAttackId,
   type ReidentificationSuiteReportV1,
 } from './reidentification.ts';
+
+export * from './activation-state-machine.ts';
