@@ -57,6 +57,14 @@ describe('P11.8 — SkyRey counsel evidence packs', () => {
     }
   });
 
+  it('keeps counsel JSON denylist aligned with testimony prohibited fields', async () => {
+    const { COUNSEL_PACK_PROHIBITED_JSON_KEYS } = await import(
+      '@solstice/civic-integrity/assurance'
+    );
+    const { TESTIMONY_PROHIBITED_FIELDS } = await import('@solstice/civic-integrity/testimony');
+    assert.deepEqual([...COUNSEL_PACK_PROHIBITED_JSON_KEYS], [...TESTIMONY_PROHIBITED_FIELDS]);
+  });
+
   it('rejects CONFIRMED_BY_COUNSEL wording outside code ticks', () => {
     const hits = scanCounselPackConclusionPhrases('Status may not read CONFIRMED_BY_COUNSEL in prose.');
     assert.ok(hits.includes('CONFIRMED_BY_COUNSEL'));

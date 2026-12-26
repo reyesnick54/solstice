@@ -354,4 +354,5 @@ export {
   assertCounselPackNoTestimonyProhibitedFields,
   scanCounselPackConclusionPhrases,
   COUNSEL_PACK_FORBIDDEN_PHRASES,
+  COUNSEL_PACK_PROHIBITED_JSON_KEYS,
 } from './counsel-safety.ts';
