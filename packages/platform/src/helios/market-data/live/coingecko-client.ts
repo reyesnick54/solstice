@@ -20,7 +20,7 @@ export const M06_TO_AAF09_INSTRUMENT: Readonly<Record<string, string>> = Object.
 
 export class LiveCoingeckoMarketDataClient {
   private readonly env: LiveCapabilityEnv;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
   private readonly rateLimiter: HeliosLiveMarketRateLimiter;
   private readonly clock: HeliosLiveMarketClock;
   private readonly adapter: ReturnType<typeof createCoingeckoReferenceAdapter>;
@@ -33,7 +33,7 @@ export class LiveCoingeckoMarketDataClient {
     readonly activationStore?: CapabilityActivationStore;
   }) {
     this.env = input.env ?? process.env;
-    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : {};
     assertLiveCapabilityActive('helios.data.market', this.env, this.liveCapabilityOptions);
     this.clock = input.clock;
     this.rateLimiter = input.rateLimiter ?? new HeliosLiveMarketRateLimiter(input.clock);

@@ -86,7 +86,7 @@ export class HeliosOrderLifecycleService {
   private readonly preTrade?: HeliosPreTradeFirewallPort;
   private readonly liveCapability: string | null;
   private readonly liveEnv: LiveCapabilityEnv | undefined;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
   readonly store: InMemoryHeliosOrderLifecycleStore;
 
   constructor(input: {
@@ -104,7 +104,7 @@ export class HeliosOrderLifecycleService {
   }) {
     this.liveCapability = input.liveCapability ?? null;
     this.liveEnv = input.liveEnv;
-    this.liveCapabilityOptions = input.liveCapabilityOptions;
+    this.liveCapabilityOptions = input.liveCapabilityOptions ?? {};
     this.clock = input.clock;
     if (input.evidence) {
       this.evidence = input.evidence;

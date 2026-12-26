@@ -39,7 +39,7 @@ export class LiveAlpacaTransport implements AlpacaTransport {
   private readonly capabilityId: AlpacaLiveCapabilityId;
   private readonly tradingBase: string;
   private readonly env: LiveCapabilityEnv;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
@@ -52,7 +52,7 @@ export class LiveAlpacaTransport implements AlpacaTransport {
   }) {
     this.capabilityId = input.capabilityId;
     this.env = input.env ?? process.env;
-    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : {};
     if (input.capabilityId === ALPACA_PAPER_LIVE_CAPABILITY) {
       assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env, this.liveCapabilityOptions);
     } else {

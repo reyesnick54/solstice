@@ -24,11 +24,11 @@ const ALPACA_PAPER_BASE = 'https://paper-api.alpaca.markets';
  */
 export class LiveAlpacaPaperTransport implements AlpacaTransport {
   private readonly env: LiveCapabilityEnv;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
 
   constructor(input: { readonly env?: LiveCapabilityEnv; readonly activationStore?: CapabilityActivationStore } = {}) {
     this.env = input.env ?? process.env;
-    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : {};
     assertLiveCapabilityActive('helios.broker.alpaca_paper', this.env, this.liveCapabilityOptions);
   }
 

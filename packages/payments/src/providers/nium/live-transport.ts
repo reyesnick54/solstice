@@ -37,7 +37,7 @@ type FetchLike = (
 export class LiveNiumTransport implements NiumTransport {
   readonly environment: 'sandbox' | 'production';
   private readonly env: LiveCapabilityEnv;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
@@ -48,7 +48,7 @@ export class LiveNiumTransport implements NiumTransport {
     readonly activationStore?: CapabilityActivationStore;
   } = {}) {
     this.env = input.env ?? process.env;
-    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : {};
     assertLiveCapabilityActive('treasury.payouts.nium', this.env, this.liveCapabilityOptions);
     this.environment = this.env.SUNREY_NIUM_ENVIRONMENT === 'production' ? 'production' : 'sandbox';
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);

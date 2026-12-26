@@ -32,7 +32,7 @@ type FetchLike = (
 
 export class AlpacaPaperTransport {
   private readonly env: LiveCapabilityEnv;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
@@ -43,7 +43,7 @@ export class AlpacaPaperTransport {
     readonly activationStore?: CapabilityActivationStore;
   } = {}) {
     this.env = input.env ?? process.env;
-    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : {};
     assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env, this.liveCapabilityOptions);
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
     this.timeoutMs = input.timeoutMs ?? 10_000;

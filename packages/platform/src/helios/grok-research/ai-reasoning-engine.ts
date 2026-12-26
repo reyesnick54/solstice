@@ -70,7 +70,7 @@ export function createResearchReasoningEngineFromEnv(ports: AiResearchReasoningE
 export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine {
   readonly providerId = 'HELIOS_AI_RUNTIME';
   private readonly env: NodeJS.ProcessEnv;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
   private readonly s3m: AiInferenceProvider;
   private readonly anthropic: AiInferenceProvider;
   private readonly xai: AiInferenceProvider;
@@ -78,7 +78,7 @@ export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine
 
   constructor(ports: AiResearchReasoningEnginePorts) {
     this.env = ports.env ?? process.env;
-    this.liveCapabilityOptions = ports.liveCapabilityOptions;
+    this.liveCapabilityOptions = ports.liveCapabilityOptions ?? {};
     const secrets = new EnvVarSecretProvider(this.env);
     this.s3m = ports.s3m ?? new S3mAiProvider({ clock: ports.clock, config: { env: this.env } });
     this.anthropic = ports.anthropic ?? new AnthropicAiProvider({

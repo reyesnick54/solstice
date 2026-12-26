@@ -19,7 +19,7 @@ type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
 export class LiveKrakenPublicMarketDataClient {
   private readonly env: LiveCapabilityEnv;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly rateLimiter: HeliosLiveMarketRateLimiter;
   private readonly timeoutMs: number;
@@ -34,7 +34,7 @@ export class LiveKrakenPublicMarketDataClient {
     readonly activationStore?: CapabilityActivationStore;
   }) {
     this.env = input.env ?? process.env;
-    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : {};
     assertLiveCapabilityActive('helios.data.market', this.env, this.liveCapabilityOptions);
     this.fetchFn = input.fetchFn ?? fetch;
     this.clock = input.clock;

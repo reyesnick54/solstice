@@ -20,7 +20,7 @@ export type SecCompanyFactsPayload = Record<string, unknown>;
 
 export class HeliosSecEdgarLiveTransport {
   private readonly env: LiveCapabilityEnv;
-  private readonly liveCapabilityOptions?: ResolveLiveCapabilitiesOptions;
+  private readonly liveCapabilityOptions: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
   private lastRequestMs = 0;
@@ -32,7 +32,7 @@ export class HeliosSecEdgarLiveTransport {
     readonly activationStore?: CapabilityActivationStore;
   } = {}) {
     this.env = input.env ?? process.env;
-    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : undefined;
+    this.liveCapabilityOptions = input.activationStore ? { activationStore: input.activationStore } : {};
     assertLiveCapabilityActive('helios.data.public', this.env, this.liveCapabilityOptions);
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
     this.timeoutMs = input.timeoutMs ?? 20_000;
