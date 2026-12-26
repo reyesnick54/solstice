@@ -1,0 +1,1 @@
+\* Reference spec for testimony vault switched-off posture (Wave 10 / 11).

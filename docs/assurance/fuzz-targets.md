@@ -31,7 +31,10 @@ Statuses are engineering coverage, not a verification certificate.
 | state-root | multi-replica sequences | IMPLEMENTED | economic campaign replicas |
 | replay | `sunrey-test replay` | IMPLEMENTED | TS CLI + Rust bin |
 | resource exhaustion | oversized / nested / huge counts / future height | IMPLEMENTED | explicit bounds in protocol fuzz |
+| civic | domain-tagged codec digests | IMPLEMENTED | `packages/civic-integrity/src/assurance/fuzz/civic-fuzz.ts` (48 smoke / 512 extended) |
+| civic | claim status random walks | IMPLEMENTED | DetRng property sequences in `src/assurance/property-sequences.ts` |
 | formal verification | machine-checked proofs | NOT_APPLICABLE | out of scope |
+| civic formal | CIP invariant twins I1–I7 | IMPLEMENTED | bounded explicit-state models; see `docs/assurance/skyrey-formal-models.md` |
 
 Property counts (smoke profile, seed 56):
 

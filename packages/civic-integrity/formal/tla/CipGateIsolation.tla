@@ -1,0 +1,1 @@
+\* Reference spec for gate-only status finalization (I5).
