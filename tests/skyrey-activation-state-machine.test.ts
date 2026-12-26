@@ -36,6 +36,7 @@ function humanApprovals(prerequisites: SkyreyActivationPrerequisites, startActor
   const rows = [];
   for (let i = 0; i < REQUIRED_SKYREY_ACTIVATION_APPROVAL_ROLES.length; i += 1) {
     const role = REQUIRED_SKYREY_ACTIVATION_APPROVAL_ROLES[i];
+    assert.ok(role);
     rows.push(
       recordSkyreyActivationApproval({
         prerequisites,
@@ -64,6 +65,7 @@ describe('P11.7 — SkyRey activation state machine', () => {
 
   it('derives prerequisite bundle digests deterministically', () => {
     const cap = SKYREY_ACTIVATION_CAPABILITY_IDS[0];
+    assert.ok(cap);
     const prereq = fixturePrerequisites(cap);
     const d1 = skyreyActivationPrerequisiteBundleDigest(prereq);
     const d2 = skyreyActivationPrerequisiteBundleDigest(prereq);
@@ -73,6 +75,7 @@ describe('P11.7 — SkyRey activation state machine', () => {
 
   it('rejects non-human activation approvals', () => {
     const cap = SKYREY_ACTIVATION_CAPABILITY_IDS[0];
+    assert.ok(cap);
     const prereq = fixturePrerequisites(cap);
     const ai = recordSkyreyActivationApproval({
       prerequisites: prereq,
@@ -128,6 +131,7 @@ describe('P11.7 — SkyRey activation state machine', () => {
 
   it('builds a deterministic machine snapshot across capabilities', () => {
     const cap = SKYREY_ACTIVATION_CAPABILITY_IDS[0];
+    assert.ok(cap);
     const prereq = fixturePrerequisites(cap, 'lic_fixture');
     const snap1 = buildSkyreyActivationMachineSnapshot({
       prerequisitesByCapability: { [cap]: prereq },
