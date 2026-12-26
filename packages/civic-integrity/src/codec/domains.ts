@@ -171,6 +171,8 @@ export const CIVIC_HASH_DOMAINS = [
   'sunrey/civic/testimony_sub_share_commitment/v1',
   'sunrey/civic/testimony_tombstone/v1',
   'sunrey/civic/testimony_withdrawal/v1',
+  'sunrey/civic/dr_drill_report/v1',
+  'sunrey/civic/reanchor_record/v1',
 ] as const;
 
 export type CivicHashDomain = (typeof CIVIC_HASH_DOMAINS)[number];

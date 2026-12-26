@@ -233,6 +233,7 @@ Incident end does **not** auto-resume paused capabilities (Chunk 167).
 
 ## Related runbooks
 
+- `docs/runbooks/SKYREY_CIVIC_DISASTER_RECOVERY.md`
 - `docs/runbooks/SUNREY_BLOCKCHAIN_RECOVERY_RUNBOOK.md`
 - `docs/runbooks/database-pitr.md`
 - `docs/runbooks/sre/database-outage.md`
