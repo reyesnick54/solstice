@@ -1,7 +1,4 @@
-import {
-  isLiveCapabilityActive,
-  type ResolveLiveCapabilitiesOptions,
-} from '../../../config/src/live-capabilities.ts';
+import { isLiveCapabilityActive, type ResolveLiveCapabilitiesOptions } from '../../../config/src/live-capabilities.ts';
 import { err, ok, type Result } from '../../../domain/src/result.ts';
 import type { AiProviderHealth, AiProviderFailure } from '../types.ts';
 import type { AiProviderKind } from '../taxonomy.ts';

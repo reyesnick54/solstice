@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { createActiveCapabilityActivationStore } from '../../../config/src/capability-activation-state-machine.ts';
-import { FrozenClock } from '../../../config/src/clock.ts';
+import { createActiveCapabilityActivationStore, FrozenClock } from '@solstice/config';
 import { asCustomerId } from '../../../domain/src/customer.ts';
 import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
 import { DomainEventLog } from '../../../events/src/events.ts';

@@ -1,10 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import {
-  assertLiveCapabilityActive,
-  type CapabilityActivationStore,
-  type LiveCapabilityEnv,
-  type ResolveLiveCapabilitiesOptions,
-} from '../../../../config/src/live-capabilities.ts';
+import { assertLiveCapabilityActive, type CapabilityActivationStore, type LiveCapabilityEnv, type ResolveLiveCapabilitiesOptions } from '../../../../config/src/live-capabilities.ts';
 import type { SecretProvider, SecretReference } from '../../../../security/src/secrets.ts';
 import type { HttpsInferenceTransport, HttpsTransportRequest, HttpsTransportResult } from '../../transport.ts';
 import { classifyHttpsStatus, formatHttpsRequestUrl, httpsFail, httpsOk } from '../../transport.ts';
