@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -49,7 +49,16 @@ describe('Wave 10 testimony foundation', () => {
     const md = readFileSync(THREAT_MODEL, 'utf8');
     for (let i = 1; i <= 10; i += 1) {
       assert.match(md, new RegExp(`\\*\\*T${i}\\*\\*`));
-      assert.match(md, new RegExp(`wave10-threat-t${i}-`));
+      const row = new RegExp(
+        `\\| \\*\\*T${i}\\*\\* \\|[^\\n]+\\| \`((?:packages|tests)/[^\\n\`]+\\.test\\.ts)\` \\|`,
+      );
+      const match = md.match(row);
+      assert.ok(match, `missing named-adversary test anchor for T${i}`);
+      assert.equal(
+        existsSync(join(REPO_ROOT, match[1]!)),
+        true,
+        `broken test path for T${i}: ${match[1]}`,
+      );
     }
   });
 
