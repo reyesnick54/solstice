@@ -12,10 +12,12 @@ ciphertext and salted commitments; plaintext never transits operator systems.
 
 | Control | Value |
 | --- | --- |
-| `TESTIMONY_VAULT_ENABLED` | `false` (compile-time) |
+| `TESTIMONY_VAULT_ENABLED` | `false` (compile-time const in `src/testimony/flags.ts`) |
 | Live capability | `skyrey-testimony-vault` (`LICENSE_REQUIRED`) |
 | Wave 10 rehearsal gate | `assertTestimonyVaultUsable`: `SIMULATION` + simulation fixture caller only |
 | Compile-time posture helper | `gateTestimonyVaultSimulationPath` (`ENVIRONMENT === 'simulation'`) |
+
+Production enablement is **only** through the Wave 11 **P11.7** activation state machine after counsel and operational prerequisites — never by setting `TESTIMONY_VAULT_ENABLED` in source.
 
 ## Canonical owners
 
@@ -23,7 +25,7 @@ ciphertext and salted commitments; plaintext never transits operator systems.
 | --- | --- |
 | Protocol logic | `packages/civic-integrity/src/testimony/` |
 | Crypto primitives | `packages/security` (Shamir GF(2^8), proactive renewal, AEAD-HMAC commitment, RFC 9162 Merkle) |
-| Persistence (later prompts) | `packages/persistence` behind testimony ports |
+| Threat coverage | `docs/architecture/threat-models/skyrey-threat-register.json` |
 
 ## Pipeline (text diagram)
 
@@ -37,16 +39,22 @@ Human-rights documentation partner (simulation fixture)
   → append-only testimony audit trail (metadata only)
 ```
 
-## Threat model (adversary → control → test)
+## Threat model (T1–T10)
 
-| Adversary | Control | Test |
+| ID | Adversary | Primary test file |
 | --- | --- | --- |
-| Operator enables vault outside simulation | `assertTestimonyVaultUsable` | `wave10-disabled-path.test.ts` |
-| New entry point skips gate | TS AST architecture test | `wave10-entrypoint-gate.test.ts` |
-| Score/money coupling | P10.1 linter | `npm run lint:architecture` |
-| Audit tampering | Digest-chained audit events | `wave10-audit-trail.test.ts` |
-| Live capability accidentally activatable | Posture check | `npm run check:posture` |
-| Shamir/crypto regression | Property tests | `packages/security/src/shamir-gf256.test.ts` |
+| **T1** | SunRey compelled to disclose holdings | `wave10-threat-t1-sunrey-share-cap.test.ts` |
+| **T2** | Single-jurisdiction compulsion | `wave10-threat-t2-jurisdiction-quorum.test.ts` |
+| **T3** | Malicious insider | `wave10-threat-t3-insider.test.ts` |
+| **T4** | Compromised partner post-submission | `wave10-threat-t4-compromised-partner.test.ts` |
+| **T5** | Harvest-now-decrypt-later | `wave10-threat-t5-hndl.test.ts` |
+| **T6** | Re-identification from aggregates | `wave10-threat-t6-reidentification.test.ts` |
+| **T7** | Traffic / volume analysis | `wave10-threat-t7-traffic-analysis.test.ts` |
+| **T8** | Forged or replayed package | `wave10-threat-t8-forged-package.test.ts` |
+| **T9** | Bad custodian share | `wave10-threat-t9-bad-share.test.ts` |
+| **T10** | Witness coercion | `wave10-threat-t10-coercion.test.ts` |
+
+Full table: [SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md](./threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md).
 
 ## Invariants (CIP)
 
@@ -56,12 +64,11 @@ Human-rights documentation partner (simulation fixture)
 
 ## Activation checklist (outside repo)
 
-1. Obtain `skyrey-testimony-vault` licence reference and set capability active (`SUNREY_LIVE_AUTHORIZED_BY`).
+1. Obtain `skyrey-testimony-vault` licence reference and complete **P11.7** activation gates.
 2. Execute signed partner agreements; record agreement digests.
 3. Contract five independent custodian organisations in ≥3 jurisdictions; secure-enclave or MPC runtime.
 4. Cryptography audit and penetration test.
 5. Counsel review → `CONFIRMED_BY_COUNSEL`; data-protection impact assessment.
-6. Set runtime `TESTIMONY_VAULT_ENABLED` only after the above.
 
 Engineering decision record: [ADR-0058](./adr/ADR-0058-skyrey-threshold-testimony-vault.md).  
 Threat model: [SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md](./threat-models/SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md).
@@ -74,10 +81,27 @@ Regulatory: `legalReviewState: RESEARCH_REQUIRED` throughout Wave 10.
 npm run test --workspace=@solstice/security -- --test src/shamir-gf256.test.ts
 node --experimental-strip-types --disable-warning=ExperimentalWarning --test \
   packages/civic-integrity/tests/wave10-foundation.test.ts \
+  packages/civic-integrity/tests/wave10-intake.test.ts \
   packages/civic-integrity/tests/wave10-envelope.test.ts \
+  packages/civic-integrity/tests/wave10-shamir.test.ts \
+  packages/civic-integrity/tests/wave10-ceremony.test.ts \
+  packages/civic-integrity/tests/wave10-compulsion.test.ts \
+  packages/civic-integrity/tests/wave10-dp-release.test.ts \
+  packages/civic-integrity/tests/wave10-retention.test.ts \
+  packages/civic-integrity/tests/wave10-retention-log.test.ts \
   packages/civic-integrity/tests/wave10-audit-trail.test.ts \
   packages/civic-integrity/tests/wave10-disabled-path.test.ts \
-  packages/civic-integrity/tests/wave10-entrypoint-gate.test.ts
+  packages/civic-integrity/tests/wave10-entrypoint-gate.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t1-sunrey-share-cap.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t2-jurisdiction-quorum.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t3-insider.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t4-compromised-partner.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t5-hndl.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t6-reidentification.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t7-traffic-analysis.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t8-forged-package.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t9-bad-share.test.ts \
+  packages/civic-integrity/tests/wave10-threat-t10-coercion.test.ts
 ```
 
 Wave 11 closure: [SKYREY_COMPLETION_REPORT.md](./SKYREY_COMPLETION_REPORT.md).
