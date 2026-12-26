@@ -38,6 +38,10 @@ export const FORMAL_MODEL_IDS = [
   'CAPABILITY_ACTIVATION_SAFETY',
   'GENESIS_EXECUTION_AUTHORIZATION',
   'WALLET_AUTHORIZATION_SAFETY',
+  'CIVIC_CLAIM_STATUS',
+  'SKYREY_EMISSION',
+  'SCORE_BLINDNESS_I1',
+  'TESTIMONY_QUORUM',
 ] as const;
 export type FormalModelId = (typeof FORMAL_MODEL_IDS)[number];
 
@@ -74,6 +78,10 @@ export const TRACE_DOMAINS = [
   'capability_activation',
   'genesis_execution',
   'wallet_authorization',
+  'civic_claim_status',
+  'skyrey_emission',
+  'score_blindness_i1',
+  'testimony_quorum',
 ] as const;
 export type TraceDomain = (typeof TRACE_DOMAINS)[number];
 

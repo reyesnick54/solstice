@@ -681,6 +681,126 @@
       "sourceCommit": "WORKTREE",
       "tlaModule": "packages/sunrey-chain/formal/tla/WalletAuthorizationSafety.tla",
       "executableTwin": "packages/sunrey-chain/src/formal/models/wallet-authorization.ts"
+    },
+    {
+      "modelId": "CIVIC_CLAIM_STATUS",
+      "modelVersion": "1.0.0",
+      "implementationReferences": [
+        "packages/civic-integrity/src/status/transitions.ts",
+        "packages/civic-integrity/src/gate/decision.ts",
+        "packages/sunrey-chain/src/formal/models/civic-claim-status.ts"
+      ],
+      "assumptions": [
+        "bounded claim status history and rebuttal cycles",
+        "gate decisions are the only post-intake mutator for gate-required statuses",
+        "bounded checking does not prove unlimited-state correctness"
+      ],
+      "stateBounds": {
+        "maxHeight": 4,
+        "maxRound": 2
+      },
+      "properties": [
+        "INTAKE_BEFORE_GATE_WORKFLOW",
+        "ONLY_TABLE_TRANSITIONS",
+        "TERMINAL_SUPERSEDED",
+        "HISTORY_APPEND_ONLY_I6",
+        "REBUTTAL_CYCLE_BOUNDED_I7",
+        "NO_AI_GATE_CHANGE_I5"
+      ],
+      "tool": "TLA+/TLC",
+      "toolVersion": "1.8.0",
+      "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
+      "sourceCommit": "WORKTREE",
+      "tlaModule": "packages/sunrey-chain/formal/tla/CivicClaimStatus.tla",
+      "executableTwin": "packages/sunrey-chain/src/formal/models/civic-claim-status.ts"
+    },
+    {
+      "modelId": "SKYREY_EMISSION",
+      "modelVersion": "1.0.0",
+      "implementationReferences": [
+        "packages/sunrey-chain/src/skyrey/emission/emission-computation.ts",
+        "packages/sunrey-chain/src/native-assets/wise.ts",
+        "packages/sunrey-chain/rust/crates/native-assets/src/wise.rs"
+      ],
+      "assumptions": [
+        "integer minor units and ppm-scaled phi only",
+        "emission only after settled work",
+        "bounded epochs and schedule totals",
+        "bounded checking does not prove unlimited-state correctness"
+      ],
+      "stateBounds": {
+        "maxEpochs": 2,
+        "maxQuantity": 5
+      },
+      "properties": [
+        "CAP_RESPECTED",
+        "SCHEDULE_TOTAL",
+        "EPOCH_MONOTONIC",
+        "NO_DOUBLE_EMIT",
+        "SPLIT_CONSERVES",
+        "EMIT_ONLY_AFTER_SETTLE"
+      ],
+      "tool": "TLA+/TLC",
+      "toolVersion": "1.8.0",
+      "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
+      "sourceCommit": "WORKTREE",
+      "tlaModule": "packages/sunrey-chain/formal/tla/SkyReyEmission.tla",
+      "executableTwin": "packages/sunrey-chain/src/formal/models/skyrey-emission.ts"
+    },
+    {
+      "modelId": "SCORE_BLINDNESS_I1",
+      "modelVersion": "1.0.0",
+      "implementationReferences": [
+        "packages/sunrey-chain/src/skyrey/emission/consensus-metamorphic.ts",
+        "packages/civic-integrity/src/measures/flags.ts"
+      ],
+      "assumptions": [
+        "self-composition with two measure worlds",
+        "money-state variables isolated from measure/lens outputs",
+        "bounded checking does not prove unlimited-state correctness"
+      ],
+      "stateBounds": {
+        "maxQuantity": 2
+      },
+      "properties": [
+        "MONEY_INDEPENDENT_OF_MEASURE_WORLD_A",
+        "MONEY_INDEPENDENT_OF_MEASURE_WORLD_B",
+        "I1_MEASURE_STEP_LEAVES_MONEY"
+      ],
+      "tool": "TLA+/TLC",
+      "toolVersion": "1.8.0",
+      "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
+      "sourceCommit": "WORKTREE",
+      "tlaModule": "packages/sunrey-chain/formal/tla/ScoreBlindnessI1.tla",
+      "executableTwin": "packages/sunrey-chain/src/formal/models/score-blindness-i1.ts"
+    },
+    {
+      "modelId": "TESTIMONY_QUORUM",
+      "modelVersion": "1.0.0",
+      "implementationReferences": [
+        "packages/civic-integrity/src/testimony/capability.ts",
+        "packages/security/src/shamir-gf256.ts",
+        "packages/civic-integrity/src/testimony/flags.ts"
+      ],
+      "assumptions": [
+        "five custodians with threshold three",
+        "vault remains disabled outside simulation fixtures",
+        "bounded checking does not prove unlimited-state correctness"
+      ],
+      "stateBounds": {
+        "validators": 5
+      },
+      "properties": [
+        "NO_SUB_THRESHOLD_KEY",
+        "SIMULATION_ONLY_VAULT",
+        "NO_SINGLE_JURISDICTION_THREE"
+      ],
+      "tool": "TLA+/TLC",
+      "toolVersion": "1.8.0",
+      "lastResult": "VERIFIED_WITHIN_MODEL_BOUNDS",
+      "sourceCommit": "WORKTREE",
+      "tlaModule": "packages/sunrey-chain/formal/tla/TestimonyQuorum.tla",
+      "executableTwin": "packages/sunrey-chain/src/formal/models/testimony-quorum.ts"
     }
   ]
 }
