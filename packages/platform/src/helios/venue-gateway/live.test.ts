@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FrozenClock } from '@solstice/config';
+import {
+  bindLiveCapabilityActivationStoreForTests,
+  FrozenClock,
+  inheritTestLiveCapabilityActivationStore,
+} from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import {
@@ -15,10 +19,13 @@ import {
   SimulatedKrakenExchange,
 } from './index.ts';
 
-const LIVE_ENV = {
-  SUNREY_LIVE_CAPABILITIES: KRAKEN_LIVE_CAPABILITY,
-  SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
-};
+const LIVE_ENV = bindLiveCapabilityActivationStoreForTests(
+  {
+    SUNREY_LIVE_CAPABILITIES: KRAKEN_LIVE_CAPABILITY,
+    SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
+  },
+  [KRAKEN_LIVE_CAPABILITY],
+);
 const SECRET = Buffer.from('helios-live-test-secret').toString('base64');
 
 describe('Live Kraken transport (no network: fetch is injected)', () => {
@@ -31,7 +38,7 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
   });
 
   it('calls only api.kraken.com and stops when the capability is switched off', async () => {
-    const env: Record<string, string> = { ...LIVE_ENV };
+    const env = inheritTestLiveCapabilityActivationStore({ ...LIVE_ENV }, LIVE_ENV);
     const calls: string[] = [];
     const transport = new LiveKrakenTransport({
       env,
@@ -114,7 +121,7 @@ describe('LIVE orders through the order lifecycle', () => {
   });
 
   it('a LIVE desk sends LIVE orders, marked as live with financial effect', async () => {
-    const { desk, exchange } = deskWith('LIVE', { ...LIVE_ENV });
+    const { desk, exchange } = deskWith('LIVE', inheritTestLiveCapabilityActivationStore({ ...LIVE_ENV }, LIVE_ENV));
     await desk.refreshQuotes();
     const result = await desk.propose({
       proposalId: 'live-p1',
@@ -135,7 +142,7 @@ describe('LIVE orders through the order lifecycle', () => {
   });
 
   it('switching the capability off mid-run stops the next LIVE order before it reaches the venue', async () => {
-    const env: Record<string, string> = { ...LIVE_ENV };
+    const env = inheritTestLiveCapabilityActivationStore({ ...LIVE_ENV }, LIVE_ENV);
     const { desk, exchange } = deskWith('LIVE', env);
     await desk.refreshQuotes();
     delete env.SUNREY_LIVE_CAPABILITIES;

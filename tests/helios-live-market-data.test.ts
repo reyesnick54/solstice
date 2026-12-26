@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
+import { bindLiveCapabilityActivationStoreForTests } from '../packages/config/src/live-capabilities.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
   ALPACA_CREDENTIAL_KEY_ENV,
@@ -33,12 +34,15 @@ const clock = {
 };
 
 function liveEnv(): Record<string, string> {
-  return {
-    SUNREY_LIVE_CAPABILITIES: HELIOS_DATA_MARKET_CAPABILITY,
-    SUNREY_LIVE_AUTHORIZED_BY: 'test-operator',
-    [ALPACA_CREDENTIAL_KEY_ENV]: 'test-key-id',
-    [ALPACA_CREDENTIAL_SECRET_ENV]: 'test-secret',
-  };
+  return bindLiveCapabilityActivationStoreForTests(
+    {
+      SUNREY_LIVE_CAPABILITIES: HELIOS_DATA_MARKET_CAPABILITY,
+      SUNREY_LIVE_AUTHORIZED_BY: 'test-operator',
+      [ALPACA_CREDENTIAL_KEY_ENV]: 'test-key-id',
+      [ALPACA_CREDENTIAL_SECRET_ENV]: 'test-secret',
+    },
+    [HELIOS_DATA_MARKET_CAPABILITY],
+  );
 }
 
 describe('HELIOS live market data', () => {

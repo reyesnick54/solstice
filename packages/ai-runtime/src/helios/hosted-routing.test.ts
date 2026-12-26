@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FrozenClock } from '../../../config/src/clock.ts';
+import { bindLiveCapabilityActivationStoreForTests, FrozenClock } from '@solstice/config';
 import { asCustomerId } from '../../../domain/src/customer.ts';
 import { asJurisdiction } from '../../../domain/src/jurisdiction.ts';
 import { DomainEventLog } from '../../../events/src/events.ts';
@@ -46,12 +46,15 @@ function operator() {
 
 describe('HELIOS hosted AI routing', () => {
   it('prefers healthy S3M when S3M_BASE_URL is set', () => {
-    const env = Object.freeze({
-      S3M_BASE_URL: 'https://s3m.internal',
-      SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
-      SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
-      SUNREY_ANTHROPIC_API_KEY: 'test-key',
-    });
+    const env = bindLiveCapabilityActivationStoreForTests(
+      Object.freeze({
+        S3M_BASE_URL: 'https://s3m.internal',
+        SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
+        SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+        SUNREY_ANTHROPIC_API_KEY: 'test-key',
+      }),
+      ['ai.provider.internal_testing'],
+    );
     assert.equal(s3mBaseUrlConfigured(env), true);
     const route = resolveHeliosInferenceRoute({
       env,
@@ -81,13 +84,16 @@ describe('HELIOS hosted AI routing', () => {
   });
 
   it('routes to hosted provider when S3M is down and capability is active', () => {
-    const env = {
-      S3M_BASE_URL: 'https://s3m.internal',
-      SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
-      SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
-      SUNREY_AI_PROVIDER: 'anthropic',
-      SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
-    };
+    const env = bindLiveCapabilityActivationStoreForTests(
+      {
+        S3M_BASE_URL: 'https://s3m.internal',
+        SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
+        SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+        SUNREY_AI_PROVIDER: 'anthropic',
+        SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
+      },
+      ['ai.provider.internal_testing'],
+    );
     const fallback = resolveHeliosHostedFallbackPolicy(env);
     assert.equal(fallback.capabilityActive, true);
     assert.equal(fallback.hostedProvider, 'ANTHROPIC');

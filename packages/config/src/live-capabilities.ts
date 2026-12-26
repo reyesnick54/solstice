@@ -22,10 +22,77 @@
  */
 
 import {
+  createCapabilityActivationStore,
+  type CapabilityActivationRecord,
   type CapabilityActivationStore,
   isCapabilityActivationStateActive,
   productionCapabilityActivationStore,
 } from './capability-activation-state-machine.ts';
+
+const liveCapabilityActivationStoreByEnv = new WeakMap<LiveCapabilityEnv, CapabilityActivationStore>();
+
+function activeCapabilityActivationRecord(capabilityId: string): CapabilityActivationRecord {
+  return Object.freeze({
+    capabilityId,
+    state: 'ACTIVE',
+    evidenceDigests: null,
+    proposerId: null,
+    approvals: Object.freeze([]),
+    scheduledAtUtc: null,
+    vetoApproverId: null,
+    transitionCount: 0,
+  });
+}
+
+/**
+ * Binds an in-memory P11.7 ACTIVE store to a test env object so live-adapter unit
+ * tests can arm capabilities without mutating the production activation store.
+ * Pass the same env reference into transports and isLiveCapabilityActive calls.
+ */
+export function bindLiveCapabilityActivationStoreForTests(
+  env: LiveCapabilityEnv,
+  activeCapabilityIds: readonly string[],
+): LiveCapabilityEnv {
+  const initial: Record<string, CapabilityActivationRecord> = {};
+  for (const capabilityId of activeCapabilityIds) {
+    initial[capabilityId] = activeCapabilityActivationRecord(capabilityId);
+  }
+  liveCapabilityActivationStoreByEnv.set(env, createCapabilityActivationStore(initial));
+  return env;
+}
+
+/** Reuse a bound activation store on another env object (e.g. after `{ ...base }` spreads). */
+export function inheritTestLiveCapabilityActivationStore(
+  targetEnv: LiveCapabilityEnv,
+  sourceEnv: LiveCapabilityEnv,
+): LiveCapabilityEnv {
+  const store = liveCapabilityActivationStoreByEnv.get(sourceEnv);
+  if (store) {
+    liveCapabilityActivationStoreByEnv.set(targetEnv, store);
+  }
+  return targetEnv;
+}
+
+export function extendTestLiveCapabilityEnv(
+  baseEnv: LiveCapabilityEnv,
+  patch: LiveCapabilityEnv,
+): LiveCapabilityEnv {
+  return inheritTestLiveCapabilityActivationStore({ ...baseEnv, ...patch }, baseEnv);
+}
+
+function resolveActivationStore(
+  env: LiveCapabilityEnv,
+  options?: ResolveLiveCapabilitiesOptions,
+): CapabilityActivationStore {
+  if (options?.activationStore) {
+    return options.activationStore;
+  }
+  const bound = liveCapabilityActivationStoreByEnv.get(env);
+  if (bound) {
+    return bound;
+  }
+  return productionCapabilityActivationStore;
+}
 
 export type LiveFundsClass = 'COMPANY_TREASURY' | 'CUSTOMER_FUNDS' | 'NO_FUNDS';
 
@@ -352,7 +419,7 @@ export function resolveLiveCapabilities(
   env: LiveCapabilityEnv = process.env,
   options?: ResolveLiveCapabilitiesOptions,
 ): LiveCapabilityResolution {
-  const activationStore = options?.activationStore ?? productionCapabilityActivationStore;
+  const activationStore = resolveActivationStore(env, options);
   const requested = (env[LIVE_CAPABILITIES_ENV] ?? '')
     .split(',')
     .map((s) => s.trim())

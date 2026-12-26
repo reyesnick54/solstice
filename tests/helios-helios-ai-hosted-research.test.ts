@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FrozenClock } from '../packages/config/src/clock.ts';
+import { bindLiveCapabilityActivationStoreForTests } from '../packages/config/src/live-capabilities.ts';
 import { asCustomerId } from '../packages/domain/src/customer.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import { InMemorySecretProvider } from '../packages/security/src/secrets.ts';
@@ -68,15 +69,18 @@ function baseTask() {
   });
 }
 
-const LIVE_ENV = Object.freeze({
-  SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
-  SUNREY_LIVE_AUTHORIZED_BY: 'Nick, 2026-12-14',
-  SUNREY_AI_PROVIDER: 'anthropic',
-  SUNREY_AI_SCREEN_MODEL: 'claude-3-5-haiku-latest',
-  SUNREY_AI_DECIDE_MODEL: 'claude-sonnet-4-20250514',
-  SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
-  SUNREY_AI_DAILY_BUDGET_MICROS: '50000',
-});
+const LIVE_ENV = bindLiveCapabilityActivationStoreForTests(
+  Object.freeze({
+    SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
+    SUNREY_LIVE_AUTHORIZED_BY: 'Nick, 2026-12-14',
+    SUNREY_AI_PROVIDER: 'anthropic',
+    SUNREY_AI_SCREEN_MODEL: 'claude-3-5-haiku-latest',
+    SUNREY_AI_DECIDE_MODEL: 'claude-sonnet-4-20250514',
+    SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
+    SUNREY_AI_DAILY_BUDGET_MICROS: '50000',
+  }),
+  ['ai.provider.internal_testing'],
+);
 
 describe('HELIOS hosted AI research', () => {
   it('sanitizer strips customer fields from private context', () => {

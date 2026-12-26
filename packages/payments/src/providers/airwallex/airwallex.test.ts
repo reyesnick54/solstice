@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+
+import { bindLiveCapabilityActivationStoreForTests, extendTestLiveCapabilityEnv, inheritTestLiveCapabilityActivationStore } from '@solstice/config';
 import { describe, it } from 'node:test';
 
 import { NiumGateway, SimulatedNium } from '../nium/index.ts';
@@ -211,7 +213,10 @@ describe('Routing between Airwallex and Nium', () => {
 });
 
 describe('Live Airwallex transport (fetch injected, no network)', () => {
-  const ENV = { SUNREY_LIVE_CAPABILITIES: AIRWALLEX_LIVE_CAPABILITY, SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test' };
+  const ENV = bindLiveCapabilityActivationStoreForTests(
+    { SUNREY_LIVE_CAPABILITIES: AIRWALLEX_LIVE_CAPABILITY, SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test' },
+    [AIRWALLEX_LIVE_CAPABILITY],
+  );
 
   it('refuses to exist while the capability is off', () => {
     assert.throws(() => new LiveAirwallexTransport({ env: {} }), /not active/);
@@ -221,12 +226,15 @@ describe('Live Airwallex transport (fetch injected, no network)', () => {
     const urls: string[] = [];
     const fetchFn = async (url: string) => (urls.push(url), { status: 200, text: async () => '[]' });
     await new LiveAirwallexTransport({ env: ENV, fetchFn }).send({ method: 'GET', path: '/api/v1/balances/current', headers: {}, body: '' });
-    await new LiveAirwallexTransport({ env: { ...ENV, SUNREY_AIRWALLEX_ENVIRONMENT: 'production' }, fetchFn }).send({ method: 'GET', path: '/api/v1/balances/current', headers: {}, body: '' });
+    await new LiveAirwallexTransport({
+      env: extendTestLiveCapabilityEnv(ENV, { SUNREY_AIRWALLEX_ENVIRONMENT: 'production' }),
+      fetchFn,
+    }).send({ method: 'GET', path: '/api/v1/balances/current', headers: {}, body: '' });
     assert.deepEqual(urls, ['https://api.sandbox.airwallex.com/api/v1/balances/current', 'https://api.airwallex.com/api/v1/balances/current']);
   });
 
   it('refuses unexpected paths and stops when the capability is switched off', async () => {
-    const env: Record<string, string> = { ...ENV };
+    const env = inheritTestLiveCapabilityActivationStore({ ...ENV }, ENV);
     const t = new LiveAirwallexTransport({ env, fetchFn: async () => ({ status: 200, text: async () => '{}' }) });
     await assert.rejects(t.send({ method: 'GET', path: '/elsewhere', headers: {}, body: '' }), /unexpected Airwallex path/);
     delete env.SUNREY_LIVE_CAPABILITIES;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FrozenClock } from '@solstice/config';
+import { bindLiveCapabilityActivationStoreForTests, FrozenClock } from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import { asHeliosOperationId, asHeliosOrderId } from '../order-lifecycle/ids.ts';
@@ -20,10 +20,13 @@ import {
 } from './index.ts';
 import type { ProviderSubmitRequest } from '../order-lifecycle/provider-port.ts';
 
-const LIVE_ENV = {
-  SUNREY_LIVE_CAPABILITIES: ALPACA_PAPER_LIVE_CAPABILITY,
-  SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
-};
+const LIVE_ENV = bindLiveCapabilityActivationStoreForTests(
+  {
+    SUNREY_LIVE_CAPABILITIES: ALPACA_PAPER_LIVE_CAPABILITY,
+    SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
+  },
+  [ALPACA_PAPER_LIVE_CAPABILITY],
+);
 
 const ALPACA_LIMITS: ExperimentRiskLimits = {
   allowedInstruments: ['SPY_USD', 'BTC_USD'],

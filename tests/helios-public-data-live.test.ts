@@ -8,7 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { assertLiveCapabilityActive } from '../packages/config/src/live-capabilities.ts';
+import {
+  assertLiveCapabilityActive,
+  bindLiveCapabilityActivationStoreForTests,
+} from '../packages/config/src/live-capabilities.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
 import {
   createHeliosPublicDataFabricBundle,
@@ -28,13 +31,16 @@ import { isFeatureVisibleAt } from '../packages/platform/src/helios/feature-fabr
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../packages/platform/src/helios/feature-fabric/public-data/fixtures');
 
-const LIVE_ENV = Object.freeze({
-  SUNREY_LIVE_CAPABILITIES: 'helios.data.public',
-  SUNREY_LIVE_AUTHORIZED_BY: 'Nick, fixture test',
-  SUNREY_FRED_API_KEY: 'fixture-fred-key',
-  SUNREY_EIA_API_KEY: 'fixture-eia-key',
-  SUNREY_SEC_USER_AGENT: 'SunRey-HELIOS contact@sunrey.example',
-});
+const LIVE_ENV = bindLiveCapabilityActivationStoreForTests(
+  Object.freeze({
+    SUNREY_LIVE_CAPABILITIES: 'helios.data.public',
+    SUNREY_LIVE_AUTHORIZED_BY: 'Nick, fixture test',
+    SUNREY_FRED_API_KEY: 'fixture-fred-key',
+    SUNREY_EIA_API_KEY: 'fixture-eia-key',
+    SUNREY_SEC_USER_AGENT: 'SunRey-HELIOS contact@sunrey.example',
+  }),
+  ['helios.data.public'],
+);
 
 describe('HELIOS public data (helios.data.public)', () => {
   it('live transports refuse construction when capability is inactive', () => {

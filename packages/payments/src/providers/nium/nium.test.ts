@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  bindLiveCapabilityActivationStoreForTests,
+  extendTestLiveCapabilityEnv,
+  inheritTestLiveCapabilityActivationStore,
+} from '@solstice/config';
+
+import {
   DEFAULT_TREASURY_PAYOUT_LIMITS,
   TreasuryPayoutService,
   type PayoutKernelPort,
@@ -237,7 +243,10 @@ describe('Ambiguous Nium answers', () => {
 });
 
 describe('Live Nium transport (fetch injected, no network)', () => {
-  const ENV = { SUNREY_LIVE_CAPABILITIES: NIUM_LIVE_CAPABILITY, SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test' };
+  const ENV = bindLiveCapabilityActivationStoreForTests(
+    { SUNREY_LIVE_CAPABILITIES: NIUM_LIVE_CAPABILITY, SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test' },
+    [NIUM_LIVE_CAPABILITY],
+  );
 
   it('refuses to exist while the capability is off', () => {
     assert.throws(() => new LiveNiumTransport({ env: {} }), /not active/);
@@ -247,12 +256,15 @@ describe('Live Nium transport (fetch injected, no network)', () => {
     const urls: string[] = [];
     const fetchFn = async (url: string) => (urls.push(url), { status: 200, text: async () => '{}' });
     await new LiveNiumTransport({ env: ENV, fetchFn }).send({ method: 'GET', path: '/v1/client/x', headers: {}, body: '' });
-    await new LiveNiumTransport({ env: { ...ENV, SUNREY_NIUM_ENVIRONMENT: 'production' }, fetchFn }).send({ method: 'GET', path: '/v1/client/x', headers: {}, body: '' });
+    await new LiveNiumTransport({
+      env: extendTestLiveCapabilityEnv(ENV, { SUNREY_NIUM_ENVIRONMENT: 'production' }),
+      fetchFn,
+    }).send({ method: 'GET', path: '/v1/client/x', headers: {}, body: '' });
     assert.deepEqual(urls, ['https://gateway.nium.com/api/v1/client/x', 'https://api.spend.nium.com/api/v1/client/x']);
   });
 
   it('stops when the capability is switched off', async () => {
-    const env: Record<string, string> = { ...ENV };
+    const env = inheritTestLiveCapabilityActivationStore({ ...ENV }, ENV);
     const t = new LiveNiumTransport({ env, fetchFn: async () => ({ status: 200, text: async () => '{}' }) });
     delete env.SUNREY_LIVE_CAPABILITIES;
     await assert.rejects(t.send({ method: 'GET', path: '/v1/client/x', headers: {}, body: '' }), /not active/);

@@ -76,6 +76,9 @@ export {
 
 export {
   assertLiveCapabilityActive,
+  bindLiveCapabilityActivationStoreForTests,
+  extendTestLiveCapabilityEnv,
+  inheritTestLiveCapabilityActivationStore,
   findLiveCapability,
   isLiveCapabilityActive,
   LIVE_AUTHORIZED_BY_ENV,
