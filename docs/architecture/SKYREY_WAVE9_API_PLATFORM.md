@@ -84,3 +84,5 @@ channels, SkyRey reads. Any failed check fails the run. Report:
 - Testnet verification parameter release gate still blocked; fixture participation tokens only.
 - No testimony vault (Wave 10).
 - Live source connectors remain `LICENSE_REQUIRED`.
+
+Wave 11 closure: [SKYREY_COMPLETION_REPORT.md](./SKYREY_COMPLETION_REPORT.md).

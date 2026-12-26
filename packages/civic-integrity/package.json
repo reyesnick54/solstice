@@ -20,7 +20,8 @@
     "./api": "./src/api/index.ts",
     "./integrity-read": "./src/integrity-read/index.ts",
     "./verifiers": "./src/verifiers/index.ts",
-    "./testimony": "./src/testimony/index.ts"
+    "./testimony": "./src/testimony/index.ts",
+    "./assurance": "./src/assurance/index.ts"
   },
   "files": [
     "src",

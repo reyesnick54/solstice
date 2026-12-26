@@ -79,3 +79,5 @@ node --experimental-strip-types --disable-warning=ExperimentalWarning --test \
   packages/civic-integrity/tests/wave10-disabled-path.test.ts \
   packages/civic-integrity/tests/wave10-entrypoint-gate.test.ts
 ```
+
+Wave 11 closure: [SKYREY_COMPLETION_REPORT.md](./SKYREY_COMPLETION_REPORT.md).
