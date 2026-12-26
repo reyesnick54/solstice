@@ -67,7 +67,8 @@ function fullIntegrityExportNdjson(catalog: IntegrityFixtureCatalog): string {
   const parts: string[] = [];
   let cursor: string | undefined;
   do {
-    const chunk = buildIntegrityExportChunk({ catalog, cursor });
+    const chunk =
+      cursor === undefined ? buildIntegrityExportChunk({ catalog }) : buildIntegrityExportChunk({ catalog, cursor });
     parts.push(chunk.ndjson);
     cursor = chunk.nextCursor ?? undefined;
     if (cursor) {
@@ -154,7 +155,9 @@ export async function rebuildCivicStoreAfterDbLoss(input: {
     exportManifestDigest: exportRebuild.manifestDigest,
     claimBatchRoot,
     evidenceBatchRoots,
-    graphDigests: graphDigestMatches.map((row) => Object.freeze({ atUtc: row.atUtc, digest: row.expectedDigest })),
+    graphDigests: input.durable.graphDigestChecks.map((row) =>
+      Object.freeze({ atUtc: row.atUtc, digest: row.expectedDigest }),
+    ),
   });
 
   return Object.freeze({

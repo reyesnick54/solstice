@@ -82,7 +82,8 @@ function fullIntegrityExportNdjson(catalog: IntegrityFixtureCatalog): string {
   const parts: string[] = [];
   let cursor: string | undefined;
   do {
-    const chunk = buildIntegrityExportChunk({ catalog, cursor });
+    const chunk =
+      cursor === undefined ? buildIntegrityExportChunk({ catalog }) : buildIntegrityExportChunk({ catalog, cursor });
     parts.push(chunk.ndjson);
     cursor = chunk.nextCursor ?? undefined;
     if (cursor) {
