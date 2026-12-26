@@ -39,20 +39,27 @@ export function buildQualificationReport(input: {
   readonly steps: readonly QualificationStepResult[];
   readonly runMetadata: SkyreyQualificationReport['runMetadata'];
 }): SkyreyQualificationReport {
-  const overallStatus = input.steps.every((row) => row.status === 'PASS' || row.status === 'SKIP') ? 'PASS' : 'FAIL';
+  const overallStatus: SkyreyQualificationReport['overallStatus'] = input.steps.every(
+    (row) => row.status === 'PASS' || row.status === 'SKIP',
+  )
+    ? 'PASS'
+    : 'FAIL';
+  const steps: SkyreyQualificationReport['steps'] = Object.freeze(
+    [...input.steps].sort((a, b) => (a.stepId < b.stepId ? -1 : a.stepId > b.stepId ? 1 : 0)),
+  );
   const body = {
     schema: QUALIFICATION_SCHEMA,
     profile: input.profile,
     overallStatus,
     gitSha: input.gitSha,
-    steps: [...input.steps].sort((a, b) => (a.stepId < b.stepId ? -1 : a.stepId > b.stepId ? 1 : 0)),
+    steps,
   };
   const reportDigest = reportBodyDigest(body);
   return Object.freeze({
     ...body,
     reportDigest,
     runMetadata: input.runMetadata,
-  });
+  }) as SkyreyQualificationReport;
 }
 
 export function digestExcludingRunMetadata(report: SkyreyQualificationReport): string {
