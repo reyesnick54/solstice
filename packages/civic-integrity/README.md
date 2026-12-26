@@ -43,6 +43,12 @@ extends `packages/sunrey-chain` native-assets in later waves. Trading extends
 `skyrey-constitution.ts` and `civic-integrity-guards.ts` both run under
 `npm run lint:architecture`.
 
+## Wave 11 assurance (threat coverage)
+
+- `src/assurance/` — machine-readable SkyRey threat register (`@solstice/civic-integrity/assurance`)
+- `docs/architecture/threat-models/SKYREY_CIP_SYSTEM_THREAT_MODEL.md` — system STRIDE companion
+- Gate: `tests/skyrey-threat-coverage.test.ts` and `docs/assurance/skyrey-threat-coverage.md`
+
 ## Wave 10 testimony vault (simulation, switched off)
 
 - `src/testimony/` — threshold testimony vault (`@solstice/civic-integrity/testimony`); retention, crypto-shredding, withdrawals, and DP aggregate releases (ADR-0058)

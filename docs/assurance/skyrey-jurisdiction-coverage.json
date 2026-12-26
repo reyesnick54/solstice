@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "skyrey.assurance.jurisdiction_coverage.v1",
+  "kappaMinQ32": "858993459",
+  "jurisdictionsAtKappaMin": [
+    "cip.jurisdiction.fixture.alpina.v1",
+    "cip.jurisdiction.fixture.borealis.v1",
+    "cip.jurisdiction.fixture.coralense.v1"
+  ]
+}

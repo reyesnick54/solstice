@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
+import { capabilityActivationStoreWithActive } from './live-capability-resolution-context.ts';
 import {
   assertLiveCapabilityActive,
   isLiveCapabilityActive,
@@ -22,8 +23,16 @@ describe('Live Capability Registry (ADR-0048)', () => {
       false,
     );
     const env = { SUNREY_LIVE_CAPABILITIES: 'helios.venue.kraken_spot', SUNREY_LIVE_AUTHORIZED_BY: 'Nick, 2026-12-20' };
-    assert.equal(isLiveCapabilityActive('helios.venue.kraken_spot', env), true);
-    assert.doesNotThrow(() => assertLiveCapabilityActive('helios.venue.kraken_spot', env));
+    const store = capabilityActivationStoreWithActive(['helios.venue.kraken_spot']);
+  assert.equal(isLiveCapabilityActive('helios.venue.kraken_spot', env, { activationStore: store }), true);
+    assert.doesNotThrow(() =>
+      assertLiveCapabilityActive('helios.venue.kraken_spot', env, { activationStore: store }),
+    );
+    assert.equal(
+      isLiveCapabilityActive('helios.venue.kraken_spot', env),
+      false,
+      'env var alone must not activate without ACTIVE state machine record',
+    );
   });
 
   it('customer-money capabilities cannot be switched on without a licence', () => {

@@ -5,6 +5,7 @@
  * cannot bypass missing legal/regulatory approval markers in this tree.
  */
 
+import { productionCapabilityActivationStore } from './capability-activation-state-machine.ts';
 import {
   ENVIRONMENT,
   LIVE_AGENT_FINANCIAL_EXECUTION_ENABLED,
@@ -276,6 +277,16 @@ export function assertProductionActivationSafe(input?: {
 
 export function interopProductionActivationAllowed(): false {
   return false;
+}
+
+/**
+ * SUNREY_LIVE_AUTHORIZED_BY and SUNREY_LIVE_CAPABILITIES alone cannot activate
+ * capabilities; the P11.7 state machine must record ACTIVE (see live-capabilities.ts).
+ */
+export function assertEnvVarAloneCannotActivateCapabilities(): void {
+  if (productionCapabilityActivationStore.get('__sentinel__') !== null) {
+    throw new Error('production activation store must not ship pre-armed capabilities');
+  }
 }
 
 export function assertInteropDevelopmentOnly(): void {

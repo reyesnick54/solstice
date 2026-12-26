@@ -12,6 +12,7 @@
  *   3. The deployment lists it in SUNREY_LIVE_CAPABILITIES.
  *   4. The deployment names the person who authorized it in
  *      SUNREY_LIVE_AUTHORIZED_BY.
+ *   5. The P11.7 activation state machine records the capability as ACTIVE.
  *
  * The compile-time LIVE_* flags in flags.ts remain the customer-platform
  * defaults; they are not how a capability goes live.
@@ -19,6 +20,13 @@
  * `docs/architecture/live-capability-registry.json` mirrors this list for
  * the deployment-posture check; a test keeps the two identical.
  */
+
+import {
+  type CapabilityActivationStore,
+  isCapabilityActivationStateActive,
+  productionCapabilityActivationStore,
+} from './capability-activation-state-machine.ts';
+import { liveCapabilityResolutionContextStore } from './live-capability-resolution-context.ts';
 
 export type LiveFundsClass = 'COMPANY_TREASURY' | 'CUSTOMER_FUNDS' | 'NO_FUNDS';
 
@@ -314,7 +322,8 @@ export const LIVE_CAPABILITY_REGISTRY: readonly LiveCapability[] = Object.freeze
 export type LiveCapabilityRefusalReason =
   | 'UNREGISTERED'
   | 'LICENSE_REQUIRED'
-  | 'AUTHORIZATION_MARKER_MISSING';
+  | 'AUTHORIZATION_MARKER_MISSING'
+  | 'ACTIVATION_STATE_MACHINE_INACTIVE';
 
 export type LiveCapabilityResolution = {
   readonly active: ReadonlySet<string>;
@@ -336,7 +345,18 @@ export function liveCapabilityBlocker(capability: LiveCapability): LiveCapabilit
   return null;
 }
 
-export function resolveLiveCapabilities(env: LiveCapabilityEnv = process.env): LiveCapabilityResolution {
+export type ResolveLiveCapabilitiesOptions = {
+  readonly activationStore?: CapabilityActivationStore;
+};
+
+export function resolveLiveCapabilities(
+  env: LiveCapabilityEnv = process.env,
+  options?: ResolveLiveCapabilitiesOptions,
+): LiveCapabilityResolution {
+  const activationStore =
+    options?.activationStore ??
+    liveCapabilityResolutionContextStore() ??
+    productionCapabilityActivationStore;
   const requested = (env[LIVE_CAPABILITIES_ENV] ?? '')
     .split(',')
     .map((s) => s.trim())
@@ -360,6 +380,10 @@ export function resolveLiveCapabilities(env: LiveCapabilityEnv = process.env): L
       refused.push({ id, reason: 'AUTHORIZATION_MARKER_MISSING' });
       continue;
     }
+    if (!isCapabilityActivationStateActive(id, activationStore)) {
+      refused.push({ id, reason: 'ACTIVATION_STATE_MACHINE_INACTIVE' });
+      continue;
+    }
     active.add(id);
   }
 
@@ -370,15 +394,28 @@ export function resolveLiveCapabilities(env: LiveCapabilityEnv = process.env): L
   });
 }
 
-export function isLiveCapabilityActive(id: string, env: LiveCapabilityEnv = process.env): boolean {
-  return resolveLiveCapabilities(env).active.has(id);
+export function isLiveCapabilityActive(
+  id: string,
+  env: LiveCapabilityEnv = process.env,
+  options?: ResolveLiveCapabilitiesOptions,
+): boolean {
+  return resolveLiveCapabilities(env, options).active.has(id);
 }
 
-export function assertLiveCapabilityActive(id: string, env: LiveCapabilityEnv = process.env): void {
-  const resolution = resolveLiveCapabilities(env);
+export function assertLiveCapabilityActive(
+  id: string,
+  env: LiveCapabilityEnv = process.env,
+  options?: ResolveLiveCapabilitiesOptions,
+): void {
+  const resolution = resolveLiveCapabilities(env, options);
   if (resolution.active.has(id)) return;
   const refusal = resolution.refused.find((r) => r.id === id);
   throw new Error(
     `live capability ${id} is not active${refusal ? ` (${refusal.reason})` : ` (not listed in ${LIVE_CAPABILITIES_ENV})`}`,
   );
 }
+
+export {
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from './live-capability-resolution-context.ts';

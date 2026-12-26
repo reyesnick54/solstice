@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FrozenClock } from '@solstice/config';
+import {
+  FrozenClock,
+  capabilityActivationStoreWithActive,
+  runWithLiveCapabilityResolutionOptions,
+} from '@solstice/config';
 import { asUtcInstant } from '@solstice/domain';
 
 import {
@@ -19,6 +23,7 @@ const LIVE_ENV = {
   SUNREY_LIVE_CAPABILITIES: KRAKEN_LIVE_CAPABILITY,
   SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test',
 };
+const LIVE_RESOLUTION = { activationStore: capabilityActivationStoreWithActive([KRAKEN_LIVE_CAPABILITY]) };
 const SECRET = Buffer.from('helios-live-test-secret').toString('base64');
 
 describe('Live Kraken transport (no network: fetch is injected)', () => {
@@ -31,6 +36,7 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
   });
 
   it('calls only api.kraken.com and stops when the capability is switched off', async () => {
+    await runWithLiveCapabilityResolutionOptions(LIVE_RESOLUTION, async () => {
     const env: Record<string, string> = { ...LIVE_ENV };
     const calls: string[] = [];
     const transport = new LiveKrakenTransport({
@@ -55,9 +61,11 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
       /not active/,
     );
     assert.equal(calls.length, 1);
+    });
   });
 
   it('maps an aborted request to a timeout', async () => {
+    await runWithLiveCapabilityResolutionOptions(LIVE_RESOLUTION, async () => {
     const transport = new LiveKrakenTransport({
       env: LIVE_ENV,
       timeoutMs: 5,
@@ -70,6 +78,7 @@ describe('Live Kraken transport (no network: fetch is injected)', () => {
       transport.send({ method: 'GET', path: '/0/public/Time', query: {}, headers: {}, body: '' }),
       (error: Error & { kind?: string }) => error.kind === 'TIMEOUT',
     );
+    });
   });
 
   it('reads credentials from the deployment secrets only when both are present', () => {
@@ -114,6 +123,7 @@ describe('LIVE orders through the order lifecycle', () => {
   });
 
   it('a LIVE desk sends LIVE orders, marked as live with financial effect', async () => {
+    await runWithLiveCapabilityResolutionOptions(LIVE_RESOLUTION, async () => {
     const { desk, exchange } = deskWith('LIVE', { ...LIVE_ENV });
     await desk.refreshQuotes();
     const result = await desk.propose({
@@ -132,9 +142,11 @@ describe('LIVE orders through the order lifecycle', () => {
     assert.equal(order.grantsFinancialEffect, true);
     assert.equal(desk.service.store.getFills(order.orderId)[0]!.simulation, false);
     assert.equal(desk.snapshot().environment, 'LIVE');
+    });
   });
 
   it('switching the capability off mid-run stops the next LIVE order before it reaches the venue', async () => {
+    await runWithLiveCapabilityResolutionOptions(LIVE_RESOLUTION, async () => {
     const env: Record<string, string> = { ...LIVE_ENV };
     const { desk, exchange } = deskWith('LIVE', env);
     await desk.refreshQuotes();
@@ -149,6 +161,7 @@ describe('LIVE orders through the order lifecycle', () => {
     });
     assert.equal(result.refusal?.code, 'LIVE_CAPABILITY_INACTIVE');
     assert.equal(exchange.requests.get('AddOrder'), undefined);
+    });
   });
 
   it('a simulation desk keeps producing simulation orders', async () => {

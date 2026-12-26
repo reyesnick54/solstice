@@ -147,7 +147,7 @@ export function buildGoNoGoReport(input: {
 }
 
 export function writeGoNoGoReport(repoRoot: string, report: GoNoGoReport): string {
-  const rel = 'docs/assurance/skyrey-go-no-go-latest.json';
+  const rel = 'docs/assurance/skyrey-engineering-go-no-go-latest.json';
   writeFileSync(join(repoRoot, rel), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
   return rel;
 }
