@@ -3,7 +3,6 @@ export * from './canonical-report.ts';
 export { stableAssuranceJson } from './canonical-json.ts';
 export * from './capability-state-proof.ts';
 export * from './counsel-packs.ts';
-export * from './disaster-recovery-drill.ts';
 export * from './go-no-go.ts';
 export {
   measureSkyreyCivicPerformance,
@@ -48,3 +47,38 @@ export const SKYREY_FORMAL_ASSURANCE_CAPABILITY = Object.freeze({
   notWholeSystemVerification: true,
   claimLanguage: 'model checked within stated bounds' as const,
 });
+
+/**
+ * P11.5 SkyRey civic disaster-recovery assurance (simulation only).
+ */
+export {
+  buildIntegrityExportNdjson,
+  civicEventEnvelopeBytes,
+  deriveMonthlyGraphSnapshotAnchors,
+  fullRebuildCivicRecordAfterStoreLoss,
+  runSealedStateKeyRecoveryCeremonyDrill,
+  runSkyReyCivicDisasterRecoveryDrill,
+  runTestimonyCustodianToleranceDrill,
+  scanCivicIntegrityExportCorruption,
+  scanEvidenceVaultRecordCorruption,
+  verifyCivicEventLogReplayFromSequenceZero,
+  type CivicAnchoredEpochRootV1,
+  type CivicFullRebuildInput,
+  type CivicFullRebuildResult,
+  type CivicMonthlyGraphSnapshotAnchorV1,
+  type CivicRecordCorruptionMismatch,
+  type SkyReyCivicDisasterRecoveryDrillReport,
+  type SkyReyCivicDrillScenarioId,
+  type SkyReyCivicDrillScenarioResult,
+} from './recovery.ts';
+
+export {
+  findMissingEvidenceAnchorTransactions,
+  planEvidenceAnchorReanchor,
+  planEvidenceAnchorReanchors,
+  reanchorRecordDigest,
+  REANCHOR_RECORD_SCHEMA,
+  type CivicChainEvidenceAnchorTx,
+  type ReanchorPlanOutcome,
+  type ReanchorRecordV1,
+} from './reanchor.ts';

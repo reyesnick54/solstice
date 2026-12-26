@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-import { runSkyreyDisasterRecoveryDrill } from '../packages/civic-integrity/src/assurance/disaster-recovery-drill.ts';
+/**
+ * P11.5 SkyRey civic disaster-recovery drill (simulation only).
+ */
+import { runSkyReyCivicDisasterRecoveryDrill } from '../packages/civic-integrity/src/assurance/recovery.ts';
 
-const result = runSkyreyDisasterRecoveryDrill();
-console.log(JSON.stringify(result));
-if (result.status !== 'PASS') {
-  process.exit(1);
-}
+const wallClockUtc = new Date().toISOString();
+const report = await runSkyReyCivicDisasterRecoveryDrill(wallClockUtc);
+console.log(JSON.stringify(report, null, 2));
+process.exit(report.result === 'PASS' ? 0 : 1);
