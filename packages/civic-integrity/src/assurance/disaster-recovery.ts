@@ -156,7 +156,7 @@ export function runSkyreyCivicDrHarness(catalog: IntegrityFixtureCatalog): Skyre
   const postRestoreProofs: SkyreyCivicDrPostRestoreProof[] = [];
 
   const graph = catalog.claimPipeline.evidence.graph;
-  const asOf = DEFAULT_INTEGRITY_AS_OF;
+  const asOf = asUtcInstant(DEFAULT_INTEGRITY_AS_OF);
   const snapshot = buildCegGraphSnapshot({
     mode: 'asKnown',
     at: asOf,
@@ -177,7 +177,7 @@ export function runSkyreyCivicDrHarness(catalog: IntegrityFixtureCatalog): Skyre
 
   let exportChunk: IntegrityExportChunk | null = null;
   try {
-    exportChunk = buildIntegrityExportChunk({ catalog, asOf });
+    exportChunk = buildIntegrityExportChunk({ catalog, asOf: DEFAULT_INTEGRITY_AS_OF });
     steps.push(
       step(
         'integrity_export_manifest',
