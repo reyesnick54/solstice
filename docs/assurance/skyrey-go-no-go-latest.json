@@ -96,8 +96,8 @@
   ],
   "reportDigest": "3e58b010aaa78c3abedbcb1899def9dcb6a41d809af6980bc1f269990de14f1a",
   "runMetadata": {
-    "evaluatedAtUtc": "2026-12-26T07:01:39.520Z",
-    "gitSha": "8f177ac2bdfcb546673210a094335fd1d4c2cc76"
+    "evaluatedAtUtc": "2026-12-26T07:50:59.823Z",
+    "gitSha": "585b3bfe3fbe2f32d9840e084af32b7a5279a53e"
   },
   "evidenceVaultPayloadSha256": "03ba7a1162aba5f940fad89dd3461353d29f7d1f2324415c08ac59d5ab8c5e29"
 }
