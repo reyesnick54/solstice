@@ -27,6 +27,15 @@ export {
   runCivicDigestStabilityProperty,
 } from './property-sequences.ts';
 export { runCivicFuzzProfile, CIVIC_FUZZ_SMOKE, CIVIC_FUZZ_EXTENDED } from './fuzz/civic-fuzz.ts';
+export {
+  SKYREY_CIP_SYSTEM_THREAT_MODEL_REL,
+  SKYREY_TESTIMONY_THREAT_MODEL_REL,
+  SKYREY_THREAT_COVERAGE_VERSION,
+  buildSkyReyThreatCoverageRegistry,
+  listSkyReyThreatCoverageMissingEvidence,
+  type SkyReyThreatCategory,
+  type SkyReyThreatCoverageRow,
+} from './threat-registry.ts';
 
 export const SKYREY_FORMAL_ASSURANCE_CAPABILITY = Object.freeze({
   capabilityId: 'skyrey-formal-assurance',
