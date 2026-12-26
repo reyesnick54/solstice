@@ -7,3 +7,15 @@ export {
   type SkyreyCivicLatencySample,
   type SkyreyCivicPerformanceReportV1,
 } from './performance.ts';
+export {
+  SKYREY_CIVIC_DR_BLOCKED,
+  SKYREY_CIVIC_DR_PROGRAM,
+  SKYREY_CIVIC_DR_QUALIFIED,
+  evaluateSkyreyCivicDrQualification,
+  renderSkyreyCivicDrQualificationMarkdown,
+  runSkyreyCivicDrHarness,
+  runSkyreyCivicDrQualification,
+  type SkyreyCivicDrBackupV1,
+  type SkyreyCivicDrHarnessReport,
+  type SkyreyCivicDrQualification,
+} from './disaster-recovery.ts';

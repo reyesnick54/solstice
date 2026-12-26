@@ -92,6 +92,8 @@
     "test:helios-health06": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/helios-health06-engineering-baseline-qualification.test.ts",
     "helios:health08:dr:qualify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/helios-health08-dr-qualify.ts",
     "test:helios-health08": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/helios-health08-restart-recovery-qualification.test.ts",
+    "skyrey:disaster-recovery:qualify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/skyrey-disaster-recovery-qualify.mjs",
+    "test:skyrey-disaster-recovery": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/skyrey-disaster-recovery.test.ts",
     "test:helios-health07": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/helios-health07-memory-soak-final-qualification.test.ts",
     "helios:alt04:qualify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/helios-alt04-qualify.ts",
     "helios:earn12:qualify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/helios-earn12-qualify.ts",
