@@ -525,7 +525,7 @@
           "name": "keeps publication disabled"
         }
       ],
-      "residualRisk": "Manual flag flip without P11.7 activation state machine"
+      "residualRisk": "A reviewed change that records a licence reference before the custodians and counsel are ready"
     },
     {
       "legalReviewState": "RESEARCH_REQUIRED",

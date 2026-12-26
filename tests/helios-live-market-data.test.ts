@@ -8,12 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import {
-  capabilityActivationStoreWithActive,
-  runWithLiveCapabilityResolutionOptions,
-} from '../packages/config/src/live-capability-resolution-context.ts';
 import { asUtcInstant } from '../packages/domain/src/time.ts';
-import { liveGateFor } from './helpers/live-capability-gate.ts';
 import {
   ALPACA_CREDENTIAL_KEY_ENV,
   ALPACA_CREDENTIAL_SECRET_ENV,
@@ -37,12 +32,12 @@ const clock = {
   sleep: async () => {},
 };
 
-const DATA_MARKET_GATE = liveGateFor([HELIOS_DATA_MARKET_CAPABILITY]);
-
 function liveEnv(): Record<string, string> {
   return {
     SUNREY_LIVE_CAPABILITIES: HELIOS_DATA_MARKET_CAPABILITY,
     SUNREY_LIVE_AUTHORIZED_BY: 'test-operator',
+    RENDER_GIT_BRANCH: 'main',
+    RENDER_GIT_COMMIT: '0123456789abcdef0123456789abcdef01234567',
     [ALPACA_CREDENTIAL_KEY_ENV]: 'test-key-id',
     [ALPACA_CREDENTIAL_SECRET_ENV]: 'test-secret',
   };
@@ -140,14 +135,10 @@ describe('HELIOS live market data', () => {
   });
 
   it('live Alpaca client uses injectable transport and never calls network when fetch not invoked', async () => {
-    await runWithLiveCapabilityResolutionOptions(
-      { activationStore: capabilityActivationStoreWithActive([HELIOS_DATA_MARKET_CAPABILITY]) },
-      async () => {
     let calls = 0;
     const client = new LiveAlpacaMarketDataClient({
       clock,
       env: liveEnv(),
-      liveGate: DATA_MARKET_GATE,
       fetchFn: async () => {
         calls += 1;
         return new Response(readFileSync(join(FIXTURES, 'alpaca-spy-daily.json')), {
@@ -167,19 +158,13 @@ describe('HELIOS live market data', () => {
     });
     assert.equal(result.ok, true);
     assert.equal(calls, 1);
-      },
-    );
   });
 
   it('CoinGecko live wrapper gates fetch behind capability', async () => {
-    await runWithLiveCapabilityResolutionOptions(
-      { activationStore: capabilityActivationStoreWithActive([HELIOS_DATA_MARKET_CAPABILITY]) },
-      async () => {
     let calls = 0;
     const client = new LiveCoingeckoMarketDataClient({
       clock,
       env: liveEnv(),
-      liveGate: DATA_MARKET_GATE,
       fetchFn: async () => {
         calls += 1;
         return new Response(
@@ -193,7 +178,5 @@ describe('HELIOS live market data', () => {
     const quote = await client.fetchReferenceQuote('CRYPTO:GLOBAL:BTC:USD:SIM');
     assert.equal(quote.ok, true);
     assert.equal(calls, 1);
-      },
-    );
   });
 });

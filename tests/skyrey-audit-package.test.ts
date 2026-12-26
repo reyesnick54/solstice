@@ -49,7 +49,7 @@ describe('P11.9 SkyRey audit package and findings', () => {
     assert.deepEqual(checkSkyreyFindings(ROOT, t), []);
     assert.ok(t.findings.some((f) => f.status === 'FIXED'));
     assert.ok(t.findings.some((f) => f.status === 'OPEN'));
-    // The single-process testimony quorum stays an OPEN HIGH, so it blocks EVIDENCE_ASSEMBLED.
+    // The single-process testimony quorum stays an OPEN HIGH, so the audit package is not ready.
     assert.ok(openCriticalHighFindings(t).some((f) => f.findingId === 'SKY-F-021'));
   });
 

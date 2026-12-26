@@ -11,7 +11,7 @@ import { createInteropPacketModel } from './interop-packet.ts';
 import { createMoonReyModel } from './moonrey.ts';
 import { createMoonReyPolicyGovernanceModel } from './moonrey-policy-governance.ts';
 import { createCapabilityActivationModel } from './capability-activation.ts';
-import { createCapabilityMultiApprovalActivationModel } from './capability-multi-approval-activation.ts';
+import { createAutomatedCapabilityActivationModel } from './automated-capability-activation.ts';
 import { createCrossEconomicModel } from './cross-economic.ts';
 import { createGenesisExecutionAuthorizationModel } from './genesis-execution.ts';
 import { createWalletAuthorizationModel } from './wallet-authorization.ts';
@@ -60,7 +60,7 @@ export function modelsForProfile(profile: FormalProfile) {
     createProtocolTreasuryModel(bounds),
     createCrossEconomicModel(bounds),
     createCapabilityActivationModel(bounds),
-    createCapabilityMultiApprovalActivationModel(bounds),
+    createAutomatedCapabilityActivationModel(bounds),
     createGenesisExecutionAuthorizationModel(bounds),
     createWalletAuthorizationModel(bounds),
     createCivicClaimStatusModel(bounds),
@@ -90,7 +90,7 @@ export { createGovernanceOpsModel } from './governance-ops.ts';
 export { createProtocolTreasuryModel } from './protocol-treasury.ts';
 export { createCrossEconomicModel } from './cross-economic.ts';
 export { createCapabilityActivationModel } from './capability-activation.ts';
-export { createCapabilityMultiApprovalActivationModel } from './capability-multi-approval-activation.ts';
+export { automatedActivationDecision, createAutomatedCapabilityActivationModel } from './automated-capability-activation.ts';
 export { createGenesisExecutionAuthorizationModel } from './genesis-execution.ts';
 export { createWalletAuthorizationModel } from './wallet-authorization.ts';
 export {

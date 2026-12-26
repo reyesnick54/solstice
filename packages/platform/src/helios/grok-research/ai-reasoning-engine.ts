@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Clock } from '@solstice/config';
-import { isLiveCapabilityActive, type ResolveLiveCapabilitiesOptions } from '@solstice/config';
+import { isLiveCapabilityActive } from '@solstice/config';
 import type { UtcInstant } from '@solstice/domain';
 import {
   AnthropicAiProvider,
@@ -43,22 +43,21 @@ export type AiResearchReasoningEnginePorts = {
   readonly xai?: AiInferenceProvider;
   readonly transports?: Partial<Record<AiProviderKind, HttpsInferenceTransport>>;
   readonly dailyBudget?: HeliosAiDailyBudgetLedger;
-  readonly liveGate?: ResolveLiveCapabilitiesOptions;
 };
 
-function heliosAiConfigured(env: NodeJS.ProcessEnv, liveGate?: ResolveLiveCapabilitiesOptions): boolean {
+function heliosAiConfigured(env: NodeJS.ProcessEnv): boolean {
   if ((env.S3M_BASE_URL ?? '').trim().length > 0) {
     return true;
   }
   return (
-    isLiveCapabilityActive('ai.provider.internal_testing', env, liveGate) &&
+    isLiveCapabilityActive('ai.provider.internal_testing', env) &&
     Boolean(env.SUNREY_ANTHROPIC_API_KEY?.trim() || env.SUNREY_XAI_API_KEY?.trim())
   );
 }
 
 export function createResearchReasoningEngineFromEnv(ports: AiResearchReasoningEnginePorts): ResearchReasoningEngine {
   const env = ports.env ?? process.env;
-  if (!heliosAiConfigured(env, ports.liveGate)) {
+  if (!heliosAiConfigured(env)) {
     return new SimulationResearchReasoningEngine();
   }
   return new AiRuntimeResearchReasoningEngine(ports);
@@ -67,7 +66,6 @@ export function createResearchReasoningEngineFromEnv(ports: AiResearchReasoningE
 export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine {
   readonly providerId = 'HELIOS_AI_RUNTIME';
   private readonly env: NodeJS.ProcessEnv;
-  private readonly liveGate?: ResolveLiveCapabilitiesOptions;
   private readonly s3m: AiInferenceProvider;
   private readonly anthropic: AiInferenceProvider;
   private readonly xai: AiInferenceProvider;
@@ -75,9 +73,6 @@ export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine
 
   constructor(ports: AiResearchReasoningEnginePorts) {
     this.env = ports.env ?? process.env;
-    if (ports.liveGate !== undefined) {
-      this.liveGate = ports.liveGate;
-    }
     const secrets = new EnvVarSecretProvider(this.env);
     this.s3m = ports.s3m ?? new S3mAiProvider({ clock: ports.clock, config: { env: this.env } });
     this.anthropic = ports.anthropic ?? new AnthropicAiProvider({
@@ -111,20 +106,12 @@ export class AiRuntimeResearchReasoningEngine implements ResearchReasoningEngine
     return this.anthropic;
   }
 
-  private inferenceRouteInput(): Parameters<typeof resolveHeliosInferenceRoute>[0] {
-    const health = this.healthMap();
-    if (this.liveGate !== undefined) {
-      return { env: this.env, liveGate: this.liveGate, health };
-    }
-    return { env: this.env, health };
-  }
-
   isAvailable(): boolean {
-    return resolveHeliosInferenceRoute(this.inferenceRouteInput()).ok;
+    return resolveHeliosInferenceRoute({ env: this.env, health: this.healthMap() }).ok;
   }
 
   async reason(input: ReasoningEngineInput): Promise<ReasoningEngineOutput> {
-    const route = resolveHeliosInferenceRoute(this.inferenceRouteInput());
+    const route = resolveHeliosInferenceRoute({ env: this.env, health: this.healthMap() });
     if (!route.ok) {
       throw new Error('PROVIDER_UNAVAILABLE');
     }

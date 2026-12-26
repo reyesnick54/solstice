@@ -1,8 +1,4 @@
-import {
-  assertLiveCapabilityActive,
-  type LiveCapabilityEnv,
-  type ResolveLiveCapabilitiesOptions,
-} from '@solstice/config';
+import { assertLiveCapabilityActive, type LiveCapabilityEnv } from '@solstice/config';
 
 /**
  * Alpaca paper API connection for HELIOS company-treasury desks
@@ -31,29 +27,18 @@ type FetchLike = (
 
 export class AlpacaPaperTransport {
   private readonly env: LiveCapabilityEnv;
-  private readonly liveGate?: ResolveLiveCapabilitiesOptions;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
 
-  constructor(
-    input: {
-      readonly env?: LiveCapabilityEnv;
-      readonly liveGate?: ResolveLiveCapabilitiesOptions;
-      readonly fetchFn?: FetchLike;
-      readonly timeoutMs?: number;
-    } = {},
-  ) {
+  constructor(input: { readonly env?: LiveCapabilityEnv; readonly fetchFn?: FetchLike; readonly timeoutMs?: number } = {}) {
     this.env = input.env ?? process.env;
-    if (input.liveGate !== undefined) {
-      this.liveGate = input.liveGate;
-    }
-    assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env, this.liveGate);
+    assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env);
     this.fetchFn = input.fetchFn ?? (fetch as unknown as FetchLike);
     this.timeoutMs = input.timeoutMs ?? 10_000;
   }
 
   async send(request: AlpacaHttpRequest): Promise<AlpacaHttpResponse> {
-    assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env, this.liveGate);
+    assertLiveCapabilityActive('helios.venue.alpaca_paper', this.env);
     if (!request.path.startsWith('/v2/')) {
       throw new Error(`refusing unexpected Alpaca paper path ${request.path}`);
     }

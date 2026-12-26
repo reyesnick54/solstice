@@ -17,7 +17,7 @@ ciphertext and salted commitments; plaintext never transits operator systems.
 | Wave 10 rehearsal gate | `assertTestimonyVaultUsable`: `SIMULATION` + simulation fixture caller only |
 | Compile-time posture helper | `gateTestimonyVaultSimulationPath` (`ENVIRONMENT === 'simulation'`) |
 
-Production enablement is **only** through the Wave 11 **P11.7** activation state machine after counsel and operational prerequisites — never by setting `TESTIMONY_VAULT_ENABLED` in source.
+Production enablement needs a recorded licence reference for `skyrey-testimony-vault` and then automated capability activation (ADR-0059), after counsel and operational prerequisites — never by setting `TESTIMONY_VAULT_ENABLED` in source.
 
 ## Canonical owners
 
@@ -64,7 +64,7 @@ Full table: [SKYREY_TESTIMONY_VAULT_THREAT_MODEL.md](./threat-models/SKYREY_TEST
 
 ## Activation checklist (outside repo)
 
-1. Obtain `skyrey-testimony-vault` licence reference and complete **P11.7** activation gates.
+1. Obtain the `skyrey-testimony-vault` licence reference, record it in the registry, and deploy a release build that requests the capability (ADR-0059).
 2. Execute signed partner agreements; record agreement digests.
 3. Contract five independent custodian organisations in ≥3 jurisdictions; secure-enclave or MPC runtime.
 4. Cryptography audit and penetration test.

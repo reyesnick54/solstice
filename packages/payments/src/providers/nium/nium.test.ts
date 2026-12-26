@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { capabilityActivationStoreWithActive, runWithLiveCapabilityResolutionOptions } from '@solstice/config';
 
 import {
   DEFAULT_TREASURY_PAYOUT_LIMITS,
@@ -239,16 +238,14 @@ describe('Ambiguous Nium answers', () => {
 });
 
 describe('Live Nium transport (fetch injected, no network)', () => {
-  const ENV = { SUNREY_LIVE_CAPABILITIES: NIUM_LIVE_CAPABILITY, SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test' };
-  const LIVE_RESOLUTION = { activationStore: capabilityActivationStoreWithActive([NIUM_LIVE_CAPABILITY]) };
+  const ENV = { SUNREY_LIVE_CAPABILITIES: NIUM_LIVE_CAPABILITY, SUNREY_LIVE_AUTHORIZED_BY: 'Nick, test', RENDER_GIT_BRANCH: 'main', RENDER_GIT_COMMIT: '0123456789abcdef0123456789abcdef01234567' };
 
   it('refuses to exist while the capability is off', () => {
     assert.throws(() => new LiveNiumTransport({ env: {} }), /not active/);
   });
 
   it('defaults to sandbox; production needs an explicit setting', async () => {
-    await runWithLiveCapabilityResolutionOptions(LIVE_RESOLUTION, async () => {
-      const urls: string[] = [];
+    const urls: string[] = [];
       const fetchFn = async (url: string) => (urls.push(url), { status: 200, text: async () => '{}' });
       await new LiveNiumTransport({ env: ENV, fetchFn }).send({ method: 'GET', path: '/v1/client/x', headers: {}, body: '' });
       await new LiveNiumTransport({ env: { ...ENV, SUNREY_NIUM_ENVIRONMENT: 'production' }, fetchFn }).send({
@@ -258,16 +255,13 @@ describe('Live Nium transport (fetch injected, no network)', () => {
         body: '',
       });
       assert.deepEqual(urls, ['https://gateway.nium.com/api/v1/client/x', 'https://api.spend.nium.com/api/v1/client/x']);
-    });
   });
 
   it('stops when the capability is switched off', async () => {
-    await runWithLiveCapabilityResolutionOptions(LIVE_RESOLUTION, async () => {
-      const env: Record<string, string> = { ...ENV };
+    const env: Record<string, string> = { ...ENV };
       const t = new LiveNiumTransport({ env, fetchFn: async () => ({ status: 200, text: async () => '{}' }) });
       delete env.SUNREY_LIVE_CAPABILITIES;
       await assert.rejects(t.send({ method: 'GET', path: '/v1/client/x', headers: {}, body: '' }), /not active/);
-    });
   });
 
   it('reads all four Nium credentials or none', () => {

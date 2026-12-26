@@ -1,4 +1,4 @@
-import { isLiveCapabilityActive, type ResolveLiveCapabilitiesOptions } from '@solstice/config';
+import { isLiveCapabilityActive } from '@solstice/config';
 import { err, ok, type Result } from '@solstice/domain';
 import type { AiProviderHealth, AiProviderFailure } from '../types.ts';
 import type { AiProviderKind } from '../taxonomy.ts';
@@ -27,9 +27,8 @@ export function s3mBaseUrlConfigured(env: NodeJS.ProcessEnv = process.env): bool
 
 export function resolveHeliosHostedFallbackPolicy(
   env: NodeJS.ProcessEnv = process.env,
-  liveGate?: ResolveLiveCapabilitiesOptions,
 ): HeliosHostedFallbackPolicy {
-  const capabilityActive = isLiveCapabilityActive(ANTHROPIC_LIVE_CAPABILITY, env, liveGate);
+  const capabilityActive = isLiveCapabilityActive(ANTHROPIC_LIVE_CAPABILITY, env);
   return Object.freeze({
     enabled: true,
     capabilityActive,
@@ -39,7 +38,6 @@ export function resolveHeliosHostedFallbackPolicy(
 
 export type HeliosInferenceRouteInput = {
   readonly env?: NodeJS.ProcessEnv;
-  readonly liveGate?: ResolveLiveCapabilitiesOptions;
   readonly health: Readonly<Partial<Record<AiProviderKind, AiProviderHealth>>>;
 };
 
@@ -60,7 +58,7 @@ export function resolveHeliosInferenceRoute(
       reason: 'S3M_BASE_URL is configured and health check is healthy',
     }));
   }
-  const fallback = resolveHeliosHostedFallbackPolicy(env, input.liveGate);
+  const fallback = resolveHeliosHostedFallbackPolicy(env);
   if (!fallback.capabilityActive) {
     return err({
       ok: false,

@@ -2,7 +2,9 @@
 /**
  * Backfill HELIOS live market daily bars (2y default) into Postgres via OPS01 persistence.
  *
- * Requires `helios.data.market` active in SUNREY_LIVE_CAPABILITIES and provider credentials.
+ * Requires `helios.data.market` active in SUNREY_LIVE_CAPABILITIES and provider credentials. Run outside
+ * a Render release build, also set SUNREY_BUILD_BRANCH=main and SUNREY_BUILD_COMMIT=<full sha of the
+ * checked-out main commit> (automated activation, ADR-0059).
  * Does not run when the capability is inactive (live clients refuse construction).
  */
 

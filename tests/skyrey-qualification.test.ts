@@ -72,10 +72,11 @@ describe('P11.10 SkyRey qualification orchestrator', () => {
     assert.throws(() => assertCapabilityStateLocked(buildCapabilityStateProof({ publicationEnabled: true })));
     const advanced = {
       ...proof,
-      skyreyCapabilities: proof.skyreyCapabilities.map((cap, i) => (i === 0 ? { ...cap, activationState: 'ACTIVE' } : cap)),
+      skyreyCapabilities: proof.skyreyCapabilities.map((cap, i) => (i === 0 ? { ...cap, releaseBuildActivation: 'ACTIVE' } : cap)),
     };
     assert.throws(() => assertCapabilityStateLocked(advanced));
-    assert.throws(() => assertCapabilityStateLocked({ ...proof, productionEvidenceBindingOpen: true }));
+    // Every SkyRey capability is refused as LICENSE_REQUIRED even on a release build with an operator.
+    for (const cap of proof.skyreyCapabilities) assert.equal(cap.releaseBuildActivation, 'LICENSE_REQUIRED', cap.id);
   });
 
   it('completion report links only to paths that exist', () => {

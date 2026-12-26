@@ -44,12 +44,11 @@ Wave 11 added assurance only: see `packages/civic-integrity/README.md` (Wave 11 
 | Measures publication | locked | `PUBLICATION_ENABLED=false` |
 | Testimony vault | locked | `skyrey-testimony-vault` LICENSE_REQUIRED; `TESTIMONY_VAULT_ENABLED=false` |
 
-Activation of any capability now needs the P11.7 state machine as well as the existing flags and
-`SUNREY_LIVE_AUTHORIZED_BY`: recorded evidence (licence reference, counsel pack, audit package with no
-open critical or high finding, a GO report), distinct human approvals by role, and a 72-hour time lock.
-The production approver directory is empty and the production evidence binding is NO_GO, so nothing in
-this repository can reach ACTIVE. A record written straight into the production store as ACTIVE is
-ignored unless its evidence and approvals verify.
+Capability activation is automated (ADR-0059, which replaced the P11.7 multi-approval machine). A
+requested capability is active only when the registry allows it, the deployment lists it with an
+operator, no kill switch covers it, and the running build is a release build of `main`. Every SkyRey
+capability is LICENSE_REQUIRED, so even a release build that asks for one is refused; the capability
+state proof checks this. Recording a SkyRey licence reference is a reviewed registry change.
 
 ## Go / no-go
 
@@ -66,10 +65,9 @@ due process, and institutional demand (no recorded contracts).
 from this build. Open items include:
 
 - **SKY-F-021 (HIGH, open):** testimony quorum aggregation runs in one process; production needs
-  custodian-held secure enclaves or MPC. It blocks EVIDENCE_ASSEMBLED.
-- **SKY-F-023 (MEDIUM, open):** the P11.7 gate also blocks the nine ACTIVATABLE company-treasury
-  capabilities (HELIOS venues and data, internal hosted AI, Nium and Airwallex team payouts); whether
-  they keep their earlier gate is an executive decision.
+  custodian-held secure enclaves or MPC. It must be fixed before the vault's licence application.
+- **SKY-F-023 (fixed):** the P11.7 gate blocked the nine ACTIVATABLE company-treasury capabilities;
+  activation is now automated (ADR-0059).
 - **SKY-F-020, -022, -024, -025, -030:** right-of-reply store, out-of-order merges, three unmeasured
   performance targets, primitives without a linked known-answer test, and no independent audit yet.
 
@@ -81,7 +79,7 @@ from this build. Open items include:
 - An independent cryptography audit and penetration test (start from `docs/assurance/skyrey-audit-package/`)
 - A data-protection impact assessment
 - At least three paying design partners
-- The multi-approval activation itself, by named humans
+- A reviewed change recording each licence reference in the Live Capability Registry
 
 The engineering that this outside work unlocks (for example the custodians' enclave or MPC runtime,
 and live source connectors once licensed) also remains.

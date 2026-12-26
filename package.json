@@ -394,7 +394,6 @@
     "gate": "node scripts/check-kernel-gating.mjs",
     "typecheck": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit -p tsconfig.json",
     "ci": "bash scripts/ci.sh",
-    "check:activation-test-hooks": "node scripts/check-capability-activation-test-hooks.mjs",
     "skyrey:civic-differential-corpus": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-civic-differential-corpus.mjs",
     "test:skyrey-assurance": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec tests/skyrey-*.test.ts",
     "skyrey:civic-fuzz": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/civic-integrity/src/assurance/cli.ts"

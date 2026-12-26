@@ -3,7 +3,8 @@
 **Engineering status:** ACCEPTED (product owner decision, 2026-12-13)  
 **Legal / regulatory confidence:** RESEARCH_REQUIRED  
 **Affected subsystem:** `packages/config` (Live Capability Registry), `packages/platform/src/helios` (first live capability)  
-**Supersedes:** the repository-wide "simulation only, no real network calls" rule in `AGENTS.md`
+**Supersedes:** the repository-wide "simulation only, no real network calls" rule in `AGENTS.md`  
+**Amended by:** ADR-0059 (activation is automated: a release-branch build must request the capability; no human approvals)
 
 ## Context
 

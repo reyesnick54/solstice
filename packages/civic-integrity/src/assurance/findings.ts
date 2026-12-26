@@ -3,8 +3,8 @@
  *
  * Every finding ends in one of: a fix with a regression test that exists, an accepted risk with a
  * recorded approval and an expiry date, or an open item with an owner and a due date. The checker
- * (`npm run check:skyrey-findings`) enforces those rules; an OPEN CRITICAL or HIGH finding blocks
- * EVIDENCE_ASSEMBLED in the P11.7 activation state machine (`openCriticalHighCount`).
+ * (`npm run check:skyrey-findings`) enforces those rules. An OPEN CRITICAL or HIGH finding marks the
+ * external audit package as not ready (`openCriticalHighCount`); it is licensing evidence, not a runtime gate.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -124,7 +124,7 @@ export function checkSkyreyFindings(repoRoot: string, tracker: SkyreyFindingsTra
   return Object.freeze(problems);
 }
 
-/** OPEN CRITICAL and HIGH findings; any of them blocks EVIDENCE_ASSEMBLED in the P11.7 state machine. */
+/** OPEN CRITICAL and HIGH findings; any of them means the audit package is not ready for a licence application. */
 export function openCriticalHighFindings(tracker: SkyreyFindingsTracker): readonly SkyreyFinding[] {
   return Object.freeze(
     tracker.findings.filter((f) => f.status === 'OPEN' && (f.severity === 'CRITICAL' || f.severity === 'HIGH')),

@@ -144,4 +144,4 @@ Additional compulsion scenarios (including early T1/T2 aggregation checks) also 
 2. **Witness coercion offline** — On-chain commitments cannot prevent a witness from being forced to lie or recant outside the protocol (**T10**).
 3. **Aggregate reconstruction with external data** — DP lowers risk but does not eliminate linkage if an attacker holds rich auxiliary databases (**T6**).
 4. **Timing metadata** — Month buckets reduce precision; they do not hide that a partner submitted during a given month (**T7**).
-5. **Vault disabled** — Wave 10 simulation cannot prove production custodian behaviour until Wave 11 qualification completes. Production enablement follows the P11.7 activation state machine only (not a runtime flag flip).
+5. **Vault disabled** — Wave 10 simulation cannot prove production custodian behaviour until Wave 11 qualification completes. Production enablement needs a recorded licence reference and then automated capability activation (ADR-0059), not a runtime flag flip.

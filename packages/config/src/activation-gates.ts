@@ -5,7 +5,7 @@
  * cannot bypass missing legal/regulatory approval markers in this tree.
  */
 
-import { productionCapabilityActivationStore } from './capability-activation-state-machine.ts';
+import { evaluateActivation } from './automated-activation.ts';
 import {
   ENVIRONMENT,
   LIVE_AGENT_FINANCIAL_EXECUTION_ENABLED,
@@ -280,12 +280,19 @@ export function interopProductionActivationAllowed(): false {
 }
 
 /**
- * SUNREY_LIVE_AUTHORIZED_BY and SUNREY_LIVE_CAPABILITIES alone cannot activate
- * capabilities; the P11.7 state machine must record ACTIVE (see live-capabilities.ts).
+ * SUNREY_LIVE_CAPABILITIES and SUNREY_LIVE_AUTHORIZED_BY alone cannot activate a capability:
+ * automated activation (ADR-0059) also requires a release-branch build (see automated-activation.ts).
  */
 export function assertEnvVarAloneCannotActivateCapabilities(): void {
-  if (productionCapabilityActivationStore.get('__sentinel__') !== null) {
-    throw new Error('production activation store must not ship pre-armed capabilities');
+  const verdict = evaluateActivation({
+    capabilityId: '__sentinel__',
+    registryRefusal: null,
+    requested: true,
+    operator: 'sentinel',
+    env: {},
+  });
+  if (verdict.active) {
+    throw new Error('automated activation must refuse a request that carries no build provenance');
   }
 }
 

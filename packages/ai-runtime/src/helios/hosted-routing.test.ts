@@ -22,10 +22,6 @@ import { AnthropicAiProvider, ANTHROPIC_PROVIDER_ID } from '../providers/anthrop
 import { S3M_PROVIDER_ID } from '../providers/s3m/normalization.ts';
 import { InMemorySecretProvider, secretRef } from '../../../security/src/secrets.ts';
 import { FixtureHttpsTransport, httpsOk } from '../transport.ts';
-import {
-  capabilityActivationStoreWithActive,
-  runWithLiveCapabilityResolutionOptions,
-} from '@solstice/config';
 import { ANTHROPIC_LIVE_CAPABILITY } from '../providers/anthropic/live-transport.ts';
 
 function operator() {
@@ -55,6 +51,8 @@ describe('HELIOS hosted AI routing', () => {
       S3M_BASE_URL: 'https://s3m.internal',
       SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
       SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+      RENDER_GIT_BRANCH: 'main',
+      RENDER_GIT_COMMIT: '0123456789abcdef0123456789abcdef01234567',
       SUNREY_ANTHROPIC_API_KEY: 'test-key',
     });
     assert.equal(s3mBaseUrlConfigured(env), true);
@@ -86,20 +84,16 @@ describe('HELIOS hosted AI routing', () => {
   });
 
   it('routes to hosted provider when S3M is down and capability is active', () => {
-    runWithLiveCapabilityResolutionOptions(
-      { activationStore: capabilityActivationStoreWithActive(['ai.provider.internal_testing']) },
-      () => {
     const env = {
       S3M_BASE_URL: 'https://s3m.internal',
       SUNREY_LIVE_CAPABILITIES: 'ai.provider.internal_testing',
       SUNREY_LIVE_AUTHORIZED_BY: 'Nick',
+      RENDER_GIT_BRANCH: 'main',
+      RENDER_GIT_COMMIT: '0123456789abcdef0123456789abcdef01234567',
       SUNREY_AI_PROVIDER: 'anthropic',
       SUNREY_ANTHROPIC_API_KEY: 'anthropic-test',
     };
-    const aiLiveGate = {
-      activationStore: capabilityActivationStoreWithActive([ANTHROPIC_LIVE_CAPABILITY]),
-    };
-    const fallback = resolveHeliosHostedFallbackPolicy(env, aiLiveGate);
+    const fallback = resolveHeliosHostedFallbackPolicy(env);
     assert.equal(fallback.capabilityActive, true);
     assert.equal(fallback.hostedProvider, 'ANTHROPIC');
 
@@ -140,8 +134,6 @@ describe('HELIOS hosted AI routing', () => {
     if (decision.ok) {
       assert.equal(decision.value.primary, 'ANTHROPIC');
     }
-      },
-    );
   });
 
   it('fails closed when capability is inactive', () => {
