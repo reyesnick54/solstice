@@ -13,13 +13,11 @@ export {
   type SkyreyCivicLatencySample,
   type SkyreyCivicPerformanceReportV1,
 } from './performance.ts';
-<<<<<<< HEAD
 export * from './perf-qualify.ts';
 export * from './qualification-report.ts';
 export * from './qualify-steps.ts';
 export * from './remediation-tracker.ts';
 export * from './threat-coverage.ts';
-=======
 export {
   SKYREY_FORMAL_CLAIM_LANGUAGE,
   SKYREY_FORMAL_NOT_WHOLE_SYSTEM,
@@ -50,4 +48,3 @@ export const SKYREY_FORMAL_ASSURANCE_CAPABILITY = Object.freeze({
   notWholeSystemVerification: true,
   claimLanguage: 'model checked within stated bounds' as const,
 });
->>>>>>> origin/main
