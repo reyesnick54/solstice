@@ -18,3 +18,9 @@ for (const command of plan.benchCommands) {
     process.exit(result.status ?? 1);
   }
 }
+
+const civicPerf = spawnSync('npm', ['run', 'skyrey:performance'], { cwd: ROOT, encoding: 'utf8', stdio: 'inherit' });
+if (civicPerf.status !== 0) {
+  console.error('[skyrey:perf-smoke] skyrey:performance failed');
+  process.exit(civicPerf.status ?? 1);
+}

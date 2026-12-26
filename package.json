@@ -271,6 +271,7 @@
     "demo:skyrey-testnet": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/sunrey-chain/src/testnet/skyrey-wave1-demo.ts",
     "demo:skyrey-emission": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/sunrey-chain/src/testnet/skyrey-emission-demo.ts",
     "demo:skyrey-exchange": "node --experimental-strip-types --disable-warning=ExperimentalWarning tests/skyrey-wave3-exchange-rehearsal-lib.ts",
+    "skyrey:performance": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/skyrey-performance.mjs",
     "demo:civic-evidence": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/civic-integrity/src/evidence/demo-civic-evidence.ts",
     "demo:civic-claims": "node --experimental-strip-types --disable-warning=ExperimentalWarning packages/civic-integrity/src/claim-engine/demo-civic-claims.ts",
     "sunrey-genesis": "SUNREY_FIXTURE_ENV=local node --experimental-strip-types --disable-warning=ExperimentalWarning packages/sunrey-chain/src/testnet/cli-main.ts",
