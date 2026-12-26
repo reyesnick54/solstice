@@ -16,3 +16,5 @@ packages/sunrey-chain/node/target/
 packages/sunrey-chain/rust/target/
 artifacts/sunrey-range/
 performance/helios/results/
+packages/civic-integrity/formal/reports/
+packages/sunrey-chain/formal/reports/
