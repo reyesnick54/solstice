@@ -227,7 +227,9 @@ describe('P10.6 testimony compulsion threat matrix', () => {
       const shareBytes = row.share.shareBytes;
       assert.ok(shareBytes && shareBytes.length > 0);
       const badBytes = new Uint8Array(shareBytes);
-      badBytes[0] ^= 0xff;
+      const first = badBytes[0];
+      assert.ok(first !== undefined);
+      badBytes[0] = first ^ 0xff;
       return Object.freeze({
         share: Object.freeze({ ...row.share, shareBytes: badBytes }),
         commitmentDigest: row.commitmentDigest,
