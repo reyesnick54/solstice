@@ -42,6 +42,10 @@ path = "src/bin/sunrey-relayer.rs"
 name = "sunrey-exchange-settlement-demo"
 path = "src/bin/sunrey-exchange-settlement-demo.rs"
 
+[[bin]]
+name = "sunrey-testnet-ops"
+path = "src/bin/sunrey-testnet-ops.rs"
+
 [dependencies]
 clap = { version = "=4.5.23", features = ["derive"] }
 sunrey-native-assets = { path = "../rust/crates/native-assets" }
@@ -57,6 +61,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 sunrey-productive = { path = "../rust/crates/productive" }
+sunrey-wallet = { path = "../rust/crates/wallet" }
 sunrey-interop = { path = "../rust/crates/interop" }
 thiserror = "2"
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }

@@ -1,6 +1,7 @@
 //! Tendermint-family ConsensusEngine. Application code sees finalized blocks only.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::time::Duration;
 
 use crate::chain::Block;
@@ -50,6 +51,9 @@ pub enum Action {
     },
 }
 
+/// Checks a proposed block against local chain state before it gets a vote.
+pub type BlockValidator = Arc<dyn Fn(&Block) -> bool + Send + Sync>;
+
 pub struct ConsensusEngine {
     pub local_id: ValidatorId,
     pub validators: ValidatorSet,
@@ -70,6 +74,8 @@ pub struct ConsensusEngine {
     pub signer: ConsensusSigner,
     pub wal: ConsensusWal,
     pub started: bool,
+    /// Unset in the in-memory simulations; always set by a networked node.
+    pub block_validator: Option<BlockValidator>,
     height_started_ms: u64,
     voted_prevote: HashMap<(Height, Round), bool>,
     voted_precommit: HashMap<(Height, Round), bool>,
@@ -106,6 +112,7 @@ impl ConsensusEngine {
             signer,
             wal,
             started: false,
+            block_validator: None,
             height_started_ms: unix_ms(),
             voted_prevote: HashMap::new(),
             voted_precommit: HashMap::new(),
@@ -143,6 +150,9 @@ impl ConsensusEngine {
                     let set = self.vote_set(vote.vote_type, vote.height, vote.round);
                     let _ = set.insert(vote, &validators);
                 }
+                WalRecord::Block(block) => {
+                    self.blocks.insert(block.block_id, block);
+                }
                 WalRecord::Commit(cert) => {
                     if let Some(block) = self.blocks.get(&cert.block_id).cloned() {
                         let _ = self.remember_final(block, cert);
@@ -160,6 +170,87 @@ impl ConsensusEngine {
             self.step = Step::Propose;
         }
         Ok(Vec::new())
+    }
+
+    /// Resume an operated validator from its stored chain tip.
+    ///
+    /// The log is the authority on what is final. The WAL contributes at most
+    /// one block that was decided but not yet stored (returned for the caller
+    /// to apply), then this validator's own votes and lock for the open height.
+    pub fn recover_operated(
+        &mut self,
+        tip: Option<(Block, CommitCertificate)>,
+    ) -> NodeResult<Option<(Block, CommitCertificate)>> {
+        let mut final_height = 0;
+        if let Some((block, certificate)) = tip {
+            final_height = block.header.height;
+            self.remember_final(block, certificate)?;
+        }
+        let records = self.wal.records.clone();
+        for record in &records {
+            if let WalRecord::Block(block) = record {
+                self.blocks.insert(block.block_id, block.clone());
+            }
+        }
+        let mut unstored = None;
+        for record in &records {
+            if let WalRecord::Commit(certificate) = record {
+                if certificate.height == final_height + 1 {
+                    if let Some(block) = self.blocks.get(&certificate.block_id).cloned() {
+                        self.remember_final(block.clone(), certificate.clone())?;
+                        unstored = Some((block, certificate.clone()));
+                    }
+                }
+            }
+        }
+        if unstored.is_some() {
+            final_height += 1;
+        }
+        self.height = final_height + 1;
+        self.round = 0;
+        self.step = Step::NewHeight;
+        for record in records {
+            match record {
+                WalRecord::NewRound { height, round, .. } if height == self.height => {
+                    self.round = self.round.max(round);
+                }
+                WalRecord::Proposal(proposal) if proposal.height == self.height => {
+                    self.proposals
+                        .insert((proposal.height, proposal.round), proposal);
+                }
+                WalRecord::Vote(vote) if vote.height == self.height => {
+                    let slot = (vote.height, vote.round);
+                    if vote.validator_id == self.local_id {
+                        self.round = self.round.max(vote.round);
+                        match vote.vote_type {
+                            VoteType::Prevote => {
+                                self.voted_prevote.insert(slot, true);
+                            }
+                            VoteType::Precommit => {
+                                self.voted_precommit.insert(slot, true);
+                                if let Some(block_id) = vote.block_id {
+                                    // A restart must not forget a lock.
+                                    if self.locked.is_none_or(|l| l.round <= vote.round) {
+                                        let lock = ValueLock {
+                                            round: vote.round,
+                                            block_id,
+                                        };
+                                        self.locked = Some(lock);
+                                        self.valid = Some(lock);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    let validators = self.validators.clone();
+                    let _ = self
+                        .vote_set(vote.vote_type, vote.height, vote.round)
+                        .insert(vote, &validators);
+                }
+                _ => {}
+            }
+        }
+        Ok(unstored)
     }
 
     pub fn start(&mut self) -> Vec<Action> {
@@ -187,6 +278,7 @@ impl ConsensusEngine {
             (TimeoutKind::Precommit, Step::Precommit) => {
                 self.enter_round(self.height, self.round + 1)
             }
+            (TimeoutKind::NewHeight, Step::NewHeight) => self.enter_round(height, round),
             _ => Vec::new(),
         }
     }
@@ -293,7 +385,7 @@ impl ConsensusEngine {
         let _ = self.wal.append(WalRecord::Proposal(proposal.clone()));
         self.proposals
             .insert((proposal.height, proposal.round), proposal.clone());
-        self.blocks.insert(block.block_id, block.clone());
+        self.keep_block(block.clone());
         let mut actions = vec![
             Action::Broadcast(ConsensusMessage::ProposalAnnouncement {
                 height: proposal.height,
@@ -404,8 +496,16 @@ impl ConsensusEngine {
     fn accept_proposal_block(&mut self, proposal: SignedProposal, block: Block) -> Vec<Action> {
         self.proposals
             .insert((proposal.height, proposal.round), proposal.clone());
-        self.blocks.insert(block.block_id, block);
+        self.keep_block(block);
         self.maybe_prevote_proposal(&proposal)
+    }
+
+    fn keep_block(&mut self, block: Block) {
+        let known = self.blocks.contains_key(&block.block_id);
+        if self.params.prune_finalized && !known {
+            let _ = self.wal.append(WalRecord::Block(block.clone()));
+        }
+        self.blocks.insert(block.block_id, block);
     }
 
     fn maybe_prevote_proposal(&mut self, proposal: &SignedProposal) -> Vec<Action> {
@@ -414,6 +514,15 @@ impl ConsensusEngine {
             || self.step != Step::Propose
         {
             return Vec::new();
+        }
+        if let Some(validator) = self.block_validator.clone() {
+            // Never vote for a block this node has not seen and executed.
+            let Some(block) = self.blocks.get(&proposal.block_id) else {
+                return Vec::new();
+            };
+            if !validator(block) {
+                return self.do_prevote(None);
+            }
         }
         let allowed = match self.locked {
             None => true,
@@ -431,10 +540,21 @@ impl ConsensusEngine {
         }
     }
 
+    /// Every step that cannot act must still arm its timer, or the round
+    /// never ends and the validator goes silent.
+    fn round_timer(&self, kind: TimeoutKind) -> Vec<Action> {
+        vec![Action::ScheduleTimeout {
+            kind,
+            height: self.height,
+            round: self.round,
+            delay: self.params.timeout(kind, self.round),
+        }]
+    }
+
     fn do_prevote(&mut self, block_id: Option<BlockId>) -> Vec<Action> {
         if self.voted_prevote.contains_key(&(self.height, self.round)) {
             self.step = Step::Prevote;
-            return Vec::new();
+            return self.round_timer(TimeoutKind::Prevote);
         }
         let vote = match SignedVote::sign(
             &mut self.signer,
@@ -448,7 +568,7 @@ impl ConsensusEngine {
             Ok(vote) => vote,
             Err(_) => {
                 self.step = Step::Prevote;
-                return Vec::new();
+                return self.round_timer(TimeoutKind::Prevote);
             }
         };
         self.voted_prevote.insert((self.height, self.round), true);
@@ -473,7 +593,7 @@ impl ConsensusEngine {
             .contains_key(&(self.height, self.round))
         {
             self.step = Step::Precommit;
-            return Vec::new();
+            return self.round_timer(TimeoutKind::Precommit);
         }
         let vote = match SignedVote::sign(
             &mut self.signer,
@@ -487,7 +607,7 @@ impl ConsensusEngine {
             Ok(vote) => vote,
             Err(_) => {
                 self.step = Step::Precommit;
-                return Vec::new();
+                return self.round_timer(TimeoutKind::Precommit);
             }
         };
         self.voted_precommit.insert((self.height, self.round), true);
@@ -674,6 +794,10 @@ impl ConsensusEngine {
         if cert.height < self.height && self.store.finalized_block(cert.height).is_some() {
             return Vec::new();
         }
+        if self.params.prune_finalized && cert.height != self.height {
+            // Heights are finalized strictly in order; certified sync fills gaps.
+            return Vec::new();
+        }
         let block = match block.or_else(|| self.blocks.get(&cert.block_id).cloned()) {
             Some(block) => block,
             None => {
@@ -715,6 +839,11 @@ impl ConsensusEngine {
         self.round = 0;
         self.step = Step::NewHeight;
         let _ = self.wal.append(WalRecord::NewHeight { height: next });
+        if self.params.prune_finalized {
+            // Keep the height just decided until it is in the chain log.
+            let _ = self.wal.compact(cert.height);
+            self.prune_below(cert.height);
+        }
         let mut actions = vec![
             Action::Broadcast(ConsensusMessage::CommitAnnouncement(cert.clone())),
             Action::Finalize {
@@ -722,8 +851,24 @@ impl ConsensusEngine {
                 certificate: cert,
             },
         ];
-        actions.extend(self.enter_round(next, 0));
+        if self.params.block_interval_ms == 0 {
+            actions.extend(self.enter_round(next, 0));
+        } else {
+            actions.extend(self.round_timer(TimeoutKind::NewHeight));
+        }
         actions
+    }
+
+    fn prune_below(&mut self, height: Height) {
+        self.proposals.retain(|(h, _), _| *h >= height);
+        self.pending_blocks.retain(|(h, _), _| *h >= height);
+        self.prevotes.retain(|(h, _), _| *h >= height);
+        self.precommits.retain(|(h, _), _| *h >= height);
+        self.voted_prevote.retain(|(h, _), _| *h >= height);
+        self.voted_precommit.retain(|(h, _), _| *h >= height);
+        self.round_hints.retain(|(h, _), _| *h >= height);
+        self.blocks.retain(|_, b| b.header.height >= height);
+        self.store.prune_below(height.saturating_sub(16));
     }
 
     fn merge_certificate(&mut self, cert: CommitCertificate) {

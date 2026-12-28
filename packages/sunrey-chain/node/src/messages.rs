@@ -1,6 +1,7 @@
 use crate::chain::{Block, Transaction};
 use crate::codec::{Reader, Writer};
 use crate::consensus::messages::ConsensusMessage;
+use crate::consensus::CommitCertificate;
 use crate::error::{NodeError, NodeResult};
 use crate::evidence::EquivocationEvidence;
 
@@ -23,6 +24,8 @@ pub enum MessageType {
     EvidenceAnnounce = 50,
     EvidenceRequest = 51,
     EvidenceResponse = 52,
+    CertifiedSyncRequest = 60,
+    CertifiedSyncResponse = 61,
 }
 
 impl MessageType {
@@ -44,6 +47,8 @@ impl MessageType {
             50 => Ok(Self::EvidenceAnnounce),
             51 => Ok(Self::EvidenceRequest),
             52 => Ok(Self::EvidenceResponse),
+            60 => Ok(Self::CertifiedSyncRequest),
+            61 => Ok(Self::CertifiedSyncResponse),
             _ => Err(NodeError::Codec(format!("unknown message type {value}"))),
         }
     }
@@ -53,21 +58,58 @@ impl MessageType {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NetMessage {
     Handshake(Vec<u8>),
-    Disconnect { reason: String },
-    Ping { nonce: u64 },
-    Pong { nonce: u64 },
-    TxAnnounce { tx_id: [u8; 32] },
-    TxRequest { tx_id: [u8; 32] },
-    TxResponse { tx: Transaction },
-    BlockAnnounce { height: u64, block_id: [u8; 32] },
-    BlockRequest { height: u64 },
-    BlockResponse { block: Block },
-    SyncRequest { from_height: u64, to_height: u64 },
-    SyncResponse { blocks: Vec<Block> },
+    Disconnect {
+        reason: String,
+    },
+    Ping {
+        nonce: u64,
+    },
+    Pong {
+        nonce: u64,
+    },
+    TxAnnounce {
+        tx_id: [u8; 32],
+    },
+    TxRequest {
+        tx_id: [u8; 32],
+    },
+    TxResponse {
+        tx: Transaction,
+    },
+    BlockAnnounce {
+        height: u64,
+        block_id: [u8; 32],
+    },
+    BlockRequest {
+        height: u64,
+    },
+    BlockResponse {
+        block: Block,
+    },
+    SyncRequest {
+        from_height: u64,
+        to_height: u64,
+    },
+    SyncResponse {
+        blocks: Vec<Block>,
+    },
     Consensus(ConsensusMessage),
-    EvidenceAnnounce { evidence_id: [u8; 32] },
-    EvidenceRequest { evidence_id: [u8; 32] },
-    EvidenceResponse { evidence: EquivocationEvidence },
+    EvidenceAnnounce {
+        evidence_id: [u8; 32],
+    },
+    EvidenceRequest {
+        evidence_id: [u8; 32],
+    },
+    EvidenceResponse {
+        evidence: EquivocationEvidence,
+    },
+    /// Ask a peer for finalized blocks from a height, with their certificates.
+    CertifiedSyncRequest {
+        from_height: u64,
+    },
+    CertifiedSyncResponse {
+        blocks: Vec<(Block, CommitCertificate)>,
+    },
 }
 
 impl NetMessage {
@@ -89,6 +131,8 @@ impl NetMessage {
             Self::EvidenceAnnounce { .. } => MessageType::EvidenceAnnounce,
             Self::EvidenceRequest { .. } => MessageType::EvidenceRequest,
             Self::EvidenceResponse { .. } => MessageType::EvidenceResponse,
+            Self::CertifiedSyncRequest { .. } => MessageType::CertifiedSyncRequest,
+            Self::CertifiedSyncResponse { .. } => MessageType::CertifiedSyncResponse,
         }
     }
 
@@ -126,6 +170,14 @@ impl NetMessage {
                 w.bytes32(evidence_id);
             }
             Self::EvidenceResponse { evidence } => w.bytes(&evidence.encode()?)?,
+            Self::CertifiedSyncRequest { from_height } => w.u64(*from_height),
+            Self::CertifiedSyncResponse { blocks } => {
+                w.u32(blocks.len() as u32);
+                for (block, certificate) in blocks {
+                    w.bytes(&block.encode()?)?;
+                    w.bytes(&certificate.encode()?)?;
+                }
+            }
         }
         Ok(w.finish())
     }
@@ -186,6 +238,23 @@ impl NetMessage {
             MessageType::EvidenceResponse => Self::EvidenceResponse {
                 evidence: EquivocationEvidence::decode(&r.bytes()?)?,
             },
+            MessageType::CertifiedSyncRequest => Self::CertifiedSyncRequest {
+                from_height: r.u64()?,
+            },
+            MessageType::CertifiedSyncResponse => {
+                let count = r.u32()? as usize;
+                if count > 64 {
+                    return Err(NodeError::Codec("excessive sync response".into()));
+                }
+                let mut blocks = Vec::with_capacity(count);
+                for _ in 0..count {
+                    blocks.push((
+                        Block::decode(&r.bytes()?)?,
+                        CommitCertificate::decode(&r.bytes()?)?,
+                    ));
+                }
+                Self::CertifiedSyncResponse { blocks }
+            }
         };
         r.finish()?;
         Ok(msg)

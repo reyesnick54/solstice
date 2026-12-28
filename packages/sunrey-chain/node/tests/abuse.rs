@@ -102,6 +102,7 @@ fn peer_manager_limits_and_bans() {
         ban_score: 10,
         ban_ms: 1_000,
         max_failures: 2,
+        ..PeerLimits::default()
     };
     let mgr = PeerManager::new(limits, Vec::new(), None);
     assert!(mgr.can_accept_inbound("127.0.0.1".parse().unwrap()).is_ok());

@@ -3,11 +3,13 @@
 //! Sequential apply, recomputed roots, isolated file store. Not a second
 //! financial ledger. Does not mint native assets or post journals.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 
 use crate::accountability::{AccountabilityState, ValidatorAccountabilityPolicy};
+use crate::chain_log::ChainLog;
 use crate::codec::{Reader, Writer};
+use crate::consensus::CommitCertificate;
 use crate::crypto::{sha256, verify, DomainKey, KeyDomain};
 use crate::error::{NodeError, NodeResult};
 use crate::evidence::{
@@ -16,6 +18,8 @@ use crate::evidence::{
 use crate::identity::unix_ms;
 use crate::native_assets::apply_payload;
 use crate::validators::{ValidatorRuntime, ValidatorSet};
+use crate::world_anchor::{WorldAnchorIndex, WorldAnchorPayload, WorldAnchorRecord};
+use sunrey_native_assets::skyrey_authorities::SKYREY_SETTLEMENT_AUTHORITY_ISSUER;
 use sunrey_native_assets::NativeAssetLedger;
 
 pub const DEV_NETWORK_ID: &str = "net_sunrey_development";
@@ -25,6 +29,21 @@ pub const TESTNET_1_CHAIN_ID: &str = "chn_sunrey_testnet_1";
 pub const MAX_TX_BYTES: usize = 16_384;
 pub const MAX_BLOCK_TXS: usize = 128;
 pub const MAX_BLOCK_BYTES: usize = 512_000;
+/// Blocks an operated node keeps in memory; older ones are read from the log.
+pub const RECENT_BLOCKS: usize = 256;
+/// How far ahead of the local clock a proposed block time may be.
+pub const MAX_CLOCK_DRIFT_MS: u64 = 15_000;
+
+/// Public keys committed in the genesis of an operated network. When present,
+/// every transaction is held to them: an actor id must be the signer's own
+/// address, and issuance, data anchors and SkyRey settlement each need the
+/// matching key. Local development networks leave this unset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChainAuthorities {
+    pub issuance: [u8; 32],
+    pub world_data: [u8; 32],
+    pub skyrey_settlement: [u8; 32],
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Genesis {
@@ -36,6 +55,7 @@ pub struct Genesis {
     pub created_at_ms: u64,
     pub validator_set_hash: [u8; 32],
     pub validator_set: ValidatorSet,
+    pub authorities: Option<ChainAuthorities>,
     pub hash: [u8; 32],
 }
 
@@ -50,6 +70,7 @@ impl Genesis {
             created_at_ms: 1,
             validator_set_hash: [0u8; 32],
             validator_set: ValidatorSet::empty(),
+            authorities: None,
             hash: [0u8; 32],
         };
         genesis.hash = genesis.compute_hash();
@@ -66,6 +87,7 @@ impl Genesis {
             created_at_ms: 1_704_067_200_000,
             validator_set_hash: [0u8; 32],
             validator_set: ValidatorSet::empty(),
+            authorities: None,
             hash: [0u8; 32],
         };
         genesis.hash = genesis.compute_hash();
@@ -88,7 +110,31 @@ impl Genesis {
         w.string(&self.crypto_suite).expect("genesis suite");
         w.u64(self.created_at_ms);
         w.bytes32(&self.validator_set_hash);
+        if let Some(authorities) = &self.authorities {
+            w.string("authorities.v1").expect("authority tag");
+            w.bytes32(&authorities.issuance);
+            w.bytes32(&authorities.world_data);
+            w.bytes32(&authorities.skyrey_settlement);
+        }
         sha256(&w.finish())
+    }
+
+    /// An operated network: ceremony keys, certified storage, strict rules.
+    pub fn is_operated(&self) -> bool {
+        self.authorities.is_some()
+    }
+
+    fn ledger(&self) -> NodeResult<NativeAssetLedger> {
+        let mut ledger = NativeAssetLedger::for_network(&self.network_id);
+        if let Some(authorities) = &self.authorities {
+            ledger
+                .register_skyrey_settlement_authority(
+                    SKYREY_SETTLEMENT_AUTHORITY_ISSUER,
+                    authorities.skyrey_settlement.to_vec(),
+                )
+                .map_err(|e| NodeError::Validation(e.to_string()))?;
+        }
+        Ok(ledger)
     }
 }
 
@@ -354,12 +400,50 @@ pub struct ActorState {
     pub data_root: [u8; 32],
 }
 
+/// Where a finalized transaction and an account's activity live. Derived from
+/// blocks for the read API; not part of the state root.
+#[derive(Debug, Clone, Default)]
+pub struct TxIndex {
+    by_id: HashMap<[u8; 32], u64>,
+    by_actor: HashMap<String, Vec<u64>>,
+    pub transactions: u64,
+}
+
+impl TxIndex {
+    fn record(&mut self, tx: &Transaction, height: u64) {
+        self.by_id.insert(tx.id(), height);
+        self.transactions += 1;
+        let mut touched = vec![tx.actor_id.clone()];
+        touched.extend(crate::native_assets::counterparty_of(tx));
+        for actor in touched {
+            let heights = self.by_actor.entry(actor).or_default();
+            if heights.last() != Some(&height) {
+                heights.push(height);
+            }
+        }
+    }
+
+    pub fn height_of(&self, id: &[u8; 32]) -> Option<u64> {
+        self.by_id.get(id).copied()
+    }
+
+    pub fn heights_for(&self, actor: &str) -> &[u64] {
+        self.by_actor.get(actor).map(Vec::as_slice).unwrap_or(&[])
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct DevChain {
     pub genesis: Genesis,
     pub state: BTreeMap<String, ActorState>,
     pub assets: NativeAssetLedger,
-    pub blocks: Vec<Block>,
+    /// Recent blocks. Operated nodes evict old ones to `log`.
+    window: VecDeque<Block>,
+    /// Blocks evicted from the front of `window`.
+    evicted: u64,
+    log: Option<std::sync::Arc<parking_lot::Mutex<ChainLog>>>,
+    pub anchors: WorldAnchorIndex,
+    pub index: TxIndex,
     pub validators: ValidatorRuntime,
     pub accountability: AccountabilityState,
     data_dir: Option<PathBuf>,
@@ -371,12 +455,16 @@ impl DevChain {
             genesis.validator_set.clone(),
             crate::validators::DEFAULT_EPOCH_LENGTH,
         );
-        let assets = NativeAssetLedger::for_network(&genesis.network_id);
+        let assets = genesis.ledger().expect("genesis authority keys are valid");
         Self {
             genesis,
             state: BTreeMap::new(),
             assets,
-            blocks: Vec::new(),
+            window: VecDeque::new(),
+            evicted: 0,
+            log: None,
+            anchors: WorldAnchorIndex::default(),
+            index: TxIndex::default(),
             validators,
             accountability: AccountabilityState::new(ValidatorAccountabilityPolicy::development()),
             data_dir: None,
@@ -389,17 +477,28 @@ impl DevChain {
             genesis.validator_set.clone(),
             crate::validators::DEFAULT_EPOCH_LENGTH,
         );
-        let assets = NativeAssetLedger::for_network(&genesis.network_id);
+        let assets = genesis.ledger()?;
         let mut chain = Self {
             genesis,
             state: BTreeMap::new(),
             assets,
-            blocks: Vec::new(),
+            window: VecDeque::new(),
+            evicted: 0,
+            log: None,
+            anchors: WorldAnchorIndex::default(),
+            index: TxIndex::default(),
             validators,
             accountability: AccountabilityState::new(ValidatorAccountabilityPolicy::development())
                 .with_persist_dir(dir),
             data_dir: Some(dir.to_path_buf()),
         };
+        if chain.genesis.is_operated() {
+            // Replays into the state machine, recomputing every state root.
+            let mut log = ChainLog::open(dir)?;
+            log.replay(|block, _| chain.apply_validated(block, None).map(|_| ()))?;
+            chain.log = Some(std::sync::Arc::new(parking_lot::Mutex::new(log)));
+            return Ok(chain);
+        }
         let blocks_dir = dir.join("blocks");
         if blocks_dir.exists() {
             let mut files: Vec<_> = std::fs::read_dir(&blocks_dir)
@@ -411,19 +510,19 @@ impl DevChain {
             for path in files {
                 let raw = std::fs::read(&path).map_err(|e| NodeError::Store(e.to_string()))?;
                 let block = Block::decode(&raw)?;
-                chain.apply_validated(block)?;
+                chain.apply_validated(block, None)?;
             }
         }
         Ok(chain)
     }
 
     pub fn height(&self) -> u64 {
-        self.blocks.len() as u64
+        self.evicted + self.window.len() as u64
     }
 
     pub fn tip_id(&self) -> [u8; 32] {
-        self.blocks
-            .last()
+        self.window
+            .back()
             .map(|b| b.block_id)
             .unwrap_or(self.genesis.hash)
     }
@@ -432,15 +531,30 @@ impl DevChain {
         compute_state_root(&self.state, &self.assets)
     }
 
-    pub fn block_by_height(&self, height: u64) -> Option<&Block> {
-        if height == 0 {
-            return None;
-        }
-        self.blocks.get((height - 1) as usize)
+    pub fn tip(&self) -> Option<&Block> {
+        self.window.back()
     }
 
+    pub fn block_by_height(&self, height: u64) -> Option<Block> {
+        let index = height.checked_sub(1)?;
+        match index.checked_sub(self.evicted) {
+            Some(recent) => self.window.get(usize::try_from(recent).ok()?).cloned(),
+            None => self.certified_block(height).map(|(block, _)| block),
+        }
+    }
+
+    /// A finalized block with the certificate that finalized it.
+    pub fn certified_block(&self, height: u64) -> Option<(Block, CommitCertificate)> {
+        self.log.as_ref()?.lock().read(height)
+    }
+
+    pub fn log_bytes(&self) -> u64 {
+        self.log.as_ref().map(|log| log.lock().bytes()).unwrap_or(0)
+    }
+
+    /// Looks through recent blocks only.
     pub fn block_by_id(&self, id: &[u8; 32]) -> Option<&Block> {
-        self.blocks.iter().find(|b| &b.block_id == id)
+        self.window.iter().find(|b| &b.block_id == id)
     }
 
     pub fn validate_tx_stateless(&self, tx: &Transaction, now_ms: u64) -> NodeResult<()> {
@@ -479,11 +593,49 @@ impl DevChain {
         Ok(())
     }
 
+    /// Dry-run a transaction so its sender learns now, not after a block
+    /// silently skips it, that it cannot execute.
+    pub fn check_admissible(&self, tx: &Transaction) -> NodeResult<()> {
+        if !self.genesis.is_operated() {
+            return Ok(());
+        }
+        self.validate_tx_stateless(tx, unix_ms())?;
+        let mut state = BTreeMap::new();
+        if let Some(actor) = self.state.get(&tx.actor_id) {
+            state.insert(tx.actor_id.clone(), actor.clone());
+        }
+        let mut assets = self.assets.clone();
+        let mut anchors = PendingAnchors::new(&self.anchors, self.height() + 1, 0);
+        apply_to_state(&mut state, &mut assets, &mut anchors, tx, &self.genesis)
+    }
+
     pub fn apply_tx(&mut self, tx: &Transaction) -> NodeResult<()> {
         self.validate_tx_stateful(tx)?;
         let height = self.height() + 1;
-        apply_to_state(&mut self.state, &mut self.assets, tx, height, &self.genesis)?;
-        Ok(())
+        let mut anchors = PendingAnchors::new(&self.anchors, height, 0);
+        apply_to_state(
+            &mut self.state,
+            &mut self.assets,
+            &mut anchors,
+            tx,
+            &self.genesis,
+        )
+    }
+
+    /// Everything `validate_block` checks, plus the block-time rule. Used
+    /// before voting for a proposal; replay skips the wall-clock comparison.
+    pub fn validate_proposal(&self, block: &Block, now_ms: u64) -> NodeResult<()> {
+        let parent_time = self
+            .tip()
+            .map(|b| b.header.time_ms)
+            .unwrap_or(self.genesis.created_at_ms);
+        if block.header.time_ms <= parent_time {
+            return Err(NodeError::Validation("block time does not advance".into()));
+        }
+        if block.header.time_ms > now_ms.saturating_add(MAX_CLOCK_DRIFT_MS) {
+            return Err(NodeError::Validation("block time is in the future".into()));
+        }
+        self.validate_block(block)
     }
 
     pub fn propose_block(&self, txs: Vec<Transaction>, time_ms: u64) -> NodeResult<Block> {
@@ -501,6 +653,7 @@ impl DevChain {
         let mut accepted = Vec::new();
         let mut bytes = 0usize;
         let next_height = self.height() + 1;
+        let mut anchors = PendingAnchors::new(&self.anchors, next_height, time_ms);
         for tx in txs {
             if accepted.len() >= MAX_BLOCK_TXS {
                 break;
@@ -512,8 +665,8 @@ impl DevChain {
             if apply_to_state(
                 &mut working,
                 &mut working_assets,
+                &mut anchors,
                 &tx,
-                next_height,
                 &self.genesis,
             )
             .is_ok()
@@ -593,13 +746,15 @@ impl DevChain {
         let now = unix_ms();
         let mut working = self.clone_state();
         let mut working_assets = self.assets.clone();
+        let mut anchors =
+            PendingAnchors::new(&self.anchors, block.header.height, block.header.time_ms);
         for tx in &block.transactions {
             self.validate_tx_stateless(tx, now)?;
             apply_to_state(
                 &mut working,
                 &mut working_assets,
+                &mut anchors,
                 tx,
-                block.header.height,
                 &self.genesis,
             )?;
         }
@@ -635,17 +790,50 @@ impl DevChain {
     }
 
     pub fn apply_block(&mut self, block: Block) -> NodeResult<[u8; 32]> {
+        if self.genesis.is_operated() {
+            return Err(NodeError::Forbidden(
+                "an operated network applies certified blocks only".into(),
+            ));
+        }
         self.validate_block(&block)?;
-        self.apply_validated(block)
+        self.apply_validated(block, None)
     }
 
-    fn apply_validated(&mut self, block: Block) -> NodeResult<[u8; 32]> {
+    /// Apply a block that consensus finalized, storing its certificate.
+    pub fn apply_certified(
+        &mut self,
+        block: Block,
+        certificate: &CommitCertificate,
+    ) -> NodeResult<[u8; 32]> {
+        if certificate.block_id != block.block_id || certificate.height != block.header.height {
+            return Err(NodeError::Validation(
+                "commit certificate does not match the block".into(),
+            ));
+        }
+        self.validate_block(&block)?;
+        self.apply_validated(block, Some(certificate))
+    }
+
+    fn apply_validated(
+        &mut self,
+        block: Block,
+        certificate: Option<&CommitCertificate>,
+    ) -> NodeResult<[u8; 32]> {
         let prior_protocol = self.genesis.protocol_version;
         let prior_active_hash = self.validators.active.hash();
         let prior_history_len = self.validators.history.len();
+        let mut anchors =
+            PendingAnchors::new(&self.anchors, block.header.height, block.header.time_ms);
         for tx in &block.transactions {
-            self.apply_tx(tx)?;
+            apply_to_state(
+                &mut self.state,
+                &mut self.assets,
+                &mut anchors,
+                tx,
+                &self.genesis,
+            )?;
         }
+        let accepted_anchors = anchors.pending;
         if self.state_root() != block.header.state_root {
             return Err(NodeError::Validation("local state root diverged".into()));
         }
@@ -677,14 +865,30 @@ impl DevChain {
                 "validator history is append-only".into(),
             ));
         }
-        if let Some(dir) = &self.data_dir {
+        for record in accepted_anchors {
+            self.anchors.insert(record);
+        }
+        for tx in &block.transactions {
+            self.index.record(tx, block.header.height);
+        }
+        if let (Some(log), Some(certificate)) = (&self.log, certificate) {
+            log.lock().append(&block, certificate)?;
+        } else if self.genesis.is_operated() {
+            // Replaying the log: the record is already on disk.
+        } else if let Some(dir) = &self.data_dir {
             let blocks_dir = dir.join("blocks");
             std::fs::create_dir_all(&blocks_dir).map_err(|e| NodeError::Store(e.to_string()))?;
             let path = blocks_dir.join(format!("{:08}.bin", block.header.height));
             std::fs::write(path, block.encode()?).map_err(|e| NodeError::Store(e.to_string()))?;
         }
         let root = block.header.state_root;
-        self.blocks.push(block);
+        self.window.push_back(block);
+        if self.genesis.is_operated() {
+            while self.window.len() > RECENT_BLOCKS {
+                self.window.pop_front();
+                self.evicted += 1;
+            }
+        }
         Ok(root)
     }
 
@@ -693,18 +897,67 @@ impl DevChain {
     }
 }
 
+/// Anchors accepted so far in the block being executed.
+struct PendingAnchors<'a> {
+    committed: &'a WorldAnchorIndex,
+    pending: Vec<WorldAnchorRecord>,
+    height: u64,
+    time_ms: u64,
+}
+
+impl<'a> PendingAnchors<'a> {
+    fn new(committed: &'a WorldAnchorIndex, height: u64, time_ms: u64) -> Self {
+        Self {
+            committed,
+            pending: Vec::new(),
+            height,
+            time_ms,
+        }
+    }
+
+    fn admit(&mut self, tx: &Transaction) -> NodeResult<()> {
+        let payload = WorldAnchorPayload::decode(&tx.payload)?;
+        let batch_id = payload.batch_id()?;
+        if self.committed.contains(&batch_id) || self.pending.iter().any(|r| r.batch_id == batch_id)
+        {
+            return Err(NodeError::Validation("batch is already anchored".into()));
+        }
+        self.pending.push(WorldAnchorRecord {
+            batch_id,
+            payload,
+            height: self.height,
+            block_time_ms: self.time_ms,
+            tx_id: tx.id(),
+        });
+        Ok(())
+    }
+}
+
 fn apply_to_state(
     state: &mut BTreeMap<String, ActorState>,
     assets: &mut NativeAssetLedger,
+    anchors: &mut PendingAnchors<'_>,
     tx: &Transaction,
-    height: u64,
     genesis: &Genesis,
 ) -> NodeResult<()> {
+    let height = anchors.height;
     let current = state.get(&tx.actor_id).map(|s| s.nonce).unwrap_or(0);
     if tx.nonce != current + 1 {
         return Err(NodeError::Validation("tx nonce replay or gap".into()));
     }
-    apply_payload(assets, tx, height, genesis)?;
+    if genesis.is_operated() {
+        crate::native_assets::enforce_authorities(tx, genesis)?;
+        if WorldAnchorPayload::looks_like(&tx.payload) {
+            anchors.admit(tx)?;
+        } else {
+            // A failed operation must leave no partial change behind.
+            let mut working = assets.clone();
+            apply_payload(&mut working, tx, height, genesis)?;
+            *assets = working;
+        }
+    } else {
+        apply_payload(assets, tx, height, genesis)?;
+    }
     let entry = state.entry(tx.actor_id.clone()).or_default();
     entry.nonce = tx.nonce;
     let mut acc = Vec::from(entry.data_root);

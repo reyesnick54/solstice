@@ -151,7 +151,16 @@ impl ConsensusSigner {
         let Some(path) = &self.path else {
             return Ok(());
         };
-        std::fs::write(path, self.encode()?).map_err(|e| NodeError::Store(e.to_string()))
+        // Written beside the live file, synced, then swapped in: a crash must
+        // never leave a half-written double-sign record.
+        use std::io::Write;
+        let store = |e: std::io::Error| NodeError::Store(e.to_string());
+        let staged = path.with_extension("next");
+        let mut file = std::fs::File::create(&staged).map_err(store)?;
+        file.write_all(&self.encode()?).map_err(store)?;
+        file.sync_all().map_err(store)?;
+        drop(file);
+        std::fs::rename(&staged, path).map_err(store)
     }
 
     fn encode(&self) -> NodeResult<Vec<u8>> {
