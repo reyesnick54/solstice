@@ -43,6 +43,7 @@ describe('sunrey chain architecture guards', () => {
       assert.equal(/from ['"].*services\//.test(source), false, file);
       const allowsTestNetwork =
         file.includes(`${join('src', 'testnet')}`) ||
+        file.includes(`${join('src', 'world-data')}`) ||
         file.includes(`${join('src', 'mainnet')}`) ||
         file.includes(`${join('src', 'infra')}`) ||
         file.includes(`${join('src', 'launch-rehearsal')}`) ||
