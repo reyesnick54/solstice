@@ -2,6 +2,7 @@
 //! validator voting keys.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -9,6 +10,37 @@ use tokio::net::TcpListener;
 use crate::chain::Transaction;
 use crate::error::NodeResult;
 use crate::node::DevelopmentNode;
+
+const MAX_REQUEST_BYTES: usize = 64 * 1024;
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Read one request: headers, then exactly `Content-Length` body bytes.
+async fn read_request(stream: &mut tokio::net::TcpStream) -> Option<String> {
+    let mut data = Vec::new();
+    let mut chunk = [0u8; 4096];
+    loop {
+        let n = stream.read(&mut chunk).await.ok()?;
+        if n == 0 {
+            break;
+        }
+        data.extend_from_slice(&chunk[..n]);
+        if data.len() > MAX_REQUEST_BYTES {
+            return None;
+        }
+        if let Some(end) = data.windows(4).position(|w| w == b"\r\n\r\n") {
+            let head = String::from_utf8_lossy(&data[..end]).to_ascii_lowercase();
+            let body_len = head
+                .lines()
+                .find_map(|line| line.strip_prefix("content-length:"))
+                .and_then(|value| value.trim().parse::<usize>().ok())
+                .unwrap_or(0);
+            if data.len() >= end + 4 + body_len {
+                break;
+            }
+        }
+    }
+    Some(String::from_utf8_lossy(&data).into_owned())
+}
 
 pub async fn serve_operator(node: Arc<DevelopmentNode>) -> NodeResult<()> {
     let listener = TcpListener::bind(node.config.operator_listen)
@@ -21,12 +53,12 @@ pub async fn serve_operator(node: Arc<DevelopmentNode>) -> NodeResult<()> {
                 let Ok((mut stream, _)) = accepted else { continue; };
                 let node = Arc::clone(&node);
                 tokio::spawn(async move {
-                    let mut buf = vec![0u8; 8192];
-                    let n = match stream.read(&mut buf).await {
-                        Ok(n) => n,
-                        Err(_) => return,
+                    let Ok(req) =
+                        tokio::time::timeout(REQUEST_TIMEOUT, read_request(&mut stream)).await
+                    else {
+                        return;
                     };
-                    let req = String::from_utf8_lossy(&buf[..n]);
+                    let Some(req) = req else { return; };
                     let (status, body) = handle(&node, &req);
                     let response = format!(
                         "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -42,7 +74,16 @@ pub async fn serve_operator(node: Arc<DevelopmentNode>) -> NodeResult<()> {
 
 fn handle(node: &DevelopmentNode, req: &str) -> (&'static str, String) {
     let line = req.lines().next().unwrap_or("");
+    if let Some(response) = crate::view::route(node, line) {
+        return response;
+    }
     if line.starts_with("GET /ready") {
+        if let Some(reason) = node.halted() {
+            return (
+                "503 Service Unavailable",
+                serde_json::json!({"ready": false, "halted": reason}).to_string(),
+            );
+        }
         return (
             "200 OK",
             serde_json::json!({

@@ -41,6 +41,8 @@ use crate::peer::{ConnectedPeer, PeerLimits, PeerManager};
 use crate::transport::bind_endpoint;
 
 pub const MAX_SYNC_RANGE: u64 = 32;
+/// Keeps a sync response inside one transport frame.
+const MAX_SYNC_BYTES: usize = 700_000;
 pub const MAX_SEEN: usize = 4_096;
 const _PER_PEER_QUEUE: usize = 128;
 
@@ -288,7 +290,13 @@ pub struct DevelopmentNode {
     consensus: Option<Arc<Mutex<ConsensusReactor>>>,
     timeouts: Arc<Mutex<Vec<ScheduledTimeout>>>,
     consensus_evidence: Arc<Mutex<Vec<crate::consensus::evidence::EquivocationEvidence>>>,
+    /// Highest height each peer has told us it is working on.
+    peer_heights: Arc<Mutex<HashMap<NodeId, u64>>>,
+    /// Set when a finalized block could not be applied. The node stops voting
+    /// and reports unhealthy instead of drifting from its peers.
+    halted: Arc<Mutex<Option<String>>>,
     pub(crate) shutdown: tokio::sync::Notify,
+    endpoint: Mutex<Option<quinn::Endpoint>>,
     tasks: Mutex<Vec<JoinHandle<()>>>,
 }
 
@@ -296,7 +304,11 @@ impl DevelopmentNode {
     pub fn open(config: NodeConfig) -> NodeResult<Self> {
         std::fs::create_dir_all(&config.data_dir).map_err(|e| NodeError::Store(e.to_string()))?;
         let identity = PeerIdentity::load_or_create(&config.data_dir)?;
-        let chain = DevChain::open(&config.data_dir, config.genesis.clone())?;
+        let operated = config.genesis.is_operated();
+        let chain = Arc::new(Mutex::new(DevChain::open(
+            &config.data_dir,
+            config.genesis.clone(),
+        )?));
         let peers = PeerManager::new(
             config.limits.clone(),
             config.seeds.clone(),
@@ -316,14 +328,28 @@ impl DevelopmentNode {
                 wal,
                 cfg.params,
             );
-            let _ = engine.recover();
+            if operated {
+                let tip = {
+                    let chain = chain.lock();
+                    chain.certified_block(chain.height())
+                };
+                if let Some((block, certificate)) = engine.recover_operated(tip)? {
+                    chain.lock().apply_certified(block, &certificate)?;
+                }
+                let view = Arc::clone(&chain);
+                engine.block_validator = Some(Arc::new(move |block| {
+                    view.lock().validate_proposal(block, unix_ms()).is_ok()
+                }));
+            } else {
+                let _ = engine.recover();
+            }
             Some(Arc::new(Mutex::new(ConsensusReactor::new(engine))))
         } else {
             None
         };
         Ok(Self {
             identity,
-            chain: Arc::new(Mutex::new(chain)),
+            chain,
             mempool: Arc::new(Mutex::new(Mempool::new(config.mempool.clone()))),
             peers: Arc::new(Mutex::new(peers)),
             metrics: Arc::new(Metrics::default()),
@@ -339,7 +365,10 @@ impl DevelopmentNode {
             consensus,
             timeouts: Arc::new(Mutex::new(Vec::new())),
             consensus_evidence: Arc::new(Mutex::new(Vec::new())),
+            peer_heights: Arc::new(Mutex::new(HashMap::new())),
+            halted: Arc::new(Mutex::new(None)),
             shutdown: tokio::sync::Notify::new(),
+            endpoint: Mutex::new(None),
             tasks: Mutex::new(Vec::new()),
             config,
         })
@@ -365,6 +394,10 @@ impl DevelopmentNode {
         self.chain.lock().assets.clone()
     }
 
+    pub fn halted(&self) -> Option<String> {
+        self.halted.lock().clone()
+    }
+
     pub fn finalized_height(&self) -> u64 {
         if let Some(consensus) = &self.consensus {
             consensus.lock().engine.finalized_height()
@@ -382,7 +415,7 @@ impl DevelopmentNode {
                 .finalized_block(height)
                 .cloned()
         } else {
-            self.chain.lock().block_by_height(height).cloned()
+            self.chain.lock().block_by_height(height)
         }
     }
 
@@ -495,6 +528,7 @@ impl DevelopmentNode {
         let listen = endpoint
             .local_addr()
             .map_err(|e| NodeError::Transport(e.to_string()))?;
+        *self.endpoint.lock() = Some(endpoint.clone());
         let accept_endpoint = endpoint.clone();
         let node = Arc::clone(self);
         self.spawn(async move {
@@ -541,6 +575,19 @@ impl DevelopmentNode {
                     }
                 }
             });
+            if self.config.genesis.is_operated() {
+                let node = Arc::clone(self);
+                self.spawn(async move {
+                    loop {
+                        tokio::select! {
+                            _ = node.shutdown.notified() => break,
+                            _ = tokio::time::sleep(Duration::from_millis(1_000)) => {
+                                NodeHandle::from_node(&node).request_missing_blocks();
+                            }
+                        }
+                    }
+                });
+            }
             // Consensus starts after the first authenticated peer so the
             // opening proposal is not broadcast into an empty mesh.
         }
@@ -582,6 +629,13 @@ impl DevelopmentNode {
         for task in tasks {
             task.abort();
         }
+        // Connection handlers run detached and hold the socket until their
+        // connection ends, so close them: peers learn at once and the port frees.
+        let endpoint = self.endpoint.lock().take();
+        if let Some(endpoint) = endpoint {
+            endpoint.close(0u32.into(), b"shutdown");
+            let _ = tokio::time::timeout(Duration::from_secs(2), endpoint.wait_idle()).await;
+        }
     }
 
     fn spawn<F>(&self, fut: F)
@@ -608,6 +662,7 @@ impl DevelopmentNode {
 
     pub fn submit_tx(&self, tx: Transaction) -> NodeResult<[u8; 32]> {
         let chain = self.chain.lock();
+        chain.check_admissible(&tx)?;
         let mut mempool = self.mempool.lock();
         let id = mempool.admit(&chain, tx.clone())?;
         drop(mempool);
@@ -779,6 +834,8 @@ struct NodeHandle {
     consensus: Option<Arc<Mutex<ConsensusReactor>>>,
     timeouts: Arc<Mutex<Vec<ScheduledTimeout>>>,
     consensus_evidence: Arc<Mutex<Vec<crate::consensus::evidence::EquivocationEvidence>>>,
+    peer_heights: Arc<Mutex<HashMap<NodeId, u64>>>,
+    halted: Arc<Mutex<Option<String>>>,
 }
 
 impl NodeHandle {
@@ -802,6 +859,8 @@ impl NodeHandle {
             consensus: node.consensus.clone(),
             timeouts: Arc::clone(&node.timeouts),
             consensus_evidence: Arc::clone(&node.consensus_evidence),
+            peer_heights: Arc::clone(&node.peer_heights),
+            halted: Arc::clone(&node.halted),
         }
     }
 
@@ -952,6 +1011,9 @@ impl NodeHandle {
                             {
                                 tracing::debug!(error = %err, "outbound connection ended");
                             }
+                            // Without this a rejected or finished dial is
+                            // remembered as "connecting" and never retried.
+                            peers.lock().clear_connecting(&identity_addr);
                         }
                         Err(_) => {
                             peers.lock().record_failure(&identity_addr);
@@ -1133,24 +1195,38 @@ impl NodeHandle {
             .await;
         }
 
+        // Reading runs in its own task: `read_message` is not cancel-safe, and
+        // dropping it half way through a frame would desynchronise the stream.
+        let (inbound_tx, mut inbound_rx) = tokio::sync::mpsc::channel(256);
+        let reader = tokio::spawn(async move {
+            loop {
+                let message = read_message(&mut recv).await;
+                let failed = message.is_err();
+                if inbound_tx.send(message).await.is_err() || failed {
+                    break;
+                }
+            }
+        });
+        let message_limit = self.config.limits.max_messages_per_second;
         let mut msg_rate = RateWindow::new();
         let mut sync_rate = RateWindow::new();
         let mut announce_rate = RateWindow::new();
-        loop {
+        'session: loop {
             loop {
                 let outgoing = queues.lock().pop();
                 let Some((channel, message)) = outgoing else {
                     break;
                 };
                 if write_message(&mut send, channel, &message).await.is_err() {
-                    return Ok(());
+                    break 'session;
                 }
                 self.metrics.bytes_sent.fetch_add(1, Ordering::Relaxed);
             }
             tokio::select! {
                 biased;
                 _ = notify.notified() => {}
-                inbound = read_message(&mut recv) => {
+                inbound = inbound_rx.recv() => {
+                    let Some(inbound) = inbound else { break; };
                     let message = match inbound {
                         Ok(message) => message,
                         Err(NodeError::Codec(_)) => {
@@ -1161,7 +1237,7 @@ impl NodeHandle {
                         Err(_) => break,
                     };
                     self.metrics.bytes_received.fetch_add(1, Ordering::Relaxed);
-                    if !msg_rate.allow(unix_ms(), 64, 1_000) {
+                    if !msg_rate.allow(unix_ms(), message_limit, 1_000) {
                         self.metrics.rate_limit_events.fetch_add(1, Ordering::Relaxed);
                         self.emit(NodeEvent::RateLimited { reason: "message flood".into() });
                         self.score(session.node_id, 10);
@@ -1179,6 +1255,8 @@ impl NodeHandle {
             }
         }
 
+        reader.abort();
+        self.peer_heights.lock().remove(&session.node_id);
         self.ios.lock().remove(&session.node_id);
         self.sessions.lock().remove(&session.node_id);
         self.peers.lock().disconnect(session.node_id);
@@ -1320,7 +1398,8 @@ impl NodeHandle {
                     .fetch_add(1, Ordering::Relaxed);
                 let local_height = self.chain.lock().height();
                 if *height == local_height {
-                    if let Some(local) = self.chain.lock().block_by_height(*height).cloned() {
+                    let local = self.chain.lock().block_by_height(*height);
+                    if let Some(local) = local {
                         if local.block_id != *block_id {
                             self.record_fork(&local, *block_id, from, [0u8; 32]);
                         }
@@ -1346,7 +1425,8 @@ impl NodeHandle {
                 }
             }
             NetMessage::BlockRequest { height } => {
-                if let Some(block) = self.chain.lock().block_by_height(*height).cloned() {
+                let block = self.chain.lock().block_by_height(*height);
+                if let Some(block) = block {
                     self.send_to(
                         from,
                         Channel::BlockGossip,
@@ -1388,7 +1468,7 @@ impl NodeHandle {
                 let chain = self.chain.lock();
                 for height in *from_height..=*to_height {
                     if let Some(block) = chain.block_by_height(height) {
-                        blocks.push(block.clone());
+                        blocks.push(block);
                     }
                 }
                 drop(chain);
@@ -1446,10 +1526,79 @@ impl NodeHandle {
             }
             NetMessage::Handshake(_) | NetMessage::Pong { .. } => {}
             NetMessage::Consensus(message) => {
+                if let Some(height) = message.height() {
+                    let mut heights = self.peer_heights.lock();
+                    let known = heights.entry(from).or_default();
+                    *known = (*known).max(height);
+                }
                 self.on_consensus_message(from, message.clone());
+            }
+            NetMessage::CertifiedSyncRequest { from_height } => {
+                if !sync_rate.allow(unix_ms(), 8, 1_000) {
+                    return Ok(());
+                }
+                let mut blocks = Vec::new();
+                let mut bytes = 0usize;
+                let chain = self.chain.lock();
+                for height in (*from_height..).take(MAX_SYNC_RANGE as usize) {
+                    let Some(record) = chain.certified_block(height) else {
+                        break;
+                    };
+                    bytes += record.0.encode()?.len() + record.1.encode()?.len();
+                    if bytes > MAX_SYNC_BYTES && !blocks.is_empty() {
+                        break;
+                    }
+                    blocks.push(record);
+                }
+                drop(chain);
+                if !blocks.is_empty() {
+                    self.send_to(
+                        from,
+                        Channel::StateSync,
+                        NetMessage::CertifiedSyncResponse { blocks },
+                    );
+                }
+            }
+            NetMessage::CertifiedSyncResponse { blocks } => {
+                // Each certificate is verified by the engine like any commit.
+                let Some(consensus) = &self.consensus else {
+                    return Ok(());
+                };
+                for (block, certificate) in blocks {
+                    let actions =
+                        consensus
+                            .lock()
+                            .engine
+                            .on_message(ConsensusMessage::CommitResponse {
+                                certificate: certificate.clone(),
+                                block: block.clone(),
+                            });
+                    self.apply_actions(actions);
+                }
             }
         }
         Ok(())
+    }
+
+    /// Ask one peer that is ahead for the next finalized blocks.
+    fn request_missing_blocks(&self) {
+        let next = self.chain.lock().height() + 1;
+        let ahead: Vec<NodeId> = self
+            .peer_heights
+            .lock()
+            .iter()
+            .filter(|(_, height)| **height > next)
+            .map(|(id, _)| *id)
+            .collect();
+        if ahead.is_empty() {
+            return;
+        }
+        let pick = (unix_ms() / 1_000) as usize % ahead.len();
+        self.send_to(
+            ahead[pick],
+            Channel::StateSync,
+            NetMessage::CertifiedSyncRequest { from_height: next },
+        );
     }
 
     fn share_consensus_state(&self, to: NodeId) {
@@ -1550,6 +1699,9 @@ impl NodeHandle {
     }
 
     fn apply_actions(&self, actions: Vec<Action>) {
+        if self.halted.lock().is_some() {
+            return;
+        }
         for action in actions {
             match action {
                 Action::Broadcast(message) => {
@@ -1601,17 +1753,35 @@ impl NodeHandle {
                         if chain.block_by_id(&block.block_id).is_some() {
                             Ok(block.header.state_root)
                         } else if block.header.height == chain.height() + 1 {
-                            chain.apply_block(block.clone())
+                            if chain.genesis.is_operated() {
+                                chain.apply_certified(block.clone(), &certificate)
+                            } else {
+                                chain.apply_block(block.clone())
+                            }
                         } else {
                             Err(NodeError::Sync(
                                 "commit height not next local height".into(),
                             ))
                         }
                     };
+                    if let Err(err) = &applied {
+                        if self.chain.lock().genesis.is_operated() {
+                            let reason = format!(
+                                "finalized block {} could not be applied: {err}",
+                                block.header.height
+                            );
+                            tracing::error!(%reason, "validator halted");
+                            *self.halted.lock() = Some(reason);
+                            return;
+                        }
+                    }
                     if let Ok(root) = applied {
+                        let chain = self.chain.lock();
                         let mut mempool = self.mempool.lock();
                         mempool.remove_committed(&block.transactions);
+                        mempool.revalidate(&chain);
                         drop(mempool);
+                        drop(chain);
                         self.note_included_evidence(&block, unix_ms());
                         self.seen_block.lock().insert(block.block_id);
                         self.emit(NodeEvent::BlockCommitted {
@@ -1685,7 +1855,6 @@ impl NodeHandle {
         if block.header.height <= chain.height() {
             if let Some(local) = chain.block_by_height(block.header.height) {
                 if local.block_id != block.block_id {
-                    let local = local.clone();
                     drop(chain);
                     self.record_fork(&local, block.block_id, from, block.header.state_root);
                 }

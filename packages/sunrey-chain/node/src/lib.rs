@@ -7,6 +7,7 @@
 
 pub mod accountability;
 pub mod chain;
+pub mod chain_log;
 pub mod cli;
 pub mod codec;
 pub mod consensus;
@@ -29,10 +30,13 @@ pub mod node;
 pub mod operator;
 pub mod ops;
 pub mod peer;
+pub mod testnet;
 pub mod transport;
 pub mod validator;
 pub mod validator_demo;
 pub mod validators;
+pub mod view;
+pub mod world_anchor;
 
 pub use chain::{Genesis, Transaction, DEV_CHAIN_ID, DEV_NETWORK_ID};
 pub use consensus::{CommitCertificate, FourValidatorFixture, SevenValidatorFixture, ValidatorSet};

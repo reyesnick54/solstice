@@ -83,6 +83,8 @@ pub enum TimeoutKind {
     Propose,
     Prevote,
     Precommit,
+    /// The pause between a commit and the next height.
+    NewHeight,
 }
 
 impl TimeoutKind {
@@ -91,6 +93,7 @@ impl TimeoutKind {
             Self::Propose => 1,
             Self::Prevote => 2,
             Self::Precommit => 3,
+            Self::NewHeight => 4,
         }
     }
 }
@@ -106,6 +109,10 @@ pub struct ConsensusParams {
     pub max_buffered_messages: usize,
     pub max_block_bytes: usize,
     pub max_evidence_per_peer: usize,
+    /// Pause between blocks. Zero starts the next height at once.
+    pub block_interval_ms: u64,
+    /// Drop per-height working state and log records once a height is final.
+    pub prune_finalized: bool,
 }
 
 impl Default for ConsensusParams {
@@ -120,6 +127,8 @@ impl Default for ConsensusParams {
             max_buffered_messages: 256,
             max_block_bytes: crate::chain::MAX_BLOCK_BYTES,
             max_evidence_per_peer: 16,
+            block_interval_ms: 0,
+            prune_finalized: false,
         }
     }
 }
@@ -131,6 +140,24 @@ impl ConsensusParams {
             timeout_prevote_ms: 25,
             timeout_precommit_ms: 25,
             timeout_delta_ms: 8,
+            ..Self::default()
+        }
+    }
+
+    /// A network meant to run for months on shared machines: patient round
+    /// timers, a fixed block interval and bounded memory.
+    pub fn operated(block_interval_ms: u64) -> Self {
+        Self {
+            timeout_propose_ms: 3_000,
+            timeout_prevote_ms: 1_500,
+            timeout_precommit_ms: 1_500,
+            timeout_delta_ms: 500,
+            // A restarted validator re-enters at round 0 and must be able to
+            // hear peers that are many rounds ahead, or it never rejoins.
+            max_future_round: 100_000,
+            max_buffered_messages: 4_096,
+            block_interval_ms,
+            prune_finalized: true,
             ..Self::default()
         }
     }
@@ -150,7 +177,10 @@ impl ConsensusParams {
             TimeoutKind::Propose => self.timeout_propose_ms,
             TimeoutKind::Prevote => self.timeout_prevote_ms,
             TimeoutKind::Precommit => self.timeout_precommit_ms,
+            TimeoutKind::NewHeight => return Duration::from_millis(self.block_interval_ms),
         };
+        // Late rounds stop growing so a long outage does not end in hour-long timers.
+        let round = round.min(20);
         Duration::from_millis(
             base.saturating_add(u64::from(round).saturating_mul(self.timeout_delta_ms)),
         )

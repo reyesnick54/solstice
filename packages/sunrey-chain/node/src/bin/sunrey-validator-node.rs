@@ -2,6 +2,9 @@
 //!
 //! Testnet-1 uses the deterministic seven-validator fixture. These keys are
 //! simulation/testnet-only and must never be reused for mainnet.
+//!
+//! Testnet-2 is the operated test network. Its keys are derived from
+//! `SUNREY_TESTNET_SECRET`, which only the deployment holds.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -11,6 +14,11 @@ use sunrey_chain_node::consensus::{FourValidatorFixture, SevenValidatorFixture};
 use sunrey_chain_node::identity::{PeerAddress, PeerIdentity};
 use sunrey_chain_node::node::{ConsensusNodeConfig, DevelopmentNode, NodeConfig};
 use sunrey_chain_node::operator::serve_operator;
+use sunrey_chain_node::peer::PeerLimits;
+use sunrey_chain_node::testnet::{
+    testnet_2, OperatorSecret, DEFAULT_BLOCK_INTERVAL_MS, TESTNET_2_NETWORK_ID,
+    TESTNET_2_VALIDATORS,
+};
 
 const TESTNET_NAMES: [&str; 7] = ["A", "B", "C", "D", "E", "F", "G"];
 
@@ -24,7 +32,26 @@ async fn main() {
     let name = validator_name();
 
     let (genesis, validator_set, params, consensus_key, p2p_seed) =
-        if network_id == TESTNET_1_NETWORK_ID {
+        if network_id == TESTNET_2_NETWORK_ID {
+            let secret = OperatorSecret::from_env().expect("testnet operator secret");
+            let interval = std::env::var("SUNREY_BLOCK_INTERVAL_MS")
+                .ok()
+                .filter(|raw| !raw.trim().is_empty())
+                .map(|raw| raw.trim().parse().expect("SUNREY_BLOCK_INTERVAL_MS"))
+                .unwrap_or(DEFAULT_BLOCK_INTERVAL_MS);
+            assert!(
+                TESTNET_2_VALIDATORS.contains(&name.as_str()),
+                "validator {name} is not in SunRey Testnet-2"
+            );
+            let network = testnet_2(&secret, interval).expect("testnet-2 genesis");
+            (
+                network.genesis,
+                network.validators,
+                network.params,
+                secret.consensus_key(&name),
+                secret.p2p_seed(&name),
+            )
+        } else if network_id == TESTNET_1_NETWORK_ID {
             let fixture = SevenValidatorFixture::testnet();
             let item = fixture
                 .validators
@@ -79,6 +106,17 @@ async fn main() {
 
     let mut config = NodeConfig::development(&name, data_dir, listen, operator);
     config.seeds = seeds;
+    if genesis.is_operated() {
+        // A closed mesh: only the genesis validators' transport identities.
+        let secret = OperatorSecret::from_env().expect("testnet operator secret");
+        config.limits = PeerLimits::operated(TESTNET_2_VALIDATORS.len());
+        config.allow_list = Some(
+            TESTNET_2_VALIDATORS
+                .iter()
+                .map(|peer| PeerIdentity::from_seed(secret.p2p_seed(peer)).node_id)
+                .collect(),
+        );
+    }
     config.genesis = genesis;
     config.consensus = Some(ConsensusNodeConfig {
         validator_name: name.clone(),

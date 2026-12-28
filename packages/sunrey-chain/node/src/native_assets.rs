@@ -3,15 +3,18 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 
 use sunrey_native_assets::{
-    apply_emit_epoch, apply_exchange_settlement, apply_native_asset, ApplyContext, AssetCrypto,
-    AssetError, CryptoClass, CryptoPolicy, EmitEpochPayload, ExchangeSettlementAuthority,
-    ExchangeSettlementPayload, IssuanceAuthorization, NativeAssetLedger, NativeAssetPayload,
-    SettlementApplyContext,
+    apply_emit_epoch, apply_exchange_settlement, apply_native_asset,
+    apply_skyrey_settlement_anchor, ApplyContext, AssetCrypto, AssetError, CryptoClass,
+    CryptoPolicy, EmitEpochPayload, ExchangeSettlementAuthority, ExchangeSettlementPayload,
+    IssuanceAuthorization, NativeAssetId, NativeAssetLedger, NativeAssetOp, NativeAssetPayload,
+    SettlementApplyContext, SkyReySettlementAnchorPayload,
 };
 
 use crate::chain::{Genesis, Transaction, DEV_CHAIN_ID, DEV_NETWORK_ID};
 use crate::crypto::{CRYPTO_SUITE_ID, SIG_ALG_ID};
 use crate::error::{NodeError, NodeResult};
+use crate::testnet::{address_of, require_address};
+use crate::world_anchor::WorldAnchorPayload;
 
 pub struct NodeAssetCrypto;
 
@@ -68,6 +71,77 @@ pub fn sign_settlement_authority(auth: &mut ExchangeSettlementAuthority, seed: &
     auth.signature = key.sign(&auth.unsigned_bytes()).to_bytes().to_vec();
 }
 
+fn environment_of(genesis: &Genesis) -> &'static str {
+    if genesis.is_operated()
+        || (genesis.network_id == DEV_NETWORK_ID && genesis.chain_id == DEV_CHAIN_ID)
+    {
+        "development"
+    } else {
+        "unknown"
+    }
+}
+
+/// Who may do what on an operated network. Signatures are already verified;
+/// this binds the verified key to the action.
+pub fn enforce_authorities(tx: &Transaction, genesis: &Genesis) -> NodeResult<()> {
+    let Some(authorities) = &genesis.authorities else {
+        return Ok(());
+    };
+    let deny = |what: &str| Err(NodeError::Forbidden(what.into()));
+    if tx.actor_id != address_of(&genesis.network_id, &tx.public_key)? {
+        return deny("actor id is not the signer's address");
+    }
+    if WorldAnchorPayload::looks_like(&tx.payload) {
+        return if tx.public_key == authorities.world_data {
+            Ok(())
+        } else {
+            deny("world-data anchors need the data authority key")
+        };
+    }
+    if EmitEpochPayload::looks_like(&tx.payload)
+        || SkyReySettlementAnchorPayload::looks_like(&tx.payload)
+    {
+        return if tx.public_key == authorities.skyrey_settlement {
+            Ok(())
+        } else {
+            deny("SkyRey settlement needs the settlement authority key")
+        };
+    }
+    if !NativeAssetPayload::looks_like(&tx.payload) {
+        return deny("payload type is not enabled on this network");
+    }
+    let (payload, rest) = NativeAssetPayload::decode_prefix(&tx.payload)
+        .map_err(|e| NodeError::Validation(e.to_string()))?;
+    if payload.op == NativeAssetOp::Issue {
+        let authorization = IssuanceAuthorization::decode(rest)
+            .map_err(|e| NodeError::Validation(e.to_string()))?;
+        if tx.public_key != authorities.issuance || authorization.public_key != authorities.issuance
+        {
+            return deny("issuance needs the issuance authority key");
+        }
+        if payload.asset_id == NativeAssetId::SkyReyCoin {
+            return deny("SkyRey Coin is issued by epoch emission only");
+        }
+        return require_address(&genesis.network_id, &payload.counterparty);
+    }
+    if payload.actor_id != tx.actor_id {
+        return deny("only the holder can move or lock their own coins");
+    }
+    if payload.op == NativeAssetOp::Transfer {
+        require_address(&genesis.network_id, &payload.counterparty)?;
+    }
+    Ok(())
+}
+
+/// The other account a transfer or issuance touches, for the activity index.
+pub fn counterparty_of(tx: &Transaction) -> Option<String> {
+    if !NativeAssetPayload::looks_like(&tx.payload) {
+        return None;
+    }
+    let (payload, _) = NativeAssetPayload::decode_prefix(&tx.payload).ok()?;
+    (!payload.counterparty.is_empty()).then_some(payload.counterparty)
+}
+
 pub fn apply_payload(
     ledger: &mut NativeAssetLedger,
     tx: &Transaction,
@@ -79,12 +153,7 @@ pub fn apply_payload(
             .map_err(|e| NodeError::Validation(e.to_string()))?;
         let crypto = NodeAssetCrypto;
         let policy = development_policy();
-        let environment =
-            if genesis.network_id == DEV_NETWORK_ID && genesis.chain_id == DEV_CHAIN_ID {
-                "development"
-            } else {
-                "unknown"
-            };
+        let environment = environment_of(genesis);
         let ctx = ApplyContext {
             height,
             network_id: &genesis.network_id,
@@ -97,6 +166,25 @@ pub fn apply_payload(
             authorization: None,
         };
         return apply_emit_epoch(ledger, &payload, &ctx)
+            .map_err(|e| NodeError::Validation(e.to_string()));
+    }
+    if genesis.is_operated() && SkyReySettlementAnchorPayload::looks_like(&tx.payload) {
+        let payload = SkyReySettlementAnchorPayload::decode(&tx.payload)
+            .map_err(|e| NodeError::Validation(e.to_string()))?;
+        let crypto = NodeAssetCrypto;
+        let policy = development_policy();
+        let ctx = ApplyContext {
+            height,
+            network_id: &genesis.network_id,
+            chain_id: &genesis.chain_id,
+            environment: environment_of(genesis),
+            production_network_enabled: false,
+            protocol_version: u32::from(genesis.protocol_version),
+            crypto: &crypto,
+            crypto_policy: &policy,
+            authorization: None,
+        };
+        return apply_skyrey_settlement_anchor(ledger, &payload, &ctx, &[&tx.public_key])
             .map_err(|e| NodeError::Validation(e.to_string()));
     }
     if ExchangeSettlementPayload::looks_like(&tx.payload) {
@@ -129,11 +217,7 @@ pub fn apply_payload(
     };
     let crypto = NodeAssetCrypto;
     let policy = development_policy();
-    let environment = if genesis.network_id == DEV_NETWORK_ID && genesis.chain_id == DEV_CHAIN_ID {
-        "development"
-    } else {
-        "unknown"
-    };
+    let environment = environment_of(genesis);
     let ctx = ApplyContext {
         height,
         network_id: &genesis.network_id,

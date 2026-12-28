@@ -34,6 +34,11 @@ impl FinalizedStore {
         Ok(())
     }
 
+    /// Forget records below `height`; the chain log keeps the full history.
+    pub fn prune_below(&mut self, height: Height) {
+        self.records = self.records.split_off(&height);
+    }
+
     pub fn finalized_height(&self) -> Height {
         self.records.keys().next_back().copied().unwrap_or(0)
     }

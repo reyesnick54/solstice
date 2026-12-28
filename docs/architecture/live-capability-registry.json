@@ -152,6 +152,29 @@
       "adr": "ADR-0048"
     },
     {
+      "id": "world.data.public",
+      "owner": "packages/sunrey-chain/src/world-data",
+      "description": "Read-only collection of public open data (World Bank, USGS, NASA, NESO, Elexon, US Treasury, USAspending, Federal Register, UK Contracts Finder) for anchoring on SunRey Testnet-2. No credentials, no personal data, no funds; anchors never affect a coin.",
+      "fundsClass": "NO_FUNDS",
+      "status": "ACTIVATABLE",
+      "licenseReference": null,
+      "networkHosts": [
+        "api.worldbank.org",
+        "earthquake.usgs.gov",
+        "eonet.gsfc.nasa.gov",
+        "api.carbonintensity.org.uk",
+        "data.elexon.co.uk",
+        "api.fiscaldata.treasury.gov",
+        "api.usaspending.gov",
+        "www.federalregister.gov",
+        "www.contractsfinder.service.gov.uk"
+      ],
+      "adapterFiles": [
+        "packages/sunrey-chain/src/world-data/live-transport.ts"
+      ],
+      "adr": "ADR-0060"
+    },
+    {
       "id": "customer.payments",
       "owner": "packages/payments",
       "description": "Live customer payments and money movement.",

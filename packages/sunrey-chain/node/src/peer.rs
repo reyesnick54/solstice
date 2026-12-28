@@ -14,6 +14,11 @@ pub struct PeerLimits {
     pub ban_score: u32,
     pub ban_ms: u64,
     pub max_failures: u32,
+    /// Messages one peer may send per second before it is scored.
+    pub max_messages_per_second: usize,
+    /// Dial configured seeds only, not addresses learned from inbound peers
+    /// (those are ephemeral ports nobody listens on).
+    pub dial_seeds_only: bool,
 }
 
 impl Default for PeerLimits {
@@ -25,6 +30,23 @@ impl Default for PeerLimits {
             ban_score: 100,
             ban_ms: 30_000,
             max_failures: 8,
+            max_messages_per_second: 64,
+            dial_seeds_only: false,
+        }
+    }
+}
+
+impl PeerLimits {
+    /// A closed validator mesh. Peers are authenticated and allow-listed, and
+    /// may share one host.
+    pub fn operated(validators: usize) -> Self {
+        Self {
+            max_inbound: validators * 2,
+            max_outbound: validators * 2,
+            max_per_ip: validators * 2,
+            max_messages_per_second: 2_000,
+            dial_seeds_only: true,
+            ..Self::default()
         }
     }
 }
@@ -303,6 +325,9 @@ impl PeerManager {
     pub fn dial_candidates(&self) -> Vec<PeerAddress> {
         let mut out = Vec::new();
         for peer in self.known.values() {
+            if self.limits.dial_seeds_only && !peer.seed {
+                continue;
+            }
             if self.can_dial(&peer.address).is_ok() {
                 out.push(peer.address.clone());
             }

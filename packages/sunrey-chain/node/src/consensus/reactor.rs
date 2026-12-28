@@ -19,6 +19,7 @@ pub struct ConsensusReactor {
     pub limiter: ConsensusRateLimiter,
     pub metrics: ConsensusMetrics,
     seen: HashSet<[u8; 32]>,
+    seen_height: u64,
 }
 
 impl ConsensusReactor {
@@ -29,6 +30,7 @@ impl ConsensusReactor {
             limiter: ConsensusRateLimiter::default(),
             metrics: ConsensusMetrics::default(),
             seen: HashSet::new(),
+            seen_height: 0,
         }
     }
 
@@ -46,6 +48,15 @@ impl ConsensusReactor {
     ) -> (Vec<Action>, bool) {
         if let Err(reason) = authenticate(ctx, &message) {
             return (self.reject(ctx.peer_id, reason), false);
+        }
+        if self.engine.params.prune_finalized {
+            if self.seen_height != self.engine.height {
+                self.seen_height = self.engine.height;
+                self.seen.clear();
+            }
+            if message.height().is_some_and(|h| h < self.engine.height) {
+                return (Vec::new(), false);
+            }
         }
         let hash = message
             .encode()
