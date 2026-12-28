@@ -1,6 +1,6 @@
 /**
  * World data: public open-data observations, normalized and anchored on
- * SunRey Testnet-2 (ADR-0060).
+ * SunRey Test Net 2 (ADR-0060).
  *
  * An observation says what a publisher reported. It is evidence, not a price,
  * a score or a reason to issue a coin.
