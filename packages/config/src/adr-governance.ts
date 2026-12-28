@@ -874,6 +874,21 @@ export const ADR_REGISTRY: readonly AdrRecord[] = Object.freeze([
     externalApprovalState: 'EXTERNAL_APPROVAL_REQUIRED',
     notes: 'Amends ADR-0048; replaces the P11.7 multi-approval state machine. Customer money still needs a licence reference.',
   },
+  {
+    number: '0060',
+    title: 'Operated Testnet-2 and public open-data anchoring',
+    file: 'ADR-0060-operated-testnet-and-open-data-anchoring.md',
+    engineeringStatus: 'ACCEPTED_FOR_ENGINEERING',
+    legalConfidence: 'RESEARCH_REQUIRED',
+    implementationStatus: 'IMPLEMENTED',
+    referencedByProductionCode: false,
+    legalApprovalRequired: true,
+    externalProviderApprovalRequired: false,
+    regulatoryApprovalRequired: false,
+    productionActivation: 'ENGINEERING_ONLY',
+    externalApprovalState: 'RESEARCH_REQUIRED',
+    notes: 'Test network with no monetary value. Anchors record provenance and never affect a coin. Source licence readings need counsel review before commercial use.',
+  },
 ]);
 
 export function findAdrByFile(file: string): AdrRecord | undefined {

@@ -43,6 +43,7 @@ jobs:
           cargo +1.88.0 clippy --all-targets --locked -- -D warnings
           cargo +1.88.0 test --locked consensus::tests::seven_testnet_validators_finalize_and_survive_two_faults
           cargo +1.88.0 test --locked consensus::tests::seven_validator_partition_without_quorum_has_no_conflicting_finality
+          cargo +1.88.0 test --locked --test testnet2
       - name: Install pinned kind
         shell: bash
         run: |

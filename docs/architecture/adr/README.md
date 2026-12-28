@@ -100,6 +100,7 @@ not reused or silently changed.
 | 0057 | SkyRey Civic API platform (Wave 9) | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory | no | [ADR-0057](./ADR-0057-skyrey-civic-api-platform.md) |
 | 0058 | SkyRey Threshold Testimony Vault (Wave 10) | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | partial | legal + regulatory + external | no | [ADR-0058](./ADR-0058-skyrey-threshold-testimony-vault.md) |
 | 0059 | Automated capability activation | ACCEPTED | RESEARCH_REQUIRED | yes | provider | external approval required | [ADR-0059](./ADR-0059-automated-capability-activation.md) |
+| 0060 | Operated Testnet-2 and public open-data anchoring | ACCEPTED_FOR_ENGINEERING | RESEARCH_REQUIRED | yes (test network) | legal (source licences, before commercial use) | no | [ADR-0060](./ADR-0060-operated-testnet-and-open-data-anchoring.md) |
 
 ## Notes on ADR-0007
 

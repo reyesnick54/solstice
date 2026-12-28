@@ -825,6 +825,25 @@
       "notes": "Application facade for packages/investments. Not a second portfolio, brokerage, or trading model."
     },
     {
+      "id": "services/sunrey-testnet",
+      "npmName": "@solstice/sunrey-testnet-service",
+      "path": "services/sunrey-testnet",
+      "kind": "service",
+      "status": "IMPLEMENTED",
+      "protected": false,
+      "financialStateMutation": false,
+      "executionAuthorityRequired": false,
+      "kernelAuthorizationRequired": false,
+      "allowedDependencies": [
+        "packages/config",
+        "packages/sunrey-chain"
+      ],
+      "codeowners": [
+        "@reyesnick54"
+      ],
+      "notes": "Runs SunRey Testnet-2 (ADR-0060): supervises the validators owned by packages/sunrey-chain, collects public open data and serves the read-only public API. Test network; not a ledger, mint, or oracle."
+    },
+    {
       "id": "services/helios-runner",
       "npmName": "@solstice/helios-runner-service",
       "path": "services/helios-runner",

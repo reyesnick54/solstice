@@ -1,0 +1,43 @@
+# Operating SunRey Testnet-2
+
+Testnet-2 is a test network. Its coins have no monetary value. Design: ADR-0060.
+
+One service runs seven validators, collects public open data, anchors it, and serves a read-only API.
+State lives on one disk: a directory per validator and `world-data.sqlite`.
+
+## Deploying
+
+`deploy/render/testnet/render.yaml` is its own Render Blueprint, separate from the root `render.yaml`, so merging
+code never creates a paid service. Create it once from that path. The container starts as root only to hand
+the disk to the service user, and the service refuses to run as root.
+
+## Settings
+
+| Variable | Meaning |
+| --- | --- |
+| `SUNREY_TESTNET_SECRET` | At least 32 characters. Every network key derives from it. Losing or changing it means a new network. |
+| `SUNREY_TESTNET_DATA_DIR` | Disk path. Default `/var/lib/sunrey`. |
+| `SUNREY_BLOCK_INTERVAL_MS` | Time between blocks. Default 10000. |
+| `SUNREY_TESTNET_LAUNCH_UNITS` | Smallest units of SunRey Coin and MoonRey Coin issued once at launch. Empty issues none. |
+| `SUNREY_TESTNET_ALLOWED_ORIGINS` | Websites whose pages may read the API. |
+| `SUNREY_LIVE_CAPABILITIES`, `SUNREY_LIVE_AUTHORIZED_BY` | `world.data.public` and the operator's name switch collection on (ADR-0059). |
+| `SUNREY_LIVE_KILL_SWITCH` | `world.data.public` switches collection off. The chain keeps running. |
+
+## Public API
+
+`GET` only: `/health`, `/v1/summary`, `/v1/blocks`, `/v1/block?height=`, `/v1/tx?id=`, `/v1/anchors`,
+`/v1/anchor?batch=`, `/v1/account?id=`, `/v1/validators`, `/v1/sources`, `/v1/latest?coin=`,
+`/v1/observations`, `/v1/proof?id=`. Transactions can only be submitted inside the service.
+
+To check a record: hash its canonical text with the prefix `SUNREY/WORLD/OBS/v1\0`, fold in each step of the
+proof with the prefix `SUNREY/WORLD/NODE/v1\0`, and compare the result with the anchor's `merkle_root`.
+
+## Health and recovery
+
+- `/health` fails when the chain halts or has not advanced for five minutes.
+- A stopped validator is restarted and catches up from certified blocks. Five of seven must be running.
+- If `/v1/summary` reports `halted`, a finalized block could not be applied. Keep the disk and
+  investigate. Do not delete state to clear it.
+- Back up the secret and disk snapshots. The chain holds only roots, so `world-data.sqlite` is the only copy
+  of the records and proofs.
+- Expect about 3 GB of disk per month at ten-second blocks, plus the data itself.

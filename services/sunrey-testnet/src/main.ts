@@ -6,11 +6,8 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { resolveLiveCapabilities } from '../../../packages/config/src/live-capabilities.ts';
-import { DATASETS } from '../../../packages/sunrey-chain/src/world-data/catalog.ts';
-import { WorldDataLiveTransport } from '../../../packages/sunrey-chain/src/world-data/live-transport.ts';
-import { WorldDataPipeline } from '../../../packages/sunrey-chain/src/world-data/pipeline.ts';
-import { WorldDataStore } from '../../../packages/sunrey-chain/src/world-data/store.ts';
+import { resolveLiveCapabilities } from '@solstice/config';
+import { DATASETS, WorldDataLiveTransport, WorldDataPipeline, WorldDataStore } from '@solstice/sunrey-chain/world-data';
 import { ChainClient } from './chain-client.ts';
 import { createGateway } from './gateway.ts';
 import { ValidatorSupervisor } from './supervisor.ts';
@@ -54,6 +51,7 @@ async function issueLaunchUnits(chain: ChainClient): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  if (process.getuid?.() === 0) throw new Error('refusing to run as root');
   const secret = env['SUNREY_TESTNET_SECRET']?.trim() ?? '';
   if (secret.length < 32) throw new Error('SUNREY_TESTNET_SECRET must be set to at least 32 characters');
   const dataDir = setting('SUNREY_TESTNET_DATA_DIR', '/var/lib/sunrey');

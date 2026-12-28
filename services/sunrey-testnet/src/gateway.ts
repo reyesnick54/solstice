@@ -5,9 +5,7 @@
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { DATASETS, SOURCES } from '../../../packages/sunrey-chain/src/world-data/catalog.ts';
-import type { WorldDataStore } from '../../../packages/sunrey-chain/src/world-data/store.ts';
-import { COIN_DOMAINS } from '../../../packages/sunrey-chain/src/world-data/types.ts';
+import { COIN_DOMAINS, DATASETS, SOURCES, type WorldDataStore } from '@solstice/sunrey-chain/world-data';
 import type { ChainReply } from './chain-client.ts';
 
 export type GatewayDeps = {
@@ -121,12 +119,20 @@ export function createGateway(deps: GatewayDeps): Server {
     });
   }
 
+  /** One current record per dataset, so a reader sees the breadth of the data and not one long series. */
+  function latest(query: URLSearchParams): unknown {
+    const coin = query.get('coin');
+    if (!(COIN_DOMAINS as readonly (string | null)[]).includes(coin)) throw new BadRequest('invalid coin');
+    return { items: deps.store.latest(DATASETS.filter((d) => d.coinDomain === coin).map((d) => d.datasetId)) };
+  }
+
   async function route(url: URL): Promise<ChainReply> {
     if (url.pathname === '/v1/summary') {
       return { status: 200, body: { ...(await chainSummary()), collecting: deps.collecting(), backlog: deps.store.backlog() } };
     }
     if (url.pathname === '/v1/sources') return { status: 200, body: sources() };
     if (url.pathname === '/v1/observations') return { status: 200, body: observations(url.searchParams) };
+    if (url.pathname === '/v1/latest') return { status: 200, body: latest(url.searchParams) };
     if (url.pathname === '/v1/proof') {
       const id = url.searchParams.get('id') ?? '';
       if (!HASH.test(id)) throw new BadRequest('invalid id');

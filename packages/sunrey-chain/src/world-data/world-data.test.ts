@@ -26,7 +26,7 @@ import {
 import { WorldDataPipeline, type AnchorPort } from './pipeline.ts';
 import { WorldDataStore } from './store.ts';
 import type { Dataset, ParsedRecord } from './types.ts';
-import { LIVE_CAPABILITY_REGISTRY } from '../../../config/src/live-capabilities.ts';
+import { LIVE_CAPABILITY_REGISTRY } from '@solstice/config';
 
 /** Trimmed copies of real responses captured on 2026-12-27. */
 const WORLD_BANK =

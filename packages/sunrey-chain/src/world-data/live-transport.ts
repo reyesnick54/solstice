@@ -3,7 +3,7 @@
  * the hosts declared for `world.data.public`, no credentials, no funds.
  */
 
-import { assertLiveCapabilityActive, LIVE_CAPABILITY_REGISTRY, type LiveCapabilityEnv } from '../../../config/src/live-capabilities.ts';
+import { assertLiveCapabilityActive, LIVE_CAPABILITY_REGISTRY, type LiveCapabilityEnv } from '@solstice/config';
 
 const MAX_BODY_BYTES = 40 * 1024 * 1024;
 const TIMEOUT_MS = 60_000;

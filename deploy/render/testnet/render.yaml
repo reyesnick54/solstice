@@ -1,0 +1,50 @@
+# SunRey Testnet-2 on Render (ADR-0060). Test network only.
+#
+# Kept out of the root render.yaml on purpose: that file syncs on every merge,
+# and this service costs money. Creating this Blueprint is a separate decision.
+services:
+  - type: web
+    name: sunrey-testnet
+    runtime: docker
+    region: frankfurt
+    plan: 1c-2g
+    repo: https://github.com/reyesnick54/solstice
+    branch: main
+    dockerfilePath: ./deploy/render/testnet/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    maxShutdownDelaySeconds: 60
+    autoDeployTrigger: commit
+    # A deploy pauses the chain for a minute, so only redeploy for its own code.
+    buildFilter:
+      paths:
+        - packages/sunrey-chain/node/**
+        - packages/sunrey-chain/rust/**
+        - packages/sunrey-chain/src/world-data/**
+        - packages/config/src/**
+        - services/sunrey-testnet/**
+        - deploy/render/testnet/**
+        - package-lock.json
+    disk:
+      name: sunrey-testnet-data
+      mountPath: /var/lib/sunrey
+      sizeGB: 20 # can grow later, never shrink
+    envVars:
+      # Every validator and authority key comes from this value. Changing or
+      # losing it means starting a new network.
+      - key: SUNREY_TESTNET_SECRET
+        generateValue: true
+      - key: SUNREY_TESTNET_DATA_DIR
+        value: /var/lib/sunrey
+      - key: SUNREY_BLOCK_INTERVAL_MS
+        value: '10000'
+      # One million test units each of SunRey Coin and MoonRey Coin, six decimals.
+      - key: SUNREY_TESTNET_LAUNCH_UNITS
+        value: '1000000000000'
+      - key: SUNREY_TESTNET_ALLOWED_ORIGINS
+        value: https://dashboard.sunrey.xyz,https://app.sunrey.xyz,https://blockchain.sunrey.xyz
+      # Collection stays off until both are set in Render by the operator.
+      - key: SUNREY_LIVE_CAPABILITIES
+        sync: false
+      - key: SUNREY_LIVE_AUTHORIZED_BY
+        sync: false

@@ -296,6 +296,7 @@ pub struct DevelopmentNode {
     /// and reports unhealthy instead of drifting from its peers.
     halted: Arc<Mutex<Option<String>>>,
     pub(crate) shutdown: tokio::sync::Notify,
+    endpoint: Mutex<Option<quinn::Endpoint>>,
     tasks: Mutex<Vec<JoinHandle<()>>>,
 }
 
@@ -367,6 +368,7 @@ impl DevelopmentNode {
             peer_heights: Arc::new(Mutex::new(HashMap::new())),
             halted: Arc::new(Mutex::new(None)),
             shutdown: tokio::sync::Notify::new(),
+            endpoint: Mutex::new(None),
             tasks: Mutex::new(Vec::new()),
             config,
         })
@@ -526,6 +528,7 @@ impl DevelopmentNode {
         let listen = endpoint
             .local_addr()
             .map_err(|e| NodeError::Transport(e.to_string()))?;
+        *self.endpoint.lock() = Some(endpoint.clone());
         let accept_endpoint = endpoint.clone();
         let node = Arc::clone(self);
         self.spawn(async move {
@@ -625,6 +628,13 @@ impl DevelopmentNode {
         let tasks: Vec<_> = self.tasks.lock().drain(..).collect();
         for task in tasks {
             task.abort();
+        }
+        // Connection handlers run detached and hold the socket until their
+        // connection ends, so close them: peers learn at once and the port frees.
+        let endpoint = self.endpoint.lock().take();
+        if let Some(endpoint) = endpoint {
+            endpoint.close(0u32.into(), b"shutdown");
+            let _ = tokio::time::timeout(Duration::from_secs(2), endpoint.wait_idle()).await;
         }
     }
 

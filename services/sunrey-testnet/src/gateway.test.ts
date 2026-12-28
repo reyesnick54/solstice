@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 
-import { WorldDataStore } from '../../../packages/sunrey-chain/src/world-data/store.ts';
-import { DATASETS } from '../../../packages/sunrey-chain/src/world-data/catalog.ts';
+import { DATASETS, WorldDataStore } from '@solstice/sunrey-chain/world-data';
 import { createGateway } from './gateway.ts';
 
 const ORIGIN = 'https://dashboard.sunrey.xyz';
@@ -88,6 +87,29 @@ describe('public testnet API', () => {
     assert.equal(proof.height, null);
     assert.equal(proof.merkleRoot, page.items[0]!.id, 'a batch of one is its own root');
     assert.equal((await get(`/v1/proof?id=${'0'.repeat(64)}`)).status, 404);
+  });
+
+  it('shows one newest record per dataset, preferring the world total', async () => {
+    const dataset = DATASETS[0]!;
+    const record = (subject: string, year: string) => ({
+      recordId: `${subject}/${year}`,
+      subject: { id: subject, name: subject },
+      indicator: dataset.datasetId,
+      observedAt: `${year}-12-31T00:00:00.000Z`,
+      value: { mantissa: '1', scale: 0 },
+      unit: 'people',
+      text: null,
+      sourceUrl: 'https://data.worldbank.org/',
+    });
+    const read = async (): Promise<string[]> =>
+      ((await (await get(`/v1/latest?coin=${dataset.coinDomain}`)).json()) as { items: { observation: { recordId: string } }[] }).items.map(
+        (item) => item.observation.recordId,
+      );
+    store.ingest(dataset, 'CC-BY-4.0', [record('BHR', '2026')], clock);
+    assert.deepEqual(await read(), ['BHR/2026']);
+    store.ingest(dataset, 'CC-BY-4.0', [record('WLD', '2023'), record('WLD', '2024')], clock);
+    assert.deepEqual(await read(), ['WLD/2024']);
+    assert.equal((await get('/v1/latest')).status, 400);
   });
 
   it('limits a client that floods it, and trusts only the proxy-written address', async () => {

@@ -2,9 +2,7 @@
 
 import { spawn } from 'node:child_process';
 
-import { SOURCES } from '../../../packages/sunrey-chain/src/world-data/catalog.ts';
-import type { AnchorPort, AnchorResult } from '../../../packages/sunrey-chain/src/world-data/pipeline.ts';
-import type { BatchRow } from '../../../packages/sunrey-chain/src/world-data/store.ts';
+import { SOURCES, type AnchorPort, type AnchorResult, type BatchRow } from '@solstice/sunrey-chain/world-data';
 
 export type ChainReply = { readonly status: number; readonly body: unknown };
 

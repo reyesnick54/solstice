@@ -78,6 +78,7 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS observation_coin ON observation(coin, seq);
   CREATE INDEX IF NOT EXISTS observation_dataset ON observation(dataset_id, seq);
   CREATE INDEX IF NOT EXISTS observation_subject ON observation(subject_id, seq);
+  CREATE INDEX IF NOT EXISTS observation_latest ON observation(dataset_id, observed_at) WHERE current = 1;
   CREATE INDEX IF NOT EXISTS observation_batch ON observation(batch, leaf);
   CREATE TABLE IF NOT EXISTS dataset_status (
     dataset_id TEXT PRIMARY KEY, source_id TEXT NOT NULL,
@@ -246,14 +247,33 @@ export class WorldDataStore {
       )
       .all(...args, filter.limit) as Row[];
     return {
-      items: rows.map((row) => ({
-        id: String(row['id']),
-        observation: JSON.parse(String(row['canonical'])) as Observation,
-        batchId: row['batch_id'] === null ? null : String(row['batch_id']),
-        anchored: row['height'] !== null,
-      })),
+      items: rows.map(toView),
       next: rows.length === filter.limit ? Number(rows.at(-1)!['seq']) : null,
     };
+  }
+
+  /** The newest current record of each dataset: the world total where the publisher gives one. */
+  latest(datasetIds: readonly string[]): readonly ObservationView[] {
+    const world = new Map(
+      (
+        this.#db
+          .prepare(
+            `SELECT dataset_id, seq, max(observed_at) FROM observation INDEXED BY observation_subject
+             WHERE subject_id = 'WLD' AND current = 1 GROUP BY dataset_id`,
+          )
+          .all() as Row[]
+      ).map((row) => [String(row['dataset_id']), Number(row['seq'])]),
+    );
+    const newest = this.#db.prepare(
+      'SELECT seq FROM observation WHERE dataset_id = ? AND current = 1 ORDER BY observed_at DESC LIMIT 1',
+    );
+    const view = this.#db.prepare(
+      `SELECT o.id, o.canonical, b.batch_id, b.height FROM observation o JOIN batch b ON b.local_id = o.batch WHERE o.seq = ?`,
+    );
+    return datasetIds.flatMap((datasetId) => {
+      const seq = world.get(datasetId) ?? (newest.get(datasetId) as Row | undefined)?.['seq'];
+      return seq === undefined || seq === null ? [] : [toView(view.get(seq) as Row)];
+    });
   }
 
   proof(id: string): ObservationProof | null {
@@ -296,6 +316,15 @@ export class WorldDataStore {
       .get() as Row;
     return { batches: Number(row['batches']), observations: Number(row['observations']) };
   }
+}
+
+function toView(row: Row): ObservationView {
+  return {
+    id: String(row['id']),
+    observation: JSON.parse(String(row['canonical'])) as Observation,
+    batchId: row['batch_id'] === null ? null : String(row['batch_id']),
+    anchored: row['height'] !== null,
+  };
 }
 
 function toBatch(row: Row): BatchRow {
