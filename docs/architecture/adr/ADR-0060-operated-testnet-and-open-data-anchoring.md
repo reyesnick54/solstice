@@ -44,6 +44,12 @@ issuing against it would fabricate a contribution.
 **7. Source rules.** Official publishers only, no credentials, no personal data, and no source whose terms
 forbid commercial use. Supplier and contact details in UK contract notices are dropped before storage.
 
+**8. Shared connectors and a rights gate.** Most public APIs answer in a few shapes: rows, JSON-stat, SDMX,
+FDSN text, or a single count. `connectors.ts` has one parser per shape and `publishers.ts` describes each
+publisher as configuration. A publisher becomes active only with a named licence. One whose data works but
+whose reuse terms are unconfirmed is listed in `AWAITING_RIGHTS`, with no datasets and no allowlisted host, so
+it cannot be collected. City portals are asked for monthly totals only, never individual records.
+
 ## Consequences
 
 - One operator runs every validator. This proves the protocol and its recovery, not decentralization.
@@ -57,4 +63,5 @@ forbid commercial use. Supplier and contact details in UK contract notices are d
 ## Verification
 
 `packages/sunrey-chain/node/tests/testnet2.rs`, `packages/sunrey-chain/src/world-data/world-data.test.ts`,
+`packages/sunrey-chain/src/world-data/connectors.test.ts`,
 `services/sunrey-testnet/src/gateway.test.ts`. Operation: `docs/testnet/TESTNET2_OPERATIONS.md`.

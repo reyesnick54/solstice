@@ -32,6 +32,16 @@ the disk to the service user, and the service refuses to run as root.
 To check a record: hash its canonical text with the prefix `SUNREY/WORLD/OBS/v1\0`, fold in each step of the
 proof with the prefix `SUNREY/WORLD/NODE/v1\0`, and compare the result with the anchor's `merkle_root`.
 
+## Adding a source
+
+1. Read the publisher's terms. They must allow commercial reuse without a key.
+2. Add the publisher to `packages/sunrey-chain/src/world-data/publishers.ts` with its licence and a dataset.
+3. Add its host to `world.data.public` in `packages/config/src/live-capabilities.ts` and
+   `docs/architecture/live-capability-registry.json`. The hosts and the catalog must match exactly.
+4. Add a test using a real response from the publisher.
+
+If the terms are unclear, add it to `AWAITING_RIGHTS` instead.
+
 ## Health and recovery
 
 - `/health` fails when the chain halts or has not advanced for five minutes.
@@ -40,4 +50,5 @@ proof with the prefix `SUNREY/WORLD/NODE/v1\0`, and compare the result with the 
   investigate. Do not delete state to clear it.
 - Back up the secret and disk snapshots. The chain holds only roots, so `world-data.sqlite` is the only copy
   of the records and proofs.
-- Expect about 3 GB of disk per month at ten-second blocks, plus the data itself.
+- Expect about 3 GB of disk per month at ten-second blocks, plus the data at about 1.9 KB a record. The two
+  river-gauge feeds bring about 10,000 records a day, or 0.6 GB a month. Check the volume before adding a large feed.

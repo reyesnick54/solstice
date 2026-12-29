@@ -19,6 +19,7 @@ import {
   parseUsgsEarthquakes,
   parseWorldBank,
 } from './parsers.ts';
+import { PUBLISHER_DATASETS, PUBLISHER_SOURCES } from './publishers.ts';
 import type { CoinDomain, Dataset, Source } from './types.ts';
 
 const MINUTE = 60_000;
@@ -119,6 +120,7 @@ export const SOURCES: readonly Source[] = Object.freeze([
     attribution: 'Contains public sector information licensed under the Open Government Licence v3.0',
     caveat: 'Awards as entered by buyers. Supplier and contact details are not collected.',
   },
+  ...PUBLISHER_SOURCES,
 ]);
 
 function worldBank(
@@ -302,7 +304,7 @@ const CIVIC: readonly Dataset[] = [
   },
 ];
 
-export const DATASETS: readonly Dataset[] = Object.freeze([...HUMAN, ...PRODUCTIVE, ...CIVIC]);
+export const DATASETS: readonly Dataset[] = Object.freeze([...HUMAN, ...PRODUCTIVE, ...CIVIC, ...PUBLISHER_DATASETS]);
 
 export function sourceOf(dataset: Dataset): Source {
   const source = SOURCES.find((s) => s.id === dataset.sourceId);

@@ -72,7 +72,7 @@ export class WorldDataPipeline {
     const started = this.#now();
     try {
       const text = await this.#transport.getText(dataset.url(started));
-      const records = dataset.parse(parseExactJson(text));
+      const records = dataset.parse(dataset.format === 'text' ? text : parseExactJson(text), started);
       if (records.length === 0) throw new Error('publisher returned no usable records');
       const batches = this.#store.ingest(dataset, sourceOf(dataset).licenseId, records, this.#now());
       this.#failures.delete(dataset.datasetId);
