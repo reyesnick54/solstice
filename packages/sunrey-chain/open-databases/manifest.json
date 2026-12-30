@@ -1,0 +1,906 @@
+[
+  {
+    "datasetId": "world-bank-history-people",
+    "sourceId": "world-bank-wdi",
+    "coinDomain": "SUNREY_COIN",
+    "title": "People, health, education and income since 1960",
+    "file": "sunrey/world-bank-history-people.tsv.br",
+    "sha256": "c53f48a780f2ec8ab3b700cd19ff40c18d4b0281325260750daebb962cf52b7d",
+    "records": 89407,
+    "upstream": {
+      "repository": "https://github.com/datasets/world-development-indicators",
+      "commit": "4ebec5a2273f531ba238a34dbe440394dc5a6c4b",
+      "path": "indicators"
+    },
+    "sourceUrl": "https://databank.worldbank.org/source/world-development-indicators",
+    "indicators": [
+      {
+        "id": "SP.POP.TOTL",
+        "unit": "people"
+      },
+      {
+        "id": "SP.DYN.LE00.IN",
+        "unit": "years"
+      },
+      {
+        "id": "SH.DYN.MORT",
+        "unit": "per 1,000 live births"
+      },
+      {
+        "id": "SE.ADT.LITR.ZS",
+        "unit": "% of adults"
+      },
+      {
+        "id": "SE.SEC.ENRR",
+        "unit": "% gross"
+      },
+      {
+        "id": "SE.TER.ENRR",
+        "unit": "% gross"
+      },
+      {
+        "id": "SL.UEM.TOTL.ZS",
+        "unit": "% of labour force"
+      },
+      {
+        "id": "NY.GDP.PCAP.CD",
+        "unit": "current US$"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "e0583c17ad8f502b446436607c93308a8bcbe67ebfb4a30c240e53cdeea59e7e",
+      "04d3084dac0342eb6ab6ba20d16f01d40d14234e64d4004f005f00373f7a31fd",
+      "81d3093d02ce49c0b71785c42f8dabb0d14bad72747202099253570b1ced58ec",
+      "1e8e5a75059d1628a296f4d720531c33ae6267c0ce4df656a0e9ff6b6c6666d3",
+      "55235149246375be73d34e5fe86d8dcd11e4e6bc53af247b1f2b104e475f63ed",
+      "1903b8be3c1ef6bf340e32acfdfb8d65687a32a1a85d049100d541f9b689ef9d",
+      "7e4ae27f39fc5ab43ca6ac2a1f9799d31fc4466fe31a5023c6f8c83ae3de91ef",
+      "af3f55a70a84d43e3b80322ee2d241e473e381e84da876e58fe114c182f1df00",
+      "907928444c2fd722e6d5b21b262694a9aa2cf0f62951c9550ea5d9fbd4eac32a",
+      "090c60b3c9eefb5e09c43bbe454e915b3ffaa2c7e2a8999edde37540fea0dd07",
+      "445da2950f8c8e159f282546b41e1d4132f758106f21856e9f4c8be38f7a3a11",
+      "adcf6c94820d67c4bafd55aaa9e2295c971ee14efbbec67d992d0b78fbd09274",
+      "640532c70138dc48d7e6b8473c9f12be1a3af63371b965b6b30f70e00698e3b2",
+      "fff0d2f22db9f4d38fdba3e15b06b657c100f22c77e5fc19105490e8c5b6b85b",
+      "7f2c9f51349f00541dedf2ee6b5fd9c6f80b7cd2b6927e175d590c527435ac60",
+      "07ecc189482b8ed7ed76f908cd78243e293cc4a5daf6744be66c017fd9c836c8",
+      "f3bc861935a46577d136917ed74a85557bd5a067e211837aff0d66ff294e7398",
+      "76aa400f4f9ec20468f99f748f09a32afc5b8e6522eef3f265bf1e06fa0acb04"
+    ]
+  },
+  {
+    "datasetId": "research-organisations",
+    "sourceId": "ror",
+    "coinDomain": "SUNREY_COIN",
+    "title": "Research and education organisations worldwide",
+    "file": "sunrey/research-organisations.tsv.br",
+    "sha256": "f3252c11495595ed8dad30cfa65047a7836fe00a27ed3717e81f6b0b55bdc4d3",
+    "records": 149903,
+    "upstream": {
+      "repository": "https://github.com/ror-community/ror-data",
+      "commit": "a63a96024ffd0f20fb3c8495ca88a36464b29979",
+      "path": "v2.17-2026-12-14-ror-data.zip"
+    },
+    "sourceUrl": "https://ror.org/",
+    "indicators": [
+      {
+        "id": "registry.research_organisation",
+        "unit": null
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "e8906625ba539a178e854660151f50b8619ec68243b098fe7eef05c4cd203d30",
+      "1f920b914ef4ab53e728da3acd97fad791cad1f3823d1692b86656ddbb931565",
+      "cad29048e0f9175ef7583a8320be470830cff063f2e09f691ab3c39a6d5965b1",
+      "16f451adc1c19d80ca5563c20df758af64150cf4bb52114f32a8d66706f78c08",
+      "4d14b962146f492d311f2ad46d0d1ac11bca230967e6d2dc139d9306fde0c3f3",
+      "e13dd674e822fea69ae8a53edd007c747a3608b26bf4f2889ba37f16ec7b6ead",
+      "77426ffda619b806d28fc02bc5e6bcfd3424c4357364dadcfc39563f8ba20ae4",
+      "6ace30bd709faaa31ca2a279a3d7027faf7f0e3dcd5000830346d0cb5709ae5f",
+      "95bd1e1457cec21ee0e040c2fc898a8f3c7202ae9d417177d7f3147b066e630a",
+      "6907a71dad8aea634a8c1688a8d552519084fa9b33f61ce872f7ba9a5c69ddaf",
+      "e9928acf3a8a1cb846738fef9c71220310156ee72ccc773f255034609a54d3fe",
+      "0cc52214f778c2c39a4ba06fc0edce976337576cd53d9bf9685c4d0917952edf",
+      "b71d2f0ae8d595b6eb79e528be560345b2627d7606843070e200a6a22c911d62",
+      "0dd0584dad758571b4c140a223a43fadbd0e617f1ecb17e85cad0103a0ee1cc7",
+      "d8d196e6286666d4f9e62f8ad14cfc6a4d61019a77d5e0800667e2e5cd54c8b1",
+      "bf6e111ca35a709d3a76617502125fe74f948af35930df12fc3edc5655682912",
+      "25b804a5bfc85b5a564ec45965d9f2b4ef43ca3c42e3af8e36e7518264de0c9e",
+      "5bd443c13512b493128c2e7a7e25ea864bf92dab69699cfdadbd382fd909724a",
+      "628c4204ef3beb05315d31880a571463b9436d514759c1eeb0e278af10044108",
+      "690b8f5f134e219c5b1eb0a3733338611d6dbdde8661764c6fead7fa601e6950",
+      "8df50859b6ec37d2b1f346386758d1c4d2d5a20c79830044fa9a39b500256927",
+      "3de867681a99415e3ec4e46712de10c279ea964e6621ce7e5858cc3ebf6093b1",
+      "5934a69621e236bb92be67b2f3b502d4d704998a366e2dccfc12343ec695814c",
+      "d698165c1cc318df33a840719804551d2e3659aa15a439f7be0d6ec9eda914b3",
+      "8678163f4add5baf229081ab76ae06250b9209e960f8db4cd349f306d9e7ff9f",
+      "228cb1ef399b32a5f706d370bf7962d0e8ebc13fa02138986de5f9ded7ceed62",
+      "f97b18cd718cb08e3556b0a69deaa466eea957e1dac6cf8b59c5d403a41f5c4e",
+      "aafce76690544ea7def6b6305fd982d8389c34f3d61797391565624495e0a867",
+      "74fd04ff259214bc1c68c18ab7939a1092bb07f6ffa6771be0b42fee6c382bb8",
+      "aec97e2181bb1b8c4a2e7700a73ad2e1bff0eed08a1390af7e3f9f2baaab3a9b"
+    ]
+  },
+  {
+    "datasetId": "universities",
+    "sourceId": "university-domains",
+    "coinDomain": "SUNREY_COIN",
+    "title": "Universities worldwide",
+    "file": "sunrey/universities.tsv.br",
+    "sha256": "951a664b8b68758eccc6ef6d4af99b86eae5ac4608d09c07c704fb320fee1a95",
+    "records": 10278,
+    "upstream": {
+      "repository": "https://github.com/Hipo/university-domains-list",
+      "commit": "94335f0f991e4e5ec75afc73dbf206536d598ee7",
+      "path": "world_universities_and_domains.json"
+    },
+    "sourceUrl": "https://github.com/Hipo/university-domains-list",
+    "indicators": [
+      {
+        "id": "registry.university",
+        "unit": null
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "1f7e920a1bba7284237d7087f3b036b952a5f8fc9c80118f892066e7f8c19aae",
+      "eee81d3af0fc735b481e17126d96228aec5d79cdb7ca8139056c1358e42b0179",
+      "f8abd09f032a6a616a4e28f7382ee72649acbf40c1387881a922b2fbcbfdd1e8"
+    ]
+  },
+  {
+    "datasetId": "software-development",
+    "sourceId": "github-innovation-graph",
+    "coinDomain": "SUNREY_COIN",
+    "title": "Software developers, projects and contributions by economy",
+    "file": "sunrey/software-development.tsv.br",
+    "sha256": "b4271d044bde5f69f03416d444232ccb4e3120ac5a4c3860c9ea45cec2dd3874",
+    "records": 21106,
+    "upstream": {
+      "repository": "https://github.com/github/innovationgraph",
+      "commit": "8d31adc0dd85e8580c2e4659a3c5ddc888abdc44",
+      "path": "data"
+    },
+    "sourceUrl": "https://innovationgraph.github.com/",
+    "indicators": [
+      {
+        "id": "software.developers",
+        "unit": "accounts"
+      },
+      {
+        "id": "software.git_pushes",
+        "unit": "pushes"
+      },
+      {
+        "id": "software.repositories",
+        "unit": "repositories"
+      },
+      {
+        "id": "software.organisations",
+        "unit": "accounts"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "8aee4f816d6554f0b72fec7ae242573a5cab5fc9600a13bd4a7ac48cdfe97bf9",
+      "6dc79877a1b8b816944f4397ab879d57578dc3ca0d3a09d50ff9f9d5618aa3ae",
+      "452f3ca08f3de93ecd46d802f757a68845ee5ab46ce26cea04d8ccb02ce6166c",
+      "e76dbf2f5d6fb6338b1c86687e68ec64839f5d3d54568e65de4a17c6716d842b",
+      "2daf4023153085506018970c6565a3b2f7a6f15da22d326e015fa0941fadf5d5"
+    ]
+  },
+  {
+    "datasetId": "covid-19-history",
+    "sourceId": "jhu-csse",
+    "coinDomain": "SUNREY_COIN",
+    "title": "COVID-19 cases and deaths at each month end, 2020-2023",
+    "file": "sunrey/covid-19-history.tsv.br",
+    "sha256": "75047401dc3f35a21c768cf7d0ef6df5bf6fe007f67433ac397130a7da7d758d",
+    "records": 15276,
+    "upstream": {
+      "repository": "https://github.com/datasets/covid-19",
+      "commit": "6f8bf7c34c0466d68d968ee738443eb5e579aa1e",
+      "path": "data/countries-aggregated.csv"
+    },
+    "sourceUrl": "https://github.com/CSSEGISandData/COVID-19",
+    "indicators": [
+      {
+        "id": "health.covid19.cases_total",
+        "unit": "cases"
+      },
+      {
+        "id": "health.covid19.deaths_total",
+        "unit": "deaths"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "c5ab9820699a8b490f7027986f35edefaf9c5f6a7de64953d6e9ef26837b8c22",
+      "4b0e2a3b1410afc4825541cc7204a34969c9b290de976f2e25aaa7aec5825b16",
+      "790c4e60817c4857ea18f1a8e9e5e16ae0ea63c10dc94ecac0f0d29330b9ff0f",
+      "982d29954397fc9a4023d34f84dc1d20ccb9ea35468d4feacfa713b553ebdb7e"
+    ]
+  },
+  {
+    "datasetId": "us-flu-admissions",
+    "sourceId": "cdc-flusight",
+    "coinDomain": "SUNREY_COIN",
+    "title": "U.S. weekly influenza hospital admissions by state",
+    "file": "sunrey/us-flu-admissions.tsv.br",
+    "sha256": "0b1face2810e6ed6dcd9bb704e8566b3da82c73b3031cbd5344e5e0dfe9269cf",
+    "records": 13479,
+    "upstream": {
+      "repository": "https://github.com/cdcepi/FluSight-forecast-hub",
+      "commit": "6efb4377c499b06569fff73cd4deebb20c3b6d6a",
+      "path": "target-data/target-hospital-admissions.csv"
+    },
+    "sourceUrl": "https://github.com/cdcepi/FluSight-forecast-hub",
+    "indicators": [
+      {
+        "id": "health.influenza.hospital_admissions",
+        "unit": "patients"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "41e241f8dd8191890a6ca31cef3bcd32d45d8eff439349ceb0e4bbe98d8e850f",
+      "bc8f7dc02d2a8b52e057c1a833c049c564abdc9bb9dd614abb6984f3357170d6",
+      "1cd8567f36c9b79bfdb770a9ac82d30383f1d516d5534bafe4c4834a545ffb54"
+    ]
+  },
+  {
+    "datasetId": "us-employment-history",
+    "sourceId": "us-bls-history",
+    "coinDomain": "SUNREY_COIN",
+    "title": "U.S. employment and unemployment since 1941",
+    "file": "sunrey/us-employment-history.tsv.br",
+    "sha256": "44041c2c4a887cf2cbdb43a4b6a92844f4efa0f36cf7117df1a61b19e15e7d9b",
+    "records": 340,
+    "upstream": {
+      "repository": "https://github.com/datasets/employment-us",
+      "commit": "88b359912f8b3df6fa09d924d9b6b5a7013202a6",
+      "path": "data/aat1.csv"
+    },
+    "sourceUrl": "https://www.bls.gov/cps/cpsaat01.htm",
+    "indicators": [
+      {
+        "id": "labour.labour_force",
+        "unit": "thousand people"
+      },
+      {
+        "id": "labour.employed",
+        "unit": "thousand people"
+      },
+      {
+        "id": "labour.unemployed",
+        "unit": "thousand people"
+      },
+      {
+        "id": "labour.unemployment_rate",
+        "unit": "%"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "83fa85836c809bc5f032bc829ebb20a55eb3695bb544c807b49739a9deecbaaa"
+    ]
+  },
+  {
+    "datasetId": "us-household-income",
+    "sourceId": "us-census-income",
+    "coinDomain": "SUNREY_COIN",
+    "title": "U.S. household income limits since 1967",
+    "file": "sunrey/us-household-income.tsv.br",
+    "sha256": "e5545b39b98d7305bee9acbf92e22a33be3a003a6d1c722e38a9d2bfdc449380",
+    "records": 295,
+    "upstream": {
+      "repository": "https://github.com/datasets/household-income-us-historical",
+      "commit": "8b6d3fb54ea05e8fb14267c640e17b1caa46f215",
+      "path": "data/household-income-us-historical.csv"
+    },
+    "sourceUrl": "https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html",
+    "indicators": [
+      {
+        "id": "income.household.limit.lowest_fifth",
+        "unit": "current US$"
+      },
+      {
+        "id": "income.household.limit.second_fifth",
+        "unit": "current US$"
+      },
+      {
+        "id": "income.household.limit.third_fifth",
+        "unit": "current US$"
+      },
+      {
+        "id": "income.household.limit.fourth_fifth",
+        "unit": "current US$"
+      },
+      {
+        "id": "income.household.limit.top_5_percent",
+        "unit": "current US$"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "ca61b46520394e238ef707ef740d47ee70853182b05f1b1426970ab49d51d8d5"
+    ]
+  },
+  {
+    "datasetId": "world-bank-history-production",
+    "sourceId": "world-bank-wdi",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Output, energy, food and forests since 1960",
+    "file": "moonrey/world-bank-history-production.tsv.br",
+    "sha256": "71af3346edf8d7ebc4d0242e7399ae9eaa008a89c30fee2c8601bea7ebfa3163",
+    "records": 53187,
+    "upstream": {
+      "repository": "https://github.com/datasets/world-development-indicators",
+      "commit": "4ebec5a2273f531ba238a34dbe440394dc5a6c4b",
+      "path": "indicators"
+    },
+    "sourceUrl": "https://databank.worldbank.org/source/world-development-indicators",
+    "indicators": [
+      {
+        "id": "NY.GDP.MKTP.CD",
+        "unit": "current US$"
+      },
+      {
+        "id": "EG.ELC.ACCS.ZS",
+        "unit": "% of population"
+      },
+      {
+        "id": "EG.FEC.RNEW.ZS",
+        "unit": "% of final energy use"
+      },
+      {
+        "id": "AG.PRD.FOOD.XD",
+        "unit": "index"
+      },
+      {
+        "id": "AG.LND.FRST.ZS",
+        "unit": "% of land area"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "58be6f8c8c9c5dba6da3925e28827d76e17c580b968caa251b65209ff40f41e4",
+      "e8fa7a0205c82d7b69c88dda30900d9d481f50759be74a4072da7f2d4a4d4d75",
+      "48d2b757643631169bfd466cd79e5a6abac9a028bf629f57ceaa7af1b38cbb6b",
+      "169b86aa58ccf0337229335c601d1e504f887f5622d8f68dcd0449bc3e565a75",
+      "69655233175d295b37f894634d02c100803e8db4346c0d13a0bf5d7430698547",
+      "b9cf1ab17c61ee72db66e42322dc3767136cdceb1f93bc43b9e59203facddadf",
+      "7477ccfc211b3ebed8858fa842a6c4361191f7d9fb05aade498cbc4e442f991c",
+      "3edf202ef1f4417d71ab47b774fea523c98b693130ef98a0b5c615320281035e",
+      "e0eadd33d60d9ca2142f1f1fd5034ac2849362d8c727ed03a44674c9189bc7c3",
+      "83051097982d12803a0a34f99c52342acb5fb79a06df293a7a3545240760b358",
+      "189191522315c833a24b72919c5a4e25b62ee43d3f8e6d6d97c4bec798d00e35"
+    ]
+  },
+  {
+    "datasetId": "power-plants",
+    "sourceId": "wri-power-plants",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Power plants worldwide",
+    "file": "moonrey/power-plants.tsv.br",
+    "sha256": "dc5476e88e2e8c32bf741c94d4fe50b03fe49f1855e9602f3d35ff984359f681",
+    "records": 34936,
+    "upstream": {
+      "repository": "https://github.com/wri/global-power-plant-database",
+      "commit": "7a91cfbb2a4e272597acbc00506d61fc1ec73b3d",
+      "path": "output_database/global_power_plant_database.csv"
+    },
+    "sourceUrl": "https://datasets.wri.org/datasets/global-power-plant-database",
+    "indicators": [
+      {
+        "id": "energy.power_plant.capacity",
+        "unit": "MW"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "2efc804f38936d2d09d85c546741e404a1625a5d5ad6c387a50d04008436480c",
+      "a7abac084a06db5c2bab49aee1530a1343fc2938614e626d18088686c72fced2",
+      "b93bc47650b192db3fc550b2cdb9ef27086c8d6a34ac45811d67bbbb304d1cd8",
+      "7306bb3bc6e80239f46fd3c6c6838fa12f2dc97812b822986cfc8f11a11d23a8",
+      "c395ff2f5bb7d17984c692ae4af1400d2f28f62895a4e015ca2c57369845c5f3",
+      "d5f085ed663d6da64a84637304125e0b64a3cb1012c87b794c067bef1ccd74bd",
+      "07d9d07360c5fb5afd53235bc9e615680566dcc373d44cdfbc23333ada62ad24"
+    ]
+  },
+  {
+    "datasetId": "airports",
+    "sourceId": "ourairports",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Airports worldwide",
+    "file": "moonrey/airports.tsv.br",
+    "sha256": "de772a2079f7e1f9e058a43992847e65581aaf0147e7ef7642908a0f5032e7c4",
+    "records": 48085,
+    "upstream": {
+      "repository": "https://github.com/davidmegginson/ourairports-data",
+      "commit": "3479c7afda9067aa0ffa82a490c6a79d376801e7",
+      "path": "airports.csv"
+    },
+    "sourceUrl": "https://ourairports.com/data/",
+    "indicators": [
+      {
+        "id": "transport.airport.elevation",
+        "unit": "ft"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "072a56d136d45f3f64289bf61665d40451098a3d30c844106609d71a170486a4",
+      "7902ce9ce945735ac0580b60dcfe1ad7d3b2f6cfda02942f952660935dedefb2",
+      "a1ccecf6a4db678ea878b762daea4d9009d0c75b55930123ad0d6424c085c36f",
+      "69063b0d6c1eef18c415a099acba73f9ab707b6205df95aed11f2d34fcd7879c",
+      "cd5efad1c221422418dfb1276390a53958c06a8b963f1da6d860344c48186971",
+      "be60432f3ff4a40071c6d15ccd20494c380b1ff9ff4e036a9202a934c596d0bf",
+      "cde079d6ff737af442f2995509722db76a3e5c992765e2e17e106a695af96f3a",
+      "0cf29f2c498b39e8f5744f00c47ab7e318d72b4a3716419ea732999de2f6b7cc",
+      "18d73c095f1891b86308d966b1ac52819385d75bdff46c6fa9f134a86f8611de",
+      "f2fe429e43c65b7f7fabbcd7fd3329b3d6ed97de1213a63a9311e7a8bb04a2df"
+    ]
+  },
+  {
+    "datasetId": "co2-emissions-history",
+    "sourceId": "global-carbon-budget",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Carbon dioxide emissions by country since 1750",
+    "file": "moonrey/co2-emissions-history.tsv.br",
+    "sha256": "0dc5dc2c1ce0b826b3671844b7412925780a589a483988bb9a9b1b14c1ada774",
+    "records": 24385,
+    "upstream": {
+      "repository": "https://github.com/owid/co2-data",
+      "commit": "7c2082bcb5a4d340aa8b32a3374c68743848e2b0",
+      "path": "owid-co2-data.csv"
+    },
+    "sourceUrl": "https://globalcarbonbudget.org/",
+    "indicators": [
+      {
+        "id": "emissions.co2.fossil_and_industry",
+        "unit": "million tonnes"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "ddac9b2de09bf076e88bfc0c2b6915a5aa087829bacf3a4a93ab7445fbb40b9d",
+      "a724d123f5426a31eed154b8c959832fc001fa48b351570461b31dd2d9e54581",
+      "49e3360d9406b5ab9cf06c4a6145d0356d26afffdcbf3c10d74ff54d5861414d",
+      "d390fbe597731734e84737f6156b085984554316cd8c79544e35be6e70c7efaa",
+      "94f97e9c52e301d675ccfc271481585bf82c324df3a05d51055d0a9acf82d328"
+    ]
+  },
+  {
+    "datasetId": "eu-ets-emissions",
+    "sourceId": "eea-ets",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Verified industrial emissions under the EU trading system",
+    "file": "moonrey/eu-ets-emissions.tsv.br",
+    "sha256": "4be8346ea23b754d49b5405e4158139718f9ae13a628cc5b0eaa102ecd3f8726",
+    "records": 636,
+    "upstream": {
+      "repository": "https://github.com/datasets/eu-emissions-trading-system",
+      "commit": "533a40ec893174199f059dae1b611168c9c8f716",
+      "path": "data/eu-ets.csv"
+    },
+    "sourceUrl": "https://www.eea.europa.eu/en/datahub/datahubitem-view/98f04097-26de-4fca-86c4-63834818c0c0",
+    "indicators": [
+      {
+        "id": "emissions.eu_ets.verified",
+        "unit": "tonnes CO2e"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "ad9e1342961fec23ea64c7af44f5de39d717a8a56ddf58661b902c4a375ae4d5"
+    ]
+  },
+  {
+    "datasetId": "global-temperature-history",
+    "sourceId": "nasa-gistemp",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Global temperature anomaly by month since 1880",
+    "file": "moonrey/global-temperature-history.tsv.br",
+    "sha256": "a90ac51ac0b0c4097655d701c35ef2d0187c13a524edafb7515ee808ff9872f7",
+    "records": 1763,
+    "upstream": {
+      "repository": "https://github.com/datasets/global-temp",
+      "commit": "c1f9b2a1d1f1d6ad5bf63f56ad88caace5d13c9f",
+      "path": "data/monthly.csv"
+    },
+    "sourceUrl": "https://data.giss.nasa.gov/gistemp/",
+    "indicators": [
+      {
+        "id": "climate.temperature_anomaly",
+        "unit": "°C"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "909f9fe44d6d26d17618f9abb52862bb126fa6f6181f1f00242ffeb80a2f25b1"
+    ]
+  },
+  {
+    "datasetId": "co2-concentration-history",
+    "sourceId": "noaa-gml-history",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Carbon dioxide in the air by month since 1958",
+    "file": "moonrey/co2-concentration-history.tsv.br",
+    "sha256": "62549efc00d844009f9c420e81b52bca9f2790e95d0ecd90aa3e6224228fbe84",
+    "records": 1398,
+    "upstream": {
+      "repository": "https://github.com/datasets/co2-ppm",
+      "commit": "deb7492c838cefb4e1c8c13f546c61f811e22f16",
+      "path": "data"
+    },
+    "sourceUrl": "https://gml.noaa.gov/ccgg/trends/",
+    "indicators": [
+      {
+        "id": "climate.co2_concentration",
+        "unit": "ppm"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "a59a2762db374744960b82f23d2a4d001dee5d2455f5ec52228b8295427ac3c0"
+    ]
+  },
+  {
+    "datasetId": "brent-oil-history",
+    "sourceId": "us-eia-history",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Brent crude oil, daily since 1987",
+    "file": "moonrey/brent-oil-history.tsv.br",
+    "sha256": "916359564c7023783b94d61ab6ce545165e3f40dff8bd55e17aa357bdc9bcc83",
+    "records": 10047,
+    "upstream": {
+      "repository": "https://github.com/datasets/oil-prices",
+      "commit": "c644a19d3192e95c750126b867d4c330790485f4",
+      "path": "data/brent-daily.csv"
+    },
+    "sourceUrl": "https://www.eia.gov/dnav/pet/hist/RBRTED.htm",
+    "indicators": [
+      {
+        "id": "commodity.oil.brent",
+        "unit": "US$ per barrel"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "7fe280e566ab4e1c74db15440c7d67e3c4d81c3294e2dc5f48f53a2616dde94e",
+      "faac1a52088dce8b740dd558b67107b218af3e5941174c20857c5cc65615fc74",
+      "00dab426baeb9528c018c0b7092ba455b115b836def6246d0572038b5e651a51"
+    ]
+  },
+  {
+    "datasetId": "wti-oil-history",
+    "sourceId": "us-eia-history",
+    "coinDomain": "MOONREY_COIN",
+    "title": "WTI crude oil, daily since 1986",
+    "file": "moonrey/wti-oil-history.tsv.br",
+    "sha256": "6d3651aaf6113596af129f6e7fc160475c2785d3e38a22e6aa976c20ed06a14c",
+    "records": 10314,
+    "upstream": {
+      "repository": "https://github.com/datasets/oil-prices",
+      "commit": "c644a19d3192e95c750126b867d4c330790485f4",
+      "path": "data/wti-daily.csv"
+    },
+    "sourceUrl": "https://www.eia.gov/dnav/pet/hist/RWTCD.htm",
+    "indicators": [
+      {
+        "id": "commodity.oil.wti",
+        "unit": "US$ per barrel"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "5f98afa683559c85a78c879a7eb0e1aa37c19d9d1a0980188fd7fc73105be311",
+      "b5907e1033148734d36e4773fec8523d8eb2189ed6e7a2c2d7a9efeb033b3428",
+      "485dcc27860f93c9d9a43a768d74c6618a1aea4c9b145e67e897bb1d2abe4929"
+    ]
+  },
+  {
+    "datasetId": "henry-hub-gas-history",
+    "sourceId": "us-eia-history",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Henry Hub natural gas, daily since 1997",
+    "file": "moonrey/henry-hub-gas-history.tsv.br",
+    "sha256": "ff98be70e466707a842de1c19e73de248ae39d6552e9b4636a14325435f253a9",
+    "records": 7524,
+    "upstream": {
+      "repository": "https://github.com/datasets/natural-gas",
+      "commit": "488f5283ecac60f4faa73f7907a6d88805868864",
+      "path": "data/daily.csv"
+    },
+    "sourceUrl": "https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm",
+    "indicators": [
+      {
+        "id": "commodity.natural_gas.henry_hub",
+        "unit": "US$ per million Btu"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "c5d97b8fd0cff86ee0951908f9d22ccbbea08cf6880efdd092dd0ae29450ea52",
+      "630e58fa9806d578c3ee5b4b062625e18b002b7b94839c549cedd241daef03e8"
+    ]
+  },
+  {
+    "datasetId": "exchange-rate-history",
+    "sourceId": "us-fed-history",
+    "coinDomain": "MOONREY_COIN",
+    "title": "Dollar exchange rates, monthly since 1971",
+    "file": "moonrey/exchange-rate-history.tsv.br",
+    "sha256": "c8fbb2ea8d3af6b9c3e42e090523b01c16d006c353bcc57887d0f8488f7b63de",
+    "records": 17352,
+    "upstream": {
+      "repository": "https://github.com/datasets/exchange-rates",
+      "commit": "d0c1bf78d42daab9d5c57891272efd4489d6827c",
+      "path": "data/monthly.csv"
+    },
+    "sourceUrl": "https://www.federalreserve.gov/releases/h10/",
+    "indicators": [
+      {
+        "id": "fx.h10.monthly_average",
+        "unit": "as published"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "508583a67985628d41fc04ca17016a1345bcc08c9803d8c539e448b8c2465a30",
+      "059a1415b73326fe79ea3cf9439c0db5100fd45028c06ec6405748aa80783e82",
+      "28e0cb34928bc68d765448e83ccb2ad43de83f2831d48f751ec2846f893b4094",
+      "e219d34b55619f28e74033586cf124cac0094ce9c62a0c692a676bacd93faf3f"
+    ]
+  },
+  {
+    "datasetId": "us-10-year-yield-history",
+    "sourceId": "us-fed-history",
+    "coinDomain": "MOONREY_COIN",
+    "title": "U.S. 10-year government bond rate, monthly since 1953",
+    "file": "moonrey/us-10-year-yield-history.tsv.br",
+    "sha256": "6374dafd47d5c819aac830414e291a2fdbaa9454ced08dbfcd5d301df01e5dfa",
+    "records": 884,
+    "upstream": {
+      "repository": "https://github.com/datasets/bond-yields-us-10y",
+      "commit": "cc9be18cdf9c7508eed5d0e1c3cccaa7b7851900",
+      "path": "data/monthly.csv"
+    },
+    "sourceUrl": "https://www.federalreserve.gov/releases/h15/",
+    "indicators": [
+      {
+        "id": "rates.us_treasury_10_year",
+        "unit": "%"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "2c8a05d8d4bf8c0223cca481543ec92e51465f25fe4de4c50c856b525fb2bc01"
+    ]
+  },
+  {
+    "datasetId": "us-gdp-history",
+    "sourceId": "us-bea-history",
+    "coinDomain": "MOONREY_COIN",
+    "title": "U.S. gross domestic product, quarterly since 1947",
+    "file": "moonrey/us-gdp-history.tsv.br",
+    "sha256": "bfb6649977623cc5799575d944cab4b6f57735ab11e816d003e39d7042198993",
+    "records": 638,
+    "upstream": {
+      "repository": "https://github.com/datasets/gdp-us",
+      "commit": "b8a6f50fa7aa3c5e1c39e11ba9ec10f98d464bf2",
+      "path": "data/quarter.csv"
+    },
+    "sourceUrl": "https://www.bea.gov/data/gdp/gross-domestic-product",
+    "indicators": [
+      {
+        "id": "output.gdp.current",
+        "unit": "billion US$"
+      },
+      {
+        "id": "output.gdp.chained",
+        "unit": "billion chained US$"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "48070a80a7f93504099bfe4dc6069d6cad52d622b82fe5f0ed9f15d56ae8dc47"
+    ]
+  },
+  {
+    "datasetId": "world-bank-history-government",
+    "sourceId": "world-bank-wdi",
+    "coinDomain": "SKYREY_COIN",
+    "title": "Tax, public spending, debt and parliaments since 1960",
+    "file": "skyrey/world-bank-history-government.tsv.br",
+    "sha256": "94be9e73d3ee1d32ca6663d3c5c8fef2728dcfc2958dce7dfcffcff52a58667b",
+    "records": 29821,
+    "upstream": {
+      "repository": "https://github.com/datasets/world-development-indicators",
+      "commit": "4ebec5a2273f531ba238a34dbe440394dc5a6c4b",
+      "path": "indicators"
+    },
+    "sourceUrl": "https://databank.worldbank.org/source/world-development-indicators",
+    "indicators": [
+      {
+        "id": "GC.TAX.TOTL.GD.ZS",
+        "unit": "% of GDP"
+      },
+      {
+        "id": "GC.XPN.TOTL.GD.ZS",
+        "unit": "% of GDP"
+      },
+      {
+        "id": "GC.DOD.TOTL.GD.ZS",
+        "unit": "% of GDP"
+      },
+      {
+        "id": "MS.MIL.XPND.GD.ZS",
+        "unit": "% of GDP"
+      },
+      {
+        "id": "SG.GEN.PARL.ZS",
+        "unit": "% of seats held by women"
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "dd2534b55468e0ea4e7b81564ae8715db98768280dc901b930473e310dbedf4f",
+      "0ff8468e7f21223cf602ba8f95f35a276ebc4a4662648bd9c44c6ca1fe441121",
+      "9115a0552c924ecce58acbdd73fe670aef86bccca2dedb41da386fbced525fce",
+      "1587068cfb282aa16990205a503ee69827e773233c408bca7dda5db32200f693",
+      "9a8f7bc7a295393974a45c81886df6eb4f92054d1ba67b528a7a30a4a932e8d0",
+      "865cf777af35f829cb6d7a797f06f5492e192331122d61e09a481520d181ddb8"
+    ]
+  },
+  {
+    "datasetId": "us-government-domains",
+    "sourceId": "cisa-dotgov",
+    "coinDomain": "SKYREY_COIN",
+    "title": "U.S. government internet domains",
+    "file": "skyrey/us-government-domains.tsv.br",
+    "sha256": "790de1943f09f6277a1ae5d69e026f4c34d36bdfa751386be6f6e66adb8b5eba",
+    "records": 17324,
+    "upstream": {
+      "repository": "https://github.com/cisagov/dotgov-data",
+      "commit": "3443e91e1e2027e1106804ef9707e4d55287eaf0",
+      "path": "current-full.csv"
+    },
+    "sourceUrl": "https://get.gov/about/data/",
+    "indicators": [
+      {
+        "id": "government.internet_domain",
+        "unit": null
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "39157794d72793c38cd2ae1c7f4821d00c4b3905c0b686ae293779db90dc1090",
+      "9b5ea5ebfc54c9bec7b272b0b9400eae59c847960abba2d3432999fb39eaedb8",
+      "d78b3bc0ae67bfa750095bacbd1f58417ce686cba36c23aaf1a5406f187588d9",
+      "34e3acd4783fc50f70cc80918567a2b6a11e52555af1e0c14709a5d08f90d440"
+    ]
+  },
+  {
+    "datasetId": "known-exploited-vulnerabilities",
+    "sourceId": "cisa-kev",
+    "coinDomain": "SKYREY_COIN",
+    "title": "Software flaws the U.S. government says are being exploited",
+    "file": "skyrey/known-exploited-vulnerabilities.tsv.br",
+    "sha256": "cede548b37af2de710c753cc06ab5c9fd41f2052c796269f6fc87007775c79f8",
+    "records": 1874,
+    "upstream": {
+      "repository": "https://github.com/cisagov/kev-data",
+      "commit": "3ae2a2e762fe13de836b27d75c0ad64d41dd0129",
+      "path": "known_exploited_vulnerabilities.csv"
+    },
+    "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    "indicators": [
+      {
+        "id": "public_notice.exploited_vulnerability",
+        "unit": null
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "b7344a5be9ccf5f1c8741aa8c825750e19115783fa5da7a2d5235b8f55c98884"
+    ]
+  },
+  {
+    "datasetId": "political-divisions",
+    "sourceId": "open-civic-data",
+    "coinDomain": "SKYREY_COIN",
+    "title": "Countries, states, counties, districts and municipalities",
+    "file": "skyrey/political-divisions.tsv.br",
+    "sha256": "df30edcfdda0b7aa8bbddb0ce02a02ebffc15b9e8cea82145be256759bb858f6",
+    "records": 98779,
+    "upstream": {
+      "repository": "https://github.com/opencivicdata/ocd-division-ids",
+      "commit": "795b0ae04ad199e32a40e20037cc083109b58c8b",
+      "path": "identifiers"
+    },
+    "sourceUrl": "https://github.com/opencivicdata/ocd-division-ids",
+    "indicators": [
+      {
+        "id": "government.political_division",
+        "unit": null
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "9cf423aaaca84ce2c558687889c8797b9bc12c1b60659a7bfff2a1bef08d3f92",
+      "dda2b4a3b7fe4f020bb300fded150e995ffa1264f7ca272c5e152ca0cf70575e",
+      "09cd1d606ba7ceaeb0a0e20d96f421819f341df5ddca4cc834308c9ab614b8aa",
+      "414ed02f9ce2b1dcf4d30c1c5d8d609ed2e8a1df4f5f662c8e79c86cc5cd69dc",
+      "7af2e901a00254857be549678f16adac063823f0833161a137be95e474b92137",
+      "4d231476cd6ed10576c2ed905d9fbcbb933f6ed777f8e03309c01468dc7bb603",
+      "3f7b80405b478245300f90a659de7bd251fb6178ba280e6679411dd38829e97c",
+      "906c74f8f5d9c1f6e45dab94ebd87c094aed73eda0869bcad70a4b189066a4a4",
+      "d0e56c625c70754ffb14c1a6333473d4e081f3ab80954cdbe3494ba132d2e2e7",
+      "787b9fe8e4d2f6707692e19d75c2d7636c5de76f1691587b4242952ed3b96aa5",
+      "a11891a50003c531844d8abce5d490ff7a6b9dbad0033b9a0c52a245e6362114",
+      "3acf52fff20dfcc6c62728c9c4316861e4f30e30acc2e9541fde0e11d298b97b",
+      "d157632d6d279607bc7d117e6ca8c4227818f8dc8b9ad6c8eb6fa7005a27f6b3",
+      "d93ef811dfddbdb03af712e56dba4c8e992de96494cd26f9994224ce64f9df34",
+      "4f1744d9aef61c5800724bc8600a6fbcc6abf9d0cc25536174e934977bbbef16",
+      "0fdcc6d998efae9e33ddd0c7a2abeab3087de228416df7e6c1a548f29f8d524c",
+      "a982328093e8fa2558dc0a9848d70d42357eeb285bb2a004b7812c93402b54d2",
+      "bce0068eea7bbb1d0ddb02e5d757a110480286fe0767f59c81e40f498fd9fbf2",
+      "3c0dee516e35d6dcc851ce287ff3af29a91ac0c80c1b7fcf7116fe635fc87c9a",
+      "61e2cc7e1b4b7c61d9bfa7b46f8b9c86bc6442eaf73e6593d1c0154c0c5a92e5"
+    ]
+  },
+  {
+    "datasetId": "open-data-portals",
+    "sourceId": "dataportals",
+    "coinDomain": "SKYREY_COIN",
+    "title": "Public open-data portals worldwide",
+    "file": "skyrey/open-data-portals.tsv.br",
+    "sha256": "9f1ba5976533e3ad8e206e9a2a833aa9d3d4a1a593eb71e06bfa3b477411d84e",
+    "records": 702,
+    "upstream": {
+      "repository": "https://github.com/okfn/dataportals.org",
+      "commit": "8b461d7ed9f74523b7b2177ffb92ba9c1a49ee53",
+      "path": "data/portals.csv"
+    },
+    "sourceUrl": "https://dataportals.org/",
+    "indicators": [
+      {
+        "id": "transparency.open_data_portal",
+        "unit": null
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "928c55703b02b1b8b4126bd537bea71c11f7be5cd7e19dfb001429f03b280314"
+    ]
+  },
+  {
+    "datasetId": "digital-public-goods",
+    "sourceId": "digital-public-goods",
+    "coinDomain": "SKYREY_COIN",
+    "title": "Registered digital public goods",
+    "file": "skyrey/digital-public-goods.tsv.br",
+    "sha256": "8d76efa9871888d7bac695af7b448888491414c8db831fdb2105c416bf1d6f3e",
+    "records": 166,
+    "upstream": {
+      "repository": "https://github.com/DPGAlliance/publicgoods-candidates",
+      "commit": "a1d99f08b175143bb562f7377beefb1de41a6186",
+      "path": "digitalpublicgoods"
+    },
+    "sourceUrl": "https://www.digitalpublicgoods.net/registry",
+    "indicators": [
+      {
+        "id": "transparency.digital_public_good",
+        "unit": null
+      }
+    ],
+    "compiledAt": "2026-12-30T12:57:01.684Z",
+    "merkleRoots": [
+      "be8bf7f8695bb1b61128fc3f1dbd0fd6e070eb18b5750f297f01f89f98e3b565"
+    ]
+  }
+]

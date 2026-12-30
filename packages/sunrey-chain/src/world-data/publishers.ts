@@ -30,6 +30,8 @@ const LICENCES = {
   'ODBL-1.0': 'https://opendatacommons.org/licenses/odbl/1-0/',
   'STATCAN-OPEN': 'https://www.statcan.gc.ca/en/reference/licence',
   'ESTAT-DASHBOARD-TERMS': 'https://dashboard.e-stat.go.jp/en/static/terms',
+  'NEW-YORK-FED-TERMS': 'https://www.newyorkfed.org/privacy/termsofuse',
+  'RIKSBANK-OPEN-DATA': 'https://www.riksbank.se/en-gb/about-the-riksbank/about-the-website/open-data--information-available-for-re-use/',
   'UA-OPEN-DATA': 'https://bank.gov.ua/open-data',
   'PDDL-1.0': 'https://opendatacommons.org/licenses/pddl/1-0/',
   'OGL-CALGARY': 'https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa',
@@ -274,6 +276,37 @@ publisher({ id: 'nbu-ua', name: 'National Bank of Ukraine', host: 'bank.gov.ua',
     datasetId: 'ua-usd-rate', coinDomain: M, title: 'Ukrainian hryvnia per U.S. dollar', refreshMs: DAY,
     url: () => 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json',
     ...rows({ rows: '*', time: 'exchangedate', timeFormat: 'dmy', where: { cc: 'USD' }, subject: place('UKR', 'Ukraine'), sourceUrl: 'https://bank.gov.ua/en/markets/exchangerates', measures: [{ field: 'rate', indicator: 'fx.reference.usd_uah', unit: 'UAH per USD' }] }),
+  },
+]);
+
+publisher({ id: 'ny-fed', name: 'Federal Reserve Bank of New York', host: 'markets.newyorkfed.org', licence: 'NEW-YORK-FED-TERMS', caveat: 'A reference rate, not an offer.',
+  credit: 'The SOFR is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the SOFR by SunRey, does not sanction or endorse any particular republication, and has no liability for your use.' }, [
+  {
+    datasetId: 'us-sofr', coinDomain: M, title: 'U.S. secured overnight financing rate', refreshMs: DAY,
+    url: () => 'https://markets.newyorkfed.org/api/rates/secured/sofr/last/90.json',
+    ...rows({
+      rows: 'refRates.*', time: 'effectiveDate', timeFormat: 'date', where: { type: 'SOFR' }, subject: place('USA', 'United States'), sourceUrl: 'https://www.newyorkfed.org/markets/reference-rates/sofr',
+      measures: [
+        { field: 'percentRate', indicator: 'rates.sofr', unit: '%' },
+        { field: 'volumeInBillions', indicator: 'rates.sofr.volume', unit: 'billion US$' },
+      ],
+    }),
+  },
+]);
+
+publisher({ id: 'riksbank-se', name: 'Sveriges Riksbank', host: 'api.riksbank.se', licence: 'RIKSBANK-OPEN-DATA', caveat: 'Official rate, not a dealing price.', credit: 'Source: Sveriges Riksbank' }, [
+  {
+    datasetId: 'se-usd-rate', coinDomain: M, title: 'Swedish kronor per U.S. dollar', refreshMs: DAY,
+    url: () => 'https://api.riksbank.se/swea/v1/Observations/Latest/SEKUSDPMI',
+    ...rows({ rows: '', time: 'date', timeFormat: 'date', subject: place('SWE', 'Sweden'), sourceUrl: 'https://www.riksbank.se/en-gb/statistics/interest-rates-and-exchange-rates/', measures: [{ field: 'value', indicator: 'fx.reference.usd_sek', unit: 'SEK per USD' }] }),
+  },
+]);
+
+publisher({ id: 'gbif', name: 'Global Biodiversity Information Facility', host: 'api.gbif.org', licence: 'OWN-MEASUREMENT', caveat: 'A count of records, not of animals or plants.' }, [
+  {
+    datasetId: 'species-records', coinDomain: M, title: 'Species occurrence records worldwide', refreshMs: DAY,
+    url: () => 'https://api.gbif.org/v1/occurrence/count',
+    parse: (body, nowMs) => parseCount(body, nowMs, { path: '', indicator: 'biodiversity.occurrence_records', unit: 'records', subject: place('WLD', 'World'), sourceUrl: 'https://www.gbif.org/' }),
   },
 ]);
 
@@ -540,7 +573,6 @@ export const PUBLISHER_DATASETS: readonly Dataset[] = Object.freeze(datasets);
 export const AWAITING_RIGHTS: readonly { readonly coinDomain: CoinDomain; readonly publisher: string; readonly host: string }[] = Object.freeze([
   { coinDomain: M, publisher: 'IMGW, Polish weather service', host: 'danepubliczne.imgw.pl' },
   { coinDomain: M, publisher: 'Norges Bank', host: 'data.norges-bank.no' },
-  { coinDomain: M, publisher: 'Sveriges Riksbank', host: 'api.riksbank.se' },
   { coinDomain: M, publisher: 'National Bank of Poland', host: 'api.nbp.pl' },
   { coinDomain: M, publisher: 'Croatian National Bank', host: 'api.hnb.hr' },
   { coinDomain: M, publisher: 'Bank of Israel', host: 'boi.org.il' },
@@ -549,9 +581,7 @@ export const AWAITING_RIGHTS: readonly { readonly coinDomain: CoinDomain; readon
   { coinDomain: M, publisher: 'Elering, Estonian grid operator', host: 'dashboard.elering.ee' },
   { coinDomain: M, publisher: 'EMSC, European-Mediterranean Seismological Centre', host: 'www.seismicportal.eu' },
   { coinDomain: M, publisher: 'Israel Central Bureau of Statistics', host: 'api.cbs.gov.il' },
-  { coinDomain: M, publisher: 'GBIF, Global Biodiversity Information Facility', host: 'api.gbif.org' },
   { coinDomain: M, publisher: 'Czech National Bank', host: 'api.cnb.cz' },
-  { coinDomain: M, publisher: 'Federal Reserve Bank of New York', host: 'markets.newyorkfed.org' },
   { coinDomain: M, publisher: 'Hong Kong Observatory', host: 'data.weather.gov.hk' },
   { coinDomain: M, publisher: 'Swiss Seismological Service', host: 'eida.ethz.ch' },
   { coinDomain: M, publisher: 'Metropolitan Transportation Authority, New York', host: 'data.ny.gov' },
