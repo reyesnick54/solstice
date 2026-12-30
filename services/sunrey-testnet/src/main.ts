@@ -7,7 +7,14 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { resolveLiveCapabilities } from '@solstice/config';
-import { DATASETS, WorldDataLiveTransport, WorldDataPipeline, WorldDataStore } from '@solstice/sunrey-chain/world-data';
+import {
+  DATASETS,
+  importNextDatabase,
+  readDatabases,
+  WorldDataLiveTransport,
+  WorldDataPipeline,
+  WorldDataStore,
+} from '@solstice/sunrey-chain/world-data';
 import { ChainClient } from './chain-client.ts';
 import { createGateway } from './gateway.ts';
 import { ValidatorSupervisor } from './supervisor.ts';
@@ -151,7 +158,24 @@ async function main(): Promise<void> {
       await sleep(worked ? 1_500 : 10_000);
     }
   };
-  await Promise.all([anchorLoop(), collectLoop()]);
+  // The compiled databases ship with the code, so they need no outside
+  // connection and no live switch. One at a time keeps the API answering.
+  const databases = readDatabases();
+  const databaseLoop = async (): Promise<void> => {
+    while (running) {
+      try {
+        const imported = importNextDatabase(store, databases);
+        if (imported === null) return;
+        log('database_recorded', { dataset: imported.database.datasetId, coin: imported.database.coinDomain, records: imported.recorded });
+      } catch (error) {
+        // A damaged file must not stop the network or the live feeds.
+        log('database_failed', { error: error instanceof Error ? error.message : String(error) });
+        return;
+      }
+      await sleep(1_000);
+    }
+  };
+  await Promise.all([anchorLoop(), collectLoop(), databaseLoop()]);
 }
 
 main().catch((error: unknown) => {

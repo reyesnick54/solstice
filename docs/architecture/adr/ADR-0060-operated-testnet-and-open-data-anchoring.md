@@ -50,6 +50,12 @@ publisher as configuration. A publisher becomes active only with a named licence
 whose reuse terms are unconfirmed is listed in `AWAITING_RIGHTS`, with no datasets and no allowlisted host, so
 it cannot be collected. City portals are asked for monthly totals only, never individual records.
 
+**9. Compiled databases.** Open databases published as files are compiled into
+`packages/sunrey-chain/open-databases/`, one folder per coin, and ship with the code. The network records them
+once when it first starts. This needs no outside connection, so it does not depend on the live switch. Each file
+is pinned by the publisher's commit and a SHA-256, and the manifest lists the Merkle roots a new network anchors,
+so anyone can check that the chain holds that edition. Personal names and contact details are not copied.
+
 ## Consequences
 
 - One operator runs every validator. This proves the protocol and its recovery, not decentralization.
@@ -64,4 +70,5 @@ it cannot be collected. City portals are asked for monthly totals only, never in
 
 `packages/sunrey-chain/node/tests/testnet2.rs`, `packages/sunrey-chain/src/world-data/world-data.test.ts`,
 `packages/sunrey-chain/src/world-data/connectors.test.ts`,
+`packages/sunrey-chain/src/world-data/databases.test.ts`,
 `services/sunrey-testnet/src/gateway.test.ts`. Operation: `docs/testnet/TESTNET2_OPERATIONS.md`.

@@ -5,8 +5,12 @@
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { COIN_DOMAINS, DATASETS, SOURCES, type WorldDataStore } from '@solstice/sunrey-chain/world-data';
+import { COIN_DOMAINS, DATABASE_SOURCES, DATASETS, readDatabases, SOURCES, type WorldDataStore } from '@solstice/sunrey-chain/world-data';
 import type { ChainReply } from './chain-client.ts';
+
+/** Live sources first, then those that exist only as compiled databases. */
+const ALL_SOURCES = [...SOURCES, ...DATABASE_SOURCES.filter((s) => !SOURCES.includes(s))];
+const DATABASES = readDatabases();
 
 export type GatewayDeps = {
   readonly chain: { read(path: string): Promise<ChainReply> };
@@ -79,20 +83,22 @@ export function createGateway(deps: GatewayDeps): Server {
     const status = new Map(deps.store.statuses().map((s) => [s.datasetId, s]));
     return {
       collecting: deps.collecting(),
-      sources: SOURCES.map((source) => ({
+      sources: ALL_SOURCES.map((source) => ({
         ...source,
-        datasets: DATASETS.filter((d) => d.sourceId === source.id).map((dataset) => {
+        datasets: [...DATASETS, ...DATABASES].filter((d) => d.sourceId === source.id).map((dataset) => {
           const state = status.get(dataset.datasetId);
+          // A compiled database is a fixed edition, so it has no refresh and is never late.
+          const refreshMs = 'refreshMs' in dataset ? dataset.refreshMs : null;
           return {
             datasetId: dataset.datasetId,
             title: dataset.title,
             coinDomain: dataset.coinDomain,
-            refreshMs: dataset.refreshMs,
+            refreshMs,
             observations: state?.observations ?? 0,
             lastSuccessMs: state?.lastSuccessMs ?? null,
             // Messages can carry upstream text; expose only that it failed.
             failing: state?.lastError != null,
-            stale: state?.lastSuccessMs != null && now() - state.lastSuccessMs > dataset.refreshMs * 3,
+            stale: refreshMs !== null && state?.lastSuccessMs != null && now() - state.lastSuccessMs > refreshMs * 3,
           };
         }),
       })),

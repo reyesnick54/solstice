@@ -42,6 +42,16 @@ proof with the prefix `SUNREY/WORLD/NODE/v1\0`, and compare the result with the 
 
 If the terms are unclear, add it to `AWAITING_RIGHTS` instead.
 
+## Compiled databases
+
+27 databases with 659,899 records are in `packages/sunrey-chain/open-databases/`. A new network records them in
+148 anchors when it first starts, which takes about 25 minutes at ten-second blocks and 0.8 GB of disk. A
+restart does not record them again.
+
+To compile a newer edition, clone the publishers' repositories into one folder, then run
+`node --experimental-strip-types packages/sunrey-chain/src/world-data/compile-databases.ts <folder>`.
+The network then records only what changed. Read each publisher's licence again first.
+
 ## Health and recovery
 
 - `/health` fails when the chain halts or has not advanced for five minutes.

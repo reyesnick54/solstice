@@ -11,6 +11,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { buildMerkleTree, canonicalJson, contentDigest, leafHash, merkleProof, type ProofStep } from './canonical.ts';
 import { OBSERVATION_SCHEMA, type CoinDomain, type Dataset, type Observation, type ParsedRecord } from './types.ts';
 
+/** What the store needs to know about where records belong. */
+type Origin = Pick<Dataset, 'coinDomain' | 'sourceId' | 'datasetId'>;
+
 /** Bounds one proof tree and one anchor. */
 export const MAX_BATCH = 5_000;
 
@@ -104,7 +107,7 @@ export class WorldDataStore {
    * Keep what is new or changed, seal it into batches, and record both in one
    * transaction, so an observation never exists without its place in a batch.
    */
-  ingest(dataset: Dataset, licenseId: string, records: readonly ParsedRecord[], fetchedAtMs: number): readonly BatchRow[] {
+  ingest(dataset: Origin, licenseId: string, records: readonly ParsedRecord[], fetchedAtMs: number): readonly BatchRow[] {
     const fetchedAt = new Date(fetchedAtMs).toISOString();
     const current = this.#db.prepare(
       'SELECT seq, digest, revision FROM observation WHERE dataset_id = ? AND record_id = ? AND current = 1',
@@ -151,7 +154,7 @@ export class WorldDataStore {
   }
 
   #seal(
-    dataset: Dataset,
+    dataset: Origin,
     items: readonly { observation: Observation; digest: string; replaces: number | null }[],
     fetchedAtMs: number,
   ): BatchRow {

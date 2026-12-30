@@ -29,7 +29,8 @@
     "./world-data": "./src/world-data/index.ts"
   },
   "files": [
-    "src"
+    "src",
+    "open-databases"
   ],
   "scripts": {
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/**/*.test.ts src/blocks/**/*.test.ts src/economic-proof/**/*.test.ts src/local-node/**/*.test.ts src/native-assets/**/*.test.ts src/ops/**/*.test.ts src/pqc/**/*.test.ts src/human/**/*.test.ts src/economics/**/*.test.ts src/skyrey/**/*.test.ts",

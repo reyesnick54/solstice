@@ -45,6 +45,12 @@ describe('shared open-data connectors', () => {
       ['icao:OERK', '2026-12-29T06:00', '17e-0'],
       ['icao:OERK', '2026-12-29T06:00', '1020e-0'],
     ]);
+    assert.deepEqual(read('us-sofr', '{"refRates":[{"effectiveDate":"2026-12-24","type":"SOFR","percentRate":4.22,"volumeInBillions":3244}]}').map(brief), [
+      ['USA', '2026-12-24T00:00', '422e-2'],
+      ['USA', '2026-12-24T00:00', '3244e-0'],
+    ]);
+    assert.deepEqual(read('se-usd-rate', '{"date":"2026-12-28","value":9.3821}').map(brief), [['SWE', '2026-12-28T00:00', '93821e-4']]);
+    assert.deepEqual(read('species-records', '3217456789').map(brief), [['WLD', '2026-12-29T00:00', '3217456789e-0']]);
     assert.deepEqual(read('fireballs', '{"data":[["2026-10-04 03:14:45","5.4","0.18","41.8","S","173.1","W","26.9","13.8"]]}').map(brief), [['earth', '2026-10-04T03:14', '18e-2']]);
   });
 
