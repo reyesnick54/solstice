@@ -31,7 +31,7 @@ export class WorldDataLiveTransport {
     }
     const response = await this.#fetch(target.toString(), {
       method: 'GET',
-      headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
+      headers: { Accept: 'application/json, text/plain;q=0.9', 'User-Agent': USER_AGENT },
       // A redirect could leave the allowlist.
       redirect: 'error',
       signal: AbortSignal.timeout(TIMEOUT_MS),

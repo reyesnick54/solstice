@@ -53,7 +53,9 @@ export type Dataset = {
   readonly title: string;
   readonly refreshMs: number;
   readonly url: (nowMs: number) => string;
-  readonly parse: (body: unknown) => readonly ParsedRecord[];
+  /** Most publishers send JSON; `text` hands the parser the raw body. */
+  readonly format?: 'text';
+  readonly parse: (body: unknown, nowMs: number) => readonly ParsedRecord[];
 };
 
 export type Source = {
